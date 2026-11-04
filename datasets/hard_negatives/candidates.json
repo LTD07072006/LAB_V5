@@ -1,0 +1,773 @@
+[
+  {
+    "target": "test_418.jpg",
+    "target_path": "datasets\\home-fire-dataset\\test\\images\\test_418.jpg",
+    "candidates": [
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1782.jpg",
+        "name": "train_1782.jpg",
+        "similarity": 0.8539791107177734
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_51.jpg",
+        "name": "val_51.jpg",
+        "similarity": 0.841569185256958
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1524.jpg",
+        "name": "train_1524.jpg",
+        "similarity": 0.83394455909729
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_657.jpg",
+        "name": "val_657.jpg",
+        "similarity": 0.8325852751731873
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1150.jpg",
+        "name": "val_1150.jpg",
+        "similarity": 0.8321824669837952
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3988.jpg",
+        "name": "train_3988.jpg",
+        "similarity": 0.8316676616668701
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2640.jpg",
+        "name": "train_2640.jpg",
+        "similarity": 0.8296522498130798
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_237.jpg",
+        "name": "val_237.jpg",
+        "similarity": 0.827465832233429
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2286.jpg",
+        "name": "train_2286.jpg",
+        "similarity": 0.8235928416252136
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_60.jpg",
+        "name": "val_60.jpg",
+        "similarity": 0.8235652446746826
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1498.jpg",
+        "name": "train_1498.jpg",
+        "similarity": 0.8235179781913757
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_765.jpg",
+        "name": "val_765.jpg",
+        "similarity": 0.8234776854515076
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1740.jpg",
+        "name": "train_1740.jpg",
+        "similarity": 0.8229935169219971
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1044.jpg",
+        "name": "val_1044.jpg",
+        "similarity": 0.8227581977844238
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_898.jpg",
+        "name": "train_898.jpg",
+        "similarity": 0.8188647627830505
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2901.jpg",
+        "name": "train_2901.jpg",
+        "similarity": 0.8185248970985413
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3419.jpg",
+        "name": "train_3419.jpg",
+        "similarity": 0.8182142376899719
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1644.jpg",
+        "name": "train_1644.jpg",
+        "similarity": 0.8181639313697815
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_286.jpg",
+        "name": "train_286.jpg",
+        "similarity": 0.8142765164375305
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1054.jpg",
+        "name": "val_1054.jpg",
+        "similarity": 0.8103360533714294
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_958.jpg",
+        "name": "train_958.jpg",
+        "similarity": 0.8095670342445374
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2926.jpg",
+        "name": "train_2926.jpg",
+        "similarity": 0.8092328906059265
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1810.jpg",
+        "name": "train_1810.jpg",
+        "similarity": 0.8065610527992249
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_891.jpg",
+        "name": "train_891.jpg",
+        "similarity": 0.8062424659729004
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_207.jpg",
+        "name": "train_207.jpg",
+        "similarity": 0.8048064112663269
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_835.jpg",
+        "name": "val_835.jpg",
+        "similarity": 0.8042026162147522
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2393.jpg",
+        "name": "train_2393.jpg",
+        "similarity": 0.8017182350158691
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1471.jpg",
+        "name": "train_1471.jpg",
+        "similarity": 0.801090657711029
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_563.jpg",
+        "name": "val_563.jpg",
+        "similarity": 0.7988564372062683
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_591.jpg",
+        "name": "train_591.jpg",
+        "similarity": 0.7985888123512268
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_99.jpg",
+        "name": "val_99.jpg",
+        "similarity": 0.7979564070701599
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_997.jpg",
+        "name": "train_997.jpg",
+        "similarity": 0.7975664734840393
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_812.jpg",
+        "name": "train_812.jpg",
+        "similarity": 0.7965943217277527
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3383.jpg",
+        "name": "train_3383.jpg",
+        "similarity": 0.7965748906135559
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_781.jpg",
+        "name": "train_781.jpg",
+        "similarity": 0.7965225577354431
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2415.jpg",
+        "name": "train_2415.jpg",
+        "similarity": 0.7958601117134094
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_4050.jpg",
+        "name": "train_4050.jpg",
+        "similarity": 0.7949059009552002
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_266.jpg",
+        "name": "train_266.jpg",
+        "similarity": 0.7938112616539001
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2124.jpg",
+        "name": "train_2124.jpg",
+        "similarity": 0.7932167649269104
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_605.jpg",
+        "name": "val_605.jpg",
+        "similarity": 0.7928967475891113
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1025.jpg",
+        "name": "val_1025.jpg",
+        "similarity": 0.7923409342765808
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3692.jpg",
+        "name": "train_3692.jpg",
+        "similarity": 0.7919453978538513
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2610.jpg",
+        "name": "train_2610.jpg",
+        "similarity": 0.791490375995636
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_302.jpg",
+        "name": "train_302.jpg",
+        "similarity": 0.7909095883369446
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_981.jpg",
+        "name": "val_981.jpg",
+        "similarity": 0.790350615978241
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_441.jpg",
+        "name": "train_441.jpg",
+        "similarity": 0.7900919914245605
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1138.jpg",
+        "name": "val_1138.jpg",
+        "similarity": 0.7900637984275818
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_623.jpg",
+        "name": "train_623.jpg",
+        "similarity": 0.7898473739624023
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2354.jpg",
+        "name": "train_2354.jpg",
+        "similarity": 0.7893211841583252
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2928.jpg",
+        "name": "train_2928.jpg",
+        "similarity": 0.787186861038208
+      }
+    ],
+    "count": 50
+  },
+  {
+    "target": "test_888.jpg",
+    "target_path": "datasets\\home-fire-dataset\\test\\images\\test_888.jpg",
+    "candidates": [
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1782.jpg",
+        "name": "train_1782.jpg",
+        "similarity": 0.8585836291313171
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_51.jpg",
+        "name": "val_51.jpg",
+        "similarity": 0.8454626202583313
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1524.jpg",
+        "name": "train_1524.jpg",
+        "similarity": 0.8378462195396423
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2640.jpg",
+        "name": "train_2640.jpg",
+        "similarity": 0.8372175097465515
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3988.jpg",
+        "name": "train_3988.jpg",
+        "similarity": 0.8358997702598572
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_657.jpg",
+        "name": "val_657.jpg",
+        "similarity": 0.834913432598114
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1150.jpg",
+        "name": "val_1150.jpg",
+        "similarity": 0.8340937495231628
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2286.jpg",
+        "name": "train_2286.jpg",
+        "similarity": 0.8336083889007568
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_765.jpg",
+        "name": "val_765.jpg",
+        "similarity": 0.8301859498023987
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1498.jpg",
+        "name": "train_1498.jpg",
+        "similarity": 0.8289901614189148
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1044.jpg",
+        "name": "val_1044.jpg",
+        "similarity": 0.8232007622718811
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2901.jpg",
+        "name": "train_2901.jpg",
+        "similarity": 0.8227870464324951
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_898.jpg",
+        "name": "train_898.jpg",
+        "similarity": 0.8227277398109436
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_237.jpg",
+        "name": "val_237.jpg",
+        "similarity": 0.8225722908973694
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1644.jpg",
+        "name": "train_1644.jpg",
+        "similarity": 0.8214264512062073
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1740.jpg",
+        "name": "train_1740.jpg",
+        "similarity": 0.8190439343452454
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3419.jpg",
+        "name": "train_3419.jpg",
+        "similarity": 0.8188040256500244
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_60.jpg",
+        "name": "val_60.jpg",
+        "similarity": 0.8175771832466125
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_891.jpg",
+        "name": "train_891.jpg",
+        "similarity": 0.8129251003265381
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_286.jpg",
+        "name": "train_286.jpg",
+        "similarity": 0.8120932579040527
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_958.jpg",
+        "name": "train_958.jpg",
+        "similarity": 0.8118467926979065
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1810.jpg",
+        "name": "train_1810.jpg",
+        "similarity": 0.8107383847236633
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2926.jpg",
+        "name": "train_2926.jpg",
+        "similarity": 0.8106294274330139
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_207.jpg",
+        "name": "train_207.jpg",
+        "similarity": 0.8075303435325623
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1054.jpg",
+        "name": "val_1054.jpg",
+        "similarity": 0.8065505027770996
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_835.jpg",
+        "name": "val_835.jpg",
+        "similarity": 0.8055033683776855
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3383.jpg",
+        "name": "train_3383.jpg",
+        "similarity": 0.8016769289970398
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_563.jpg",
+        "name": "val_563.jpg",
+        "similarity": 0.8015454411506653
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2415.jpg",
+        "name": "train_2415.jpg",
+        "similarity": 0.8008926510810852
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_812.jpg",
+        "name": "train_812.jpg",
+        "similarity": 0.8006353974342346
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2393.jpg",
+        "name": "train_2393.jpg",
+        "similarity": 0.800410807132721
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_591.jpg",
+        "name": "train_591.jpg",
+        "similarity": 0.8003751635551453
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_781.jpg",
+        "name": "train_781.jpg",
+        "similarity": 0.7999927997589111
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_605.jpg",
+        "name": "val_605.jpg",
+        "similarity": 0.7999167442321777
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_266.jpg",
+        "name": "train_266.jpg",
+        "similarity": 0.799832284450531
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_4050.jpg",
+        "name": "train_4050.jpg",
+        "similarity": 0.7991802096366882
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_99.jpg",
+        "name": "val_99.jpg",
+        "similarity": 0.7991505265235901
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_441.jpg",
+        "name": "train_441.jpg",
+        "similarity": 0.7982768416404724
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1471.jpg",
+        "name": "train_1471.jpg",
+        "similarity": 0.7978026866912842
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_997.jpg",
+        "name": "train_997.jpg",
+        "similarity": 0.797766387462616
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2610.jpg",
+        "name": "train_2610.jpg",
+        "similarity": 0.7960099577903748
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3692.jpg",
+        "name": "train_3692.jpg",
+        "similarity": 0.7955765724182129
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3070.jpg",
+        "name": "train_3070.jpg",
+        "similarity": 0.7947362065315247
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_24.jpg",
+        "name": "train_24.jpg",
+        "similarity": 0.7935237884521484
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2354.jpg",
+        "name": "train_2354.jpg",
+        "similarity": 0.7928999066352844
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1025.jpg",
+        "name": "val_1025.jpg",
+        "similarity": 0.7919662594795227
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_302.jpg",
+        "name": "train_302.jpg",
+        "similarity": 0.7915806174278259
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2295.jpg",
+        "name": "train_2295.jpg",
+        "similarity": 0.7915101051330566
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2124.jpg",
+        "name": "train_2124.jpg",
+        "similarity": 0.7909536957740784
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2299.jpg",
+        "name": "train_2299.jpg",
+        "similarity": 0.7903314232826233
+      }
+    ],
+    "count": 50
+  },
+  {
+    "target": "test_99.jpg",
+    "target_path": "datasets\\home-fire-dataset\\test\\images\\test_99.jpg",
+    "candidates": [
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1113.jpg",
+        "name": "val_1113.jpg",
+        "similarity": 0.9990091919898987
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_504.jpg",
+        "name": "val_504.jpg",
+        "similarity": 0.9984675049781799
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_521.jpg",
+        "name": "train_521.jpg",
+        "similarity": 0.9981154799461365
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3127.jpg",
+        "name": "train_3127.jpg",
+        "similarity": 0.998069703578949
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3649.jpg",
+        "name": "train_3649.jpg",
+        "similarity": 0.9972164630889893
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_719.jpg",
+        "name": "train_719.jpg",
+        "similarity": 0.9943569302558899
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2457.jpg",
+        "name": "train_2457.jpg",
+        "similarity": 0.9939110279083252
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2261.jpg",
+        "name": "train_2261.jpg",
+        "similarity": 0.9885538220405579
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_458.jpg",
+        "name": "train_458.jpg",
+        "similarity": 0.9688518643379211
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_535.jpg",
+        "name": "train_535.jpg",
+        "similarity": 0.7439000010490417
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_99.jpg",
+        "name": "val_99.jpg",
+        "similarity": 0.7429125308990479
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1016.jpg",
+        "name": "val_1016.jpg",
+        "similarity": 0.7400572299957275
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2619.jpg",
+        "name": "train_2619.jpg",
+        "similarity": 0.7360886931419373
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_148.jpg",
+        "name": "val_148.jpg",
+        "similarity": 0.735696017742157
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2928.jpg",
+        "name": "train_2928.jpg",
+        "similarity": 0.7346853613853455
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_936.jpg",
+        "name": "val_936.jpg",
+        "similarity": 0.7323495745658875
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_69.jpg",
+        "name": "train_69.jpg",
+        "similarity": 0.7319656014442444
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2762.jpg",
+        "name": "train_2762.jpg",
+        "similarity": 0.7300798296928406
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_835.jpg",
+        "name": "val_835.jpg",
+        "similarity": 0.7297821640968323
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1592.jpg",
+        "name": "train_1592.jpg",
+        "similarity": 0.7237157225608826
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3241.jpg",
+        "name": "train_3241.jpg",
+        "similarity": 0.7203800082206726
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1951.jpg",
+        "name": "train_1951.jpg",
+        "similarity": 0.7148922085762024
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1616.jpg",
+        "name": "train_1616.jpg",
+        "similarity": 0.7131689190864563
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_970.jpg",
+        "name": "val_970.jpg",
+        "similarity": 0.7126535773277283
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_4196.jpg",
+        "name": "train_4196.jpg",
+        "similarity": 0.7118420600891113
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1627.jpg",
+        "name": "train_1627.jpg",
+        "similarity": 0.7102978229522705
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1078.jpg",
+        "name": "train_1078.jpg",
+        "similarity": 0.7099691033363342
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2737.jpg",
+        "name": "train_2737.jpg",
+        "similarity": 0.707223653793335
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_166.jpg",
+        "name": "train_166.jpg",
+        "similarity": 0.705575704574585
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1277.jpg",
+        "name": "val_1277.jpg",
+        "similarity": 0.7053368091583252
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1025.jpg",
+        "name": "val_1025.jpg",
+        "similarity": 0.7024123668670654
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3849.jpg",
+        "name": "train_3849.jpg",
+        "similarity": 0.7018795013427734
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3022.jpg",
+        "name": "train_3022.jpg",
+        "similarity": 0.698491632938385
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_180.jpg",
+        "name": "train_180.jpg",
+        "similarity": 0.696294367313385
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_997.jpg",
+        "name": "train_997.jpg",
+        "similarity": 0.6960036158561707
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1261.jpg",
+        "name": "val_1261.jpg",
+        "similarity": 0.6952714920043945
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1128.jpg",
+        "name": "val_1128.jpg",
+        "similarity": 0.6952571272850037
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3419.jpg",
+        "name": "train_3419.jpg",
+        "similarity": 0.6936144828796387
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2486.jpg",
+        "name": "train_2486.jpg",
+        "similarity": 0.6930250525474548
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_814.jpg",
+        "name": "val_814.jpg",
+        "similarity": 0.6924314498901367
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_2205.jpg",
+        "name": "train_2205.jpg",
+        "similarity": 0.6919887661933899
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_854.jpg",
+        "name": "val_854.jpg",
+        "similarity": 0.6919198036193848
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1768.jpg",
+        "name": "train_1768.jpg",
+        "similarity": 0.6917650103569031
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_1228.jpg",
+        "name": "val_1228.jpg",
+        "similarity": 0.6907244324684143
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_11.jpg",
+        "name": "val_11.jpg",
+        "similarity": 0.6902716755867004
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\val\\images\\val_195.jpg",
+        "name": "val_195.jpg",
+        "similarity": 0.689873218536377
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1856.jpg",
+        "name": "train_1856.jpg",
+        "similarity": 0.6890297532081604
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_1445.jpg",
+        "name": "train_1445.jpg",
+        "similarity": 0.687130868434906
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_127.jpg",
+        "name": "train_127.jpg",
+        "similarity": 0.6866323947906494
+      },
+      {
+        "path": "datasets\\home-fire-dataset\\train\\images\\train_3696.jpg",
+        "name": "train_3696.jpg",
+        "similarity": 0.6849474310874939
+      }
+    ],
+    "count": 50
+  }
+]
