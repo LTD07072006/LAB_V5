@@ -1,0 +1,181 @@
+{
+  "frames": 92,
+  "pure_geom_latency_ms": 0.029,
+  "depthart_latency_ms": 112.7,
+  "results": {
+    "pure_K_est_raw": {
+      "all": {
+        "n": 88,
+        "mean_m": 2.383,
+        "median_m": 0.421,
+        "p95_m": 8.916,
+        "within_50cm_pct": 59.1,
+        "within_1m_pct": 71.6,
+        "gt_1m_count": 25
+      },
+      "floor": {
+        "n": 64,
+        "mean_m": 0.349,
+        "median_m": 0.296,
+        "p95_m": 0.727,
+        "within_50cm_pct": 81.2,
+        "within_1m_pct": 98.4,
+        "gt_1m_count": 1
+      },
+      "elevated": {
+        "n": 24,
+        "mean_m": 7.806,
+        "median_m": 7.856,
+        "p95_m": 10.443,
+        "within_50cm_pct": 0.0,
+        "within_1m_pct": 0.0,
+        "gt_1m_count": 24
+      }
+    },
+    "pure_K_est_filtered": {
+      "all": {
+        "n": 88,
+        "mean_m": 2.359,
+        "median_m": 0.37,
+        "p95_m": 8.817,
+        "within_50cm_pct": 61.4,
+        "within_1m_pct": 72.7,
+        "gt_1m_count": 24
+      },
+      "floor": {
+        "n": 64,
+        "mean_m": 0.306,
+        "median_m": 0.266,
+        "p95_m": 0.621,
+        "within_50cm_pct": 84.4,
+        "within_1m_pct": 100.0,
+        "gt_1m_count": 0
+      },
+      "elevated": {
+        "n": 24,
+        "mean_m": 7.835,
+        "median_m": 7.858,
+        "p95_m": 10.224,
+        "within_50cm_pct": 0.0,
+        "within_1m_pct": 0.0,
+        "gt_1m_count": 24
+      }
+    },
+    "pure_fov55_filtered": {
+      "all": {
+        "n": 88,
+        "mean_m": 2.688,
+        "median_m": 0.956,
+        "p95_m": 8.57,
+        "within_50cm_pct": 33.0,
+        "within_1m_pct": 58.0,
+        "gt_1m_count": 37
+      },
+      "floor": {
+        "n": 64,
+        "mean_m": 0.653,
+        "median_m": 0.611,
+        "p95_m": 1.126,
+        "within_50cm_pct": 45.3,
+        "within_1m_pct": 79.7,
+        "gt_1m_count": 13
+      },
+      "elevated": {
+        "n": 24,
+        "mean_m": 8.115,
+        "median_m": 8.1,
+        "p95_m": 11.113,
+        "within_50cm_pct": 0.0,
+        "within_1m_pct": 0.0,
+        "gt_1m_count": 24
+      }
+    },
+    "pure_K_true_filtered": {
+      "all": {
+        "n": 88,
+        "mean_m": 2.418,
+        "median_m": 0.385,
+        "p95_m": 8.517,
+        "within_50cm_pct": 60.2,
+        "within_1m_pct": 72.7,
+        "gt_1m_count": 24
+      },
+      "floor": {
+        "n": 64,
+        "mean_m": 0.324,
+        "median_m": 0.302,
+        "p95_m": 0.574,
+        "within_50cm_pct": 82.8,
+        "within_1m_pct": 100.0,
+        "gt_1m_count": 0
+      },
+      "elevated": {
+        "n": 24,
+        "mean_m": 8.003,
+        "median_m": 8.025,
+        "p95_m": 10.944,
+        "within_50cm_pct": 0.0,
+        "within_1m_pct": 0.0,
+        "gt_1m_count": 24
+      }
+    },
+    "hybrid_depthart_K_est_raw": {
+      "all": {
+        "n": 92,
+        "mean_m": 2.45,
+        "median_m": 2.336,
+        "p95_m": 6.352,
+        "within_50cm_pct": 30.4,
+        "within_1m_pct": 40.2,
+        "gt_1m_count": 55
+      },
+      "floor": {
+        "n": 64,
+        "mean_m": 1.765,
+        "median_m": 0.631,
+        "p95_m": 5.228,
+        "within_50cm_pct": 43.8,
+        "within_1m_pct": 56.2,
+        "gt_1m_count": 28
+      },
+      "elevated": {
+        "n": 28,
+        "mean_m": 4.017,
+        "median_m": 3.11,
+        "p95_m": 8.253,
+        "within_50cm_pct": 0.0,
+        "within_1m_pct": 3.6,
+        "gt_1m_count": 27
+      }
+    },
+    "hybrid_depthart_K_est_filtered": {
+      "all": {
+        "n": 92,
+        "mean_m": 2.59,
+        "median_m": 2.458,
+        "p95_m": 6.165,
+        "within_50cm_pct": 29.3,
+        "within_1m_pct": 37.0,
+        "gt_1m_count": 58
+      },
+      "floor": {
+        "n": 64,
+        "mean_m": 1.933,
+        "median_m": 0.727,
+        "p95_m": 5.4,
+        "within_50cm_pct": 42.2,
+        "within_1m_pct": 53.1,
+        "gt_1m_count": 30
+      },
+      "elevated": {
+        "n": 28,
+        "mean_m": 4.092,
+        "median_m": 2.894,
+        "p95_m": 8.374,
+        "within_50cm_pct": 0.0,
+        "within_1m_pct": 0.0,
+        "gt_1m_count": 28
+      }
+    }
+  }
+}

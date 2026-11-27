@@ -1,0 +1,18 @@
+{
+  "train_minutes": 73.93,
+  "box_mAP50": 85.89,
+  "box_mAP50_95": 42.86,
+  "box_precision": 86.92,
+  "box_recall": 82.24,
+  "pose_mAP50": 92.14,
+  "neg_test_total": 448,
+  "neg_fp_at_025": 17,
+  "neg_fpr_at_025_pct": 3.79,
+  "neg_fp_at_050": 7,
+  "neg_fpr_at_050_pct": 1.56,
+  "classic_3_fp_conf": {
+    "test_418.jpg": 0.8402,
+    "test_888.jpg": 0.6145,
+    "test_99.jpg": 0.8727
+  }
+}

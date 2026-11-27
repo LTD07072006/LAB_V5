@@ -1,0 +1,525 @@
+{
+  "classic_3_fp": {},
+  "configs": [
+    {
+      "lo_thr": 0.25,
+      "hi_bypass": null,
+      "ver_thr": null,
+      "use_guard": false,
+      "tp": 87,
+      "total_pos": 93,
+      "recall_pct": 93.55,
+      "fp": 41,
+      "total_neg": 448,
+      "fpr_pct": 9.15,
+      "precision_pct": 67.97,
+      "f1_pct": 78.73,
+      "base_mae_px": 15.73,
+      "base_med_px": 8.46,
+      "verifier_calls": 0,
+      "remaining_fp_sample": [
+        [
+          "test_1039.jpg",
+          0.389
+        ],
+        [
+          "test_1051.jpg",
+          0.33
+        ],
+        [
+          "test_1084.jpg",
+          0.69
+        ],
+        [
+          "test_1111.jpg",
+          0.257
+        ],
+        [
+          "test_1118.jpg",
+          0.745
+        ],
+        [
+          "test_1129.jpg",
+          0.667
+        ],
+        [
+          "test_1169.jpg",
+          0.429
+        ],
+        [
+          "test_1259.jpg",
+          0.449
+        ],
+        [
+          "test_128.jpg",
+          0.858
+        ],
+        [
+          "test_1292.jpg",
+          0.295
+        ],
+        [
+          "test_185.jpg",
+          0.462
+        ],
+        [
+          "test_405.jpg",
+          0.632
+        ],
+        [
+          "test_443.jpg",
+          0.258
+        ],
+        [
+          "test_480.jpg",
+          0.408
+        ],
+        [
+          "test_487.jpg",
+          0.271
+        ]
+      ],
+      "name": "V4 Baseline (conf>=0.25)"
+    },
+    {
+      "lo_thr": 0.5,
+      "hi_bypass": null,
+      "ver_thr": null,
+      "use_guard": false,
+      "tp": 84,
+      "total_pos": 93,
+      "recall_pct": 90.32,
+      "fp": 17,
+      "total_neg": 448,
+      "fpr_pct": 3.79,
+      "precision_pct": 83.17,
+      "f1_pct": 86.6,
+      "base_mae_px": 15.96,
+      "base_med_px": 7.97,
+      "verifier_calls": 0,
+      "remaining_fp_sample": [
+        [
+          "test_1084.jpg",
+          0.69
+        ],
+        [
+          "test_1118.jpg",
+          0.745
+        ],
+        [
+          "test_1129.jpg",
+          0.667
+        ],
+        [
+          "test_128.jpg",
+          0.858
+        ],
+        [
+          "test_405.jpg",
+          0.632
+        ],
+        [
+          "test_588.jpg",
+          0.595
+        ],
+        [
+          "test_596.jpg",
+          0.563
+        ],
+        [
+          "test_604.jpg",
+          0.51
+        ],
+        [
+          "test_759.jpg",
+          0.541
+        ],
+        [
+          "test_802.jpg",
+          0.546
+        ],
+        [
+          "test_814.jpg",
+          0.624
+        ],
+        [
+          "test_867.jpg",
+          0.734
+        ],
+        [
+          "test_885.jpg",
+          0.632
+        ],
+        [
+          "test_89.jpg",
+          0.953
+        ],
+        [
+          "test_919.jpg",
+          0.685
+        ]
+      ],
+      "name": "V4 Baseline (conf>=0.50)"
+    },
+    {
+      "lo_thr": 0.25,
+      "hi_bypass": 0.65,
+      "ver_thr": 0.15,
+      "use_guard": true,
+      "tp": 84,
+      "total_pos": 93,
+      "recall_pct": 90.32,
+      "fp": 16,
+      "total_neg": 448,
+      "fpr_pct": 3.57,
+      "precision_pct": 84.0,
+      "f1_pct": 87.05,
+      "base_mae_px": 14.71,
+      "base_med_px": 7.47,
+      "verifier_calls": 41,
+      "remaining_fp_sample": [
+        [
+          "test_1051.jpg",
+          0.33
+        ],
+        [
+          "test_1084.jpg",
+          0.69
+        ],
+        [
+          "test_1118.jpg",
+          0.745
+        ],
+        [
+          "test_1129.jpg",
+          0.667
+        ],
+        [
+          "test_128.jpg",
+          0.858
+        ],
+        [
+          "test_443.jpg",
+          0.258
+        ],
+        [
+          "test_588.jpg",
+          0.595
+        ],
+        [
+          "test_677.jpg",
+          0.317
+        ],
+        [
+          "test_759.jpg",
+          0.541
+        ],
+        [
+          "test_814.jpg",
+          0.624
+        ],
+        [
+          "test_860.jpg",
+          0.267
+        ],
+        [
+          "test_867.jpg",
+          0.734
+        ],
+        [
+          "test_885.jpg",
+          0.632
+        ],
+        [
+          "test_89.jpg",
+          0.953
+        ],
+        [
+          "test_919.jpg",
+          0.685
+        ]
+      ],
+      "name": "Hybrid (hi=0.65, ver=0.15)"
+    },
+    {
+      "lo_thr": 0.25,
+      "hi_bypass": 0.7,
+      "ver_thr": 0.15,
+      "use_guard": true,
+      "tp": 84,
+      "total_pos": 93,
+      "recall_pct": 90.32,
+      "fp": 14,
+      "total_neg": 448,
+      "fpr_pct": 3.12,
+      "precision_pct": 85.71,
+      "f1_pct": 87.96,
+      "base_mae_px": 14.71,
+      "base_med_px": 7.47,
+      "verifier_calls": 44,
+      "remaining_fp_sample": [
+        [
+          "test_1051.jpg",
+          0.33
+        ],
+        [
+          "test_1118.jpg",
+          0.745
+        ],
+        [
+          "test_1129.jpg",
+          0.667
+        ],
+        [
+          "test_128.jpg",
+          0.858
+        ],
+        [
+          "test_443.jpg",
+          0.258
+        ],
+        [
+          "test_588.jpg",
+          0.595
+        ],
+        [
+          "test_677.jpg",
+          0.317
+        ],
+        [
+          "test_759.jpg",
+          0.541
+        ],
+        [
+          "test_814.jpg",
+          0.624
+        ],
+        [
+          "test_860.jpg",
+          0.267
+        ],
+        [
+          "test_867.jpg",
+          0.734
+        ],
+        [
+          "test_885.jpg",
+          0.632
+        ],
+        [
+          "test_89.jpg",
+          0.953
+        ],
+        [
+          "test_978.jpg",
+          0.861
+        ]
+      ],
+      "name": "Hybrid (hi=0.70, ver=0.15)"
+    },
+    {
+      "lo_thr": 0.25,
+      "hi_bypass": 0.75,
+      "ver_thr": 0.15,
+      "use_guard": true,
+      "tp": 84,
+      "total_pos": 93,
+      "recall_pct": 90.32,
+      "fp": 12,
+      "total_neg": 448,
+      "fpr_pct": 2.68,
+      "precision_pct": 87.5,
+      "f1_pct": 88.89,
+      "base_mae_px": 14.71,
+      "base_med_px": 7.47,
+      "verifier_calls": 47,
+      "remaining_fp_sample": [
+        [
+          "test_1051.jpg",
+          0.33
+        ],
+        [
+          "test_1129.jpg",
+          0.667
+        ],
+        [
+          "test_128.jpg",
+          0.858
+        ],
+        [
+          "test_443.jpg",
+          0.258
+        ],
+        [
+          "test_588.jpg",
+          0.595
+        ],
+        [
+          "test_677.jpg",
+          0.317
+        ],
+        [
+          "test_759.jpg",
+          0.541
+        ],
+        [
+          "test_814.jpg",
+          0.624
+        ],
+        [
+          "test_860.jpg",
+          0.267
+        ],
+        [
+          "test_885.jpg",
+          0.632
+        ],
+        [
+          "test_89.jpg",
+          0.953
+        ],
+        [
+          "test_978.jpg",
+          0.861
+        ]
+      ],
+      "name": "Hybrid (hi=0.75, ver=0.15)"
+    },
+    {
+      "lo_thr": 0.25,
+      "hi_bypass": 0.75,
+      "ver_thr": 0.2,
+      "use_guard": true,
+      "tp": 82,
+      "total_pos": 93,
+      "recall_pct": 88.17,
+      "fp": 12,
+      "total_neg": 448,
+      "fpr_pct": 2.68,
+      "precision_pct": 87.23,
+      "f1_pct": 87.7,
+      "base_mae_px": 14.87,
+      "base_med_px": 7.47,
+      "verifier_calls": 47,
+      "remaining_fp_sample": [
+        [
+          "test_1051.jpg",
+          0.33
+        ],
+        [
+          "test_1129.jpg",
+          0.667
+        ],
+        [
+          "test_128.jpg",
+          0.858
+        ],
+        [
+          "test_443.jpg",
+          0.258
+        ],
+        [
+          "test_588.jpg",
+          0.595
+        ],
+        [
+          "test_677.jpg",
+          0.317
+        ],
+        [
+          "test_759.jpg",
+          0.541
+        ],
+        [
+          "test_814.jpg",
+          0.624
+        ],
+        [
+          "test_860.jpg",
+          0.267
+        ],
+        [
+          "test_885.jpg",
+          0.632
+        ],
+        [
+          "test_89.jpg",
+          0.953
+        ],
+        [
+          "test_978.jpg",
+          0.861
+        ]
+      ],
+      "name": "Hybrid (hi=0.75, ver=0.20)"
+    },
+    {
+      "lo_thr": 0.25,
+      "hi_bypass": 0.8,
+      "ver_thr": 0.2,
+      "use_guard": true,
+      "tp": 80,
+      "total_pos": 93,
+      "recall_pct": 86.02,
+      "fp": 12,
+      "total_neg": 448,
+      "fpr_pct": 2.68,
+      "precision_pct": 86.96,
+      "f1_pct": 86.49,
+      "base_mae_px": 14.99,
+      "base_med_px": 7.3,
+      "verifier_calls": 50,
+      "remaining_fp_sample": [
+        [
+          "test_1051.jpg",
+          0.33
+        ],
+        [
+          "test_1129.jpg",
+          0.667
+        ],
+        [
+          "test_128.jpg",
+          0.858
+        ],
+        [
+          "test_443.jpg",
+          0.258
+        ],
+        [
+          "test_588.jpg",
+          0.595
+        ],
+        [
+          "test_677.jpg",
+          0.317
+        ],
+        [
+          "test_759.jpg",
+          0.541
+        ],
+        [
+          "test_814.jpg",
+          0.624
+        ],
+        [
+          "test_860.jpg",
+          0.267
+        ],
+        [
+          "test_885.jpg",
+          0.632
+        ],
+        [
+          "test_89.jpg",
+          0.953
+        ],
+        [
+          "test_978.jpg",
+          0.861
+        ]
+      ],
+      "name": "Hybrid (hi=0.80, ver=0.20)"
+    }
+  ]
+}

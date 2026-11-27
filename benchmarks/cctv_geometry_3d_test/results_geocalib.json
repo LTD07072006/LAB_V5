@@ -1,0 +1,101 @@
+{
+  "frames": 92,
+  "scenes": 23,
+  "startup_geocalib_ms": 6649.3,
+  "geocalib_accuracy_deg": {
+    "free_pitch_mae": 4.03,
+    "free_roll_mae": 0.44,
+    "free_fx_mae_px": 488.2,
+    "priorK_pitch_mae": 5.16,
+    "priorK_roll_mae": 0.47
+  },
+  "results": {
+    "geocalib_free__h_exact": {
+      "all": {
+        "n": 92,
+        "mean_m": 8.25,
+        "median_m": 5.646,
+        "p95_m": 24.165,
+        "within_50cm_pct": 1.1,
+        "within_1m_pct": 4.3,
+        "gt_1m_count": 88
+      },
+      "floor": {
+        "n": 64,
+        "mean_m": 5.013,
+        "median_m": 4.559,
+        "p95_m": 10.444,
+        "within_50cm_pct": 1.6,
+        "within_1m_pct": 6.2,
+        "gt_1m_count": 60
+      },
+      "elevated": {
+        "n": 28,
+        "mean_m": 15.649,
+        "median_m": 12.841,
+        "p95_m": 24.202,
+        "within_50cm_pct": 0.0,
+        "within_1m_pct": 0.0,
+        "gt_1m_count": 28
+      }
+    },
+    "geocalib_priorK__h_exact": {
+      "all": {
+        "n": 92,
+        "mean_m": 9.404,
+        "median_m": 6.574,
+        "p95_m": 24.202,
+        "within_50cm_pct": 2.2,
+        "within_1m_pct": 20.7,
+        "gt_1m_count": 73
+      },
+      "floor": {
+        "n": 64,
+        "mean_m": 4.797,
+        "median_m": 4.158,
+        "p95_m": 15.011,
+        "within_50cm_pct": 3.1,
+        "within_1m_pct": 29.7,
+        "gt_1m_count": 45
+      },
+      "elevated": {
+        "n": 28,
+        "mean_m": 19.936,
+        "median_m": 21.21,
+        "p95_m": 24.223,
+        "within_50cm_pct": 0.0,
+        "within_1m_pct": 0.0,
+        "gt_1m_count": 28
+      }
+    },
+    "geocalib_priorK__h_range_mid_2.80": {
+      "all": {
+        "n": 92,
+        "mean_m": 9.401,
+        "median_m": 5.049,
+        "p95_m": 24.202,
+        "within_50cm_pct": 8.7,
+        "within_1m_pct": 8.7,
+        "gt_1m_count": 84
+      },
+      "floor": {
+        "n": 64,
+        "mean_m": 4.79,
+        "median_m": 3.762,
+        "p95_m": 13.537,
+        "within_50cm_pct": 12.5,
+        "within_1m_pct": 12.5,
+        "gt_1m_count": 56
+      },
+      "elevated": {
+        "n": 28,
+        "mean_m": 19.941,
+        "median_m": 22.036,
+        "p95_m": 24.223,
+        "within_50cm_pct": 0.0,
+        "within_1m_pct": 0.0,
+        "gt_1m_count": 28
+      }
+    }
+  }
+}
