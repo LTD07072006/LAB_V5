@@ -1,0 +1,240 @@
+{
+  "2d": {
+    "fp32": {
+      "name": "V6-KD 12ep FP32",
+      "size_mb": 12.88,
+      "cpu_ms": 366.0,
+      "cpu_fps": 2.73,
+      "gold93_recall_025_pct": 96.77,
+      "gold93_tp_025": 90,
+      "gold93_recall_050_pct": 94.62,
+      "gold93_tp_050": 88,
+      "neg448_fp_025": 32,
+      "neg448_fp_050": 11,
+      "neg448_fpr_050_pct": 2.46,
+      "precision_050_pct": 88.89,
+      "f1_050_pct": 91.67,
+      "base_mae_050_px": 14.72,
+      "base_med_050_px": 6.95,
+      "base_p95_050_px": 49.75,
+      "pck25_pct": 85.2,
+      "pck50_pct": 94.3,
+      "dsnt_applied": null
+    },
+    "int8": {
+      "name": "V6-KD 12ep INT8",
+      "size_mb": 5.0,
+      "cpu_ms": 177.4,
+      "cpu_fps": 5.64,
+      "gold93_recall_025_pct": 95.7,
+      "gold93_tp_025": 89,
+      "gold93_recall_050_pct": 93.55,
+      "gold93_tp_050": 87,
+      "neg448_fp_025": 30,
+      "neg448_fp_050": 13,
+      "neg448_fpr_050_pct": 2.9,
+      "precision_050_pct": 87.0,
+      "f1_050_pct": 90.16,
+      "base_mae_050_px": 16.09,
+      "base_med_050_px": 7.73,
+      "base_p95_050_px": 55.51,
+      "pck25_pct": 80.5,
+      "pck50_pct": 94.3,
+      "dsnt_applied": null
+    }
+  },
+  "3d": {
+    "fp32": {
+      "min_hits=1": {
+        "recall_vis_pct": 98.9,
+        "detected_vis": 91,
+        "total_vis": 92,
+        "confirmed_visible_frames": 91,
+        "provisional_xyz_visible_frames": 0,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 5.92,
+        "3d_all_mae_m": 0.365,
+        "3d_all_med_m": 0.317,
+        "3d_all_p95_m": 0.744,
+        "3d_over_1m": 1,
+        "3d_floor_mae_m": 0.31,
+        "3d_elev_mae_m": 0.491
+      },
+      "min_hits=2": {
+        "recall_vis_pct": 72.8,
+        "detected_vis": 67,
+        "total_vis": 92,
+        "confirmed_visible_frames": 67,
+        "provisional_xyz_visible_frames": 0,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 5.74,
+        "3d_all_mae_m": 0.361,
+        "3d_all_med_m": 0.322,
+        "3d_all_p95_m": 0.724,
+        "3d_over_1m": 2,
+        "3d_floor_mae_m": 0.299,
+        "3d_elev_mae_m": 0.495
+      },
+      "min_hits=2, provisional=0.75": {
+        "recall_vis_pct": 98.9,
+        "detected_vis": 91,
+        "total_vis": 92,
+        "confirmed_visible_frames": 67,
+        "provisional_xyz_visible_frames": 24,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 5.92,
+        "3d_all_mae_m": 0.369,
+        "3d_all_med_m": 0.332,
+        "3d_all_p95_m": 0.74,
+        "3d_over_1m": 2,
+        "3d_floor_mae_m": 0.315,
+        "3d_elev_mae_m": 0.49
+      },
+      "min_hits=2, provisional=0.75, warm_start": {
+        "recall_vis_pct": 98.9,
+        "detected_vis": 91,
+        "total_vis": 92,
+        "confirmed_visible_frames": 67,
+        "provisional_xyz_visible_frames": 24,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 5.92,
+        "3d_all_mae_m": 0.366,
+        "3d_all_med_m": 0.317,
+        "3d_all_p95_m": 0.744,
+        "3d_over_1m": 1,
+        "3d_floor_mae_m": 0.31,
+        "3d_elev_mae_m": 0.491
+      },
+      "transient_stress": {
+        "confirmed_only": {
+          "0.65": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          },
+          "0.95": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          }
+        },
+        "with_provisional": {
+          "0.65": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          },
+          "0.95": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 50
+          }
+        }
+      }
+    },
+    "int8": {
+      "min_hits=1": {
+        "recall_vis_pct": 97.8,
+        "detected_vis": 90,
+        "total_vis": 92,
+        "confirmed_visible_frames": 90,
+        "provisional_xyz_visible_frames": 0,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 7.11,
+        "3d_all_mae_m": 0.422,
+        "3d_all_med_m": 0.411,
+        "3d_all_p95_m": 0.747,
+        "3d_over_1m": 3,
+        "3d_floor_mae_m": 0.373,
+        "3d_elev_mae_m": 0.532
+      },
+      "min_hits=2": {
+        "recall_vis_pct": 71.7,
+        "detected_vis": 66,
+        "total_vis": 92,
+        "confirmed_visible_frames": 66,
+        "provisional_xyz_visible_frames": 0,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 6.9,
+        "3d_all_mae_m": 0.425,
+        "3d_all_med_m": 0.358,
+        "3d_all_p95_m": 0.821,
+        "3d_over_1m": 3,
+        "3d_floor_mae_m": 0.377,
+        "3d_elev_mae_m": 0.528
+      },
+      "min_hits=2, provisional=0.75": {
+        "recall_vis_pct": 97.8,
+        "detected_vis": 90,
+        "total_vis": 92,
+        "confirmed_visible_frames": 66,
+        "provisional_xyz_visible_frames": 24,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 7.11,
+        "3d_all_mae_m": 0.434,
+        "3d_all_med_m": 0.401,
+        "3d_all_p95_m": 0.802,
+        "3d_over_1m": 3,
+        "3d_floor_mae_m": 0.39,
+        "3d_elev_mae_m": 0.529
+      },
+      "min_hits=2, provisional=0.75, warm_start": {
+        "recall_vis_pct": 97.8,
+        "detected_vis": 90,
+        "total_vis": 92,
+        "confirmed_visible_frames": 66,
+        "provisional_xyz_visible_frames": 24,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 7.11,
+        "3d_all_mae_m": 0.423,
+        "3d_all_med_m": 0.411,
+        "3d_all_p95_m": 0.747,
+        "3d_over_1m": 3,
+        "3d_floor_mae_m": 0.374,
+        "3d_elev_mae_m": 0.532
+      },
+      "transient_stress": {
+        "confirmed_only": {
+          "0.65": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          },
+          "0.95": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          }
+        },
+        "with_provisional": {
+          "0.65": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          },
+          "0.95": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 50
+          }
+        }
+      }
+    }
+  }
+}

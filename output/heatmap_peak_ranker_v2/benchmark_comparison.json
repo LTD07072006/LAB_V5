@@ -1,0 +1,73 @@
+{
+  "kaggle": {
+    "kernel": "tdl070706/flamefoot-heatmap-peak-ranker",
+    "version": 7,
+    "status": "COMPLETE",
+    "device": "cuda"
+  },
+  "protocol": "Fixed validation cohort of 408 images; 406 detections; no Gold-200 used.",
+  "training": {
+    "fit_images": 217,
+    "pair_comparisons": 1551,
+    "stop_images": 49,
+    "gate_threshold": 0.85,
+    "validation_images": 408,
+    "gold_used": false,
+    "gate_calibration": "STOP only in v7; out-of-fold calibration is the next correction."
+  },
+  "metrics": {
+    "V4": {
+      "detected": 406,
+      "denominator": 408,
+      "mae_px": 26.740010548410176,
+      "median_px": 5.567086745510621,
+      "p90_px": 32.722244727392834,
+      "pck25": 354,
+      "pck50": 375
+    },
+    "locked_selector": {
+      "detected": 406,
+      "denominator": 408,
+      "mae_px": 26.643580863588813,
+      "median_px": 5.392102991117039,
+      "p90_px": 32.722244727392834,
+      "pck25": 355,
+      "pck50": 375
+    },
+    "groupwise_ranker_v2": {
+      "detected": 406,
+      "denominator": 408,
+      "mae_px": 26.58315966037309,
+      "median_px": 5.267630497109893,
+      "p90_px": 32.722244727392834,
+      "pck25": 355,
+      "pck50": 375
+    }
+  },
+  "delta_v2_minus_selector": {
+    "mae_px": -0.06042120321572142,
+    "median_px": -0.12447249400714533,
+    "p90_px": 0.0,
+    "pck25": 0,
+    "pck50": 0
+  },
+  "validation_change_counts": {
+    "changed_from_selector": 118,
+    "rescued25_vs_selector": 1,
+    "lost25_vs_selector": 1,
+    "rescued50_vs_selector": 0,
+    "lost50_vs_selector": 0
+  },
+  "candidate_coverage_diagnostic": {
+    "selector_misses_at25": 51,
+    "top3_beats_selector_at25": 49,
+    "top3_has_candidate_within25": 32,
+    "all_top3_worse_at25": 2,
+    "selector_misses_at50": 31,
+    "top3_beats_selector_at50": 30,
+    "top3_has_candidate_within50": 20,
+    "all_top3_worse_at50": 1,
+    "diagnostic_only_uses_validation_gt": true
+  },
+  "interpretation": "The ranker makes only a tiny MAE/median gain and leaves both PCK values unchanged. Top-3 coverage exists on many selector failures, so the remaining issue is ranking/confidence calibration more than generating new high-resolution candidates."
+}

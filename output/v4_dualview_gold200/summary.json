@@ -1,0 +1,65 @@
+{
+  "results": [
+    {
+      "label": "A. V3 Single-View (full 768)",
+      "detected": 197,
+      "total": 200,
+      "recall_pct": 98.5,
+      "mae_px": 23.1,
+      "median_px": 5.53,
+      "pck10_pct": 66.0,
+      "pck25_pct": 86.3,
+      "pck50_pct": 91.4,
+      "over100": 12
+    },
+    {
+      "label": "B. V4 Single-View (full 768)",
+      "detected": 197,
+      "total": 200,
+      "recall_pct": 98.5,
+      "mae_px": 20.47,
+      "median_px": 6.8,
+      "pck10_pct": 65.0,
+      "pck25_pct": 84.3,
+      "pck50_pct": 90.4,
+      "over100": 11
+    },
+    {
+      "label": "C. V3 Dual-View (full+flip 768)",
+      "detected": 200,
+      "total": 200,
+      "recall_pct": 100.0,
+      "mae_px": 21.39,
+      "median_px": 6.22,
+      "pck10_pct": 68.5,
+      "pck25_pct": 86.0,
+      "pck50_pct": 91.0,
+      "over100": 12
+    },
+    {
+      "label": "D. V4 Dual-View (full+flip 768)",
+      "detected": 198,
+      "total": 200,
+      "recall_pct": 99.0,
+      "mae_px": 20.76,
+      "median_px": 6.37,
+      "pck10_pct": 66.2,
+      "pck25_pct": 84.8,
+      "pck50_pct": 89.4,
+      "over100": 12
+    },
+    {
+      "label": "E. V3+V4 Dual-View + P0 Ensemble",
+      "detected": 197,
+      "total": 200,
+      "recall_pct": 98.5,
+      "mae_px": 23.1,
+      "median_px": 5.53,
+      "pck10_pct": 66.0,
+      "pck25_pct": 86.3,
+      "pck50_pct": 91.4,
+      "over100": 12
+    }
+  ],
+  "changes": []
+}

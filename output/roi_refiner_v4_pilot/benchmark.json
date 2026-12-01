@@ -1,0 +1,72 @@
+{
+  "protocol": "Frozen V4 boxes/points; train-only ROI heatmap DSNT; checkpoint chosen by train-stop; validation evaluated once; Gold not read.",
+  "seed": 20261112,
+  "fit_images": 213,
+  "stop_images": 53,
+  "best_epoch": 8,
+  "train_stop_mae_px": 27.00903059396892,
+  "validation": {
+    "v4": {
+      "n_scored": 406,
+      "denominator": 408,
+      "coverage": 0.9950980392156863,
+      "mae_px": 26.740010571300285,
+      "median_px": 5.567091244506206,
+      "p90_px": 32.72223607943539,
+      "pck25": 354,
+      "pck50": 375
+    },
+    "roi_refined": {
+      "n_scored": 406,
+      "denominator": 408,
+      "coverage": 0.9950980392156863,
+      "mae_px": 34.202518519227596,
+      "median_px": 10.504708342181246,
+      "p90_px": 55.27533256433594,
+      "pck25": 298,
+      "pck50": 360
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.7433347276278904,
+      "stop_mae_px": 56.78441580718771
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.5706774592399597,
+      "stop_mae_px": 46.30091175926491
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.48691119040761677,
+      "stop_mae_px": 45.51278108662726
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.4257498894418989,
+      "stop_mae_px": 35.599513733686564
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.4043427067143576,
+      "stop_mae_px": 33.31969419711096
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.37454089522361755,
+      "stop_mae_px": 28.11166246409026
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.3599953736577715,
+      "stop_mae_px": 27.753195970552472
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.3436469691140311,
+      "stop_mae_px": 27.00903059396892
+    }
+  ]
+}

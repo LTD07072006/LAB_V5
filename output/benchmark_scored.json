@@ -1,0 +1,44 @@
+[
+  {
+    "file": "kaggle_push\\final4_v4\\runs\\benchmark_baseline_best.json",
+    "evaluated": 181,
+    "total_gold": 200,
+    "recall_pct": 90.5,
+    "excluded": [],
+    "mae_raw": 38.2,
+    "mae_adjusted": 36.34,
+    "median_adjusted": 11.54,
+    "n_group5": 2,
+    "n_group6": 11,
+    "pck25": 73.5,
+    "pck80": 89.5
+  },
+  {
+    "file": "kaggle_push\\final4_v4\\runs\\benchmark_v3_best.json",
+    "evaluated": 185,
+    "total_gold": 200,
+    "recall_pct": 92.5,
+    "excluded": [],
+    "mae_raw": 26.88,
+    "mae_adjusted": 25.92,
+    "median_adjusted": 5.47,
+    "n_group5": 2,
+    "n_group6": 9,
+    "pck25": 82.7,
+    "pck80": 93.0
+  },
+  {
+    "file": "kaggle_push\\final4_v4\\runs\\v4_targeted\\gold_standard_benchmark.json",
+    "evaluated": 187,
+    "total_gold": 200,
+    "recall_pct": 93.5,
+    "excluded": [],
+    "mae_raw": 21.17,
+    "mae_adjusted": 19.15,
+    "median_adjusted": 7.01,
+    "n_group5": 2,
+    "n_group6": 13,
+    "pck25": 81.3,
+    "pck80": 93.6
+  }
+]

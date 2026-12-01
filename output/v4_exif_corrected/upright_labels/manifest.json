@@ -1,0 +1,19 @@
+{
+  "source": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset",
+  "image_frame": "EXIF-upright",
+  "stats": {
+    "train": {
+      "labels_exported": 3900,
+      "rotated_labels_converted": 27
+    },
+    "val": {
+      "labels_exported": 1300,
+      "rotated_labels_converted": 3
+    },
+    "test": {
+      "labels_exported": 1300,
+      "rotated_labels_converted": 3
+    }
+  },
+  "note": "Labels only: pair with upright-decoded images in an isolated dataset; source images and labels were not changed."
+}

@@ -1,0 +1,106 @@
+{
+  "protocol": "Fixed 408-image validation cohort, denominator includes all 408; same 406 detections; no Gold-200 used.",
+  "kaggle": {
+    "kernel": "tdl070706/flamefoot-heatmap-peak-ranker",
+    "kernel_version": 4,
+    "device": "CUDA/T4",
+    "status": "COMPLETE"
+  },
+  "training": {
+    "fit_images": 267,
+    "fit_candidates": 801,
+    "stop_images": 54,
+    "validation_images": 408,
+    "validation_detections": 406,
+    "base_heatmap_epoch": 19,
+    "gold_used": false,
+    "heatmap_checkpoint_sha256": "b99075e9127147d7196e1680feb1042da7054e64bf74caf5bbb5e754b2a36b42",
+    "stop_diagnostic": {
+      "n": 54,
+      "detected": 54,
+      "denominator": 54,
+      "mae_px": 15.755140021780747,
+      "median_px": 3.092880195464923,
+      "p90_px": 42.31970391979908,
+      "pck25": 45,
+      "pck50": 50,
+      "changed": 54,
+      "rescued25_vs_v4": 4,
+      "lost25_vs_v4": 2,
+      "rescued50_vs_v4": 1,
+      "lost50_vs_v4": 2
+    }
+  },
+  "metrics": {
+    "V4_fixed_box": {
+      "n": 408,
+      "detected": 406,
+      "denominator": 408,
+      "mae_px": 26.740010548410176,
+      "median_px": 5.567086745510621,
+      "p90_px": 32.722244727392834,
+      "pck25": 354,
+      "pck50": 375
+    },
+    "locked_selector_margin_0.025": {
+      "n": 408,
+      "detected": 406,
+      "denominator": 408,
+      "mae_px": 26.643580863588813,
+      "median_px": 5.392102991117039,
+      "p90_px": 32.722244727392834,
+      "pck25": 355,
+      "pck50": 375
+    },
+    "heatmap_peak_ranker": {
+      "n": 408,
+      "detected": 406,
+      "denominator": 408,
+      "mae_px": 26.57259260218603,
+      "median_px": 4.30747291191364,
+      "p90_px": 42.381251294801174,
+      "pck25": 331,
+      "pck50": 372
+    }
+  },
+  "delta_ranker_minus_locked_selector": {
+    "mae_px": -0.07098826140278192,
+    "median_px": -1.0846300792033983,
+    "p90_px": 9.65900656740834,
+    "pck25": -24,
+    "pck50": -3
+  },
+  "ranker_vs_locked_selector_counts": {
+    "changed": 406,
+    "pck25": {
+      "rescued": 7,
+      "lost": 31
+    },
+    "pck50": {
+      "rescued": 7,
+      "lost": 10
+    }
+  },
+  "ranker_vs_v4_counts": {
+    "pck25": {
+      "rescued": 8,
+      "lost": 31
+    },
+    "pck50": {
+      "rescued": 7,
+      "lost": 10
+    }
+  },
+  "verdict": "Do not replace the locked selector: ranker improves MAE and median slightly but loses 24 PCK@25 and 3 PCK@50 cases versus selector and worsens P90.",
+  "limitations": [
+    "The frozen heatmap checkpoint was trained before this ranker-specific train/validation duplicate filter. The ranker fit/stop rows are filtered; validation is a model-selection cohort and should not be treated as a new independent test.",
+    "Ranker fit/stop rows were filtered with the frozen thumbnail dHash/RGB duplicate proxy; this proxy does not establish clip identity.",
+    "Validation is used for model evaluation and is not an independent final test; Gold-200 was not supplied to or used by this run."
+  ],
+  "artifact_compatibility": {
+    "model": "ExtraTreesRegressor, 400 trees, 138 input features",
+    "serialized_scikit_learn_version": "1.6.1 (from joblib load warning)",
+    "local_scikit_learn_version": "1.9.1",
+    "warning": "Loading the joblib locally emitted InconsistentVersionWarning; use scikit-learn 1.6.1 or retrain/resave under the target environment before deployment."
+  }
+}

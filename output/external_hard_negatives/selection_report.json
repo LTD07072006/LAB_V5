@@ -1,0 +1,120 @@
+{
+  "source": "HuggingFace amir-salar/test-dataset (FASDD_CV/neither)",
+  "pool_downloaded": 600,
+  "valid_candidates": 585,
+  "selected_count": 350,
+  "zip_path": "kaggle_push\\bundle\\extra_hard_negatives.zip",
+  "zip_size_mb": 27.36,
+  "hardness_stats": {
+    "min": 0.7348,
+    "median": 1.1263,
+    "max": 2.0025
+  },
+  "categories": {
+    "high_warm_red_orange": 319,
+    "high_led_glare": 221,
+    "dark_indoor_lamp": 134
+  },
+  "top10": [
+    {
+      "name": "neitherFireNorSmoke_CV000502.jpg",
+      "w": 900,
+      "h": 596,
+      "hardness": 2.0025,
+      "warm_frac": 0.3383,
+      "glare_frac": 0.0788,
+      "dark_lamp": 0.6587,
+      "v_mean": 0.341
+    },
+    {
+      "name": "neitherFireNorSmoke_CV001822.jpg",
+      "w": 1000,
+      "h": 1000,
+      "hardness": 1.9657,
+      "warm_frac": 0.4271,
+      "glare_frac": 0.0912,
+      "dark_lamp": 0.5732,
+      "v_mean": 0.427
+    },
+    {
+      "name": "neitherFireNorSmoke_CV000173.jpg",
+      "w": 500,
+      "h": 335,
+      "hardness": 1.8747,
+      "warm_frac": 0.4042,
+      "glare_frac": 0.0015,
+      "dark_lamp": 0.6842,
+      "v_mean": 0.316
+    },
+    {
+      "name": "neitherFireNorSmoke_CV001518.jpg",
+      "w": 700,
+      "h": 277,
+      "hardness": 1.8531,
+      "warm_frac": 0.3888,
+      "glare_frac": 0.0504,
+      "dark_lamp": 0.5641,
+      "v_mean": 0.436
+    },
+    {
+      "name": "neitherFireNorSmoke_CV000902.jpg",
+      "w": 217,
+      "h": 381,
+      "hardness": 1.8527,
+      "warm_frac": 0.3148,
+      "glare_frac": 0.0001,
+      "dark_lamp": 0.7567,
+      "v_mean": 0.243
+    },
+    {
+      "name": "neitherFireNorSmoke_CV001252.jpg",
+      "w": 1080,
+      "h": 720,
+      "hardness": 1.8453,
+      "warm_frac": 0.3437,
+      "glare_frac": 0.0029,
+      "dark_lamp": 0.6724,
+      "v_mean": 0.328
+    },
+    {
+      "name": "neitherFireNorSmoke_CV000150.jpg",
+      "w": 450,
+      "h": 337,
+      "hardness": 1.8438,
+      "warm_frac": 0.4001,
+      "glare_frac": 0.0054,
+      "dark_lamp": 0.6503,
+      "v_mean": 0.35
+    },
+    {
+      "name": "neitherFireNorSmoke_CV000688.jpg",
+      "w": 1080,
+      "h": 810,
+      "hardness": 1.8378,
+      "warm_frac": 0.3464,
+      "glare_frac": 0.0186,
+      "dark_lamp": 0.6267,
+      "v_mean": 0.373
+    },
+    {
+      "name": "neitherFireNorSmoke_CV000833.jpg",
+      "w": 1280,
+      "h": 853,
+      "hardness": 1.8375,
+      "warm_frac": 0.4404,
+      "glare_frac": 0.0128,
+      "dark_lamp": 0.6295,
+      "v_mean": 0.37
+    },
+    {
+      "name": "neitherFireNorSmoke_CV001887.jpg",
+      "w": 512,
+      "h": 384,
+      "hardness": 1.8313,
+      "warm_frac": 0.3334,
+      "glare_frac": 0.0139,
+      "dark_lamp": 0.6638,
+      "v_mean": 0.336
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+﻿variant,positive,scored,missing,mean_px,median_px,pck25,pck50,over100,rescued100,new100,switches,background_fp,background,p50_ms,p95_ms,latency_scope,rescued_in_25
+v4,894,871,23,27.649357661958447,6.93467295663263,721,783,49,0,0,0,36,406,405.3977500007022,1154.914730013115,archived V4 640 detector,0
+heatmap,894,871,23,27.649357661958447,6.93467295663263,721,783,49,0,0,0,36,406,2.017649996560067,3.961295011686161,"ROI extraction, presence head and any authorized heatmap decode, no detector or image decode",0

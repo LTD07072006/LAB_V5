@@ -244,6 +244,83 @@ try:
 except ImportError as e:
     check(False, f"import pipeline that bai: {e}")
 
+# --- Test 11: Multi-Fire Saliency Ranking (Huong 3 - Step 1) ---
+print("\n[Test 11] Multi-Fire Saliency Ranking (Step 1)")
+try:
+    import pipeline
+    # Check empty list
+    check(pipeline.select_primary_fire([], 480, 640) is None, "select_primary_fire([]) -> None")
+
+    # Tạo 2 detections:
+    # d_ceiling: Lua phan chieu tren tran (y=40, nho, conf=0.80)
+    # d_floor:   Lua that tren san (y=420, lon, conf=0.82)
+    d_ceiling = pipeline.Detection(
+        bbox=(200, 20, 240, 50), conf=0.80, keypoint=(220.0, 45.0)
+    )
+    d_floor = pipeline.Detection(
+        bbox=(250, 350, 350, 430), conf=0.82, keypoint=(300.0, 425.0)
+    )
+
+    s_ceiling = pipeline.compute_saliency(d_ceiling.bbox, d_ceiling.conf, d_ceiling.keypoint, 480, 640)
+    s_floor = pipeline.compute_saliency(d_floor.bbox, d_floor.conf, d_floor.keypoint, 480, 640)
+    check(s_floor > s_ceiling, "Floor fire saliency > ceiling reflection saliency")
+
+    ranked = pipeline.rank_detections_by_saliency([d_ceiling, d_floor], 480, 640)
+    check(len(ranked) == 2, "rank_detections_by_saliency tra ve du 2 detections")
+    check(ranked[0].is_primary is True, "Phan tu dung dau co is_primary = True")
+    check(ranked[0].rank == 1, "Phan tu dung dau co rank = 1")
+    check(ranked[1].rank == 2, "Phan tu thu hai co rank = 2")
+    check(ranked[0] == d_floor, "Primary fire la d_floor (nguon chay sat san)")
+
+    pri = pipeline.select_primary_fire([d_ceiling, d_floor], 480, 640)
+    check(pri == d_floor, "select_primary_fire chon chinh xac d_floor")
+except Exception as e:
+    check(False, f"Test 11 Saliency Ranking that bai: {e}")
+
+# --- Test 12: Multi-Instance 3D Array Output (Huong 3 - Step 2) ---
+print("\n[Test 12] Multi-Instance 3D Array Output (Step 2)")
+try:
+    import pipeline
+    localizer = FireLocalizer3D()
+    mock_depth = np.full((480, 640), 0.5, dtype=np.float32)
+
+    d1 = pipeline.Detection(bbox=(250, 350, 350, 430), conf=0.85, keypoint=(300.0, 400.0))
+    d2 = pipeline.Detection(bbox=(100, 50, 150, 100), conf=0.75, keypoint=(125.0, 75.0))
+    ranked_dets = pipeline.rank_detections_by_saliency([d1, d2], 480, 640)
+
+    # Localize batch
+    kpts = [(int(d.keypoint[0]), int(d.keypoint[1])) for d in ranked_dets]
+    locs = localizer.localize_batch(mock_depth, kpts, img_w=640, img_h=480, model_name="mock")
+    check(len(locs) == 2, "localize_batch tra ve 2 vi tri 3D")
+
+    for d, loc in zip(ranked_dets, locs):
+        d.location = loc
+
+    check(ranked_dets[0].location is not None, "Primary fire co 3D location gan truc tiep")
+    check(ranked_dets[1].location is not None, "Secondary fire co 3D location gan truc tiep")
+
+    # Mock FrameResult
+    cfg = pipeline.PipelineConfig(depth_mode="relative")
+    pipe = pipeline.FirePipeline3D(cfg=cfg)
+    frame_res = pipeline.FrameResult(
+        detections=ranked_dets,
+        locations=locs,
+        depth_map=mock_depth,
+        timings={"detect": 2.0, "depth": 5.0, "localize": 1.0, "annotate": 1.0},
+        annotated=np.zeros((480, 640, 3), dtype=np.uint8)
+    )
+
+    summ = pipe.summary(frame_res)
+    check(summ["fire_count"] == 2, "summary co fire_count = 2")
+    check(summ["primary_fire"] is not None, "summary co primary_fire hop le")
+    check(summ["primary_fire"]["rank"] == 1, "primary_fire co rank = 1")
+    check(summ["primary_fire"]["location"] is not None, "primary_fire co du lieu 3D location")
+    check(len(summ["secondary_fires"]) == 1, "summary co 1 secondary_fire")
+    check(len(summ["all_fires_3d"]) == 2, "summary co mang all_fires_3d gom 2 ngọn lua")
+    check(summ["all_fires_3d"][0]["rank"] == 1, "all_fires_3d sap xep dung thu tu uu tien")
+except Exception as e:
+    check(False, f"Test 12 Multi-Instance 3D Array that bai: {e}")
+
 # --- Summary ---
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")

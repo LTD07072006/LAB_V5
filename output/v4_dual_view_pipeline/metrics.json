@@ -1,0 +1,41 @@
+{
+  "baseline": {
+    "positive": 894,
+    "scored": 871,
+    "missing": 23,
+    "mean_px": 27.649357661958447,
+    "median_px": 6.93467295663263,
+    "pck25": 721,
+    "pck50": 783,
+    "over100": 49,
+    "rescued100": 0,
+    "new100": 0,
+    "switches": 0
+  },
+  "p0_dual_view": {
+    "positive": 894,
+    "scored": 875,
+    "missing": 19,
+    "mean_px": 24.416785072602615,
+    "median_px": 6.794695764920965,
+    "pck25": 730,
+    "pck50": 792,
+    "over100": 44,
+    "rescued100": 5,
+    "new100": 0,
+    "switches": 15
+  },
+  "p0_dual_view_becr": {
+    "positive": 894,
+    "scored": 875,
+    "missing": 19,
+    "mean_px": 24.196026938491972,
+    "median_px": 6.200808253332564,
+    "pck25": 731,
+    "pck50": 794,
+    "over100": 44,
+    "rescued100": 5,
+    "new100": 0,
+    "switches": 884
+  }
+}

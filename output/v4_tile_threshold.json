@@ -1,0 +1,779 @@
+{
+  "policy": "Keep full-image threshold at 0.15. Preserve all raw-tile validation rescues at 25 and 50 px; minimize extra validation background alarms, breaking ties toward the lower threshold. Holdout results do not select the threshold.",
+  "validation": {
+    "controls": [
+      {
+        "name": "full",
+        "threshold": null,
+        "small": {
+          "n": 415,
+          "detected": 404,
+          "mae_px": 20.18909683923304,
+          "p90_px": 23.455009763694832,
+          "within25": 365,
+          "within50": 386,
+          "tile_added": 0,
+          "tile_within25": 0,
+          "tile_within50": 0
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 0,
+          "total_fp": 72
+        }
+      },
+      {
+        "name": "raw_tile",
+        "threshold": null,
+        "small": {
+          "n": 415,
+          "detected": 412,
+          "mae_px": 23.05099826584519,
+          "p90_px": 25.015349837269728,
+          "within25": 370,
+          "within50": 391,
+          "tile_added": 8,
+          "tile_within25": 5,
+          "tile_within50": 5
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 70,
+          "total_fp": 142
+        }
+      },
+      {
+        "name": "verified_tile",
+        "threshold": null,
+        "small": {
+          "n": 415,
+          "detected": 409,
+          "mae_px": 20.031421542300986,
+          "p90_px": 23.153590745336096,
+          "within25": 370,
+          "within50": 391,
+          "tile_added": 5,
+          "tile_within25": 5,
+          "tile_within50": 5
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 25,
+          "total_fp": 97
+        }
+      }
+    ],
+    "grid": [
+      {
+        "name": "tile_0.15",
+        "threshold": 0.15,
+        "small": {
+          "n": 415,
+          "detected": 412,
+          "mae_px": 23.05099826584519,
+          "p90_px": 25.015349837269728,
+          "within25": 370,
+          "within50": 391,
+          "tile_added": 8,
+          "tile_within25": 5,
+          "tile_within50": 5
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 70,
+          "total_fp": 142
+        }
+      },
+      {
+        "name": "tile_0.20",
+        "threshold": 0.2,
+        "small": {
+          "n": 415,
+          "detected": 411,
+          "mae_px": 22.505746651738598,
+          "p90_px": 24.44497186078695,
+          "within25": 370,
+          "within50": 391,
+          "tile_added": 7,
+          "tile_within25": 5,
+          "tile_within50": 5
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 56,
+          "total_fp": 128
+        }
+      },
+      {
+        "name": "tile_0.25",
+        "threshold": 0.25,
+        "small": {
+          "n": 415,
+          "detected": 411,
+          "mae_px": 22.505746651738598,
+          "p90_px": 24.44497186078695,
+          "within25": 370,
+          "within50": 391,
+          "tile_added": 7,
+          "tile_within25": 5,
+          "tile_within50": 5
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 39,
+          "total_fp": 111
+        }
+      },
+      {
+        "name": "tile_0.30",
+        "threshold": 0.3,
+        "small": {
+          "n": 415,
+          "detected": 410,
+          "mae_px": 22.550401447278873,
+          "p90_px": 24.50834719150727,
+          "within25": 369,
+          "within50": 390,
+          "tile_added": 6,
+          "tile_within25": 4,
+          "tile_within50": 4
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 31,
+          "total_fp": 103
+        }
+      },
+      {
+        "name": "tile_0.35",
+        "threshold": 0.35,
+        "small": {
+          "n": 415,
+          "detected": 410,
+          "mae_px": 22.550401447278873,
+          "p90_px": 24.50834719150727,
+          "within25": 369,
+          "within50": 390,
+          "tile_added": 6,
+          "tile_within25": 4,
+          "tile_within50": 4
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 28,
+          "total_fp": 100
+        }
+      },
+      {
+        "name": "tile_0.40",
+        "threshold": 0.4,
+        "small": {
+          "n": 415,
+          "detected": 409,
+          "mae_px": 21.44751089135781,
+          "p90_px": 23.797683311925447,
+          "within25": 369,
+          "within50": 390,
+          "tile_added": 5,
+          "tile_within25": 4,
+          "tile_within50": 4
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 23,
+          "total_fp": 95
+        }
+      },
+      {
+        "name": "tile_0.45",
+        "threshold": 0.45,
+        "small": {
+          "n": 415,
+          "detected": 408,
+          "mae_px": 20.070230711570776,
+          "p90_px": 23.21387454900786,
+          "within25": 369,
+          "within50": 390,
+          "tile_added": 4,
+          "tile_within25": 4,
+          "tile_within50": 4
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 16,
+          "total_fp": 88
+        }
+      },
+      {
+        "name": "tile_0.50",
+        "threshold": 0.5,
+        "small": {
+          "n": 415,
+          "detected": 407,
+          "mae_px": 20.105425995107797,
+          "p90_px": 23.274158352679617,
+          "within25": 368,
+          "within50": 389,
+          "tile_added": 3,
+          "tile_within25": 3,
+          "tile_within50": 3
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 14,
+          "total_fp": 86
+        }
+      },
+      {
+        "name": "tile_0.55",
+        "threshold": 0.55,
+        "small": {
+          "n": 415,
+          "detected": 406,
+          "mae_px": 20.146947570097403,
+          "p90_px": 23.334442156351344,
+          "within25": 367,
+          "within50": 388,
+          "tile_added": 2,
+          "tile_within25": 2,
+          "tile_within50": 2
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 13,
+          "total_fp": 85
+        }
+      },
+      {
+        "name": "tile_0.60",
+        "threshold": 0.6,
+        "small": {
+          "n": 415,
+          "detected": 406,
+          "mae_px": 20.146947570097403,
+          "p90_px": 23.334442156351344,
+          "within25": 367,
+          "within50": 388,
+          "tile_added": 2,
+          "tile_within25": 2,
+          "tile_within50": 2
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 10,
+          "total_fp": 82
+        }
+      },
+      {
+        "name": "tile_0.65",
+        "threshold": 0.65,
+        "small": {
+          "n": 415,
+          "detected": 406,
+          "mae_px": 20.146947570097403,
+          "p90_px": 23.334442156351344,
+          "within25": 367,
+          "within50": 388,
+          "tile_added": 2,
+          "tile_within25": 2,
+          "tile_within50": 2
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 9,
+          "total_fp": 81
+        }
+      },
+      {
+        "name": "tile_0.70",
+        "threshold": 0.7,
+        "small": {
+          "n": 415,
+          "detected": 405,
+          "mae_px": 20.18391285956013,
+          "p90_px": 23.394725960023106,
+          "within25": 366,
+          "within50": 387,
+          "tile_added": 1,
+          "tile_within25": 1,
+          "tile_within50": 1
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 8,
+          "total_fp": 80
+        }
+      },
+      {
+        "name": "tile_0.75",
+        "threshold": 0.75,
+        "small": {
+          "n": 415,
+          "detected": 404,
+          "mae_px": 20.18909683923304,
+          "p90_px": 23.455009763694832,
+          "within25": 365,
+          "within50": 386,
+          "tile_added": 0,
+          "tile_within25": 0,
+          "tile_within50": 0
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 5,
+          "total_fp": 77
+        }
+      },
+      {
+        "name": "tile_0.80",
+        "threshold": 0.8,
+        "small": {
+          "n": 415,
+          "detected": 404,
+          "mae_px": 20.18909683923304,
+          "p90_px": 23.455009763694832,
+          "within25": 365,
+          "within50": 386,
+          "tile_added": 0,
+          "tile_within25": 0,
+          "tile_within50": 0
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 4,
+          "total_fp": 76
+        }
+      },
+      {
+        "name": "tile_0.85",
+        "threshold": 0.85,
+        "small": {
+          "n": 415,
+          "detected": 404,
+          "mae_px": 20.18909683923304,
+          "p90_px": 23.455009763694832,
+          "within25": 365,
+          "within50": 386,
+          "tile_added": 0,
+          "tile_within25": 0,
+          "tile_within50": 0
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 3,
+          "total_fp": 75
+        }
+      },
+      {
+        "name": "tile_0.90",
+        "threshold": 0.9,
+        "small": {
+          "n": 415,
+          "detected": 404,
+          "mae_px": 20.18909683923304,
+          "p90_px": 23.455009763694832,
+          "within25": 365,
+          "within50": 386,
+          "tile_added": 0,
+          "tile_within25": 0,
+          "tile_within50": 0
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 0,
+          "total_fp": 72
+        }
+      },
+      {
+        "name": "tile_0.95",
+        "threshold": 0.95,
+        "small": {
+          "n": 415,
+          "detected": 404,
+          "mae_px": 20.18909683923304,
+          "p90_px": 23.455009763694832,
+          "within25": 365,
+          "within50": 386,
+          "tile_added": 0,
+          "tile_within25": 0,
+          "tile_within50": 0
+        },
+        "background": {
+          "n": 406,
+          "full_fp": 72,
+          "tile_added_fp": 0,
+          "total_fp": 72
+        }
+      }
+    ],
+    "locked": {
+      "name": "tile_0.25",
+      "threshold": 0.25,
+      "small": {
+        "n": 415,
+        "detected": 411,
+        "mae_px": 22.505746651738598,
+        "p90_px": 24.44497186078695,
+        "within25": 370,
+        "within50": 391,
+        "tile_added": 7,
+        "tile_within25": 5,
+        "tile_within50": 5
+      },
+      "background": {
+        "n": 406,
+        "full_fp": 72,
+        "tile_added_fp": 39,
+        "total_fp": 111
+      }
+    },
+    "small_tile_candidates": [
+      {
+        "image": "val_1126.jpg",
+        "confidence": 0.518775224685669,
+        "error_px": 3.247666549327015,
+        "kept": true
+      },
+      {
+        "image": "val_1200.jpg",
+        "confidence": 0.7460142970085144,
+        "error_px": 18.08958507170484,
+        "kept": true
+      },
+      {
+        "image": "val_228.jpg",
+        "confidence": 0.41234734654426575,
+        "error_px": 583.3778242444662,
+        "kept": true
+      },
+      {
+        "image": "val_264.jpg",
+        "confidence": 0.15075081586837769,
+        "error_px": 247.14941166365398,
+        "kept": false
+      },
+      {
+        "image": "val_321.jpg",
+        "confidence": 0.6934565305709839,
+        "error_px": 5.1760053376928035,
+        "kept": true
+      },
+      {
+        "image": "val_828.jpg",
+        "confidence": 0.45764443278312683,
+        "error_px": 5.745750312003006,
+        "kept": true
+      },
+      {
+        "image": "val_91.jpg",
+        "confidence": 0.3818320035934448,
+        "error_px": 473.6326388189945,
+        "kept": true
+      },
+      {
+        "image": "val_977.jpg",
+        "confidence": 0.25146493315696716,
+        "error_px": 4.197280480226224,
+        "kept": true
+      }
+    ],
+    "prior_64_image_replay_disagreements": []
+  },
+  "holdout": [
+    {
+      "name": "full",
+      "background_test": {
+        "n": 448,
+        "full_fp": 92,
+        "tile_added_fp": 0,
+        "total_fp": 92
+      },
+      "gold200": {
+        "n": 200,
+        "detected": 196,
+        "mae_px": 18.56361359844766,
+        "p90_px": 43.77631233110846,
+        "within25": 161,
+        "within50": 178,
+        "tile_added": 0,
+        "tile_within25": 0,
+        "tile_within50": 0
+      },
+      "gold_tile": [
+        {
+          "image": "test_1160.jpg",
+          "confidence": 0.39925774931907654,
+          "error_px": 2.9488336558418937,
+          "kept": false
+        },
+        {
+          "image": "test_143.jpg",
+          "confidence": 0.5193873047828674,
+          "error_px": 3.886714477551681,
+          "kept": false
+        },
+        {
+          "image": "test_533.jpg",
+          "confidence": 0.5566577911376953,
+          "error_px": 3.62367059887254,
+          "kept": false
+        },
+        {
+          "image": "test_451.jpg",
+          "confidence": 0.2564827799797058,
+          "error_px": 562.7391944587013,
+          "kept": false
+        }
+      ]
+    },
+    {
+      "name": "raw_tile",
+      "background_test": {
+        "n": 448,
+        "full_fp": 92,
+        "tile_added_fp": 111,
+        "total_fp": 203
+      },
+      "gold200": {
+        "n": 200,
+        "detected": 200,
+        "mae_px": 21.058333392433543,
+        "p90_px": 45.29493258098951,
+        "within25": 164,
+        "within50": 181,
+        "tile_added": 4,
+        "tile_within25": 3,
+        "tile_within50": 3
+      },
+      "gold_tile": [
+        {
+          "image": "test_1160.jpg",
+          "confidence": 0.39925774931907654,
+          "error_px": 2.9488336558418937,
+          "kept": true
+        },
+        {
+          "image": "test_143.jpg",
+          "confidence": 0.5193873047828674,
+          "error_px": 3.886714477551681,
+          "kept": true
+        },
+        {
+          "image": "test_533.jpg",
+          "confidence": 0.5566577911376953,
+          "error_px": 3.62367059887254,
+          "kept": true
+        },
+        {
+          "image": "test_451.jpg",
+          "confidence": 0.2564827799797058,
+          "error_px": 562.7391944587013,
+          "kept": true
+        }
+      ]
+    },
+    {
+      "name": "verified_tile",
+      "background_test": {
+        "n": 448,
+        "full_fp": 92,
+        "tile_added_fp": 64,
+        "total_fp": 156
+      },
+      "gold200": {
+        "n": 200,
+        "detected": 197,
+        "mae_px": 18.48777632433814,
+        "p90_px": 43.49728006110105,
+        "within25": 162,
+        "within50": 179,
+        "tile_added": 1,
+        "tile_within25": 1,
+        "tile_within50": 1
+      },
+      "gold_tile": [
+        {
+          "image": "test_1160.jpg",
+          "confidence": 0.39925774931907654,
+          "error_px": 2.9488336558418937,
+          "kept": false
+        },
+        {
+          "image": "test_143.jpg",
+          "confidence": 0.5193873047828674,
+          "error_px": 3.886714477551681,
+          "kept": false
+        },
+        {
+          "image": "test_533.jpg",
+          "confidence": 0.5566577911376953,
+          "error_px": 3.62367059887254,
+          "kept": true
+        },
+        {
+          "image": "test_451.jpg",
+          "confidence": 0.2564827799797058,
+          "error_px": 562.7391944587013,
+          "kept": false
+        }
+      ]
+    },
+    {
+      "name": "tile_0.25",
+      "background_test": {
+        "n": 448,
+        "full_fp": 92,
+        "tile_added_fp": 78,
+        "total_fp": 170
+      },
+      "gold200": {
+        "n": 200,
+        "detected": 200,
+        "mae_px": 21.058333392433543,
+        "p90_px": 45.29493258098951,
+        "within25": 164,
+        "within50": 181,
+        "tile_added": 4,
+        "tile_within25": 3,
+        "tile_within50": 3
+      },
+      "gold_tile": [
+        {
+          "image": "test_1160.jpg",
+          "confidence": 0.39925774931907654,
+          "error_px": 2.9488336558418937,
+          "kept": true
+        },
+        {
+          "image": "test_143.jpg",
+          "confidence": 0.5193873047828674,
+          "error_px": 3.886714477551681,
+          "kept": true
+        },
+        {
+          "image": "test_533.jpg",
+          "confidence": 0.5566577911376953,
+          "error_px": 3.62367059887254,
+          "kept": true
+        },
+        {
+          "image": "test_451.jpg",
+          "confidence": 0.2564827799797058,
+          "error_px": 562.7391944587013,
+          "kept": true
+        }
+      ]
+    },
+    {
+      "name": "tile_0.35",
+      "background_test": {
+        "n": 448,
+        "full_fp": 92,
+        "tile_added_fp": 61,
+        "total_fp": 153
+      },
+      "gold200": {
+        "n": 200,
+        "detected": 199,
+        "mae_px": 18.336319015216116,
+        "p90_px": 42.939215521086226,
+        "within25": 164,
+        "within50": 181,
+        "tile_added": 3,
+        "tile_within25": 3,
+        "tile_within50": 3
+      },
+      "gold_tile": [
+        {
+          "image": "test_1160.jpg",
+          "confidence": 0.39925774931907654,
+          "error_px": 2.9488336558418937,
+          "kept": true
+        },
+        {
+          "image": "test_143.jpg",
+          "confidence": 0.5193873047828674,
+          "error_px": 3.886714477551681,
+          "kept": true
+        },
+        {
+          "image": "test_533.jpg",
+          "confidence": 0.5566577911376953,
+          "error_px": 3.62367059887254,
+          "kept": true
+        },
+        {
+          "image": "test_451.jpg",
+          "confidence": 0.2564827799797058,
+          "error_px": 562.7391944587013,
+          "kept": false
+        }
+      ]
+    },
+    {
+      "name": "tile_0.50",
+      "background_test": {
+        "n": 448,
+        "full_fp": 92,
+        "tile_added_fp": 33,
+        "total_fp": 125
+      },
+      "gold200": {
+        "n": 200,
+        "detected": 198,
+        "mae_px": 18.41403358773821,
+        "p90_px": 43.21824779109364,
+        "within25": 163,
+        "within50": 180,
+        "tile_added": 2,
+        "tile_within25": 2,
+        "tile_within50": 2
+      },
+      "gold_tile": [
+        {
+          "image": "test_1160.jpg",
+          "confidence": 0.39925774931907654,
+          "error_px": 2.9488336558418937,
+          "kept": false
+        },
+        {
+          "image": "test_143.jpg",
+          "confidence": 0.5193873047828674,
+          "error_px": 3.886714477551681,
+          "kept": true
+        },
+        {
+          "image": "test_533.jpg",
+          "confidence": 0.5566577911376953,
+          "error_px": 3.62367059887254,
+          "kept": true
+        },
+        {
+          "image": "test_451.jpg",
+          "confidence": 0.2564827799797058,
+          "error_px": 562.7391944587013,
+          "kept": false
+        }
+      ]
+    }
+  ]
+}

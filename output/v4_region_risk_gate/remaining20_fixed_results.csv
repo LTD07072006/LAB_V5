@@ -1,0 +1,21 @@
+﻿image,original_error_px,nearest_gt_base_err_px,final_fixed_error_px,improved_px,source,conf,point,under_100,under_50,under_25
+val_96.jpg,556.0,19.6,0.0,556.0,tile1,0.963,"[936.4, 211.8]",True,True,True
+val_1122.jpg,378.0,0.0,0.0,378.0,feat_0,0.947,"[1189.4, 886.3]",True,True,True
+val_1133.jpg,313.2,0.2,0.2,313.0,feat_0,0.922,"[787.0, 636.2]",True,True,True
+val_357.jpg,309.6,0.2,0.2,309.4,feat_0,0.958,"[789.6, 637.2]",True,True,True
+val_503.jpg,238.5,238.5,8.4,230.1,tile0,0.279,"[209.2, 151.3]",True,True,True
+val_1297.jpg,210.9,210.9,64.6,146.3,tile0,0.961,"[381.3, 410.7]",True,False,False
+val_802.jpg,209.3,209.3,68.6,140.7,audit_tile_3,0.945,"[384.9, 475.3]",True,False,False
+val_266.jpg,171.3,4.5,0.9,170.4,tile2,0.206,"[418.9, 371.3]",True,True,True
+val_605.jpg,142.2,142.2,101.3,40.9,audit_tile_0,0.913,"[737.8, 432.0]",False,False,False
+val_293.jpg,140.1,140.1,0.7,139.4,audit_tile_0,0.951,"[784.3, 437.7]",True,True,True
+val_1254.jpg,162.6,162.6,21.2,141.4,tile3,0.823,"[854.6, 611.6]",True,True,True
+val_902.jpg,121.5,121.5,53.0,68.5,audit_tile_4,0.955,"[683.8, 519.1]",True,False,False
+val_299.jpg,113.4,113.4,77.8,35.6,tile3,0.448,"[610.5, 601.9]",True,False,False
+val_568.jpg,111.0,111.0,78.3,32.7,tile2,0.923,"[1085.9, 828.2]",True,False,False
+val_786.jpg,110.8,0.0,0.0,110.8,feat_0,0.994,"[722.7, 598.4]",True,True,True
+val_540.jpg,109.7,109.7,15.2,94.5,tile1,0.385,"[1114.1, 616.4]",True,True,True
+val_724.jpg,108.3,108.3,16.4,91.9,audit_tile_0,0.974,"[528.5, 891.4]",True,True,True
+val_239.jpg,105.7,0.0,0.0,105.7,feat_0,0.988,"[727.4, 593.5]",True,True,True
+val_1047.jpg,104.9,104.9,100.5,4.4,audit_tile_1,0.9,"[487.6, 465.3]",False,False,False
+val_262.jpg,101.2,101.2,56.4,44.8,tile2,0.955,"[504.4, 983.4]",True,False,False

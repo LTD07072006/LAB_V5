@@ -1,0 +1,199 @@
+{
+  "stage": "p0",
+  "prediction_cache_sha256": "9b7411208ff3d3048fca133c01c23dfbad0d110fbce89119cffdc03f00e1acdf",
+  "model_sha256": "667118473a79c9228458add20392c16d376af6c3114c92febf3d0dbcec0665e9",
+  "protocol": "Uniform candidate cache already generated with full/flip/tile 768 for all 1300 images. Legacy V4 640 baseline. Validation is exploratory.",
+  "variants": {
+    "v4": {
+      "metrics": {
+        "positive": 894,
+        "scored": 871,
+        "missing": 23,
+        "mean_px": 27.649357661958447,
+        "median_px": 6.93467295663263,
+        "pck25": 721,
+        "pck50": 783,
+        "over100": 49,
+        "rescued100": 0,
+        "new100": 0,
+        "switches": 0,
+        "background_fp": 36,
+        "background": 406,
+        "p50_ms": 405.3977500007022,
+        "p95_ms": 1154.914730013115,
+        "latency_scope": "archived V4 640 detector"
+      },
+      "rescued": [],
+      "rescued_in_ungated25": [],
+      "regressions": []
+    },
+    "geometry": {
+      "metrics": {
+        "positive": 894,
+        "scored": 871,
+        "missing": 23,
+        "mean_px": 25.26867511251983,
+        "median_px": 6.900784925777583,
+        "pck25": 725,
+        "pck50": 787,
+        "over100": 45,
+        "rescued100": 4,
+        "new100": 0,
+        "switches": 7,
+        "background_fp": 36,
+        "background": 406,
+        "p50_ms": 14.782250043936074,
+        "p95_ms": 56.09738507773722,
+        "latency_scope": "cached pool feature extraction and scoring, no detector or image decode"
+      },
+      "rescued": [
+        "val_1094.jpg",
+        "val_194.jpg",
+        "val_337.jpg",
+        "val_500.jpg"
+      ],
+      "rescued_in_ungated25": [],
+      "regressions": []
+    },
+    "context": {
+      "metrics": {
+        "positive": 894,
+        "scored": 871,
+        "missing": 23,
+        "mean_px": 26.434110004451693,
+        "median_px": 6.93467295663263,
+        "pck25": 723,
+        "pck50": 785,
+        "over100": 47,
+        "rescued100": 2,
+        "new100": 0,
+        "switches": 4,
+        "background_fp": 36,
+        "background": 406,
+        "p50_ms": 14.919199980795383,
+        "p95_ms": 58.29692498082295,
+        "latency_scope": "cached pool feature extraction and scoring, no detector or image decode"
+      },
+      "rescued": [
+        "val_1094.jpg",
+        "val_337.jpg"
+      ],
+      "rescued_in_ungated25": [],
+      "regressions": []
+    }
+  },
+  "oracle": [
+    {
+      "cohort": "all_positive",
+      "stage": "oracle_raw",
+      "images": 894,
+      "within25": 828,
+      "within50": 862,
+      "within100": 884
+    },
+    {
+      "cohort": "all_positive",
+      "stage": "oracle_unfiltered",
+      "images": 894,
+      "within25": 809,
+      "within50": 843,
+      "within100": 865
+    },
+    {
+      "cohort": "all_positive",
+      "stage": "oracle_hard",
+      "images": 894,
+      "within25": 802,
+      "within50": 838,
+      "within100": 864
+    },
+    {
+      "cohort": "baseline_tail49",
+      "stage": "oracle_raw",
+      "images": 49,
+      "within25": 28,
+      "within50": 34,
+      "within100": 43
+    },
+    {
+      "cohort": "baseline_tail49",
+      "stage": "oracle_unfiltered",
+      "images": 49,
+      "within25": 28,
+      "within50": 34,
+      "within100": 43
+    },
+    {
+      "cohort": "baseline_tail49",
+      "stage": "oracle_hard",
+      "images": 49,
+      "within25": 27,
+      "within50": 33,
+      "within100": 42
+    },
+    {
+      "cohort": "ungated25",
+      "stage": "oracle_raw",
+      "images": 25,
+      "within25": 10,
+      "within50": 13,
+      "within100": 21
+    },
+    {
+      "cohort": "ungated25",
+      "stage": "oracle_unfiltered",
+      "images": 25,
+      "within25": 10,
+      "within50": 13,
+      "within100": 21
+    },
+    {
+      "cohort": "ungated25",
+      "stage": "oracle_hard",
+      "images": 25,
+      "within25": 10,
+      "within50": 13,
+      "within100": 21
+    }
+  ],
+  "instance_matching": [
+    {
+      "variant": "v4",
+      "images_with_available_instance_labels": 1297,
+      "unavailable_labels_or_frame_mismatch": 3,
+      "gt_instances": 960,
+      "matched": 855,
+      "match_rate": 0.890625,
+      "unmatched_gt": 105,
+      "extra_predictions": 49,
+      "matched_mean_px": 22.273669138450778
+    },
+    {
+      "variant": "geometry",
+      "images_with_available_instance_labels": 1297,
+      "unavailable_labels_or_frame_mismatch": 3,
+      "gt_instances": 960,
+      "matched": 858,
+      "match_rate": 0.89375,
+      "unmatched_gt": 102,
+      "extra_predictions": 46,
+      "matched_mean_px": 21.485846578561713
+    },
+    {
+      "variant": "context",
+      "images_with_available_instance_labels": 1297,
+      "unavailable_labels_or_frame_mismatch": 3,
+      "gt_instances": 960,
+      "matched": 856,
+      "match_rate": 0.8916666666666667,
+      "unmatched_gt": 104,
+      "extra_predictions": 48,
+      "matched_mean_px": 21.545038169204005
+    }
+  ],
+  "acceptance": {
+    "geometry": false,
+    "context": false
+  },
+  "promotion": null
+}

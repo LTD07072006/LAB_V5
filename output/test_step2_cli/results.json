@@ -1,0 +1,129 @@
+[
+  {
+    "depth_model": "disabled",
+    "depth_mode": "none",
+    "timings_ms": {
+      "detect": 0.08,
+      "depth": 0.0,
+      "localize": 0.0,
+      "annotate": 115.16
+    },
+    "fire_count": 2,
+    "primary_fire": {
+      "rank": 1,
+      "is_primary": true,
+      "saliency": 1.068,
+      "bbox": [
+        223,
+        159,
+        225,
+        161
+      ],
+      "conf": 1.0,
+      "keypoint": [
+        224.0,
+        160.0
+      ],
+      "uncertainty": null,
+      "location": null
+    },
+    "secondary_fires": [
+      {
+        "rank": 2,
+        "is_primary": false,
+        "saliency": 1.064,
+        "bbox": [
+          111,
+          149,
+          113,
+          151
+        ],
+        "conf": 1.0,
+        "keypoint": [
+          112.0,
+          150.0
+        ],
+        "uncertainty": null,
+        "location": null
+      }
+    ],
+    "all_fires_3d": [
+      {
+        "rank": 1,
+        "is_primary": true,
+        "saliency": 1.068,
+        "bbox": [
+          223,
+          159,
+          225,
+          161
+        ],
+        "conf": 1.0,
+        "keypoint": [
+          224.0,
+          160.0
+        ],
+        "uncertainty": null,
+        "location": null
+      },
+      {
+        "rank": 2,
+        "is_primary": false,
+        "saliency": 1.064,
+        "bbox": [
+          111,
+          149,
+          113,
+          151
+        ],
+        "conf": 1.0,
+        "keypoint": [
+          112.0,
+          150.0
+        ],
+        "uncertainty": null,
+        "location": null
+      }
+    ],
+    "detections": [
+      {
+        "rank": 1,
+        "is_primary": true,
+        "saliency": 1.068,
+        "bbox": [
+          223,
+          159,
+          225,
+          161
+        ],
+        "conf": 1.0,
+        "keypoint": [
+          224.0,
+          160.0
+        ],
+        "uncertainty": null,
+        "location": null
+      },
+      {
+        "rank": 2,
+        "is_primary": false,
+        "saliency": 1.064,
+        "bbox": [
+          111,
+          149,
+          113,
+          151
+        ],
+        "conf": 1.0,
+        "keypoint": [
+          112.0,
+          150.0
+        ],
+        "uncertainty": null,
+        "location": null
+      }
+    ],
+    "locations": [],
+    "source": "DDAF_Reproduction/work/data/val/images/val_1.jpg"
+  }
+]

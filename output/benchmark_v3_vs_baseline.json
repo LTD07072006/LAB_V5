@@ -1,0 +1,29 @@
+[
+  {
+    "file": "kaggle_push\\final3\\runs\\benchmark_baseline_best.json",
+    "evaluated": 77,
+    "excluded": [],
+    "mae_raw": 17.53,
+    "mae_adjusted": 16.23,
+    "median_adjusted": 7.89,
+    "n_group5": 1,
+    "n_group6": 5,
+    "pck25": 80.5,
+    "pck80": 97.4
+  },
+  {
+    "file": "kaggle_push\\final3\\runs\\v3\\gold_standard_benchmark.json",
+    "evaluated": 82,
+    "excluded": [
+      "test_174.jpg",
+      "test_846.jpg"
+    ],
+    "mae_raw": 47.95,
+    "mae_adjusted": 44.71,
+    "median_adjusted": 9.8,
+    "n_group5": 1,
+    "n_group6": 6,
+    "pck25": 72.0,
+    "pck80": 89.0
+  }
+]

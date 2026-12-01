@@ -1,0 +1,794 @@
+{
+  "protocol": "dHash <=16/256 and mean RGB difference <=8; approximate near-duplicate proxy only, not clip identity",
+  "benchmark_action": "flag only; no removal or metric recomputation",
+  "pairs": [
+    {
+      "a": "test_1010.jpg",
+      "b": "test_1207.jpg",
+      "dhash_distance": 3,
+      "mean_rgb_diff": 1.164
+    },
+    {
+      "a": "test_1028.jpg",
+      "b": "test_1280.jpg",
+      "dhash_distance": 1,
+      "mean_rgb_diff": 2.768
+    },
+    {
+      "a": "test_1028.jpg",
+      "b": "test_806.jpg",
+      "dhash_distance": 3,
+      "mean_rgb_diff": 0.768
+    },
+    {
+      "a": "test_1028.jpg",
+      "b": "test_691.jpg",
+      "dhash_distance": 3,
+      "mean_rgb_diff": 3.506
+    },
+    {
+      "a": "test_1028.jpg",
+      "b": "test_1009.jpg",
+      "dhash_distance": 6,
+      "mean_rgb_diff": 2.274
+    },
+    {
+      "a": "test_105.jpg",
+      "b": "test_491.jpg",
+      "dhash_distance": 9,
+      "mean_rgb_diff": 0.505
+    },
+    {
+      "a": "test_105.jpg",
+      "b": "test_557.jpg",
+      "dhash_distance": 9,
+      "mean_rgb_diff": 0.729
+    },
+    {
+      "a": "test_105.jpg",
+      "b": "test_859.jpg",
+      "dhash_distance": 6,
+      "mean_rgb_diff": 0.429
+    },
+    {
+      "a": "test_1101.jpg",
+      "b": "test_140.jpg",
+      "dhash_distance": 12,
+      "mean_rgb_diff": 3.692
+    },
+    {
+      "a": "test_1101.jpg",
+      "b": "test_152.jpg",
+      "dhash_distance": 11,
+      "mean_rgb_diff": 1.554
+    },
+    {
+      "a": "test_1101.jpg",
+      "b": "test_484.jpg",
+      "dhash_distance": 12,
+      "mean_rgb_diff": 3.187
+    },
+    {
+      "a": "test_1101.jpg",
+      "b": "test_736.jpg",
+      "dhash_distance": 16,
+      "mean_rgb_diff": 5.47
+    },
+    {
+      "a": "test_1105.jpg",
+      "b": "test_1164.jpg",
+      "dhash_distance": 7,
+      "mean_rgb_diff": 4.026
+    },
+    {
+      "a": "test_1105.jpg",
+      "b": "test_1168.jpg",
+      "dhash_distance": 5,
+      "mean_rgb_diff": 2.403
+    },
+    {
+      "a": "test_1105.jpg",
+      "b": "test_118.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 4.027
+    },
+    {
+      "a": "test_1105.jpg",
+      "b": "test_1194.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 4.021
+    },
+    {
+      "a": "test_1105.jpg",
+      "b": "test_1231.jpg",
+      "dhash_distance": 3,
+      "mean_rgb_diff": 5.426
+    },
+    {
+      "a": "test_1105.jpg",
+      "b": "test_255.jpg",
+      "dhash_distance": 0,
+      "mean_rgb_diff": 1.745
+    },
+    {
+      "a": "test_1105.jpg",
+      "b": "test_555.jpg",
+      "dhash_distance": 2,
+      "mean_rgb_diff": 3.09
+    },
+    {
+      "a": "test_1105.jpg",
+      "b": "test_902.jpg",
+      "dhash_distance": 6,
+      "mean_rgb_diff": 3.774
+    },
+    {
+      "a": "test_1105.jpg",
+      "b": "test_290.jpg",
+      "dhash_distance": 1,
+      "mean_rgb_diff": 3.993
+    },
+    {
+      "a": "test_1137.jpg",
+      "b": "test_352.jpg",
+      "dhash_distance": 6,
+      "mean_rgb_diff": 2.734
+    },
+    {
+      "a": "test_1164.jpg",
+      "b": "test_1168.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 4.275
+    },
+    {
+      "a": "test_1164.jpg",
+      "b": "test_118.jpg",
+      "dhash_distance": 1,
+      "mean_rgb_diff": 0.336
+    },
+    {
+      "a": "test_1164.jpg",
+      "b": "test_1194.jpg",
+      "dhash_distance": 1,
+      "mean_rgb_diff": 0.326
+    },
+    {
+      "a": "test_1164.jpg",
+      "b": "test_1231.jpg",
+      "dhash_distance": 4,
+      "mean_rgb_diff": 2.466
+    },
+    {
+      "a": "test_1164.jpg",
+      "b": "test_255.jpg",
+      "dhash_distance": 7,
+      "mean_rgb_diff": 3.519
+    },
+    {
+      "a": "test_1164.jpg",
+      "b": "test_555.jpg",
+      "dhash_distance": 7,
+      "mean_rgb_diff": 5.121
+    },
+    {
+      "a": "test_1164.jpg",
+      "b": "test_902.jpg",
+      "dhash_distance": 7,
+      "mean_rgb_diff": 4.669
+    },
+    {
+      "a": "test_1164.jpg",
+      "b": "test_290.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 5.233
+    },
+    {
+      "a": "test_1168.jpg",
+      "b": "test_118.jpg",
+      "dhash_distance": 9,
+      "mean_rgb_diff": 4.251
+    },
+    {
+      "a": "test_1168.jpg",
+      "b": "test_1194.jpg",
+      "dhash_distance": 9,
+      "mean_rgb_diff": 4.231
+    },
+    {
+      "a": "test_1168.jpg",
+      "b": "test_1231.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 5.537
+    },
+    {
+      "a": "test_1168.jpg",
+      "b": "test_255.jpg",
+      "dhash_distance": 5,
+      "mean_rgb_diff": 2.317
+    },
+    {
+      "a": "test_1168.jpg",
+      "b": "test_555.jpg",
+      "dhash_distance": 5,
+      "mean_rgb_diff": 1.467
+    },
+    {
+      "a": "test_1168.jpg",
+      "b": "test_902.jpg",
+      "dhash_distance": 5,
+      "mean_rgb_diff": 3.393
+    },
+    {
+      "a": "test_1168.jpg",
+      "b": "test_290.jpg",
+      "dhash_distance": 4,
+      "mean_rgb_diff": 3.776
+    },
+    {
+      "a": "test_118.jpg",
+      "b": "test_1194.jpg",
+      "dhash_distance": 0,
+      "mean_rgb_diff": 0.175
+    },
+    {
+      "a": "test_118.jpg",
+      "b": "test_1231.jpg",
+      "dhash_distance": 5,
+      "mean_rgb_diff": 2.492
+    },
+    {
+      "a": "test_118.jpg",
+      "b": "test_255.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 3.529
+    },
+    {
+      "a": "test_118.jpg",
+      "b": "test_555.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 5.093
+    },
+    {
+      "a": "test_118.jpg",
+      "b": "test_902.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 4.675
+    },
+    {
+      "a": "test_118.jpg",
+      "b": "test_290.jpg",
+      "dhash_distance": 9,
+      "mean_rgb_diff": 5.254
+    },
+    {
+      "a": "test_1194.jpg",
+      "b": "test_1231.jpg",
+      "dhash_distance": 5,
+      "mean_rgb_diff": 2.524
+    },
+    {
+      "a": "test_1194.jpg",
+      "b": "test_255.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 3.52
+    },
+    {
+      "a": "test_1194.jpg",
+      "b": "test_555.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 5.052
+    },
+    {
+      "a": "test_1194.jpg",
+      "b": "test_902.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 4.646
+    },
+    {
+      "a": "test_1194.jpg",
+      "b": "test_290.jpg",
+      "dhash_distance": 9,
+      "mean_rgb_diff": 5.234
+    },
+    {
+      "a": "test_1224.jpg",
+      "b": "test_1165.jpg",
+      "dhash_distance": 10,
+      "mean_rgb_diff": 3.704
+    },
+    {
+      "a": "test_1224.jpg",
+      "b": "test_640.jpg",
+      "dhash_distance": 7,
+      "mean_rgb_diff": 3.331
+    },
+    {
+      "a": "test_1231.jpg",
+      "b": "test_255.jpg",
+      "dhash_distance": 3,
+      "mean_rgb_diff": 4.568
+    },
+    {
+      "a": "test_1231.jpg",
+      "b": "test_555.jpg",
+      "dhash_distance": 5,
+      "mean_rgb_diff": 6.328
+    },
+    {
+      "a": "test_1231.jpg",
+      "b": "test_902.jpg",
+      "dhash_distance": 7,
+      "mean_rgb_diff": 5.892
+    },
+    {
+      "a": "test_1231.jpg",
+      "b": "test_290.jpg",
+      "dhash_distance": 4,
+      "mean_rgb_diff": 5.196
+    },
+    {
+      "a": "test_1232.jpg",
+      "b": "test_485.jpg",
+      "dhash_distance": 9,
+      "mean_rgb_diff": 7.046
+    },
+    {
+      "a": "test_1232.jpg",
+      "b": "test_533.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 5.607
+    },
+    {
+      "a": "test_1232.jpg",
+      "b": "test_642.jpg",
+      "dhash_distance": 7,
+      "mean_rgb_diff": 6.866
+    },
+    {
+      "a": "test_1280.jpg",
+      "b": "test_806.jpg",
+      "dhash_distance": 2,
+      "mean_rgb_diff": 2.685
+    },
+    {
+      "a": "test_1280.jpg",
+      "b": "test_691.jpg",
+      "dhash_distance": 2,
+      "mean_rgb_diff": 1.25
+    },
+    {
+      "a": "test_1280.jpg",
+      "b": "test_1009.jpg",
+      "dhash_distance": 5,
+      "mean_rgb_diff": 1.114
+    },
+    {
+      "a": "test_140.jpg",
+      "b": "test_152.jpg",
+      "dhash_distance": 15,
+      "mean_rgb_diff": 4.136
+    },
+    {
+      "a": "test_140.jpg",
+      "b": "test_484.jpg",
+      "dhash_distance": 4,
+      "mean_rgb_diff": 3.207
+    },
+    {
+      "a": "test_140.jpg",
+      "b": "test_736.jpg",
+      "dhash_distance": 16,
+      "mean_rgb_diff": 4.817
+    },
+    {
+      "a": "test_152.jpg",
+      "b": "test_484.jpg",
+      "dhash_distance": 15,
+      "mean_rgb_diff": 4.188
+    },
+    {
+      "a": "test_152.jpg",
+      "b": "test_736.jpg",
+      "dhash_distance": 15,
+      "mean_rgb_diff": 5.229
+    },
+    {
+      "a": "test_216.jpg",
+      "b": "test_333.jpg",
+      "dhash_distance": 12,
+      "mean_rgb_diff": 5.1
+    },
+    {
+      "a": "test_216.jpg",
+      "b": "test_237.jpg",
+      "dhash_distance": 11,
+      "mean_rgb_diff": 5.371
+    },
+    {
+      "a": "test_216.jpg",
+      "b": "test_1050.jpg",
+      "dhash_distance": 11,
+      "mean_rgb_diff": 3.491
+    },
+    {
+      "a": "test_216.jpg",
+      "b": "test_1266.jpg",
+      "dhash_distance": 11,
+      "mean_rgb_diff": 4.307
+    },
+    {
+      "a": "test_255.jpg",
+      "b": "test_555.jpg",
+      "dhash_distance": 2,
+      "mean_rgb_diff": 3.173
+    },
+    {
+      "a": "test_255.jpg",
+      "b": "test_902.jpg",
+      "dhash_distance": 6,
+      "mean_rgb_diff": 3.847
+    },
+    {
+      "a": "test_255.jpg",
+      "b": "test_290.jpg",
+      "dhash_distance": 1,
+      "mean_rgb_diff": 3.24
+    },
+    {
+      "a": "test_348.jpg",
+      "b": "test_331.jpg",
+      "dhash_distance": 12,
+      "mean_rgb_diff": 6.869
+    },
+    {
+      "a": "test_376.jpg",
+      "b": "test_679.jpg",
+      "dhash_distance": 2,
+      "mean_rgb_diff": 0.959
+    },
+    {
+      "a": "test_376.jpg",
+      "b": "test_468.jpg",
+      "dhash_distance": 11,
+      "mean_rgb_diff": 5.918
+    },
+    {
+      "a": "test_376.jpg",
+      "b": "test_1000.jpg",
+      "dhash_distance": 13,
+      "mean_rgb_diff": 6.177
+    },
+    {
+      "a": "test_418.jpg",
+      "b": "test_888.jpg",
+      "dhash_distance": 1,
+      "mean_rgb_diff": 0.717
+    },
+    {
+      "a": "test_485.jpg",
+      "b": "test_533.jpg",
+      "dhash_distance": 3,
+      "mean_rgb_diff": 6.466
+    },
+    {
+      "a": "test_485.jpg",
+      "b": "test_642.jpg",
+      "dhash_distance": 2,
+      "mean_rgb_diff": 1.111
+    },
+    {
+      "a": "test_485.jpg",
+      "b": "test_47.jpg",
+      "dhash_distance": 7,
+      "mean_rgb_diff": 5.762
+    },
+    {
+      "a": "test_485.jpg",
+      "b": "test_449.jpg",
+      "dhash_distance": 15,
+      "mean_rgb_diff": 6.554
+    },
+    {
+      "a": "test_491.jpg",
+      "b": "test_557.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 0.553
+    },
+    {
+      "a": "test_491.jpg",
+      "b": "test_859.jpg",
+      "dhash_distance": 3,
+      "mean_rgb_diff": 0.377
+    },
+    {
+      "a": "test_533.jpg",
+      "b": "test_642.jpg",
+      "dhash_distance": 1,
+      "mean_rgb_diff": 6.441
+    },
+    {
+      "a": "test_535.jpg",
+      "b": "test_797.jpg",
+      "dhash_distance": 2,
+      "mean_rgb_diff": 0.496
+    },
+    {
+      "a": "test_555.jpg",
+      "b": "test_902.jpg",
+      "dhash_distance": 6,
+      "mean_rgb_diff": 3.276
+    },
+    {
+      "a": "test_555.jpg",
+      "b": "test_290.jpg",
+      "dhash_distance": 3,
+      "mean_rgb_diff": 4.081
+    },
+    {
+      "a": "test_557.jpg",
+      "b": "test_859.jpg",
+      "dhash_distance": 5,
+      "mean_rgb_diff": 0.502
+    },
+    {
+      "a": "test_642.jpg",
+      "b": "test_47.jpg",
+      "dhash_distance": 9,
+      "mean_rgb_diff": 5.914
+    },
+    {
+      "a": "test_642.jpg",
+      "b": "test_449.jpg",
+      "dhash_distance": 13,
+      "mean_rgb_diff": 6.368
+    },
+    {
+      "a": "test_679.jpg",
+      "b": "test_468.jpg",
+      "dhash_distance": 9,
+      "mean_rgb_diff": 5.837
+    },
+    {
+      "a": "test_679.jpg",
+      "b": "test_1000.jpg",
+      "dhash_distance": 11,
+      "mean_rgb_diff": 6.124
+    },
+    {
+      "a": "test_696.jpg",
+      "b": "test_967.jpg",
+      "dhash_distance": 0,
+      "mean_rgb_diff": 0.0
+    },
+    {
+      "a": "test_778.jpg",
+      "b": "test_709.jpg",
+      "dhash_distance": 4,
+      "mean_rgb_diff": 1.158
+    },
+    {
+      "a": "test_806.jpg",
+      "b": "test_691.jpg",
+      "dhash_distance": 2,
+      "mean_rgb_diff": 3.407
+    },
+    {
+      "a": "test_806.jpg",
+      "b": "test_1009.jpg",
+      "dhash_distance": 5,
+      "mean_rgb_diff": 2.306
+    },
+    {
+      "a": "test_878.jpg",
+      "b": "test_311.jpg",
+      "dhash_distance": 15,
+      "mean_rgb_diff": 4.222
+    },
+    {
+      "a": "test_333.jpg",
+      "b": "test_237.jpg",
+      "dhash_distance": 3,
+      "mean_rgb_diff": 1.91
+    },
+    {
+      "a": "test_333.jpg",
+      "b": "test_1050.jpg",
+      "dhash_distance": 13,
+      "mean_rgb_diff": 5.393
+    },
+    {
+      "a": "test_333.jpg",
+      "b": "test_1266.jpg",
+      "dhash_distance": 11,
+      "mean_rgb_diff": 4.12
+    },
+    {
+      "a": "test_468.jpg",
+      "b": "test_1000.jpg",
+      "dhash_distance": 2,
+      "mean_rgb_diff": 1.213
+    },
+    {
+      "a": "test_691.jpg",
+      "b": "test_1009.jpg",
+      "dhash_distance": 3,
+      "mean_rgb_diff": 1.926
+    },
+    {
+      "a": "test_311.jpg",
+      "b": "test_795.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 5.524
+    },
+    {
+      "a": "test_193.jpg",
+      "b": "test_472.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 2.551
+    },
+    {
+      "a": "test_193.jpg",
+      "b": "test_594.jpg",
+      "dhash_distance": 8,
+      "mean_rgb_diff": 2.499
+    },
+    {
+      "a": "test_472.jpg",
+      "b": "test_594.jpg",
+      "dhash_distance": 6,
+      "mean_rgb_diff": 2.812
+    },
+    {
+      "a": "test_316.jpg",
+      "b": "test_594.jpg",
+      "dhash_distance": 9,
+      "mean_rgb_diff": 7.789
+    },
+    {
+      "a": "test_902.jpg",
+      "b": "test_290.jpg",
+      "dhash_distance": 5,
+      "mean_rgb_diff": 4.677
+    },
+    {
+      "a": "test_237.jpg",
+      "b": "test_1050.jpg",
+      "dhash_distance": 14,
+      "mean_rgb_diff": 5.803
+    },
+    {
+      "a": "test_237.jpg",
+      "b": "test_1266.jpg",
+      "dhash_distance": 12,
+      "mean_rgb_diff": 4.363
+    },
+    {
+      "a": "test_39.jpg",
+      "b": "test_1032.jpg",
+      "dhash_distance": 6,
+      "mean_rgb_diff": 3.076
+    },
+    {
+      "a": "test_736.jpg",
+      "b": "test_647.jpg",
+      "dhash_distance": 12,
+      "mean_rgb_diff": 5.549
+    },
+    {
+      "a": "test_1165.jpg",
+      "b": "test_640.jpg",
+      "dhash_distance": 13,
+      "mean_rgb_diff": 2.258
+    },
+    {
+      "a": "test_1050.jpg",
+      "b": "test_1266.jpg",
+      "dhash_distance": 6,
+      "mean_rgb_diff": 3.434
+    }
+  ],
+  "clusters": [
+    [
+      "test_1105.jpg",
+      "test_1164.jpg",
+      "test_1168.jpg",
+      "test_118.jpg",
+      "test_1194.jpg",
+      "test_1231.jpg",
+      "test_255.jpg",
+      "test_290.jpg",
+      "test_555.jpg",
+      "test_902.jpg"
+    ],
+    [
+      "test_1101.jpg",
+      "test_140.jpg",
+      "test_152.jpg",
+      "test_484.jpg",
+      "test_647.jpg",
+      "test_736.jpg"
+    ],
+    [
+      "test_1232.jpg",
+      "test_449.jpg",
+      "test_47.jpg",
+      "test_485.jpg",
+      "test_533.jpg",
+      "test_642.jpg"
+    ],
+    [
+      "test_1009.jpg",
+      "test_1028.jpg",
+      "test_1280.jpg",
+      "test_691.jpg",
+      "test_806.jpg"
+    ],
+    [
+      "test_1050.jpg",
+      "test_1266.jpg",
+      "test_216.jpg",
+      "test_237.jpg",
+      "test_333.jpg"
+    ],
+    [
+      "test_1000.jpg",
+      "test_376.jpg",
+      "test_468.jpg",
+      "test_679.jpg"
+    ],
+    [
+      "test_105.jpg",
+      "test_491.jpg",
+      "test_557.jpg",
+      "test_859.jpg"
+    ],
+    [
+      "test_193.jpg",
+      "test_316.jpg",
+      "test_472.jpg",
+      "test_594.jpg"
+    ],
+    [
+      "test_1165.jpg",
+      "test_1224.jpg",
+      "test_640.jpg"
+    ],
+    [
+      "test_311.jpg",
+      "test_795.jpg",
+      "test_878.jpg"
+    ],
+    [
+      "test_1010.jpg",
+      "test_1207.jpg"
+    ],
+    [
+      "test_1032.jpg",
+      "test_39.jpg"
+    ],
+    [
+      "test_1137.jpg",
+      "test_352.jpg"
+    ],
+    [
+      "test_331.jpg",
+      "test_348.jpg"
+    ],
+    [
+      "test_418.jpg",
+      "test_888.jpg"
+    ],
+    [
+      "test_535.jpg",
+      "test_797.jpg"
+    ],
+    [
+      "test_696.jpg",
+      "test_967.jpg"
+    ],
+    [
+      "test_709.jpg",
+      "test_778.jpg"
+    ]
+  ]
+}

@@ -1,0 +1,7 @@
+﻿variant,images,routed_crops,P50_ms,P95_ms,scope
+v4,1300,0,405.3977500007022,1154.914730013115,archived 640 detector
+options_768,1300,0,0.6597000174224377,2.07527496968396,feature and extra detector CPU only; cached full/flip/tile768 generation excluded
+options_contact,1300,0,0.6597000174224377,2.07527496968396,feature and extra detector CPU only; cached full/flip/tile768 generation excluded
+p0_geometry,1300,0,0.6597000174224377,2.07527496968396,feature and extra detector CPU only; cached full/flip/tile768 generation excluded
+p0_plus_options_768,1300,0,0.6597000174224377,2.07527496968396,feature and extra detector CPU only; cached full/flip/tile768 generation excluded
+p0_plus_options_contact,1300,0,0.6597000174224377,2.07527496968396,feature and extra detector CPU only; cached full/flip/tile768 generation excluded

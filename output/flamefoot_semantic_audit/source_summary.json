@@ -1,0 +1,20 @@
+{
+  "manual": {
+    "test_n": 25,
+    "median_v4_dy_px": 1.5610570859375912,
+    "median_ddaf_dy_px": -14.840864112980626,
+    "mean_v4_error_px": 19.982233110676898,
+    "mean_ddaf_error_px": 130.41974509376436,
+    "median_v4_error_px": 7.44020146944308,
+    "median_ddaf_error_px": 18.669542921298724
+  },
+  "sam3": {
+    "test_n": 732,
+    "median_v4_dy_px": -1.0183395820312455,
+    "median_ddaf_dy_px": -20.60231709930889,
+    "mean_v4_error_px": 39.317585768116565,
+    "mean_ddaf_error_px": 88.31914577749411,
+    "median_v4_error_px": 9.070337962339632,
+    "median_ddaf_error_px": 30.843155080392066
+  }
+}

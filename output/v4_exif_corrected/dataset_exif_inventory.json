@@ -1,0 +1,329 @@
+{
+  "train": {
+    "images": 3900,
+    "orientation_counts": {
+      "1": 3873,
+      "8": 27
+    },
+    "oriented_positive_labels": 27,
+    "oriented_images": [
+      {
+        "image": "train_112.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_1478.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_1620.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_1774.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_1895.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_2234.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_2678.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_2797.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_2884.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_2927.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_3207.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_3352.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_3455.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_3572.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_3645.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_3664.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_3703.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_3713.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_3830.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_3967.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_4172.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_5.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_522.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_647.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_798.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_859.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "train_98.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      }
+    ]
+  },
+  "val": {
+    "images": 1300,
+    "orientation_counts": {
+      "1": 1297,
+      "8": 3
+    },
+    "oriented_positive_labels": 3,
+    "oriented_images": [
+      {
+        "image": "val_1141.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "val_403.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "val_707.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      }
+    ]
+  },
+  "test": {
+    "images": 1300,
+    "orientation_counts": {
+      "1": 1297,
+      "8": 3
+    },
+    "oriented_positive_labels": 3,
+    "oriented_images": [
+      {
+        "image": "test_23.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "test_366.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      },
+      {
+        "image": "test_811.jpg",
+        "orientation": 8,
+        "raw_size": [
+          720,
+          1280
+        ],
+        "has_label": true
+      }
+    ]
+  }
+}

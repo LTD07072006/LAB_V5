@@ -1,0 +1,21 @@
+{
+  "id": "tdl070706/flamefoot-v6-from-v5-12ep",
+  "title": "FlameFoot V6 from V5 12ep TargetedHN",
+  "code_file": "Train_V6_From_V5_CWD025.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "tdl070706/flamefoot-bundle",
+    "pengbo00/home-fire-dataset",
+    "sayedgamal99/smoke-fire-detection-yolo",
+    "tdl070706/v6-teacher-weight",
+    "tdl070706/flamefoot-v5-init"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

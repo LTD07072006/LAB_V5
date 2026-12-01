@@ -1,0 +1,59 @@
+{
+  "source": "output\\v4_visual\\cohort.json",
+  "source_sha256": "8a8a4341511f2310a54cbb6099aba454f5786453dcec457b8946c66133d4b43e",
+  "coordinate_frame": "EXIF-upright pixel coordinates",
+  "prediction_frame": "unchanged; saved V4 upright coordinates",
+  "changes": [
+    {
+      "split": "validation",
+      "image": "val_1141.jpg",
+      "orientation": 8,
+      "raw_size": [
+        720,
+        1280
+      ],
+      "raw_gt_px": [
+        154.00008,
+        776.99968
+      ],
+      "upright_gt_px": [
+        776.99968,
+        564.99992
+      ]
+    },
+    {
+      "split": "validation",
+      "image": "val_403.jpg",
+      "orientation": 8,
+      "raw_size": [
+        720,
+        1280
+      ],
+      "raw_gt_px": [
+        119.00016000000001,
+        896.99968
+      ],
+      "upright_gt_px": [
+        896.99968,
+        599.99984
+      ]
+    },
+    {
+      "split": "validation",
+      "image": "val_707.jpg",
+      "orientation": 8,
+      "raw_size": [
+        720,
+        1280
+      ],
+      "raw_gt_px": [
+        124.99991999999999,
+        879.00032
+      ],
+      "upright_gt_px": [
+        879.00032,
+        594.00008
+      ]
+    }
+  ]
+}

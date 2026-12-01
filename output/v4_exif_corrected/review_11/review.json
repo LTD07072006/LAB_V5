@@ -1,0 +1,368 @@
+{
+  "purpose": "Manual review of previously selected extreme validation errors; not an independent evaluation.",
+  "source_cohort_sha256": "f5e25be0cebe20cb8e6c9baea8dc9c1ed91ad93dc8533297847784633f9896ea",
+  "ground_truth_changes": "Original dataset/cohort unchanged. In the separate review draft, val_362 is excluded and val_815 has an approximate visual GT proposal, pending human confirmation.",
+  "candidate_warning": "Cyan candidates were selected using saved GT and must not be reported as automatic model accuracy.",
+  "cases": [
+    {
+      "image": "val_1194.jpg",
+      "category": "false_positive",
+      "observation": "V4 selected red flowers on the pavement; the visible flame is on the burner at the right. Full/tile alternatives locate it.",
+      "label_action": "keep_label",
+      "label_source": "sam3",
+      "v4_error_px": 1090.9422202090784,
+      "v4_point": [
+        424.4802551269531,
+        794.6796875
+      ],
+      "saved_label": [
+        1514.00064,
+        738.9997199999999
+      ],
+      "draft_label_px": null,
+      "draft_label_warning": null,
+      "gt_assisted_candidate": {
+        "source": "full",
+        "point": [
+          1498.5914306640625,
+          733.4379272460938
+        ],
+        "box": [
+          1485.2843017578125,
+          621.0926513671875,
+          1565.7056884765625,
+          734.2191772460938
+        ],
+        "conf": 0.6649107933044434,
+        "kp_conf": 0.9517956376075745
+      },
+      "gt_assisted_candidate_error_px": 16.382224238367197,
+      "overlay": "overlays/val_1194.jpg"
+    },
+    {
+      "image": "val_1003.jpg",
+      "category": "wrong_fire_instance",
+      "observation": "There are two real flames: V4 selected the small flame at the lower right; the labelled larger flame is on the object at left. The exact contact point merits review.",
+      "label_action": "review_label",
+      "label_source": "sam3",
+      "v4_error_px": 721.9171147545926,
+      "v4_point": [
+        1106.6611328125,
+        678.9328002929688
+      ],
+      "saved_label": [
+        449.99935999999997,
+        379.00008
+      ],
+      "draft_label_px": null,
+      "draft_label_warning": null,
+      "gt_assisted_candidate": {
+        "source": "flip",
+        "point": [
+          416.3092041015625,
+          344.9836730957031
+        ],
+        "box": [
+          408.57464599609375,
+          268.0787048339844,
+          465.771728515625,
+          347.28363037109375
+        ],
+        "conf": 0.36263507604599,
+        "kp_conf": 0.988046407699585
+      },
+      "gt_assisted_candidate_error_px": 47.87632549747023,
+      "overlay": "overlays/val_1003.jpg"
+    },
+    {
+      "image": "val_228.jpg",
+      "category": "false_positive",
+      "observation": "V4 selected the lit roof; the labelled flame is in the fire bowl near the people. Flip/tile alternatives find the flame.",
+      "label_action": "keep_label",
+      "label_source": "sam3",
+      "v4_error_px": 583.3778242444662,
+      "v4_point": [
+        718.6474609375,
+        107.41050720214844
+      ],
+      "saved_label": [
+        672.9996800000001,
+        688.99968
+      ],
+      "draft_label_px": null,
+      "draft_label_warning": null,
+      "gt_assisted_candidate": {
+        "source": "tile2",
+        "point": [
+          670.2726440429688,
+          687.55224609375
+        ],
+        "box": [
+          596.4225463867188,
+          597.4794921875,
+          685.294677734375,
+          687.3352661132812
+        ],
+        "conf": 0.17978952825069427,
+        "kp_conf": 0.9898165464401245
+      },
+      "gt_assisted_candidate_error_px": 3.087359717283394,
+      "overlay": "overlays/val_228.jpg"
+    },
+    {
+      "image": "val_489.jpg",
+      "category": "multiple_contact_points",
+      "observation": "Fire spans the structure and the V4 point and labelled point lie on different parts of the burning edge. A flip candidate is near the label; the unique base is ambiguous.",
+      "label_action": "review_label",
+      "label_source": "sam3",
+      "v4_error_px": 499.8704392507617,
+      "v4_point": [
+        403.6871032714844,
+        518.4042358398438
+      ],
+      "saved_label": [
+        903.00032,
+        542.0001599999999
+      ],
+      "draft_label_px": null,
+      "draft_label_warning": null,
+      "gt_assisted_candidate": {
+        "source": "flip",
+        "point": [
+          902.4754943847656,
+          540.1689453125
+        ],
+        "box": [
+          432.96337890625,
+          31.853178024291992,
+          1015.72265625,
+          546.57421875
+        ],
+        "conf": 0.9533460140228271,
+        "kp_conf": 0.9797448515892029
+      },
+      "gt_assisted_candidate_error_px": 1.9049380982387905,
+      "overlay": "overlays/val_489.jpg"
+    },
+    {
+      "image": "val_91.jpg",
+      "category": "false_positive",
+      "observation": "The target is the flame on the object at left; the selected V4 point is on snow/branch at right. Current multiview candidates do not recover the target.",
+      "label_action": "keep_label",
+      "label_source": "sam3",
+      "v4_error_px": 473.6326388189945,
+      "v4_point": [
+        666.616943359375,
+        285.1837463378906
+      ],
+      "saved_label": [
+        192.99968,
+        289.00008
+      ],
+      "draft_label_px": null,
+      "draft_label_warning": null,
+      "gt_assisted_candidate": null,
+      "gt_assisted_candidate_error_px": null,
+      "overlay": "overlays/val_91.jpg"
+    },
+    {
+      "image": "val_362.jpg",
+      "category": "suspected_invalid_positive",
+      "observation": "The tiny GT box is on a washing-machine panel; no flame is clearly visible in this still. Its point was generated by yolo_fallback. Exclude from point scoring pending review; do not automatically treat as a confirmed negative.",
+      "label_action": "exclude_review_cohort",
+      "label_source": "yolo_fallback",
+      "v4_error_px": 316.5393751222138,
+      "v4_point": [
+        103.85822296142578,
+        230.1334228515625
+      ],
+      "saved_label": [
+        391.500248,
+        98.0
+      ],
+      "draft_label_px": null,
+      "draft_label_warning": null,
+      "gt_assisted_candidate": null,
+      "gt_assisted_candidate_error_px": null,
+      "overlay": "overlays/val_362.jpg"
+    },
+    {
+      "image": "val_815.jpg",
+      "category": "ambiguous_label",
+      "observation": "Flame is blown to the right of the burner. The saved point is near the downwind flame edge while the burner/contact surface is farther left, near V4; exact contact point needs human review.",
+      "label_action": "review_label",
+      "label_source": "sam3",
+      "v4_error_px": 252.1332119627267,
+      "v4_point": [
+        1064.9061279296875,
+        671.5082397460938
+      ],
+      "saved_label": [
+        1316.9990400000002,
+        667.0004399999999
+      ],
+      "draft_label_px": [
+        1040.0,
+        665.0
+      ],
+      "draft_label_warning": "Approximate burner contact, requires human review; not applied to the dataset.",
+      "gt_assisted_candidate": {
+        "source": "flip",
+        "point": [
+          1331.4703979492188,
+          686.5838623046875
+        ],
+        "box": [
+          1008.1220092773438,
+          466.0273742675781,
+          1489.4097290039062,
+          686.30322265625
+        ],
+        "conf": 0.8215739727020264,
+        "kp_conf": 0.9596389532089233
+      },
+      "gt_assisted_candidate_error_px": 24.35016694107348,
+      "overlay": "overlays/val_815.jpg"
+    },
+    {
+      "image": "val_1149.jpg",
+      "category": "wrong_flame_part",
+      "observation": "The labelled lower contact is on the right of the burning object; V4 chooses the upper/left flame. A tile candidate is near the saved point.",
+      "label_action": "review_label",
+      "label_source": "sam3",
+      "v4_error_px": 142.21090466715003,
+      "v4_point": [
+        520.5470581054688,
+        206.70480346679688
+      ],
+      "saved_label": [
+        627.00032,
+        301.00032
+      ],
+      "draft_label_px": null,
+      "draft_label_warning": null,
+      "gt_assisted_candidate": {
+        "source": "tile1",
+        "point": [
+          644.00634765625,
+          300.86724853515625
+        ],
+        "box": [
+          639.6686401367188,
+          248.9964141845703,
+          660.4676513671875,
+          302.5013122558594
+        ],
+        "conf": 0.2029881328344345,
+        "kp_conf": 0.915365993976593
+      },
+      "gt_assisted_candidate_error_px": 17.00654828764191,
+      "overlay": "overlays/val_1149.jpg"
+    },
+    {
+      "image": "val_38.jpg",
+      "category": "edge_and_reflection",
+      "observation": "Fire touches the image edge and reflects on the floor; the GT and V4 points occupy different parts of the flame/reflection. Flip improves the distance, but the correct contact is ambiguous.",
+      "label_action": "review_label",
+      "label_source": "sam3",
+      "v4_error_px": 113.64260437140248,
+      "v4_point": [
+        129.25315856933594,
+        617.1844482421875
+      ],
+      "saved_label": [
+        18.00064,
+        594.0
+      ],
+      "draft_label_px": null,
+      "draft_label_warning": null,
+      "gt_assisted_candidate": {
+        "source": "flip",
+        "point": [
+          49.598876953125,
+          591.5327758789062
+        ],
+        "box": [
+          11.5919189453125,
+          439.3692932128906,
+          151.9923095703125,
+          601.8018188476562
+        ],
+        "conf": 0.8044837713241577,
+        "kp_conf": 0.9550383687019348
+      },
+      "gt_assisted_candidate_error_px": 31.69441233734333,
+      "overlay": "overlays/val_38.jpg"
+    },
+    {
+      "image": "val_724.jpg",
+      "category": "uncertain_fallback_label",
+      "observation": "The bottom-center point is yolo_fallback, not independent manual annotation; glare and occlusion make the true flame contact uncertain. A tile candidate is close to the saved point.",
+      "label_action": "review_label",
+      "label_source": "yolo_fallback",
+      "v4_error_px": 110.8947748667161,
+      "v4_point": [
+        565.0494384765625,
+        770.301513671875
+      ],
+      "saved_label": [
+        528.4992,
+        874.9998
+      ],
+      "draft_label_px": null,
+      "draft_label_warning": null,
+      "gt_assisted_candidate": {
+        "source": "tile2",
+        "point": [
+          522.4053955078125,
+          891.413818359375
+        ],
+        "box": [
+          502.67730712890625,
+          810.1455688476562,
+          599.0875244140625,
+          892.7259521484375
+        ],
+        "conf": 0.9403770565986633,
+        "kp_conf": 0.9032753705978394
+      },
+      "gt_assisted_candidate_error_px": 17.508696464640142,
+      "overlay": "overlays/val_724.jpg"
+    },
+    {
+      "image": "val_568.jpg",
+      "category": "occluded_multiple_flames",
+      "observation": "Several flame tongues emerge from an occluding fire pit; the saved point and V4 identify different visible tongues. A lower-confidence full-image candidate matches the label, but the true contact is occluded.",
+      "label_action": "review_label",
+      "label_source": "sam3",
+      "v4_error_px": 103.30697888187525,
+      "v4_point": [
+        1110.6220703125,
+        831.8758544921875
+      ],
+      "saved_label": [
+        1008.0,
+        819.99972
+      ],
+      "draft_label_px": null,
+      "draft_label_warning": null,
+      "gt_assisted_candidate": {
+        "source": "full",
+        "point": [
+          1009.9599609375,
+          821.4788818359375
+        ],
+        "box": [
+          997.8689575195312,
+          774.6890258789062,
+          1077.341552734375,
+          821.2884521484375
+        ],
+        "conf": 0.20180416107177734,
+        "kp_conf": 0.969607412815094
+      },
+      "gt_assisted_candidate_error_px": 2.4554768606972863,
+      "overlay": "overlays/val_568.jpg"
+    }
+  ]
+}

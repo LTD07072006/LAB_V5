@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "base_conf": 0.25,
+    "weak_box_conf": 0.5,
+    "weak_kp_conf": 0.55,
+    "small_box_fraction": 0.05,
+    "small_box_conf": 0.8,
+    "competing_iou": 0.2,
+    "competing_conf_fraction": 0.5,
+    "tile_imgsz": 960,
+    "tile_conf": 0.15,
+    "tile_count": 9,
+    "confirm_context": 2.6,
+    "confirm_min_side_px": 160,
+    "confirm_iou": 0.35,
+    "confirm_min_conf": 0.25,
+    "confirm_min_kp": 0.4,
+    "confirm_point_fraction": 0.35,
+    "confirm_min_point_radius_px": 16,
+    "min_confirm_score": 0.65,
+    "score_margin": 0.2,
+    "max_alternatives": 2
+  },
+  "weights_sha256": "840e7ace94fc43118638e7c7f1e589552af88d2f60cb5e4c44cf1bb21b268a8f",
+  "val_sha256": "d1d19943630c8981d8ea35b79a319d0d4cd5f8123b64732d701482e93de30f48",
+  "device": "cpu",
+  "threads": 2,
+  "torch": "2.14.0+cpu"
+}

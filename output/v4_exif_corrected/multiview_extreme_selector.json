@@ -1,0 +1,85 @@
+{
+  "protocol": "Diagnostic on preselected validation failures only. Model and gate already locked on train/train-stop. Not an unbiased validation benchmark.",
+  "locked_margin": 1.0,
+  "selected_metrics": {
+    "n": 11,
+    "mae_px": 400.7698261045434,
+    "median_px": 316.5393751222138,
+    "p90_px": 721.9171147545926,
+    "pck25": 0,
+    "pck50": 0,
+    "changed": 0
+  },
+  "per_image": [
+    {
+      "image": "val_1003.jpg",
+      "chosen": "v4",
+      "v4_error_px": 721.9171147545926,
+      "error_px": 721.9171147545926
+    },
+    {
+      "image": "val_1194.jpg",
+      "chosen": "v4",
+      "v4_error_px": 1090.9422202090784,
+      "error_px": 1090.9422202090784
+    },
+    {
+      "image": "val_228.jpg",
+      "chosen": "v4",
+      "v4_error_px": 583.3778242444662,
+      "error_px": 583.3778242444662
+    },
+    {
+      "image": "val_362.jpg",
+      "chosen": "v4",
+      "v4_error_px": 316.5393751222138,
+      "error_px": 316.5393751222138
+    },
+    {
+      "image": "val_568.jpg",
+      "chosen": "v4",
+      "v4_error_px": 103.30697888187525,
+      "error_px": 103.30697888187525
+    },
+    {
+      "image": "val_91.jpg",
+      "chosen": "v4",
+      "v4_error_px": 473.6326388189945,
+      "error_px": 473.6326388189945
+    },
+    {
+      "image": "val_1149.jpg",
+      "chosen": "v4",
+      "v4_error_px": 142.21090466715003,
+      "error_px": 142.21090466715003
+    },
+    {
+      "image": "val_38.jpg",
+      "chosen": "v4",
+      "v4_error_px": 113.64260437140248,
+      "error_px": 113.64260437140248
+    },
+    {
+      "image": "val_489.jpg",
+      "chosen": "v4",
+      "v4_error_px": 499.8704392507617,
+      "error_px": 499.8704392507617
+    },
+    {
+      "image": "val_724.jpg",
+      "chosen": "v4",
+      "v4_error_px": 110.8947748667161,
+      "error_px": 110.8947748667161
+    },
+    {
+      "image": "val_815.jpg",
+      "chosen": "v4",
+      "v4_error_px": 252.1332119627267,
+      "error_px": 252.1332119627267
+    }
+  ],
+  "missing_v4": [
+    "val_206.jpg",
+    "val_956.jpg"
+  ]
+}

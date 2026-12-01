@@ -1,0 +1,278 @@
+{
+  "protocol": "Selected validation failures only; GT is used solely for coverage diagnostics after proposal generation. Oracle scores do not select predictions.",
+  "excluded": [
+    "val_362.jpg"
+  ],
+  "images_scored": 10,
+  "at_least_one_box_iou_ge_0_5": 8,
+  "at_least_one_point_within_25px": 7,
+  "at_least_one_point_within_50px": 9,
+  "results": [
+    {
+      "image": "val_1194.jpg",
+      "n_detections": 6,
+      "n_groups": 2,
+      "gt_box": [
+        1456.00032,
+        615.9995999999999,
+        1572.0009599999998,
+        725.99976
+      ],
+      "gt_point": [
+        1514.00064,
+        738.9997199999999
+      ],
+      "best_box_iou_oracle": 0.8793283848131707,
+      "best_box_group_oracle": 1,
+      "best_point_error_px_oracle": 16.382224238367197,
+      "best_point_group_oracle": 1,
+      "best_point_source_oracle": "full",
+      "gt_point_in_any_box": false,
+      "gt_point_in_any_roi_1_2x": true,
+      "gt_point_in_any_roi_1_5x": true,
+      "gt_point_in_any_roi_2x": true,
+      "gt_point_in_any_roi_context_min48px": true,
+      "label_review": "existing label, not revalidated independently"
+    },
+    {
+      "image": "val_1003.jpg",
+      "n_detections": 7,
+      "n_groups": 3,
+      "gt_box": [
+        404.99968,
+        273.9996,
+        460.99967999999996,
+        367.99992
+      ],
+      "gt_point": [
+        449.99935999999997,
+        379.00008
+      ],
+      "best_box_iou_oracle": 0.7303787230997768,
+      "best_box_group_oracle": 1,
+      "best_point_error_px_oracle": 47.87632549747023,
+      "best_point_group_oracle": 1,
+      "best_point_source_oracle": "flip",
+      "gt_point_in_any_box": false,
+      "gt_point_in_any_roi_1_2x": false,
+      "gt_point_in_any_roi_1_5x": false,
+      "gt_point_in_any_roi_2x": true,
+      "gt_point_in_any_roi_context_min48px": true,
+      "label_review": "existing label, not revalidated independently"
+    },
+    {
+      "image": "val_228.jpg",
+      "n_detections": 4,
+      "n_groups": 3,
+      "gt_box": [
+        596.99968,
+        602.00028,
+        689.99936,
+        689.00004
+      ],
+      "gt_point": [
+        672.9996800000001,
+        688.99968
+      ],
+      "best_box_iou_oracle": 0.8820741602125648,
+      "best_box_group_oracle": 1,
+      "best_point_error_px_oracle": 3.087359717283394,
+      "best_point_group_oracle": 1,
+      "best_point_source_oracle": "tile2",
+      "gt_point_in_any_box": false,
+      "gt_point_in_any_roi_1_2x": true,
+      "gt_point_in_any_roi_1_5x": true,
+      "gt_point_in_any_roi_2x": true,
+      "gt_point_in_any_roi_context_min48px": true,
+      "label_review": "existing label, not revalidated independently"
+    },
+    {
+      "image": "val_489.jpg",
+      "n_detections": 10,
+      "n_groups": 6,
+      "gt_box": [
+        320.00064,
+        40.99968000000003,
+        998.0,
+        537.9998400000001
+      ],
+      "gt_point": [
+        903.00032,
+        542.0001599999999
+      ],
+      "best_box_iou_oracle": 0.788605821987586,
+      "best_box_group_oracle": 4,
+      "best_point_error_px_oracle": 1.9049380982387905,
+      "best_point_group_oracle": 4,
+      "best_point_source_oracle": "flip",
+      "gt_point_in_any_box": true,
+      "gt_point_in_any_roi_1_2x": true,
+      "gt_point_in_any_roi_1_5x": true,
+      "gt_point_in_any_roi_2x": true,
+      "gt_point_in_any_roi_context_min48px": true,
+      "label_review": "ambiguous contact point"
+    },
+    {
+      "image": "val_91.jpg",
+      "n_detections": 3,
+      "n_groups": 2,
+      "gt_box": [
+        166.99968,
+        179.00027999999998,
+        223.99936,
+        279.00036
+      ],
+      "gt_point": [
+        192.99968,
+        289.00008
+      ],
+      "best_box_iou_oracle": 0.0,
+      "best_box_group_oracle": 1,
+      "best_point_error_px_oracle": 473.6326388189945,
+      "best_point_group_oracle": 1,
+      "best_point_source_oracle": "tile1",
+      "gt_point_in_any_box": false,
+      "gt_point_in_any_roi_1_2x": false,
+      "gt_point_in_any_roi_1_5x": false,
+      "gt_point_in_any_roi_2x": false,
+      "gt_point_in_any_roi_context_min48px": false,
+      "label_review": "existing label, not revalidated independently"
+    },
+    {
+      "image": "val_362.jpg",
+      "n_detections": 1,
+      "n_groups": 1,
+      "excluded_from_gt_audit": "Suspected invalid positive; no visible flame. Kept for proposal inspection."
+    },
+    {
+      "image": "val_815.jpg",
+      "n_detections": 7,
+      "n_groups": 4,
+      "gt_box": [
+        930.9993599999998,
+        422.00028000000003,
+        1515.0,
+        659.99988
+      ],
+      "gt_point": [
+        1316.9990400000002,
+        667.0004399999999
+      ],
+      "best_box_iou_oracle": 0.615599910994518,
+      "best_box_group_oracle": 1,
+      "best_point_error_px_oracle": 24.35016694107348,
+      "best_point_group_oracle": 1,
+      "best_point_source_oracle": "flip",
+      "gt_point_in_any_box": true,
+      "gt_point_in_any_roi_1_2x": true,
+      "gt_point_in_any_roi_1_5x": true,
+      "gt_point_in_any_roi_2x": true,
+      "gt_point_in_any_roi_context_min48px": true,
+      "label_review": "ambiguous contact point"
+    },
+    {
+      "image": "val_1149.jpg",
+      "n_detections": 5,
+      "n_groups": 3,
+      "gt_box": [
+        450.99967999999996,
+        121.99968000000001,
+        659.9993599999999,
+        297.0
+      ],
+      "gt_point": [
+        627.00032,
+        301.00032
+      ],
+      "best_box_iou_oracle": 0.26306409660598384,
+      "best_box_group_oracle": 1,
+      "best_point_error_px_oracle": 17.00654828764191,
+      "best_point_group_oracle": 3,
+      "best_point_source_oracle": "tile1",
+      "gt_point_in_any_box": false,
+      "gt_point_in_any_roi_1_2x": false,
+      "gt_point_in_any_roi_1_5x": false,
+      "gt_point_in_any_roi_2x": false,
+      "gt_point_in_any_roi_context_min48px": true,
+      "label_review": "existing label, not revalidated independently"
+    },
+    {
+      "image": "val_38.jpg",
+      "n_detections": 3,
+      "n_groups": 1,
+      "gt_box": [
+        12.999679999999998,
+        445.00032000000004,
+        152.0,
+        598.00032
+      ],
+      "gt_point": [
+        18.00064,
+        594.0
+      ],
+      "best_box_iou_oracle": 0.9324369656563544,
+      "best_box_group_oracle": 1,
+      "best_point_error_px_oracle": 31.69441233734333,
+      "best_point_group_oracle": 1,
+      "best_point_source_oracle": "flip",
+      "gt_point_in_any_box": true,
+      "gt_point_in_any_roi_1_2x": true,
+      "gt_point_in_any_roi_1_5x": true,
+      "gt_point_in_any_roi_2x": true,
+      "gt_point_in_any_roi_context_min48px": true,
+      "label_review": "ambiguous contact point"
+    },
+    {
+      "image": "val_724.jpg",
+      "n_detections": 5,
+      "n_groups": 3,
+      "gt_box": [
+        423.99936,
+        461.0007000000001,
+        632.99904,
+        875.00034
+      ],
+      "gt_point": [
+        528.4992,
+        874.9998
+      ],
+      "best_box_iou_oracle": 0.5866552986465327,
+      "best_box_group_oracle": 1,
+      "best_point_error_px_oracle": 17.508696464640142,
+      "best_point_group_oracle": 2,
+      "best_point_source_oracle": "tile2",
+      "gt_point_in_any_box": true,
+      "gt_point_in_any_roi_1_2x": true,
+      "gt_point_in_any_roi_1_5x": true,
+      "gt_point_in_any_roi_2x": true,
+      "gt_point_in_any_roi_context_min48px": true,
+      "label_review": "ambiguous contact point"
+    },
+    {
+      "image": "val_568.jpg",
+      "n_detections": 11,
+      "n_groups": 6,
+      "gt_box": [
+        996.0000000000001,
+        704.9997,
+        1130.99904,
+        833.00022
+      ],
+      "gt_point": [
+        1008.0,
+        819.99972
+      ],
+      "best_box_iou_oracle": 0.8124763704923732,
+      "best_box_group_oracle": 1,
+      "best_point_error_px_oracle": 2.4554768606972863,
+      "best_point_group_oracle": 4,
+      "best_point_source_oracle": "full",
+      "gt_point_in_any_box": true,
+      "gt_point_in_any_roi_1_2x": true,
+      "gt_point_in_any_roi_1_5x": true,
+      "gt_point_in_any_roi_2x": true,
+      "gt_point_in_any_roi_context_min48px": true,
+      "label_review": "ambiguous contact point"
+    }
+  ]
+}

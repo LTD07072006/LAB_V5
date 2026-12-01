@@ -1,0 +1,133 @@
+{
+  "split": "val",
+  "images": 1300,
+  "imgsz": 960,
+  "point_conf": 0.25,
+  "manifest": {
+    "source": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset",
+    "labels_sha256": "e5b6fd5a1d39ec883c2587503b11d5ae91da989dc2b4f5fd6087da67e3a39f0b",
+    "hard_negatives_sha256": "2d869439a7ad2359a57dc951bdb3c84affde3cf021d84014e5c16ed3f9b6177c",
+    "hard_negative_repeat": 3,
+    "sample_per_split": null,
+    "splits": {
+      "train": {
+        "images": 5412,
+        "positive_images": 2763,
+        "boxes": 2978
+      },
+      "val": {
+        "images": 1300,
+        "positive_images": 894,
+        "boxes": 963
+      },
+      "test": {
+        "images": 1300,
+        "positive_images": 852,
+        "boxes": 897
+      }
+    },
+    "conflicting_hard_negative_ids": [
+      "train_1471",
+      "train_1498",
+      "train_1644",
+      "train_1740",
+      "train_1810",
+      "train_207",
+      "train_2124",
+      "train_2261",
+      "train_2393",
+      "train_2457",
+      "train_2610",
+      "train_2640",
+      "train_266",
+      "train_286",
+      "train_2901",
+      "train_2926",
+      "train_2928",
+      "train_3070",
+      "train_3127",
+      "train_3383",
+      "train_3419",
+      "train_3649",
+      "train_3988",
+      "train_4050",
+      "train_458",
+      "train_521",
+      "train_591",
+      "train_719",
+      "train_812",
+      "train_898",
+      "train_958"
+    ]
+  },
+  "device": "Intel64 Family 6 Model 126 Stepping 5, GenuineIntel",
+  "torch": "2.14.0+cpu",
+  "precision": "FP32",
+  "batch": 1,
+  "warmup": 3,
+  "box_ap": {
+    "v4": {
+      "map50": 0.8949155003555287,
+      "map75": 0.5926633439412211,
+      "map50_95": 0.5297233499204189
+    }
+  },
+  "box_operating_point": {
+    "v4": {
+      "confidence": 0.25,
+      "iou": 0.5,
+      "tp": 871,
+      "fp": 248,
+      "fn": 92,
+      "precision": 0.7783735478105451,
+      "recall": 0.9044652128764278,
+      "f1": 0.8366954851104706
+    }
+  },
+  "point": {
+    "v4": {
+      "point_labels": 894,
+      "returned_points": 878,
+      "mae_px": 30.34289770069254,
+      "median_px": 6.646657452391758,
+      "p90_px": 53.26068689689136,
+      "pck5_count": 362,
+      "pck5_and_iou50_count": 343,
+      "pck25_count": 703,
+      "pck25_and_iou50_count": 671,
+      "pck50_count": 782,
+      "pck50_and_iou50_count": 742,
+      "background_fp_images": 44
+    },
+    "v4_box_eq9": {
+      "point_labels": 894,
+      "returned_points": 878,
+      "mae_px": 59.604031650084785,
+      "median_px": 35.14106960488148,
+      "p90_px": 115.0922543337069,
+      "pck5_count": 15,
+      "pck5_and_iou50_count": 13,
+      "pck25_count": 324,
+      "pck25_and_iou50_count": 305,
+      "pck50_count": 546,
+      "pck50_and_iou50_count": 515,
+      "background_fp_images": 44
+    }
+  },
+  "speed": {
+    "v4": {
+      "mean_ms": 1104.6341391542228,
+      "median_ms": 902.6541499770246,
+      "p90_ms": 1671.3187100016517,
+      "fps": 0.9052771090034052,
+      "mean_fps_over_fixed_frames": 1.050576294868274,
+      "fixed_frame_count": 30
+    }
+  },
+  "parameters": {
+    "v4": 2864032
+  },
+  "checkpoints_sha256": {
+    "v4": "840e7ace94fc43118638e7c7f1e589552af88d2f60cb5e4c44cf1bb21b268a8f"
+  }
+}

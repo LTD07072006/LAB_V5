@@ -1,0 +1,19 @@
+{
+  "source": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset",
+  "label_manifest_sha256": "78388f1ae9fd2c119b18a27e4d13b234d66af0039a5cb3779e956b44bb3fd2b6",
+  "splits": {
+    "train": {
+      "images": 3900,
+      "physically_rotated": 27
+    },
+    "val": {
+      "images": 1300,
+      "physically_rotated": 3
+    },
+    "test": {
+      "images": 1300,
+      "physically_rotated": 3
+    }
+  },
+  "image_policy": "Independent copies; EXIF-oriented images physically rotated, re-encoded JPEG quality 95; original data unchanged."
+}

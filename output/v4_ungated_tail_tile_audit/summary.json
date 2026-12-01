@@ -1,0 +1,26 @@
+{
+  "images": 25,
+  "protocol": "The 25 validation images where frozen V4 exceeds 100 px and the prior gate did not trigger. Forced one horizontal flip at 640 and all nine 960 px tiles. Diagnostic use only, since these images were selected using their validation errors.",
+  "tile_candidate_coverage_within_100": 22,
+  "tile_candidate_coverage_within_50": 13,
+  "flip_disagreement_over_0_25_boxdiag": 2,
+  "flip_available": 25,
+  "mean_tile_candidates": 9.44,
+  "mean_extra_inference_s": 7.134227351993323,
+  "diagnostic_gate": {
+    "rule": "box span / image long side < 0.20 OR box within 8 px of image edge OR flip point disagreement > 0.05 x full-frame box diagonal",
+    "triggered_of_25": 21,
+    "triggered_with_tile_candidate_within_100": 18,
+    "candidate_missed_by_gate": [
+      "val_1122.jpg",
+      "val_605.jpg",
+      "val_902.jpg",
+      "val_1047.jpg"
+    ],
+    "triggered_without_candidate_within_100": [
+      "val_1149.jpg",
+      "val_397.jpg",
+      "val_38.jpg"
+    ]
+  }
+}

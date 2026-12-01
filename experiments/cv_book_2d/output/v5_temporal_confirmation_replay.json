@@ -1,0 +1,199 @@
+{
+  "manifest": "D:\\LAB\\SAM_Experiment\\working\\synthetic_fire_3d_v3\\test.jsonl",
+  "detector_conf": 0.5,
+  "camera_mode": "synthetic calibrated camera",
+  "temporal": {
+    "fp32": {
+      "min_hits=1": {
+        "recall_vis_pct": 100.0,
+        "detected_vis": 92,
+        "total_vis": 92,
+        "confirmed_visible_frames": 92,
+        "provisional_xyz_visible_frames": 0,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 8.89,
+        "3d_all_mae_m": 0.417,
+        "3d_all_med_m": 0.358,
+        "3d_all_p95_m": 0.893,
+        "3d_over_1m": 4,
+        "3d_floor_mae_m": 0.343,
+        "3d_elev_mae_m": 0.587
+      },
+      "min_hits=2": {
+        "recall_vis_pct": 75.0,
+        "detected_vis": 69,
+        "total_vis": 92,
+        "confirmed_visible_frames": 69,
+        "provisional_xyz_visible_frames": 0,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 8.55,
+        "3d_all_mae_m": 0.436,
+        "3d_all_med_m": 0.358,
+        "3d_all_p95_m": 0.931,
+        "3d_over_1m": 3,
+        "3d_floor_mae_m": 0.355,
+        "3d_elev_mae_m": 0.621
+      },
+      "min_hits=2, provisional=0.75": {
+        "recall_vis_pct": 100.0,
+        "detected_vis": 92,
+        "total_vis": 92,
+        "confirmed_visible_frames": 69,
+        "provisional_xyz_visible_frames": 23,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 8.89,
+        "3d_all_mae_m": 0.436,
+        "3d_all_med_m": 0.364,
+        "3d_all_p95_m": 0.919,
+        "3d_over_1m": 4,
+        "3d_floor_mae_m": 0.362,
+        "3d_elev_mae_m": 0.606
+      },
+      "min_hits=2, provisional=0.75, warm_start": {
+        "recall_vis_pct": 100.0,
+        "detected_vis": 92,
+        "total_vis": 92,
+        "confirmed_visible_frames": 69,
+        "provisional_xyz_visible_frames": 23,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 8.89,
+        "3d_all_mae_m": 0.417,
+        "3d_all_med_m": 0.358,
+        "3d_all_p95_m": 0.893,
+        "3d_over_1m": 4,
+        "3d_floor_mae_m": 0.343,
+        "3d_elev_mae_m": 0.587
+      },
+      "transient_stress": {
+        "confirmed_only": {
+          "0.65": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          },
+          "0.95": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          }
+        },
+        "with_provisional": {
+          "0.65": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          },
+          "0.95": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 50
+          }
+        }
+      }
+    },
+    "int8": {
+      "min_hits=1": {
+        "recall_vis_pct": 100.0,
+        "detected_vis": 92,
+        "total_vis": 92,
+        "confirmed_visible_frames": 92,
+        "provisional_xyz_visible_frames": 0,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 9.52,
+        "3d_all_mae_m": 0.456,
+        "3d_all_med_m": 0.409,
+        "3d_all_p95_m": 0.868,
+        "3d_over_1m": 4,
+        "3d_floor_mae_m": 0.402,
+        "3d_elev_mae_m": 0.581
+      },
+      "min_hits=2": {
+        "recall_vis_pct": 75.0,
+        "detected_vis": 69,
+        "total_vis": 92,
+        "confirmed_visible_frames": 69,
+        "provisional_xyz_visible_frames": 0,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 9.35,
+        "3d_all_mae_m": 0.467,
+        "3d_all_med_m": 0.429,
+        "3d_all_p95_m": 0.885,
+        "3d_over_1m": 3,
+        "3d_floor_mae_m": 0.403,
+        "3d_elev_mae_m": 0.614
+      },
+      "min_hits=2, provisional=0.75": {
+        "recall_vis_pct": 100.0,
+        "detected_vis": 92,
+        "total_vis": 92,
+        "confirmed_visible_frames": 69,
+        "provisional_xyz_visible_frames": 23,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 9.52,
+        "3d_all_mae_m": 0.466,
+        "3d_all_med_m": 0.419,
+        "3d_all_p95_m": 0.876,
+        "3d_over_1m": 4,
+        "3d_floor_mae_m": 0.408,
+        "3d_elev_mae_m": 0.598
+      },
+      "min_hits=2, provisional=0.75, warm_start": {
+        "recall_vis_pct": 100.0,
+        "detected_vis": 92,
+        "total_vis": 92,
+        "confirmed_visible_frames": 69,
+        "provisional_xyz_visible_frames": 23,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 9.52,
+        "3d_all_mae_m": 0.456,
+        "3d_all_med_m": 0.409,
+        "3d_all_p95_m": 0.868,
+        "3d_over_1m": 4,
+        "3d_floor_mae_m": 0.402,
+        "3d_elev_mae_m": 0.581
+      },
+      "transient_stress": {
+        "confirmed_only": {
+          "0.65": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          },
+          "0.95": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          }
+        },
+        "with_provisional": {
+          "0.65": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          },
+          "0.95": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 50
+          }
+        }
+      }
+    }
+  }
+}

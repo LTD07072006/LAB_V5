@@ -1,0 +1,50 @@
+[
+  {
+    "model": "V5 baseline",
+    "size_mb": 6.31,
+    "raw_box_mAP50": 85.86736050164178,
+    "raw_box_mAP50_95": 42.89203858261725,
+    "raw_pose_mAP50": 92.12790658695963,
+    "point_conf_threshold": 0.5,
+    "negative_images": 448,
+    "neg_fp_025": 17,
+    "neg_fp_050": 7,
+    "neg_fpr_050_pct": 1.5625,
+    "positive_images_without_visible_keypoint": 0,
+    "raw_point_metrics": {
+      "labelled_images": 852,
+      "returned_points": 780,
+      "missed": 72,
+      "mean_px_detected": 20.25075755615206,
+      "median_px_detected": 6.131706553950313,
+      "p95_px_detected": 64.88301261188947,
+      "pck25": 0.778169014084507,
+      "pck50": 0.8497652582159625,
+      "over100_px": 24
+    }
+  },
+  {
+    "model": "Student V6-KD",
+    "size_mb": 6.3,
+    "raw_box_mAP50": 85.8411496072136,
+    "raw_box_mAP50_95": 42.949244460579045,
+    "raw_pose_mAP50": 93.4400265435902,
+    "point_conf_threshold": 0.5,
+    "negative_images": 448,
+    "neg_fp_025": 11,
+    "neg_fp_050": 3,
+    "neg_fpr_050_pct": 0.6696428571428571,
+    "positive_images_without_visible_keypoint": 0,
+    "raw_point_metrics": {
+      "labelled_images": 852,
+      "returned_points": 787,
+      "missed": 65,
+      "mean_px_detected": 21.992158921337698,
+      "median_px_detected": 8.14755256930148,
+      "p95_px_detected": 65.39739224684274,
+      "pck25": 0.7676056338028169,
+      "pck50": 0.8650234741784038,
+      "over100_px": 27
+    }
+  }
+]

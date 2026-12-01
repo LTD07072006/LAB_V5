@@ -1,0 +1,163 @@
+{
+  "description": "Nhan gold lech >80px so voi quy uoc 'goc lua = diem thap nhat cua blob lua' -> can nguoi duyet",
+  "total_checked": 94,
+  "flagged": 13,
+  "items": [
+    {
+      "file": "test_53.jpg",
+      "rule_px": [
+        550.0,
+        804.0
+      ],
+      "gold_px": [
+        827.2,
+        430.9
+      ],
+      "dist_px": 464.8
+    },
+    {
+      "file": "test_418.jpg",
+      "rule_px": [
+        992.0,
+        930.0
+      ],
+      "gold_px": [
+        1003.5,
+        730.0
+      ],
+      "dist_px": 200.3
+    },
+    {
+      "file": "test_888.jpg",
+      "rule_px": [
+        976.0,
+        926.0
+      ],
+      "gold_px": [
+        1015.5,
+        732.0
+      ],
+      "dist_px": 198.0
+    },
+    {
+      "file": "test_120.jpg",
+      "rule_px": [
+        1008.0,
+        490.0
+      ],
+      "gold_px": [
+        1188.0,
+        489.0
+      ],
+      "dist_px": 180.0
+    },
+    {
+      "file": "test_232.jpg",
+      "rule_px": [
+        612.0,
+        515.0
+      ],
+      "gold_px": [
+        789.0,
+        513.0
+      ],
+      "dist_px": 177.0
+    },
+    {
+      "file": "test_115.jpg",
+      "rule_px": [
+        956.0,
+        927.0
+      ],
+      "gold_px": [
+        978.5,
+        786.0
+      ],
+      "dist_px": 142.8
+    },
+    {
+      "file": "test_1025.jpg",
+      "rule_px": [
+        330.0,
+        182.0
+      ],
+      "gold_px": [
+        335.0,
+        324.0
+      ],
+      "dist_px": 142.1
+    },
+    {
+      "file": "test_174.jpg",
+      "rule_px": [
+        508.0,
+        489.0
+      ],
+      "gold_px": [
+        598.0,
+        397.0
+      ],
+      "dist_px": 128.7
+    },
+    {
+      "file": "test_9.jpg",
+      "rule_px": [
+        596.0,
+        437.0
+      ],
+      "gold_px": [
+        721.8,
+        449.5
+      ],
+      "dist_px": 126.4
+    },
+    {
+      "file": "test_966.jpg",
+      "rule_px": [
+        731.0,
+        451.0
+      ],
+      "gold_px": [
+        854.9,
+        433.8
+      ],
+      "dist_px": 125.1
+    },
+    {
+      "file": "test_493.jpg",
+      "rule_px": [
+        313.0,
+        195.0
+      ],
+      "gold_px": [
+        417.0,
+        189.0
+      ],
+      "dist_px": 104.2
+    },
+    {
+      "file": "test_1067.jpg",
+      "rule_px": [
+        126.0,
+        375.0
+      ],
+      "gold_px": [
+        228.7,
+        358.5
+      ],
+      "dist_px": 104.0
+    },
+    {
+      "file": "test_385.jpg",
+      "rule_px": [
+        569.0,
+        398.0
+      ],
+      "gold_px": [
+        655.3,
+        401.0
+      ],
+      "dist_px": 86.4
+    }
+  ]
+}

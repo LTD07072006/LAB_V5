@@ -1,0 +1,363 @@
+pages=8
+
+--PAGE 1--
+FireGrounder-V3 | Flame-foot
+BÁO CÁO TUẦN - CẬP NHẬT ĐẾN 19/11/2026
+FireGrounder-V3 + SAM_Experiment | Nội bộ - kết quả nghiên cứu
+1
+Flame-foot | Báo cáo tuần
+Kết quả 2D, benchmark bài báo và ray-casting 3D
+Kỳ báo cáo dự kiến 19-26/11/2026 | Bản cập nhật giữa tuần: artifact đã xác minh đến 19/11/2026
+Kết luận điều hành
+ NHÁNH
+KẾT QUẢ ĐÃ GHI NHẬN
+CÁCH DIỄN GIẢI
+2D - định vị chân lửa
+P0 hình học: mean 27,65 -> 25,27 px; PCK@25 721 -> 725 / 894; PCK@50 783 -> 787 / 894; lỗi
+>100 px 49 -> 45; nền có 36/406 ảnh FP.
+Phát triển trên validation; cải thiện rõ hơn ở đuôi lỗi nhưng chưa phải test độc lập.
+2D - ROI/tail
+ROI mở xuống 25%: GT coverage 46,0% -> 92,1%. Refinement đáy + pool crop 960: 44 lỗi >100 px,
+không tạo lỗi lớn mới so P0.
+Coverage không đồng nghĩa dự đoán đúng; chỉ 1/25 ca ungated được cứu bởi crop 960.
+3D - ray-mesh
+Benchmark tổng hợp 92 frame thấy lửa: 92/92 XYZ, mean 0,275 m, P95 0,589 m, 0 lỗi >1 m.
+Synthetic camera/scene; chưa chứng minh độ chính xác trên camera và phòng thật.
+So với công trình
+DDAF reproduction có benchmark cùng test Home-Fire ở báo cáo trước; DL-YOLO gần bài toán đơn
+camera + hình học phòng.
+Không so trực tiếp pixel-foot với mask, flame-center, stereo hoặc metric trên dataset/thiết bị
+khác.
+Thông điệp: tuần này tạo được bước tiến đo được ở 2D và khép 1 ca rớt mesh ở 3D. Hạn chế chính vẫn là 44 ca 2D trên 100 px và thiếu đánh giá 3D trên thiết lập vật lý thật.
+Phạm vi dữ liệu: 2D dùng validation 1.300 ảnh (894 nhãn dương tính được chấm, 406 ảnh nền); 3D dùng test tổng hợp 144 frame, trong đó 92 frame thấy lửa. Kỳ tuần dự kiến kết thúc 26/11; tài liệu này không suy diễn công việc chưa có
+artifact.
+
+--PAGE 2--
+FireGrounder-V3 | Flame-foot
+BÁO CÁO TUẦN - CẬP NHẬT ĐẾN 19/11/2026
+FireGrounder-V3 + SAM_Experiment | Nội bộ - kết quả nghiên cứu
+2
+1. 2D | Các phép thử và số liệu
+Giữ checkpoint V4 và so các thay đổi ở tầng chọn/refine. PCK tính trên 894 nhãn dương tính; MAE/median tính trên điểm dự đoán trả về.
+Cấu hình
+Mean px
+Median px
+PCK@25
+PCK@50
+>100 px
+Ghi chú
+V4 640
+27,65
+6,93
+721/894
+783/894
+49
+Baseline validation
+P0 hình học
+25,27
+6,90
+725/894
+787/894
+45
+Cứu 4 lỗi lớn; new100=0
+P0 + pool 768
+25,08
+6,37
+726/894
+789/894
+45
+Replay cache ứng viên
+P0 + crop đáy 960
+25,09
+6,44
+727/894
+790/894
+44
+Cứu thêm val_262; new100=0
+ROI mở xuống dưới (P1)
+ Đo lường
+ROI V4 gốc
+ROI mở xuống 25%
+Ý nghĩa
+GT nằm trong ROI
+401/871 (46,0%)
+802/871 (92,1%)
+Tăng cơ hội tìm đúng vị trí; chưa phải metric đầu ra.
+Trong 49 lỗi lớn
+16/49 (32,7%)
+20/49 (40,8%)
+Chỉ tăng 4 ca có GT trong vùng tìm kiếm.
+Thử nghiệm chưa đạt / chưa nên dùng
+P2 heatmap: tạo 1.384 crop, nhưng audit báo 0 crop refinement có ROI chứa GT; kết quả không đổi so với V4. Cần sửa mapping crop-to-image và rà preview trước huấn luyện. Bottom-contact: giới
+hạn dịch chuyển giúp kiểm soát regression trong replay cache, nhưng cải thiện toàn cohort nhỏ và không giải quyết phần lớn tail.
+Chi phí chọn P0: median 14,8 ms, P95 56,1 ms cho trích xuất đặc trưng/chấm pool cache; chưa gồm inference detector, decode ảnh và sinh ứng viên.
+
+--PAGE 3--
+FireGrounder-V3 | Flame-foot
+BÁO CÁO TUẦN - CẬP NHẬT ĐẾN 19/11/2026
+FireGrounder-V3 + SAM_Experiment | Nội bộ - kết quả nghiên cứu
+3
+2. 2D | Lỗi đuôi và ảnh đối chiếu
+Mục tiêu của nhánh này là giảm các lỗi cực lớn vốn kéo mean lên. Pool nhiều góc nhìn chỉ có ích khi sinh ra ứng viên phủ đúng nguồn lửa; confidence cao đơn lẻ chưa đủ.
+ val_262: V4 và P0 sai khoảng 101,2 px; refinement đáy với crop 960 đưa về 89,1 px. Dấu xanh là GT, dấu đỏ là dự đoán. Trường hợp minh họa được cứu qua ngưỡng 100 px, nhưng sai số vẫn còn đáng kể.
+Nhóm/ca
+Tình trạng sau lượt hiện có
+Kết luận
+49 lỗi >100 px ban đầu
+45 sau P0; 44 sau P0 + crop 960
+Giảm 5 ca so V4; mục tiêu cũ là <=38, chưa đạt.
+25 ảnh ungated
+1 ca được crop 960 cứu: val_262 (101,16 -> 89,10 px)
+24 ca còn lại chưa được giải quyết bởi phép thử này.
+Giới hạn dải dịch
+Tối đa 12/49 ca có thể vào <=100 px theo ràng buộc hình học
+Đây là upper bound hình học, không phải số ca mô hình thực sự nhận ra.
+P0 cứu
+val_1094, val_194, val_337, val_500
+Bộ chọn hình học giúp 4 ca xuống dưới 100 px; replay ghi nhận new100=0.
+Hướng đọc ảnh: nếu GT nằm ngoài ROI thì cần cải thiện sinh vùng/box; nếu GT nằm trong ROI nhưng dự đoán lệch thì cần bộ chấm/refiner; nếu nhãn chân lửa mơ hồ thì cần audit quy ước trước khi xem đó là lỗi mô hình.
+
+--PAGE 4--
+FireGrounder-V3 | Flame-foot
+BÁO CÁO TUẦN - CẬP NHẬT ĐẾN 19/11/2026
+FireGrounder-V3 + SAM_Experiment | Nội bộ - kết quả nghiên cứu
+4
+3. Đối chiếu bài báo và benchmark
+Các con số từ bài báo khác dataset, nhãn và thiết bị. Bảng dùng để đặt phương pháp vào đúng bài toán; không lập bảng xếp hạng chéo metric. DDAF là đối chiếu quan trọng nhất cho định vị vùng chân
+lửa.
+ Công trình
+Bài toán / cách xử lý
+Kết quả được báo cáo
+Liên hệ với dự án
+DDAF
+PLOS ONE 2024
+YOLOv5s + DCNv2, attention, Dynamic Head và inductive
+modeling; định vị root-region; có temporal consistency cho
+video.
+Bài gốc: AP50 82,6%; AP50:95 49,5%; P/R 80,4/76,4%; 5,24M
+tham số; 89,6 FPS.
+Cùng hướng tìm gốc lửa nhưng không công bố pixel MAE/PCK flame-foot
+tương thích nhãn dự án.
+DDAF-style reproduction
+Home-Fire
+Tái hiện module theo dự án; 60 epoch; điểm Eq.9 dùng
+làm proxy, chưa có head foot độc lập.
+AP50 84,22%; AP50:95 50,23%; P/R 58,18/86,06%; 13,71M; 14,6
+FPS. Flame-foot mean 95,99 px; PCK25 40,5%; PCK50 62,1%.
+V4 ở báo cáo test trước: mean 37,64 px; PCK25 73,2%; PCK50 84,0%. V4 tốt
+hơn về foot trong reproduction này; không đồng nghĩa vượt mô hình gốc.
+AEGG-FD
+Applied Sciences 2024
+Dò lửa theo đặc trưng đa tỉ lệ/attention; mục tiêu
+flame-center.
+mAP@0.5 84,7%; @0.95 53,5%; P/R 79,3/76,1%; 5,24M; 60,2
+FPS (paper).
+Transfer dùng center trên Home-Fire: mean 105,63 px; PCK25 23,9%; không
+phải detector foot được huấn luyện cùng nhãn.
+DL-YOLO
+Underground Space 2026
+Định vị nguồn lửa một camera dựa trên YOLO và hình học
+hầm/scene; liên hệ với detector 2D + ray casting.
+Metric và setup riêng của bài báo; không quy đổi trực tiếp sang
+benchmark synthetic của dự án.
+Gợi ý tích hợp camera intrinsics/pose và surface hình học. Dự án đã thử
+ray-mesh nhưng chưa có đo kiểm phòng thật.
+FireDet / FSDNet
+Fire Safety Journal 2026
+Tối ưu phát hiện lửa; small-fire benchmark và stereo
+localization.
+Tăng 2,5 điểm % mAP50; +3,0 điểm % small-fire; stereo
+localization trung bình <2 m trong 0-120 m.
+Liên quan localization; stereo metric khác single-camera ray casting và
+pixel-foot.
+WFSDet
+IEEE Access 2026
+Scale-guided routing và uncertainty-aware localization cho
+UAV wildfire.
+Paper dùng dataset/đầu ra UAV riêng; không có pixel-foot metric
+cùng chuẩn.
+Gợi ý routing theo scale và bất định để kích hoạt high-res/tile có chọn lọc.
+RNFD RGB-NIR
+IJIS 2026
+Fusion RGB-NIR cho phát hiện và localization cháy.
+Công bố tháng 07/2026; cần cặp RGB-NIR đồng bộ.
+Khác đầu vào RGB đơn hiện có; hướng tương lai nếu có cảm biến NIR.
+Wildfire segmentation
+WACV 2025
+Segmentation cháy rừng trên ảnh UAV.
+63,3% mIoU trên benchmark tác giả.
+Domain và mask khác Home-Fire; không so trực tiếp PCK chân lửa.
+ProFSAM
+arXiv 2025
+Promptable segmentation kết hợp box và mask prompt.
+Khan dataset: mIoU 0,64; Dice 0,75. Checkpoint liên quan không
+trả foot point.
+Có thể gợi ý mask/region proposal, nhưng detector checkpoint không là
+benchmark keypoint.
+FSSD / DeepLabv3+
+Electronics 2023
+Phân đoạn flame/smoke.
+aAcc 91,53%; mAcc 89,67%; mIoU 0,8018.
+Mask có thể hỗ trợ vùng lửa; không thể thay nhãn tiếp xúc chân lửa.
+Multi-Scale Flame
+Segmentation
+2023
+Segmentation pixel-level và phân tích hình học tình huống
+lửa.
+Mask và thống kê theo bộ dữ liệu của bài báo.
+Gợi ý multi-scale representation cho lửa đa kích thước; chưa benchmark
+cùng split.
+Benchmark bổ sung đã có trong báo cáo mẫu
+Tổng hợp 9 công trình lửa: DDAF, AEGG-FD, FSSD/DeepLabv3+, multi-scale flame segmentation, wildfire segmentation, ProFSAM, FireDet, RNFD RGB-NIR và WFSDet. Thêm 4 phương pháp keypoint/coordinate: Integral, DARK, UDP
+và On Calibration of Human Pose Estimation. Chúng gợi ý segmentation, scale routing, modality fusion và giải mã tọa độ; không có nhãn flame-foot chung để so MAE/PCK. Pilot ROI-heatmap cần sửa lỗi coverage trước khi kết luận.
+
+--PAGE 5--
+FireGrounder-V3 | Flame-foot
+BÁO CÁO TUẦN - CẬP NHẬT ĐẾN 19/11/2026
+FireGrounder-V3 + SAM_Experiment | Nội bộ - kết quả nghiên cứu
+5
+4. 3D | Từ flame-foot 2D đến tọa độ XYZ
+Pipeline hiện tại: V4 cho điểm 2D -> hiệu chỉnh distortion -> đổi pixel thành camera ray bằng K -> đổi ray sang world bằng R,t -> ray-mesh intersection với bề mặt phòng -> XYZ. Sàn phẳng chỉ là
+baseline; vật cháy trên bàn/tủ cần bề mặt đỡ tương ứng trong mesh.
+ Cùng một điểm ảnh, chiếu xuống sàn có thể cách GT nhiều mét; giao với mặt bàn trong mesh mô phỏng gần hơn. Minh họa hình học tổng hợp, không phải ảnh camera thật.
+Phép chiếu
+Quan sát trên demo
+Bài học
+Tia -> mặt phẳng sàn
+Sai số khoảng 6,67 m trong ví dụ mặt bàn
+Giả định mọi chân lửa nằm trên sàn gây sai bề mặt.
+Tia -> mesh / support surface
+Sai số khoảng 0,12 m trong ví dụ
+Chọn đúng mặt hình học quan trọng; mesh đúng vẫn chưa xác nhận calibration vật lý.
+Liên hệ DL-YOLO: cùng sử dụng một camera và ràng buộc hình học scene để chuyển detector output thành vị trí. Phần đang thiếu để biến proof-of-concept thành phép đo thực là pose camera được đo, mesh có đúng scale và GT XYZ
+độc lập.
+
+--PAGE 6--
+FireGrounder-V3 | Flame-foot
+BÁO CÁO TUẦN - CẬP NHẬT ĐẾN 19/11/2026
+FireGrounder-V3 + SAM_Experiment | Nội bộ - kết quả nghiên cứu
+6
+5. 3D | Benchmark ray-casting theo từng bước
+Tập test tổng hợp gồm 144 frame: 92 frame thấy lửa (64 mặt sàn, 28 bề mặt cao) và 52 frame không thấy lửa/occluded. Bảng dưới là kết quả trên 92 frame thấy lửa; “camera estimated” dùng pose ước
+lượng trong mô phỏng.
+Bước
+Valid
+Mean m
+P95 m
+>1m
+Thay đổi chính
+Ray-mesh ban đầu
+91/92
+0,391
+0,848
+chưa chốt
+Baseline với camera estimated.
+Pixel correction +2,677 px
+91/92
+0,295
+0,633
+-
+Offset dọc fit 86 train scenes, khóa trên validation.
+Rescue + temporal median
+91/92
+0,283
+0,609
+1
+Cụm tia/median thời gian; cửa sổ 5, bán kính 0,6m.
+Bottom-contact + grazing snap
+92/92
+0,275
+0,589
+0
+Thêm refiner chân lửa và snap tia sượt cạnh cột.
+ Hai ca mục tiêu: scene_00206_frame_002 giảm lỗi XYZ 1,308 m -> 0,069 m nhờ điểm tiếp xúc đáy; scene_00208_frame_001 được grazing snap sau khi tia estimated trượt mép cột, sai số 0,577 m.
+Với camera mô phỏng gốc, bước cuối mean 0,223 m và P95 0,539 m. Không dùng con số này thay cho estimated-camera metric; hai điều kiện tách riêng mức ảnh hưởng của pose camera.
+
+--PAGE 7--
+FireGrounder-V3 | Flame-foot
+BÁO CÁO TUẦN - CẬP NHẬT ĐẾN 19/11/2026
+FireGrounder-V3 + SAM_Experiment | Nội bộ - kết quả nghiên cứu
+7
+6. Calibration và cách đọc kết quả 3D
+Intrinsics K chuyển pixel thành tia camera; extrinsics R,t đưa tia sang world. Distortion được xử lý riêng trước phép chiếu. EXIF orientation, crop hoặc resize phải đi cùng phép biến đổi tọa độ và K
+tương ứng.
+Camera intrinsic K
+Pixel -> camera ray
+World ray
+K = [[fx, 0, cx], [0, fy, cy], [0, 0, 1]]
+fx, fy: tiêu cự pixel; cx, cy: tâm ảnh.
+p=[u,v,1]^T
+rc = normalize(K^-1 p_undistorted)
+Quy ước code: Xc=R Xw+t
+Cw=-R^T t
+dw=normalize(R^T rc)
+Xw(lambda)=Cw+lambda dw
+Ma trận nội quan checkerboard Set B đã lưu
+ K - ảnh 2048 x 1536
+Distortion 5 hệ số
+Chất lượng fit
+[[1609,629, 0, 1061,805],
+[0, 1605,754, 757,829],
+[0, 0, 1]]
+[0,190808; -0,738520;
+-0,005179; 0,009941;
+1,141373]
+RMS 0,761 px; mean 0,560 px;
+median 0,482 px; P95 1,636 px.
+Đây là K của điện thoại Set B, không phải camera CCTV và không phải K dùng để thay camera của synthetic ray-mesh benchmark. Dùng đúng K theo camera mode, độ phân giải/crop; distortion xử lý trước phép chiếu.
+Các điểm kiểm tra tính hợp lệ
+ Thành phần
+Trạng thái trong benchmark
+Rủi ro nếu thiếu/sai
+Intrinsics K + distortion
+Có cấu hình camera trong môi trường synthetic; dữ liệu intrinsics điện thoại riêng chưa ghép vào
+benchmark này.
+Sai tiêu cự/tâm ảnh làm hướng ray lệch; resize/crop không cập nhật K tạo bias.
+Extrinsics R,t
+Pose estimated/original được đánh giá riêng trên camera mô phỏng.
+Pose thật của CCTV chưa đo cùng frame; không dùng identity để thay.
+Mesh + scale
+Mesh/phòng synthetic có bề mặt sàn, tường và support surfaces trong ray-mesh benchmark.
+Thiếu mặt bàn/cột hoặc sai scale/origin sẽ cho giao điểm sai dù ray hợp lệ.
+Ground truth XYZ
+Có đồng bộ nhãn XYZ trong test tổng hợp.
+Chưa có đo độc lập tại phòng/camera thật; hiện không thể tuyên bố độ chính xác ngoài đời.
+Quick test: Depth3D quick_test.py đạt 37/37 assertions. Đây là kiểm thử hợp đồng cục bộ cho depth, intrinsics, XYZ và pipeline; không phải đánh giá ngoại nghiệp của calibration.
+Phân biệt bộ 144 frame tổng hợp ray-mesh với dữ liệu thực_fire_inference: bộ ảnh thực trước đó chỉ có 60 ảnh, detector thấy lửa ở 15 ảnh; chưa có K/R/t, mesh và XYZ GT đồng bộ để tính sai số metric.
+
+--PAGE 8--
+FireGrounder-V3 | Flame-foot
+BÁO CÁO TUẦN - CẬP NHẬT ĐẾN 19/11/2026
+FireGrounder-V3 + SAM_Experiment | Nội bộ - kết quả nghiên cứu
+8
+7. Hạn chế, kết luận và kế hoạch tiếp theo
+Kết quả có ý nghĩa nhất
+2D: P0 giảm mean 2,38 px và giảm bốn lỗi trên 100 px so với V4 trên validation; mở ROI tăng độ phủ GT nhưng chưa tự sửa keypoint. Refinement đáy + crop 960 giảm thêm một lỗi lớn, giữ new100=0
+trong replay. 3D: phối hợp bottom-contact và grazing snap đưa coverage từ 91/92 lên 92/92, đồng thời giảm mean 0,283 -> 0,275 m trong mô phỏng.
+Ưu tiên tuần tới
+Cách thực hiện
+Cổng chấp nhận
+1. Giảm tail 2D còn lại
+Phân nhóm 44 ca >100 theo GT ngoài ROI, candidate miss, selector sai, box cắt chân và nhãn mơ hồ. Rà contact sheet
+với ảnh gốc/GT/pred.
+Báo cứu được, ca regression, mean, PCK25/50, FP và >100 trên
+scene-grouped holdout.
+2. Làm ROI scorer đáng tin
+Sửa crop-to-image mapping của P2; ghi preview tự động. Dùng OOF/grouped scenes và hard negatives; giữ V4 nếu ứng
+viên mới không đủ chắc.
+ROI GT coverage + candidate hit-rate tăng; giảm >100 mà PCK/FP
+không xấu đi; ngưỡng chốt từ train-stop.
+3. Kiểm định ray-mesh thật
+Một phòng/camera cố định: checkerboard để lấy K/distortion; điểm 3D đo được + solvePnP để lấy R,t; đo mesh mét và bề
+mặt đỡ; đồng bộ GT chân lửa.
+Báo coverage, XYZ mean/median/P95, lỗi theo mặt phẳng/khoảng
+cách/góc tia; giữ camera/scene ngoài train.
+4. Kiểm tra ổn định video
+Chạy temporal median trên video thật có dropout/occlusion; log frame đầu, latency, reset scene và drift.
+Không cải thiện accuracy bằng nhìn trước frame; không trộn dữ liệu tổng
+hợp với thực trong cùng một kết luận.
+Kết luận dùng khi báo cáo
+“Đến ngày 19/11, nhánh 2D giảm mean validation từ 27,65 xuống 25,09 px và số lỗi trên 100 px từ 49 xuống 44; nhánh 3D synthetic đạt 92/92 XYZ, mean 0,275 m, P95 0,589 m.
+Đây là kết quả phát triển và mô phỏng; bước kế tiếp là giảm tail trên split theo cảnh và xác nhận ray-casting với calibration, mesh, ground truth đo thật.”
+Nguồn nội bộ: FireGrounder-V3 output/v4_research_rescue, v4_bottom_contact_coordinated_final, report_week_2026_11_19; SAM_Experiment output/dl_yolo_room, ray_mesh_refinement, mesh_stability, contact_grazing. Mẫu bố cục và danh mục bài báo tham khảo:
+FireGrounder-FlameFoot-2026-11-13-literature-3d-detailed-v2.pdf.

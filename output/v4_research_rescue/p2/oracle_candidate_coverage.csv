@@ -1,0 +1,10 @@
+﻿cohort,stage,images,within25,within50,within100
+all_positive,oracle_raw,894,828,862,884
+all_positive,oracle_unfiltered,894,828,862,884
+all_positive,oracle_hard,894,828,862,884
+baseline_tail49,oracle_raw,49,28,34,43
+baseline_tail49,oracle_unfiltered,49,28,34,43
+baseline_tail49,oracle_hard,49,28,34,43
+ungated25,oracle_raw,25,10,13,21
+ungated25,oracle_unfiltered,25,10,13,21
+ungated25,oracle_hard,25,10,13,21

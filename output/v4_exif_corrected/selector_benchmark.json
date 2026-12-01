@@ -1,0 +1,163 @@
+{
+  "protocol": "EXIF-corrected cohort; previously trained selector and previously validation-selected margin; no per-image GT selection. Validation remains exploratory.",
+  "margin": 0.025,
+  "baseline": {
+    "n": 408,
+    "detected": 406,
+    "median_px": 5.567086745510621,
+    "mae_px": 21.361171222570306,
+    "p90_px": 29.580305633170852,
+    "changed": 0,
+    "within10": 285,
+    "rescued10": 0,
+    "lost10": 0,
+    "within25": 357,
+    "rescued25": 0,
+    "lost25": 0,
+    "within50": 378,
+    "rescued50": 0,
+    "lost50": 0
+  },
+  "selector": {
+    "n": 408,
+    "detected": 406,
+    "median_px": 5.392102991117039,
+    "mae_px": 21.264741537748947,
+    "p90_px": 29.580305633170852,
+    "changed": 112,
+    "within10": 286,
+    "rescued10": 6,
+    "lost10": 5,
+    "within25": 358,
+    "rescued25": 1,
+    "lost25": 0,
+    "within50": 378,
+    "rescued50": 0,
+    "lost50": 0
+  },
+  "large_error_cases": [
+    {
+      "image": "val_1194.jpg",
+      "v4_error_px": 1090.9422202090784,
+      "selected": "v4",
+      "selected_error_px": 1090.9422202090784,
+      "candidates_errors_diagnostic_only": {
+        "v4": 1090.9422202090784
+      }
+    },
+    {
+      "image": "val_1003.jpg",
+      "v4_error_px": 721.9171147545926,
+      "selected": "v4",
+      "selected_error_px": 721.9171147545926,
+      "candidates_errors_diagnostic_only": {
+        "v4": 721.9171147545926
+      }
+    },
+    {
+      "image": "val_228.jpg",
+      "v4_error_px": 583.3778242444662,
+      "selected": "v4",
+      "selected_error_px": 583.3778242444662,
+      "candidates_errors_diagnostic_only": {
+        "v4": 583.3778242444662
+      }
+    },
+    {
+      "image": "val_489.jpg",
+      "v4_error_px": 499.8704392507617,
+      "selected": "crop",
+      "selected_error_px": 499.87040876720255,
+      "candidates_errors_diagnostic_only": {
+        "v4": 499.8704392507617,
+        "crop": 499.87040876720255,
+        "flip": 1.904912876764508
+      }
+    },
+    {
+      "image": "val_91.jpg",
+      "v4_error_px": 473.6326388189945,
+      "selected": "v4",
+      "selected_error_px": 473.6326388189945,
+      "candidates_errors_diagnostic_only": {
+        "v4": 473.6326388189945
+      }
+    },
+    {
+      "image": "val_362.jpg",
+      "v4_error_px": 316.5393751222138,
+      "selected": "v4",
+      "selected_error_px": 316.5393751222138,
+      "candidates_errors_diagnostic_only": {
+        "v4": 316.5393751222138
+      }
+    },
+    {
+      "image": "val_815.jpg",
+      "v4_error_px": 252.1332119627267,
+      "selected": "v4",
+      "selected_error_px": 252.1332119627267,
+      "candidates_errors_diagnostic_only": {
+        "v4": 252.1332119627267,
+        "crop": 42.80672515374565,
+        "flip": 25.444831352410446
+      }
+    },
+    {
+      "image": "val_1149.jpg",
+      "v4_error_px": 142.21090466715003,
+      "selected": "blend",
+      "selected_error_px": 141.58260865307102,
+      "candidates_errors_diagnostic_only": {
+        "v4": 142.21090466715003,
+        "crop": 140.68257580031465,
+        "flip": 141.22733548799047,
+        "midpoint": 140.95463692865954,
+        "blend": 141.58260865307102
+      }
+    },
+    {
+      "image": "val_38.jpg",
+      "v4_error_px": 113.64260437140248,
+      "selected": "blend",
+      "selected_error_px": 116.65405602976107,
+      "candidates_errors_diagnostic_only": {
+        "v4": 113.64260437140248,
+        "crop": 119.16200716699775,
+        "flip": 120.16963460921207,
+        "midpoint": 119.66580449601996,
+        "blend": 116.65405602976107
+      }
+    },
+    {
+      "image": "val_724.jpg",
+      "v4_error_px": 110.8947748667161,
+      "selected": "blend",
+      "selected_error_px": 110.39030658904409,
+      "candidates_errors_diagnostic_only": {
+        "v4": 110.8947748667161,
+        "crop": 112.13711681656187,
+        "flip": 107.74639035839807,
+        "midpoint": 109.88709544478252,
+        "blend": 110.39030658904409
+      }
+    },
+    {
+      "image": "val_568.jpg",
+      "v4_error_px": 103.30697888187525,
+      "selected": "blend",
+      "selected_error_px": 107.34153165228595,
+      "candidates_errors_diagnostic_only": {
+        "v4": 103.30697888187525,
+        "crop": 110.74092490107111,
+        "flip": 112.01475095598492,
+        "midpoint": 111.3774104317125,
+        "blend": 107.34153165228595
+      }
+    }
+  ],
+  "missing": [
+    "val_206.jpg",
+    "val_956.jpg"
+  ]
+}

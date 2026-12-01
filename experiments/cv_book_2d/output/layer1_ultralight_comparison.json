@@ -1,0 +1,142 @@
+{
+  "optionA_train_info": {
+    "val_acc_pct": 98.0,
+    "val_f1_pct": 98.0,
+    "onnx_mb": 24.71,
+    "onnx_diff": 2.9802322387695312e-08
+  },
+  "results": [
+    {
+      "name": "V4 Baseline (conf>=0.25)",
+      "recall_pct": 93.55,
+      "tp": 87,
+      "fp": 41,
+      "fpr_pct": 9.15,
+      "precision_pct": 67.97,
+      "f1_pct": 78.73,
+      "base_mae_px": 15.73,
+      "verifier_calls": 0,
+      "verifier_ms_cpu": 0.0
+    },
+    {
+      "name": "Option A: MambaOut-Femto ONNX (p>=0.40)",
+      "recall_pct": 93.55,
+      "tp": 87,
+      "fp": 26,
+      "fpr_pct": 5.8,
+      "precision_pct": 76.99,
+      "f1_pct": 84.47,
+      "base_mae_px": 15.73,
+      "verifier_calls": 47,
+      "verifier_ms_cpu": 68.7
+    },
+    {
+      "name": "Option A: MambaOut-Femto ONNX (p>=0.50)",
+      "recall_pct": 93.55,
+      "tp": 87,
+      "fp": 25,
+      "fpr_pct": 5.58,
+      "precision_pct": 77.68,
+      "f1_pct": 84.88,
+      "base_mae_px": 15.73,
+      "verifier_calls": 47,
+      "verifier_ms_cpu": 68.7
+    },
+    {
+      "name": "Option A: MambaOut-Femto ONNX (p>=0.60)",
+      "recall_pct": 93.55,
+      "tp": 87,
+      "fp": 24,
+      "fpr_pct": 5.36,
+      "precision_pct": 78.38,
+      "f1_pct": 85.29,
+      "base_mae_px": 15.73,
+      "verifier_calls": 47,
+      "verifier_ms_cpu": 68.7
+    },
+    {
+      "name": "Option A: MambaOut-Femto ONNX (p>=0.70)",
+      "recall_pct": 93.55,
+      "tp": 87,
+      "fp": 21,
+      "fpr_pct": 4.69,
+      "precision_pct": 80.56,
+      "f1_pct": 86.57,
+      "base_mae_px": 15.73,
+      "verifier_calls": 47,
+      "verifier_ms_cpu": 68.7
+    },
+    {
+      "name": "Option B1: YOLO12s D-Fire (c>=0.10)",
+      "recall_pct": 87.1,
+      "tp": 81,
+      "fp": 6,
+      "fpr_pct": 1.34,
+      "precision_pct": 93.1,
+      "f1_pct": 90.0,
+      "base_mae_px": 14.91,
+      "verifier_calls": 47,
+      "verifier_ms_cpu": 380.5
+    },
+    {
+      "name": "Option B1: YOLO12s D-Fire (c>=0.15)",
+      "recall_pct": 86.02,
+      "tp": 80,
+      "fp": 6,
+      "fpr_pct": 1.34,
+      "precision_pct": 93.02,
+      "f1_pct": 89.39,
+      "base_mae_px": 15.09,
+      "verifier_calls": 47,
+      "verifier_ms_cpu": 380.5
+    },
+    {
+      "name": "Option B1: YOLO12s D-Fire (c>=0.20)",
+      "recall_pct": 86.02,
+      "tp": 80,
+      "fp": 5,
+      "fpr_pct": 1.12,
+      "precision_pct": 94.12,
+      "f1_pct": 89.89,
+      "base_mae_px": 15.09,
+      "verifier_calls": 47,
+      "verifier_ms_cpu": 380.5
+    },
+    {
+      "name": "Option B2: YOLOv9s D-Fire (c>=0.10)",
+      "recall_pct": 86.02,
+      "tp": 80,
+      "fp": 6,
+      "fpr_pct": 1.34,
+      "precision_pct": 93.02,
+      "f1_pct": 89.39,
+      "base_mae_px": 15.01,
+      "verifier_calls": 47,
+      "verifier_ms_cpu": 464.3
+    },
+    {
+      "name": "Option B2: YOLOv9s D-Fire (c>=0.15)",
+      "recall_pct": 86.02,
+      "tp": 80,
+      "fp": 4,
+      "fpr_pct": 0.89,
+      "precision_pct": 95.24,
+      "f1_pct": 90.4,
+      "base_mae_px": 15.01,
+      "verifier_calls": 47,
+      "verifier_ms_cpu": 464.3
+    },
+    {
+      "name": "Option B2: YOLOv9s D-Fire (c>=0.20)",
+      "recall_pct": 84.95,
+      "tp": 79,
+      "fp": 3,
+      "fpr_pct": 0.67,
+      "precision_pct": 96.34,
+      "f1_pct": 90.29,
+      "base_mae_px": 15.19,
+      "verifier_calls": 47,
+      "verifier_ms_cpu": 464.3
+    }
+  ]
+}

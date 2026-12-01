@@ -1,0 +1,25 @@
+﻿image,original_error_px,nearest_gt_base_err_px,final_fixed_error_px,improved_px,source,conf,point,under_100,under_50,under_25
+val_91.jpg,739.2,739.2,44.3,694.9,context_crop,0.605,"[207.0, 247.0]",True,True,False
+val_1181.jpg,712.7,712.7,4.3,708.5,tile2,0.638,"[356.4, 493.6]",True,True,True
+val_500.jpg,702.4,702.4,14.2,688.1,tile0,0.964,"[682.7, 215.8]",True,True,True
+val_569.jpg,683.5,64.4,6.6,676.9,retained_tile7,0.938,"[873.9, 513.7]",True,True,True
+val_1112.jpg,663.5,122.4,5.1,658.4,res768_det1,0.898,"[338.0, 488.0]",True,True,True
+val_276.jpg,650.9,65.0,65.0,585.9,feat_0,0.903,"[1026.5, 475.9]",True,False,False
+val_1094.jpg,625.6,22.2,2.5,623.1,tile2,0.988,"[278.5, 618.5]",True,True,True
+val_872.jpg,590.1,13.2,4.4,585.7,tile0,0.95,"[385.2, 125.7]",True,True,True
+val_337.jpg,457.0,457.0,11.0,446.1,tile3,0.992,"[488.0, 518.0]",True,True,True
+val_727.jpg,447.1,2.5,2.5,444.5,feat_0,0.859,"[849.1, 474.6]",True,True,True
+val_171.jpg,395.8,50.0,50.0,345.8,feat_0,0.845,"[245.9, 638.2]",True,True,False
+val_194.jpg,305.0,305.0,0.5,304.6,tile3,0.913,"[675.7, 444.3]",True,True,True
+val_159.jpg,299.5,25.8,3.0,296.5,tile3,0.778,"[938.3, 679.7]",True,True,True
+val_939.jpg,299.2,25.5,7.0,292.2,tile0,0.963,"[443.0, 224.4]",True,True,True
+val_442.jpg,298.6,15.1,1.3,297.3,tile1,0.849,"[826.6, 388.3]",True,True,True
+val_1286.jpg,294.4,294.4,8.7,285.7,tile3,0.949,"[693.4, 508.3]",True,True,True
+val_894.jpg,279.7,279.7,5.4,274.3,tile3,0.973,"[728.9, 531.0]",True,True,True
+val_381.jpg,261.6,11.5,9.5,252.1,tile0,0.573,"[449.7, 186.3]",True,True,True
+val_328.jpg,257.6,257.6,35.4,222.1,res768_det0,0.985,"[824.0, 278.0]",True,True,False
+val_243.jpg,177.2,177.2,1.5,175.8,tile3,0.691,"[486.5, 367.0]",True,True,True
+val_689.jpg,156.5,156.5,46.9,109.6,retained_tile106,0.088,"[579.2, 154.5]",True,True,False
+val_1279.jpg,121.2,121.2,16.6,104.6,retained_tile108,0.075,"[12.9, 537.6]",True,True,True
+val_356.jpg,120.9,120.9,22.5,98.3,tile0,0.764,"[541.4, 409.1]",True,True,True
+val_17.jpg,120.5,6.3,6.0,114.5,retained_tile111,0.861,"[751.1, 492.1]",True,True,True

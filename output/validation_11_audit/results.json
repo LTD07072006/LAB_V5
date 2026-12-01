@@ -1,0 +1,236 @@
+[
+  {
+    "image": "val_1194",
+    "gt_xy_px": [
+      1514.00064,
+      738.9997199999999
+    ],
+    "v4_xy_px": [
+      1509.7379150390625,
+      729.6146850585938
+    ],
+    "v4_box_xyxy": [
+      1494.552001953125,
+      617.7960205078125,
+      1568.92138671875,
+      732.2069091796875
+    ],
+    "confidence": 0.8834823369979858,
+    "error_px": 10.307749751716615,
+    "historical_error_px_approx": 1091,
+    "candidate_count_conf_025": 2,
+    "observation_to_review": "Box chọn vùng lửa nhỏ; điểm gần GT"
+  },
+  {
+    "image": "val_1003",
+    "gt_xy_px": [
+      449.99935999999997,
+      379.00008
+    ],
+    "v4_xy_px": [
+      416.1351013183594,
+      344.7071533203125
+    ],
+    "v4_box_xyxy": [
+      403.77239990234375,
+      267.6304931640625,
+      467.18975830078125,
+      346.6773681640625
+    ],
+    "confidence": 0.5779616236686707,
+    "error_px": 48.1953611493419,
+    "historical_error_px_approx": 722,
+    "candidate_count_conf_025": 1,
+    "observation_to_review": "Box đúng vùng lửa; điểm lệch lên/trái GT"
+  },
+  {
+    "image": "val_228",
+    "gt_xy_px": [
+      672.9996800000001,
+      688.99968
+    ],
+    "v4_xy_px": [
+      670.886474609375,
+      687.0471801757812
+    ],
+    "v4_box_xyxy": [
+      597.956298828125,
+      601.734375,
+      685.05419921875,
+      686.872802734375
+    ],
+    "confidence": 0.7941882014274597,
+    "error_px": 2.8771327022821502,
+    "historical_error_px_approx": 583,
+    "candidate_count_conf_025": 1,
+    "observation_to_review": "Box chọn lửa phía dưới; điểm gần GT"
+  },
+  {
+    "image": "val_489",
+    "gt_xy_px": [
+      903.00032,
+      542.0001599999999
+    ],
+    "v4_xy_px": [
+      913.7296752929688,
+      543.0718383789062
+    ],
+    "v4_box_xyxy": [
+      475.5059814453125,
+      50.08837890625,
+      1022.8997802734375,
+      555.6160888671875
+    ],
+    "confidence": 0.6337695717811584,
+    "error_px": 10.782743600335309,
+    "historical_error_px_approx": 500,
+    "candidate_count_conf_025": 2,
+    "observation_to_review": "Vùng cháy rộng; điểm gần GT"
+  },
+  {
+    "image": "val_91",
+    "gt_xy_px": [
+      192.99968,
+      289.00008
+    ],
+    "v4_xy_px": [
+      872.378662109375,
+      580.3507690429688
+    ],
+    "v4_box_xyxy": [
+      855.672607421875,
+      539.2527465820312,
+      884.732421875,
+      582.4434204101562
+    ],
+    "confidence": 0.2815529704093933,
+    "error_px": 739.2164942273563,
+    "historical_error_px_approx": 474,
+    "candidate_count_conf_025": 1,
+    "observation_to_review": "Box chọn vùng sáng khác xa vùng lửa được gắn nhãn"
+  },
+  {
+    "image": "val_362",
+    "gt_xy_px": [
+      391.500248,
+      98.0
+    ],
+    "v4_xy_px": null,
+    "v4_box_xyxy": null,
+    "confidence": null,
+    "error_px": null,
+    "historical_error_px_approx": 317,
+    "candidate_count_conf_025": 0,
+    "observation_to_review": "Không có box đạt confidence 0,25; cần duyệt nguồn và nhãn"
+  },
+  {
+    "image": "val_815",
+    "gt_xy_px": [
+      1316.9990400000002,
+      667.0004399999999
+    ],
+    "v4_xy_px": [
+      1304.787353515625,
+      665.3281860351562
+    ],
+    "v4_box_xyxy": [
+      1006.2529907226562,
+      430.53533935546875,
+      1701.4615478515625,
+      671.618408203125
+    ],
+    "confidence": 0.7516405582427979,
+    "error_px": 12.325652928571616,
+    "historical_error_px_approx": 252,
+    "candidate_count_conf_025": 2,
+    "observation_to_review": "Vùng lửa trải rộng; điểm gần GT"
+  },
+  {
+    "image": "val_1149",
+    "gt_xy_px": [
+      627.00032,
+      301.00032
+    ],
+    "v4_xy_px": [
+      522.658203125,
+      208.51962280273438
+    ],
+    "v4_box_xyxy": [
+      432.9862060546875,
+      124.96731567382812,
+      572.1556396484375,
+      210.64328002929688
+    ],
+    "confidence": 0.9222435355186462,
+    "error_px": 139.4272452142998,
+    "historical_error_px_approx": 142,
+    "candidate_count_conf_025": 1,
+    "observation_to_review": "Box chỉ phủ phần trái vùng cháy; điểm lệch GT"
+  },
+  {
+    "image": "val_38",
+    "gt_xy_px": [
+      18.00064,
+      594.0
+    ],
+    "v4_xy_px": [
+      140.67080688476562,
+      627.0601806640625
+    ],
+    "v4_box_xyxy": [
+      9.633087158203125,
+      440.90924072265625,
+      158.1820831298828,
+      631.2008666992188
+    ],
+    "confidence": 0.9002440571784973,
+    "error_px": 127.04702038645652,
+    "historical_error_px_approx": 114,
+    "candidate_count_conf_025": 1,
+    "observation_to_review": "Box phủ vùng cháy sát mép ảnh; điểm lệch ngang so với GT"
+  },
+  {
+    "image": "val_724",
+    "gt_xy_px": [
+      528.4992,
+      874.9998
+    ],
+    "v4_xy_px": [
+      561.8018188476562,
+      771.9882202148438
+    ],
+    "v4_box_xyxy": [
+      440.41534423828125,
+      441.59619140625,
+      612.5311889648438,
+      774.4749755859375
+    ],
+    "confidence": 0.9863514304161072,
+    "error_px": 108.26102711477428,
+    "historical_error_px_approx": 111,
+    "candidate_count_conf_025": 1,
+    "observation_to_review": "Box/điểm cao hơn GT; có thể thiếu phần chân lửa"
+  },
+  {
+    "image": "val_568",
+    "gt_xy_px": [
+      1008.0,
+      819.99972
+    ],
+    "v4_xy_px": [
+      1118.1661376953125,
+      833.8216552734375
+    ],
+    "v4_box_xyxy": [
+      994.5035400390625,
+      716.3068237304688,
+      1186.3399658203125,
+      833.1292114257812
+    ],
+    "confidence": 0.9892153143882751,
+    "error_px": 111.02983288020229,
+    "historical_error_px_approx": 103,
+    "candidate_count_conf_025": 1,
+    "observation_to_review": "Box đúng vùng lửa trong thùng; điểm chọn khác GT"
+  }
+]

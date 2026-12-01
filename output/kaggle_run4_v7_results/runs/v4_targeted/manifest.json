@@ -1,0 +1,74 @@
+{
+  "run_name": "v4_targeted",
+  "created": "2026-11-25 10:44:30",
+  "dataset_root": "/kaggle/input/datasets/pengbo00/home-fire-dataset",
+  "labels": {
+    "source": "/kaggle/input/datasets/tdl070706/flamefoot-bundle/yolo_pose_primary_labels_old_8col",
+    "files": 6500,
+    "fire_images": 4509,
+    "per_split": {
+      "train": 3900,
+      "val": 1300,
+      "test": 1300
+    },
+    "fixed": 0,
+    "dropped": 0,
+    "gold_json": "/tmp/_work_dataset/gold_standard_test_100.json"
+  },
+  "stats": {
+    "train": {
+      "images": 4754,
+      "labels": 4754,
+      "fire_images": 2763,
+      "fire_lines": 2978,
+      "background": 1991
+    },
+    "val": {
+      "images": 1300,
+      "labels": 1300,
+      "fire_images": 894,
+      "fire_lines": 963,
+      "background": 406
+    },
+    "test": {
+      "images": 1300,
+      "labels": 1300,
+      "fire_images": 852,
+      "fire_lines": 897,
+      "background": 448
+    }
+  },
+  "arch": "/kaggle/input/datasets/tdl070706/flamefoot-bundle/models/FireBase_YOLO26/firebase_yolo26n_pose.yaml",
+  "base": "/kaggle/input/datasets/tdl070706/flamefoot-bundle/yolo11n-pose.pt",
+  "hyperparameters": {
+    "pose": 12.0,
+    "box": 7.5,
+    "cls": 0.5,
+    "fliplr": 0.5,
+    "flipud": 0.0,
+    "mosaic": 1.0,
+    "close_mosaic": 5,
+    "cos_lr": false,
+    "optimizer": "AdamW",
+    "lr0": 0.002,
+    "lrf": 0.01,
+    "patience": 100,
+    "seed": 0,
+    "deterministic": true,
+    "epochs": 60,
+    "imgsz": 768,
+    "batch": 8
+  },
+  "val_metrics": {
+    "metrics/precision(B)": 0.8806827635520241,
+    "metrics/recall(B)": 0.806399235276842,
+    "metrics/mAP50(B)": 0.8585633238100312,
+    "metrics/mAP50-95(B)": 0.47650722568736964,
+    "metrics/precision(P)": 0.9166335228452119,
+    "metrics/recall(P)": 0.8335293795163576,
+    "metrics/mAP50(P)": 0.9131931585035338,
+    "metrics/mAP50-95(P)": 0.8906652292179755,
+    "fitness": 1.3671724549053452
+  },
+  "duration_min": 126.4
+}

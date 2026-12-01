@@ -1,0 +1,106 @@
+{
+  "protocol": "Diagnostic only: keep model predictions in YOLO upright image coordinates and transform GT points from raw EXIF orientation before scoring. Does not modify labels or frozen benchmark.",
+  "orientation_counts": {
+    "1": 403,
+    "8": 3
+  },
+  "raw_coordinate_metrics": {
+    "n_scored": 406,
+    "denominator": 408,
+    "mae_px": 26.740010548410176,
+    "median_px": 5.567086745510621,
+    "p90_px": 32.722244727392834,
+    "p95_px": 69.15346311768317,
+    "p99_px": 633.522846312087,
+    "max_px": 1090.9422202090784,
+    "over25": 52,
+    "over50": 31,
+    "over100": 14,
+    "pck25": 354,
+    "pck50": 375
+  },
+  "upright_coordinate_metrics": {
+    "n_scored": 406,
+    "denominator": 408,
+    "mae_px": 21.361171222570306,
+    "median_px": 5.567086745510621,
+    "p90_px": 29.580305633170852,
+    "p95_px": 65.3832020990847,
+    "p99_px": 465.7779756341537,
+    "max_px": 1090.9422202090784,
+    "over25": 49,
+    "over50": 28,
+    "over100": 11,
+    "pck25": 357,
+    "pck50": 378
+  },
+  "affected": [
+    {
+      "image": "val_1141.jpg",
+      "orientation": 8,
+      "raw_size": [
+        720,
+        1280
+      ],
+      "raw_error_px": 636.1620579998572,
+      "upright_gt_px": [
+        776.99968,
+        564.99992
+      ],
+      "v4_px": [
+        753.7066650390625,
+        564.739990234375
+      ],
+      "upright_error_px": 23.29446521072155,
+      "candidates": [
+        "v4"
+      ]
+    },
+    {
+      "image": "val_403.jpg",
+      "orientation": 8,
+      "raw_size": [
+        720,
+        1280
+      ],
+      "raw_error_px": 816.8231184480516,
+      "upright_gt_px": [
+        896.99968,
+        599.99984
+      ],
+      "v4_px": [
+        879.9771728515625,
+        600.15966796875
+      ],
+      "upright_error_px": 17.02325746143202,
+      "candidates": [
+        "v4"
+      ]
+    },
+    {
+      "image": "val_707.jpg",
+      "orientation": 8,
+      "raw_size": [
+        720,
+        1280
+      ],
+      "raw_error_px": 788.6723018634798,
+      "upright_gt_px": [
+        879.00032,
+        594.00008
+      ],
+      "v4_px": [
+        861.9607543945312,
+        598.121826171875
+      ],
+      "upright_error_px": 17.530989348249552,
+      "candidates": [
+        "v4",
+        "crop",
+        "flip",
+        "midpoint",
+        "blend"
+      ]
+    }
+  ]
+}

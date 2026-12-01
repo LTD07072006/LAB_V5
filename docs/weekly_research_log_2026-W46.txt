@@ -1,0 +1,164 @@
+NHAT KY NGHIEN CUU TUAN 2026-W46
+Thoi gian: 09-15/11/2026
+Du an: FireGrounder-V3 / flame_foot
+
+1. DA THUC HIEN TRONG TUAN
+
+1.1. DDAF va FireBase-YOLO26n-Pose tren Home-Fire
+
+DDAF duoc huan luyen tiep den epoch 60 tren Home-Fire, sau do so sanh voi checkpoint FireBase-YOLO26n-Pose (run V4) tren cung 1.300 anh test, imgsz 640, FP32, batch 1. Tap test co 852 anh co nhan flame_foot. DDAF la ban tai hien theo mo ta bai bao, tren YOLOv5 v6.1; mot so chi tiet ve cau hinh va cat kenh khac voi bai goc. Bai goc bao 5.24M tham so, ban tai hien hien tai co 13.71M tham so. Vi vay so lieu duoi day la so sanh hai checkpoint tren cung Home-Fire, khong phai lap lai benchmark cong bo cua bai bao.
+
+Chi so box tren test:
+  FireBase-YOLO26n-Pose: mAP50 83.39%, mAP50-95 45.65%, precision 74.19%, recall 84.28%.
+  DDAF tai hien:          mAP50 84.22%, mAP50-95 50.23%, precision 58.18%, recall 86.06%.
+
+Chi so flame_foot tren test:
+  FireBase-YOLO26n-Pose: MAE 37.64 px, median 8.71 px, P90 48.68 px,
+                         PCK@25 624/852, PCK@50 716/852, false-positive nen 51 anh.
+  DDAF + quy tac Eq. 9:  MAE 95.99 px, median 29.95 px, P90 252.13 px,
+                         PCK@25 345/852, PCK@50 529/852, false-positive nen 177 anh.
+
+Toc do va kich thuoc:
+  FireBase-YOLO26n-Pose: 2,864,032 tham so, 50.73 FPS tren Tesla T4.
+  DDAF tai hien:         13,713,477 tham so, 14.62 FPS tren Tesla T4.
+
+Giai thich gioi han: DDAF trong bai bao tim flame root region tu box va mo ta diem/vung root bang cong thuc hinh hoc Eq. 9, ban kinh 5 px; bai bao khong cong bo MAE, median hay PCK cua keypoint flame_foot. Ket qua flame_foot o tren la diem tu box DDAF suy ra theo Eq. 9, khong phai dau ra keypoint duoc train va cung khong the so thanh benchmark cung nhan. DDAF co AP box cao hon nhe tren test nay, nhung precision thap hon va false positive nen nhieu hon; quy tac Eq. 9 kem ro ret khi do theo nhan flame_foot hien co.
+
+Nguon ket qua noi bo:
+  kaggle_outputs/ddaf_firegrounder_v4_60ep/ddaf_comparison/benchmark_test/benchmark.json
+  DDAF_Reproduction/README.md
+  DDAF_Reproduction/results/kaggle_60ep/ddaf_comparison/dense_b16/progress.json
+
+1.2. Thu nghiem Swin-T tren fixed box
+
+Nhanh Swin-T dung box V4 co dinh, ImageNet-pretrained torchvision Swin-T + FPN, heatmap stride 4 va offset. Train 20 epoch; chon checkpoint epoch 8 bang tap stop rieng 63 anh; danh gia tren 408 anh validation, khong dung Gold-200.
+
+  V4 fixed box: MAE 26.74 px, median 5.57 px, P90 32.72 px, PCK@25 354/408, PCK@50 375/408.
+  Swin-T top-1:  MAE 33.63 px, median 6.42 px, P90 52.93 px, PCK@25 311/408, PCK@50 363/408.
+  Oracle top-3:  MAE 20.49 px, median 3.48 px, P90 20.40 px, PCK@25 375/408, PCK@50 392/408.
+
+Oracle top-3 chon ung vien gan nhan nhat bang ground truth nen chi la chan tren diagnostic, khong phai model co the deploy. Ket qua Swin-T top-1 chua vuot V4; khong thay backbone V4 bang Swin-T. Tiem nang nam o viec tao nhieu ung vien, sau do hoc bo chon khong dung ground truth.
+
+Nguon ket qua noi bo:
+  kaggle_outputs/flamefoot_swin_t_heatmap/flamefoot_swin_t_heatmap/validation_benchmark.json
+  output/heatmap_multipeak_v1/RESULTS.md
+
+1.3. Thu HRNet-W18 tren box V4 co dinh
+
+Chay tren Kaggle Tesla T4 voi 3 seed (17, 29, 43), moi seed 15 epoch. Chon checkpoint bang 63 anh train-stop; train 2,632 anh nhan GT va 236 anh co box V4; danh gia cohort validation co dinh 408 anh, trong do co 406 box V4. Gold-200 khong duoc dung.
+
+Luu y ve protocol: report Kaggle ban dau loai diem neu max heatmap score < 0.10, lam coverage chi con 342, 384, 395 anh. Vi fixed-box keypoint can luon tra diem khi box ton tai, da chay lai argmax khong nguong tren ca 406 box. Benchmark chinh duoi day la ket qua forced top-1, dung cung 406 anh cho V4 va HRNet. PCK counts dung mau so 408.
+
+  Seed 17: HRNet MAE 33.95 px, median 7.91 px, P90 65.05 px, PCK@25 300/408, PCK@50 347/408.
+  Seed 29: HRNet MAE 51.30 px, median 12.38 px, P90 94.55 px, PCK@25 263/408, PCK@50 327/408.
+  Seed 43: HRNet MAE 38.24 px, median 8.99 px, P90 65.23 px, PCK@25 279/408, PCK@50 341/408.
+  Trung binh +/- SD mau: MAE 41.16 +/- 9.04 px, median 9.76 +/- 2.33 px, P90 74.94 +/- 16.98 px, PCK@25 280.7 +/- 18.6, PCK@50 338.3 +/- 10.3.
+  V4 tren cung 406 box: MAE 26.74 px, median 5.57 px, P90 32.72 px, PCK@25 354/408, PCK@50 375/408.
+
+Ket luan: HRNet-W18 top-1 thua V4 o ca ba seed va dao dong lon giua seed. Khong thay V4 bang HRNet. Top-3 oracle trung binh MAE 26.17 px nhung chon ung vien bang GT nen chi la diagnostic; co the tiep tuc huong ranking ung vien, khong duoc bao la benchmark deploy.
+
+Thoi gian Kaggle khoang 110 phut. Tat ca output da tai ve kaggle_outputs/flamefoot_hrnet_w18/. Benchmark khong nguong: kaggle_outputs/flamefoot_hrnet_w18/forced_decode_benchmark.json; tom tat: kaggle_outputs/flamefoot_hrnet_w18/RESULTS.txt; script chay lai: tools/evaluate_hrnet_w18_forced_decode.py.
+
+1.4. Chuan hoa EXIF va ra soat 11 ca sai so lon
+
+Phat hien mot loi khung toa do: mot so nhan giu toa do anh raw trong khi anh duoc doc theo EXIF/upright. Tao dataset Home-Fire upright rieng, khong ghi de nguon: 3.900 train / 1.300 validation / 1.300 test; xoay vat ly 33 anh va bien doi dong bo box/keypoint (27 train, 3 validation, 3 test). Ba anh validation sai khung toa do duoc sua trong ban cohort chan doan; benchmark lich su duoc giu lai de doi chieu. Metric tren 408 anh duoc chuan hoa: mean Euclid V4 21,36 px, PCK@25 357/408, PCK@50 378/408.
+
+Ra soat anh goc cua 11 ca sai lon cho thay cac nhom loi gom lua nho bi nham voi hoa/den/vat sang, nhieu ngon lua that trong cung anh, dam chay rong, flame-foot bi che/gio thoi, box khong chua diem tiep xuc va nhan fallback can xac minh. val_362 co dau hieu nhan duong khong hop le (box nam tren may giat, khong thay lua ro) nhung chua tu doi thanh negative. val_815 co diem nhap de nguoi dung duyet, khong sua nhan goc. Tao ung vien box/diem tu 6 view (full, flip, 4 tile): trong 10 anh duoc danh gia, 8 co box IoU >=0,5, 7 co diem ung vien <=25 px theo chuan doan oracle. Cac so oracle chi danh gia coverage, khong phai ket qua model co the deploy.
+
+Nguon: output/v4_exif_corrected/README.md; output/v4_exif_corrected/review_11/README.md; output/v4_box_proposals_11/README.md.
+
+1.5. Kaggle grouped OOF selector: train-stop tang, validation mean chua giam
+
+Kiem tra quota GPU truoc khi chay: 13,12/30 gio da dung; sau khi hoan tat: 14,46/30 gio. Tong phat sinh khoang 1,34 gio GPU, trong do ba detector train 45 epoch mat khoang 1,06 gio. Pilot smoke test xac nhan log loss huu han, luu checkpoint va chay duoc luong tao ung vien.
+
+De giam ro ri, dung 3 detector cung kien truc V4, khoi tao tu COCO, grouped OOF tren 1.767 anh fit; 442 anh train-stop khong tham gia train detector; 1.691 anh gan trung voi validation/test duoc cach ly. Nhan train duoc can trong so manual 1,0, SAM3 0,7 va YOLO fallback 0,35. Ba fold tao 11.995 ung vien OOF, gom 5.160 ung vien duong theo tieu chi da dat truoc.
+
+Train-stop (315 anh co diem): mean V4 38,692 px -> selector 35,272 px; PCK@25 237 -> 240/321; PCK@50 274 -> 277/321; false positive nen giu 32/121.
+
+Validation (894 anh duong, 406 anh nen): V4 co du doan tren 873 anh; selector tren 874. Tren cung 873 anh co du doan cua V4, mean tang 25,932 -> 25,958 px (+0,026 px). PCK@25 714 -> 716/894; PCK@50 787 -> 790/894; FP nen giu 48/406; P90 giam 48,805 -> 47,820 px. Nhieu chi so thay doi nho, nhung tieu chi chinh la mean chua dat; khong tich hop selector.
+
+Bootstrap kham pha theo nhom anh gan trung cho khoang 95% thay doi mean [-1,44; +1,71] px. Nhieu nhom la proxy, validation da duoc xem tu truoc va V4 production khac lich su huan luyen voi OOF replicas; khong xem day la test doc lap. Selector doi 36/873 anh duong ghep cap; 8 tot hon tren 5 px, 5 xau hon tren 5 px. val_1205 giam 390,3 -> 22,2 px; val_872 tang 8,3 -> 593,3 px do chon ngon lua that thu hai trong anh co hai box va mot diem nhan. Cac loi lon trong danh sach 11 anh chua duoc selector khac phuc.
+
+Ket luan tuan: giu V4 lam model chinh; chua bat selector. Truoc lan tiep theo can xac minh quy uoc chon flame-foot khi co nhieu ngon lua, ra soat nhan fallback/SAM3 va dung tap canh moi chua xem de kiem tra sau cung.
+
+Nguon: kaggle_outputs/fire_oof_selector_full/README.md; kaggle_outputs/fire_oof_selector_post/oof_postprocess.json; kaggle_outputs/fire_oof_selector_post/generalization_audit.json; output/v4_exif_corrected/oof_scene_split.json.
+
+2. CAC BAI BAO GAN NHAT VOI BAI TOAN
+
+Thu tu gan ve muc tieu flame_foot va detect box hien tai:
+
+1) Tao et al., 2024, PLOS ONE, A deep learning-based dynamic deformable adaptive framework for locating the root region of the dynamic flames (DDAF).
+   Gan nhat ve y nghia flame root va box lua. Detector YOLOv5 duoc mo rong bang DCNv2, Context Augmentation Module, Dynamic Head, cat tia LAMP va bo loc temporal cho video. Root duoc uoc luong tu box theo Eq. 9 va mo ta bang vung ban kinh 5 px. Bai dung 4,248 anh, 3,811 train va 437 validation. Benchmark box cua DDAF la AP50 82.6%, AP50:95 49.5%, precision 80.4%, recall 76.4%, 89.6 FPS; 5.24M params va 11.7 GFLOPs theo Bang 6. Bai khong cong bo MAE/PCK flame_foot. Day la quy tac vi tri tu box, khong phai nhan keypoint doc lap.
+
+2) Liu et al., 2024, Applied Sciences 14(3), 989, Fire Detection and Flame-Centre Localisation Algorithm Based on Combination of Attention-Enhanced Ghost Mode and Mixed Convolution (AEGG-FD).
+   Gan ve detect box va tim diem/vung ben trong box. Sau YOLOv5 + NMS, module FD crop box, grayscale, Gaussian blur, morphology va lay vung sang nhat lam flame-centre. Dataset tu bai co 7,149 anh, gom 4,248 fire va 2,901 fire-like; chia ngau nhien 80/20. Bao cao mAP50 84.7%, mAP50:95 53.5%, precision 79.3%, recall 76.1%, 60.2 FPS, 5.24M params, 6.2 GFLOPs. Diem nay la tam/vung sang nhat, khong phai flame_foot; khong co MAE/PCK toa do cham goc.
+
+3) Hou et al., 2023, Electronics 12(18), 3778, Flame and Smoke Semantic Dataset: Indoor Fire Detection with Deep Semantic Segmentation Model.
+   Gan ve bieu dien vung lua pixel-level: DeepLabv3+ va dataset FSSD cho flame/smoke trong canh trong nha. Bai bao cao aAcc 91.53%, mAcc 89.67%, mIoU 0.8018. Co the thu mask lam dau vao phu de hoc diem tiep xuc, nhung mask khong danh dau flame_foot; diem bien duoi khong tu dong dong nghia voi diem tiep xuc.
+
+4) Multi-Scale Flame Situation Detection Based on Pixel-Level Segmentation of Visual Images, Applied Sciences 2023.
+   Flame-SeaFormer/SeaFormer tao mask va bien flame, dung de do chieu cao, chieu rong, dien tich va thay doi theo thoi gian. Gan ve mask va bien hinh hoc, nhung khong danh gia flame_foot. Huu ich de sinh ung vien hoac feature cho diem, khong phai benchmark truc tiep.
+
+5) Pesonen et al., WACV 2025, Detecting Wildfires on UAVs with Real-Time Segmentation Trained by Larger Teacher Models.
+   Huu ich cho huong box-supervision thanh mask: teacher mo hinh lon/zero-shot tao supervision, sau do train segmentation nho. Bao cao 63.3% mIoU tren bo wildfire da gan nhan tay va co code cong khai. Can than vi dataset UAV/wildfire khac Home-Fire va metric mask khong the doi chieu truc tiep voi PCK flame_foot.
+
+6) Emmanuel et al., Promptable Fire Segmentation: Unleashing SAM2s Potential for Real-Time Mobile Deployment with Strategic Bounding Box Guidance (ProFSAM), preprint 2025.
+   So sanh SAM2.1, TinySAM va MobileSAM tren ba dataset lua voi nhieu cach prompt. Box+MP dat mIoU 0.64 va Dice 0.75 tren Khan dataset. Gan ve su dung box hien co de tao mask, nhung mask chua xac dinh flame_foot; benchmark mIoU/Dice khong phai MAE/PCK. Du an da thu mask prompt o nhanh ProFSAM; nen xem mask la feature ho tro va audit tiep xuc, khong lay bien mask lam ground truth.
+
+7) Dai et al., Fire Safety Journal 2026, FireDet: A framework for precise detection and localization of small-scale fire.
+   Dung FSDNet-OTSU segmentation ket hop CREStereo de dinh vi lua nho trong 3D; bai gioi thieu bo detection va bo stereo flame localization. Huong nay gan localization va fire box, nhung muc tieu la vi tri 3D/stereo, khong phai diem flame_foot 2D. Repo bo du lieu cong bo: https://github.com/yang1002-life/small-fire_datasets.
+
+Nguon mo/chinh:
+  DDAF full text: https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0301839
+  AEGG-FD full text: https://www.mdpi.com/2076-3417/14/3/989
+  FSSD / DeepLabv3+: https://www.mdpi.com/2079-9292/12/18/3778
+  Flame-SeaFormer: https://www.mdpi.com/2076-3417/13/19/11088
+  ProFSAM: https://arxiv.org/abs/2510.21782
+  WACV 2025 real-time fire segmentation: https://openaccess.thecvf.com/content/WACV2025/html/Pesonen_Detecting_Wildfires_on_UAVs_with_Real-Time_Segmentation_Trained_by_Larger_Teacher_Models_WACV_2025_paper.html
+  FireDet: https://www.sciencedirect.com/science/article/pii/S0379711226001050
+
+3. DOC KY CAC KIEN TRUC LIEN QUAN TRONG GIAO TRINH
+
+Tai lieu: Le Thanh Ha, Thi giac may: Tu xu ly anh den hoc sau, chuong 7 va 8.
+
+ResNet, muc 7.2.1.4, trang 245-250:
+  Noi tat identity buoc cac block hoc phan du va giu duong truyen gradient truc tiep. Vi du trong giao trinh, ResNet-34 on dinh hon plain-34 va giam suy giam gradient so voi mang sau khong co residual. Day la ly do ResNet thuong de huan luyen on dinh, nhung khong dong nghia se cho toa do tot hon tren flame_foot. ResNet18-FPN heatmap da thu truoc va top-1 khong vuot V4/selector; khong nen chi tang do sau.
+
+EfficientNet, muc 7.2.1.5, trang 250-256:
+  Compound scaling dong thoi do sau, do rong va do phan giai; MBConv va SE giup can bang hieu nang/chi phi. Phu hop thu backbone nhe pretrained cho detection/keypoint. Diem can chu y la tang resolution/coefficient co the tang chi phi va khong tu giai quyet viec diem top-1 chon nham. Uu tien EfficientNet-B0/B1 thay ResNet18 nhu mot nhanh nho neu can kiem chung, giu nguyen head va box de do rieng backbone.
+
+ViT, muc 7.2.2.1, trang 257-266:
+  Chia anh thanh patch va self-attention toan cuc. Giao trinh luu y ViT co the kem hieu qua cho thong tin khong gian cuc bo va detection/segmentation neu thieu phan hoi khong gian phu hop. Khong uu tien ViT thuần cho flame_foot voi tap nhan vua va diem can chinh xac.
+
+Swin Transformer, muc 7.2.2.2, trang 266-270:
+  Phan tang theo nhieu resolution, attention theo window va shifted-window de mo rong giao tiep giua cac vung voi chi phi thap hon ViT toan cuc. Co logic cho dense prediction, nhung ket qua Swin-T tren tap nay da kem V4 tren MAE, PCK25, PCK50 va P90. Chua co co so de goi Swin-T on dinh hon trong bai toan nay.
+
+MaxViT, muc 7.2.2.3, trang 270-275:
+  Ket hop MBConv/CNN, block attention cuc bo va grid attention de ket hop chi tiet gan voi ngu canh xa; phu hop ve mat thiet ke cho lua co nhieu diem sang giong nhau trong box. Giao trinh minh hoa Grad-CAM cho thay MaxViT tap trung doi tuong lien tuc hon Swin trong cac vi du phan loai/che khuat, nhung day khong phai ket qua benchmark flame_foot. Day la backbone transformer dang thu tiep theo neu can mot nhanh nghien cuu, khong the coi la da chung minh on dinh.
+
+U-Net, muc 8.4, trang 337-339:
+  Encoder-decoder va skip connections giu chi tiet khong gian/ranh gioi. Day la hop ly neu co mask flame/contact de supervision. Du lieu hien tai chu yeu co box va mot diem, nen huan luyen mask full tu pseudo-mask co the truyen nhieu nhieu vao. Dung mask SAM/segmenter lam feature ho tro hoac chi audit truoc, khong thay nhan flame_foot bang mask boundary.
+
+YOLO, muc 8.5, trang 340-343:
+  Detector one-stage end-to-end du doan box va lop tu anh; phien ban YOLO hien dai duoc giao trinh tom tat theo huong anchor-free va can bang do chinh xac/toc do. Day van la nen hop ly cho detect box va keypoint cung luc trong pipeline realtime. DDAF va AEGG-FD cho thay diem tinh tu box/hinh hoc hoac xu ly anh co the them thong tin, nhung khong thay the nhan cham goc duoc gan.
+
+Tai lieu mo tham khao cho cac kien truc keypoint:
+  HRNet duy tri feature resolution cao xuyen suot cac stage, truc tiep nham bai toan nhay voi vi tri: https://arxiv.org/abs/1908.07919
+  RTMPose la framework pose realtime va co ma/weight cong khai: https://arxiv.org/abs/2303.07399
+  RTMO dung coordinate classification voi 1D heatmap trong YOLO: https://arxiv.org/abs/2312.07526
+  MaxViT, ECCV 2022, attention local + dilated global: https://arxiv.org/abs/2204.01697
+
+4. NHAN DINH VA DE XUAT THUC NGHIEM
+
+Khong co bai bao nao trong cac nguon da kiem tra cong bo benchmark MAE/median/PCK voi cung nhan flame_foot va giao thuc FireGrounder. So mAP box, mIoU segmentation, diem flame-centre va PCK flame_foot la cac muc tieu khac nhau, khong the ket luan bai nao tot hon bang cach so truc tiep cac con so cong bo.
+
+Kien truc hien tai phu hop lam baseline tot nhat va giu lam model chinh. Bằng chung noi bo hien tai khong ung ho thay V4 bang DDAF, Swin-T hay heatmap top-1. DDAF co box AP cao hon mot chut tren test nay nhung diem Eq. 9 khong gan nhan flame_foot va nhieu false positives hon. Swin-T co PCK top-1 kem hon V4.
+
+Thu tu de xuat:
+  1. Giu FireBase-YOLO26n-Pose lam baseline/detector chinh. Khoa split Gold/test; chi chon tham so tren train-stop/validation da quy dinh.
+  2. Uu tien tang chat luong tap ung vien va bo chon tren fixed V4 box. Top-3 oracle da cho thay co diem tot hon trong danh sach, nhung oracle khong phai model deploy. Hoc ranker train-only, co diem selector lam phuong an giu lai; chot threshold tren stop/OoF.
+  3. Neu thu backbone khac, thu RTMPose-t/SimCC hoac HRNet-W18 tren fixed V4 box, mot seed truoc. HRNet co co so thiet ke tot cho keypoint toa do; RTMPose/SimCC chuyen toa do thanh phan bo phan loai 1D thay cho hoi quy thang. So MAE, median, P90, PCK@25/50, ty le khong tra diem, false positive va do lech qua cac nhom canh.
+  4. Chi sau khi audit co du mask/contact annotation moi thu U-Net/DeepLab/SAM mask feature -> head diem tiep xuc. Mask la dau vao ho tro, diem cham goc van la nhan dich.
+  5. MaxViT la thu nghiem backbone sau cung vi Swin-T da kem va chi tiet model co the tang chi phi. Neu thu, giu nguyen box/head/loss/protocol, so nhieu seed va stratify theo flame nho, nhieu diem chay, phan xa, che khuat va negative.
+
+Dinh nghia “on dinh hon” cho cac thu nghiem tiep: lap it nhat 3 seed neu tiet kiem GPU cho phep; bao trung binh +/- do lech chuan tren validation va subgroup, theo doi do nhay cua median/PCK25/PCK50; tach anh/clip gan giong nhau theo scene de tranh ro ri du lieu. Mot model chi duoc xem la cai thien khi PCK25/PCK50 tang ma khong lam MAE/P90 hoac false-positive xau di qua nguong da chot.

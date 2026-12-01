@@ -1,0 +1,22 @@
+{
+  "seed": 20261119,
+  "images": [
+    "val_1103.jpg",
+    "val_166.jpg",
+    "val_1279.jpg",
+    "val_182.jpg",
+    "val_181.jpg",
+    "val_493.jpg",
+    "val_399.jpg",
+    "val_1270.jpg",
+    "val_152.jpg",
+    "val_425.jpg",
+    "val_228.jpg",
+    "val_818.jpg"
+  ],
+  "device": "CPU, 4 Torch threads",
+  "timing": "Includes YOLO inference and geometry decoding, excludes image loading. Full and tile are separate arms.",
+  "scope": "Fixed unlabeled sample; top1 is diagnostic and does not run the P0 verifier.",
+  "checkpoint": "D:\\LAB\\FireGrounder-V3\\kaggle_outputs\\flamefoot-train\\runs\\v4_targeted\\weights\\best.pt",
+  "checkpoint_sha256": "840e7ace94fc43118638e7c7f1e589552af88d2f60cb5e4c44cf1bb21b268a8f"
+}

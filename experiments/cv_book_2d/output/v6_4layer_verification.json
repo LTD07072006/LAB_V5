@@ -1,0 +1,238 @@
+{
+  "3d_end_to_end": {
+    "v6_kd_fp32": {
+      "min_hits=1": {
+        "recall_vis_pct": 100.0,
+        "detected_vis": 92,
+        "total_vis": 92,
+        "confirmed_visible_frames": 92,
+        "provisional_xyz_visible_frames": 0,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 6.82,
+        "3d_all_mae_m": 0.377,
+        "3d_all_med_m": 0.349,
+        "3d_all_p95_m": 0.655,
+        "3d_over_1m": 0,
+        "3d_floor_mae_m": 0.358,
+        "3d_elev_mae_m": 0.419
+      },
+      "min_hits=2": {
+        "recall_vis_pct": 75.0,
+        "detected_vis": 69,
+        "total_vis": 92,
+        "confirmed_visible_frames": 69,
+        "provisional_xyz_visible_frames": 0,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 6.72,
+        "3d_all_mae_m": 0.39,
+        "3d_all_med_m": 0.355,
+        "3d_all_p95_m": 0.758,
+        "3d_over_1m": 3,
+        "3d_floor_mae_m": 0.345,
+        "3d_elev_mae_m": 0.494
+      },
+      "min_hits=2, provisional=0.75": {
+        "recall_vis_pct": 100.0,
+        "detected_vis": 92,
+        "total_vis": 92,
+        "confirmed_visible_frames": 69,
+        "provisional_xyz_visible_frames": 23,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 6.82,
+        "3d_all_mae_m": 0.389,
+        "3d_all_med_m": 0.362,
+        "3d_all_p95_m": 0.757,
+        "3d_over_1m": 3,
+        "3d_floor_mae_m": 0.356,
+        "3d_elev_mae_m": 0.464
+      },
+      "min_hits=2, provisional=0.75, warm_start": {
+        "recall_vis_pct": 100.0,
+        "detected_vis": 92,
+        "total_vis": 92,
+        "confirmed_visible_frames": 69,
+        "provisional_xyz_visible_frames": 23,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 6.82,
+        "3d_all_mae_m": 0.377,
+        "3d_all_med_m": 0.349,
+        "3d_all_p95_m": 0.655,
+        "3d_over_1m": 0,
+        "3d_floor_mae_m": 0.358,
+        "3d_elev_mae_m": 0.419
+      },
+      "transient_stress": {
+        "confirmed_only": {
+          "0.65": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          },
+          "0.95": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          }
+        },
+        "with_provisional": {
+          "0.65": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          },
+          "0.95": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 50
+          }
+        }
+      }
+    },
+    "v6_kd_int8": {
+      "min_hits=1": {
+        "recall_vis_pct": 100.0,
+        "detected_vis": 92,
+        "total_vis": 92,
+        "confirmed_visible_frames": 92,
+        "provisional_xyz_visible_frames": 0,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 7.96,
+        "3d_all_mae_m": 0.385,
+        "3d_all_med_m": 0.399,
+        "3d_all_p95_m": 0.68,
+        "3d_over_1m": 0,
+        "3d_floor_mae_m": 0.367,
+        "3d_elev_mae_m": 0.426
+      },
+      "min_hits=2": {
+        "recall_vis_pct": 75.0,
+        "detected_vis": 69,
+        "total_vis": 92,
+        "confirmed_visible_frames": 69,
+        "provisional_xyz_visible_frames": 0,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 8.01,
+        "3d_all_mae_m": 0.374,
+        "3d_all_med_m": 0.392,
+        "3d_all_p95_m": 0.655,
+        "3d_over_1m": 0,
+        "3d_floor_mae_m": 0.356,
+        "3d_elev_mae_m": 0.418
+      },
+      "min_hits=2, provisional=0.75": {
+        "recall_vis_pct": 100.0,
+        "detected_vis": 92,
+        "total_vis": 92,
+        "confirmed_visible_frames": 69,
+        "provisional_xyz_visible_frames": 23,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 7.96,
+        "3d_all_mae_m": 0.382,
+        "3d_all_med_m": 0.397,
+        "3d_all_p95_m": 0.667,
+        "3d_over_1m": 0,
+        "3d_floor_mae_m": 0.366,
+        "3d_elev_mae_m": 0.418
+      },
+      "min_hits=2, provisional=0.75, warm_start": {
+        "recall_vis_pct": 100.0,
+        "detected_vis": 92,
+        "total_vis": 92,
+        "confirmed_visible_frames": 69,
+        "provisional_xyz_visible_frames": 23,
+        "provisional_negative_frames": 0,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 7.96,
+        "3d_all_mae_m": 0.385,
+        "3d_all_med_m": 0.399,
+        "3d_all_p95_m": 0.68,
+        "3d_over_1m": 0,
+        "3d_floor_mae_m": 0.367,
+        "3d_elev_mae_m": 0.426
+      },
+      "transient_stress": {
+        "confirmed_only": {
+          "0.65": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          },
+          "0.95": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          }
+        },
+        "with_provisional": {
+          "0.65": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 0
+          },
+          "0.95": {
+            "injected": 50,
+            "confirmed": 0,
+            "provisional": 50
+          }
+        }
+      }
+    }
+  },
+  "2d_pipeline_tuning_fp32": {
+    "conf=0.50 (raw)": {
+      "recall_pct": 93.55,
+      "tp": 87,
+      "fp": 12,
+      "fpr_pct": 2.68,
+      "precision_pct": 87.88,
+      "f1_pct": 90.62,
+      "mae_px": 14.08,
+      "med_px": 6.08
+    },
+    "conf=0.50 + white_filter": {
+      "recall_pct": 91.4,
+      "tp": 85,
+      "fp": 10,
+      "fpr_pct": 2.23,
+      "precision_pct": 89.47,
+      "f1_pct": 90.43,
+      "mae_px": 13.99,
+      "med_px": 6.08
+    },
+    "conf=0.35 (raw)": {
+      "recall_pct": 96.77,
+      "tp": 90,
+      "fp": 20,
+      "fpr_pct": 4.46,
+      "precision_pct": 81.82,
+      "f1_pct": 88.67,
+      "mae_px": 16.57,
+      "med_px": 6.11
+    },
+    "conf=0.35 + white_filter": {
+      "recall_pct": 94.62,
+      "tp": 88,
+      "fp": 18,
+      "fpr_pct": 4.02,
+      "precision_pct": 83.02,
+      "f1_pct": 88.44,
+      "mae_px": 16.54,
+      "med_px": 6.11
+    }
+  }
+}

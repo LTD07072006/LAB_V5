@@ -1,0 +1,9 @@
+﻿variant,positive,scored,missing,mean_px,median_px,pck25,pck50,over100,rescued100,new100,switches,background_fp,background,p50_ms,p95_ms,latency_scope,rescued_in_25
+v4,894,871,23,27.649357661958447,6.93467295663263,721,783,49,0,0,0,36,406,405.3977500007022,1154.914730013115,archived V4 640 detector,0
+geometry,894,871,23,25.26867511251983,6.900784925777583,725,787,45,4,0,7,36,406,14.793350012041628,43.39125000406054,"cached pool feature extraction and scoring, no detector or image decode",0
+context,894,871,23,26.434110004451693,6.93467295663263,723,785,47,2,0,4,36,406,14.264450001064688,43.37450991151853,"cached pool feature extraction and scoring, no detector or image decode",0
+context_hard,894,871,23,26.434110004451693,6.93467295663263,723,785,47,2,0,4,36,406,14.38780000898987,43.631380063015946,"cached pool feature extraction and scoring, no detector or image decode",0
+context_soft,894,871,23,26.434110004451693,6.93467295663263,723,785,47,2,0,4,36,406,14.29675001418218,43.65820497041567,"cached pool feature extraction and scoring, no detector or image decode",0
+without_full,894,871,23,27.13751923879465,6.93467295663263,722,784,48,1,0,1,36,406,12.879049929324538,38.264170067850486,"cached pool feature extraction and scoring, no detector or image decode",0
+without_flip,894,871,23,26.933255182633665,6.902154885022943,722,784,48,1,0,1,36,406,12.415000004693866,37.87594003952108,"cached pool feature extraction and scoring, no detector or image decode",0
+without_tile,894,871,23,26.419472065469858,6.902154885022943,723,785,47,2,0,3,36,406,9.47350001661107,26.662029989529387,"cached pool feature extraction and scoring, no detector or image decode",0

@@ -1,0 +1,452 @@
+{
+  "protocol": "Train-fit learns candidate error; train-stop selects gate; full/flip/tiles and cached V4, no validation selection.",
+  "fit_images": 213,
+  "stop_images": 53,
+  "fit_candidates": 1526,
+  "stop_v4": {
+    "n": 53,
+    "mae_px": 18.486438677768717,
+    "median_px": 7.865477652473722,
+    "p90_px": 29.173530220197417,
+    "pck25": 45,
+    "pck50": 50,
+    "changed": 0
+  },
+  "stop_grid": [
+    {
+      "margin": 0.0,
+      "metrics": {
+        "n": 53,
+        "mae_px": 18.00084875091261,
+        "median_px": 6.233178124421432,
+        "p90_px": 31.357428272956078,
+        "pck25": 45,
+        "pck50": 49,
+        "changed": 40
+      },
+      "eligible": false
+    },
+    {
+      "margin": 0.05,
+      "metrics": {
+        "n": 53,
+        "mae_px": 18.043294868768253,
+        "median_px": 6.480302887095265,
+        "p90_px": 31.357428272956078,
+        "pck25": 45,
+        "pck50": 49,
+        "changed": 36
+      },
+      "eligible": false
+    },
+    {
+      "margin": 0.1,
+      "metrics": {
+        "n": 53,
+        "mae_px": 18.255389862068995,
+        "median_px": 6.633312664814647,
+        "p90_px": 31.357428272956078,
+        "pck25": 45,
+        "pck50": 49,
+        "changed": 34
+      },
+      "eligible": false
+    },
+    {
+      "margin": 0.2,
+      "metrics": {
+        "n": 53,
+        "mae_px": 18.14613040972836,
+        "median_px": 6.633312664814647,
+        "p90_px": 31.357428272956078,
+        "pck25": 45,
+        "pck50": 49,
+        "changed": 26
+      },
+      "eligible": false
+    },
+    {
+      "margin": 0.3,
+      "metrics": {
+        "n": 53,
+        "mae_px": 18.303608660429497,
+        "median_px": 7.1224090941406315,
+        "p90_px": 31.357428272956078,
+        "pck25": 45,
+        "pck50": 49,
+        "changed": 19
+      },
+      "eligible": false
+    },
+    {
+      "margin": 0.5,
+      "metrics": {
+        "n": 53,
+        "mae_px": 18.42933795320371,
+        "median_px": 7.1224090941406315,
+        "p90_px": 31.357428272956078,
+        "pck25": 45,
+        "pck50": 49,
+        "changed": 9
+      },
+      "eligible": false
+    },
+    {
+      "margin": 0.75,
+      "metrics": {
+        "n": 53,
+        "mae_px": 18.869881643224858,
+        "median_px": 7.4545118433581825,
+        "p90_px": 31.267977916871804,
+        "pck25": 44,
+        "pck50": 49,
+        "changed": 6
+      },
+      "eligible": false
+    },
+    {
+      "margin": 1.0,
+      "metrics": {
+        "n": 53,
+        "mae_px": 17.871574550466786,
+        "median_px": 7.4545118433581825,
+        "p90_px": 29.173530220197417,
+        "pck25": 45,
+        "pck50": 50,
+        "changed": 3
+      },
+      "eligible": true
+    }
+  ],
+  "locked_margin": 1.0,
+  "stop_selected": {
+    "n": 53,
+    "mae_px": 17.871574550466786,
+    "median_px": 7.4545118433581825,
+    "p90_px": 29.173530220197417,
+    "pck25": 45,
+    "pck50": 50,
+    "changed": 3
+  },
+  "stop_per_image": [
+    {
+      "image": "train_3720.jpg",
+      "chosen": "v4",
+      "v4_error_px": 12.101742443636663,
+      "error_px": 12.101742443636663
+    },
+    {
+      "image": "train_308.jpg",
+      "chosen": "v4",
+      "v4_error_px": 10.731048929768555,
+      "error_px": 10.731048929768555
+    },
+    {
+      "image": "train_24.jpg",
+      "chosen": "tile2",
+      "v4_error_px": 14.152022696750976,
+      "error_px": 2.253906027614277
+    },
+    {
+      "image": "train_4015.jpg",
+      "chosen": "v4",
+      "v4_error_px": 9.456930792085831,
+      "error_px": 9.456930792085831
+    },
+    {
+      "image": "train_2265.jpg",
+      "chosen": "v4",
+      "v4_error_px": 14.842433912397045,
+      "error_px": 14.842433912397045
+    },
+    {
+      "image": "train_2561.jpg",
+      "chosen": "v4",
+      "v4_error_px": 6.633312664814647,
+      "error_px": 6.633312664814647
+    },
+    {
+      "image": "train_2575.jpg",
+      "chosen": "v4",
+      "v4_error_px": 28.339887676861455,
+      "error_px": 28.339887676861455
+    },
+    {
+      "image": "train_3900.jpg",
+      "chosen": "v4",
+      "v4_error_px": 11.328223395011477,
+      "error_px": 11.328223395011477
+    },
+    {
+      "image": "train_514.jpg",
+      "chosen": "v4",
+      "v4_error_px": 26.302723310530258,
+      "error_px": 26.302723310530258
+    },
+    {
+      "image": "train_4153.jpg",
+      "chosen": "v4",
+      "v4_error_px": 2.142073167091468,
+      "error_px": 2.142073167091468
+    },
+    {
+      "image": "train_4046.jpg",
+      "chosen": "v4",
+      "v4_error_px": 8.25768449491017,
+      "error_px": 8.25768449491017
+    },
+    {
+      "image": "train_19.jpg",
+      "chosen": "v4",
+      "v4_error_px": 5.390239041555665,
+      "error_px": 5.390239041555665
+    },
+    {
+      "image": "train_8.jpg",
+      "chosen": "v4",
+      "v4_error_px": 2.461655515296735,
+      "error_px": 2.461655515296735
+    },
+    {
+      "image": "train_1488.jpg",
+      "chosen": "v4",
+      "v4_error_px": 11.949529000881782,
+      "error_px": 11.949529000881782
+    },
+    {
+      "image": "train_1643.jpg",
+      "chosen": "tile0",
+      "v4_error_px": 11.227162968706258,
+      "error_px": 2.021943694644543
+    },
+    {
+      "image": "train_3293.jpg",
+      "chosen": "v4",
+      "v4_error_px": 8.041501924107715,
+      "error_px": 8.041501924107715
+    },
+    {
+      "image": "train_1075.jpg",
+      "chosen": "v4",
+      "v4_error_px": 12.96615823289079,
+      "error_px": 12.96615823289079
+    },
+    {
+      "image": "train_2906.jpg",
+      "chosen": "v4",
+      "v4_error_px": 1.6801665290050265,
+      "error_px": 1.6801665290050265
+    },
+    {
+      "image": "train_2495.jpg",
+      "chosen": "v4",
+      "v4_error_px": 18.162445519690014,
+      "error_px": 18.162445519690014
+    },
+    {
+      "image": "train_3128.jpg",
+      "chosen": "v4",
+      "v4_error_px": 5.828290522113194,
+      "error_px": 5.828290522113194
+    },
+    {
+      "image": "train_1920.jpg",
+      "chosen": "v4",
+      "v4_error_px": 7.4545118433581825,
+      "error_px": 7.4545118433581825
+    },
+    {
+      "image": "train_3987.jpg",
+      "chosen": "v4",
+      "v4_error_px": 0.4200882171870831,
+      "error_px": 0.4200882171870831
+    },
+    {
+      "image": "train_2309.jpg",
+      "chosen": "v4",
+      "v4_error_px": 2.005933171176727,
+      "error_px": 2.005933171176727
+    },
+    {
+      "image": "train_791.jpg",
+      "chosen": "v4",
+      "v4_error_px": 13.284626511574103,
+      "error_px": 13.284626511574103
+    },
+    {
+      "image": "train_734.jpg",
+      "chosen": "v4",
+      "v4_error_px": 6.4687064602974695,
+      "error_px": 6.4687064602974695
+    },
+    {
+      "image": "train_529.jpg",
+      "chosen": "v4",
+      "v4_error_px": 59.293542125529335,
+      "error_px": 59.293542125529335
+    },
+    {
+      "image": "train_197.jpg",
+      "chosen": "v4",
+      "v4_error_px": 29.381940856031402,
+      "error_px": 29.381940856031402
+    },
+    {
+      "image": "train_3283.jpg",
+      "chosen": "v4",
+      "v4_error_px": 2.7568820798029674,
+      "error_px": 2.7568820798029674
+    },
+    {
+      "image": "train_431.jpg",
+      "chosen": "v4",
+      "v4_error_px": 5.204151938692957,
+      "error_px": 5.204151938692957
+    },
+    {
+      "image": "train_509.jpg",
+      "chosen": "v4",
+      "v4_error_px": 1.4911911106480935,
+      "error_px": 1.4911911106480935
+    },
+    {
+      "image": "train_4134.jpg",
+      "chosen": "v4",
+      "v4_error_px": 8.732012252650264,
+      "error_px": 8.732012252650264
+    },
+    {
+      "image": "train_2769.jpg",
+      "chosen": "v4",
+      "v4_error_px": 2.414539180057421,
+      "error_px": 2.414539180057421
+    },
+    {
+      "image": "train_2531.jpg",
+      "chosen": "tile2",
+      "v4_error_px": 12.478452950636433,
+      "error_px": 0.9939901468323515
+    },
+    {
+      "image": "train_1708.jpg",
+      "chosen": "v4",
+      "v4_error_px": 7.768198122410583,
+      "error_px": 7.768198122410583
+    },
+    {
+      "image": "train_2654.jpg",
+      "chosen": "v4",
+      "v4_error_px": 5.271894204193706,
+      "error_px": 5.271894204193706
+    },
+    {
+      "image": "train_1574.jpg",
+      "chosen": "v4",
+      "v4_error_px": 44.73685741769568,
+      "error_px": 44.73685741769568
+    },
+    {
+      "image": "train_481.jpg",
+      "chosen": "v4",
+      "v4_error_px": 31.73948718208189,
+      "error_px": 31.73948718208189
+    },
+    {
+      "image": "train_3097.jpg",
+      "chosen": "v4",
+      "v4_error_px": 2.4761761242104456,
+      "error_px": 2.4761761242104456
+    },
+    {
+      "image": "train_2763.jpg",
+      "chosen": "v4",
+      "v4_error_px": 7.865477652473722,
+      "error_px": 7.865477652473722
+    },
+    {
+      "image": "train_3846.jpg",
+      "chosen": "v4",
+      "v4_error_px": 17.474843853911963,
+      "error_px": 17.474843853911963
+    },
+    {
+      "image": "train_143.jpg",
+      "chosen": "v4",
+      "v4_error_px": 5.498669721830114,
+      "error_px": 5.498669721830114
+    },
+    {
+      "image": "train_2243.jpg",
+      "chosen": "v4",
+      "v4_error_px": 4.225528774509612,
+      "error_px": 4.225528774509612
+    },
+    {
+      "image": "train_2300.jpg",
+      "chosen": "v4",
+      "v4_error_px": 5.490972375088533,
+      "error_px": 5.490972375088533
+    },
+    {
+      "image": "train_2198.jpg",
+      "chosen": "v4",
+      "v4_error_px": 6.621087265603374,
+      "error_px": 6.621087265603374
+    },
+    {
+      "image": "train_238.jpg",
+      "chosen": "v4",
+      "v4_error_px": 283.237293305943,
+      "error_px": 283.237293305943
+    },
+    {
+      "image": "train_2455.jpg",
+      "chosen": "v4",
+      "v4_error_px": 7.1224090941406315,
+      "error_px": 7.1224090941406315
+    },
+    {
+      "image": "train_114.jpg",
+      "chosen": "v4",
+      "v4_error_px": 3.0992404785128915,
+      "error_px": 3.0992404785128915
+    },
+    {
+      "image": "train_2541.jpg",
+      "chosen": "v4",
+      "v4_error_px": 4.717520767737605,
+      "error_px": 4.717520767737605
+    },
+    {
+      "image": "train_3918.jpg",
+      "chosen": "v4",
+      "v4_error_px": 125.8943162653302,
+      "error_px": 125.8943162653302
+    },
+    {
+      "image": "train_932.jpg",
+      "chosen": "v4",
+      "v4_error_px": 7.511166833113455,
+      "error_px": 7.511166833113455
+    },
+    {
+      "image": "train_694.jpg",
+      "chosen": "v4",
+      "v4_error_px": 4.8307109209077765,
+      "error_px": 4.8307109209077765
+    },
+    {
+      "image": "train_755.jpg",
+      "chosen": "v4",
+      "v4_error_px": 8.530038008924468,
+      "error_px": 8.530038008924468
+    },
+    {
+      "image": "train_2024.jpg",
+      "chosen": "v4",
+      "v4_error_px": 22.28755011737429,
+      "error_px": 22.28755011737429
+    }
+  ],
+  "limitation": "The frozen V4 detector was trained on these train images; detector predictions are not out-of-fold. Background false positives not measured."
+}

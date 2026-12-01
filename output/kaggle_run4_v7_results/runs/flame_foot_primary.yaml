@@ -1,0 +1,11 @@
+path: /tmp/_work_dataset
+train: train/images
+val: val/images
+test: test/images
+kpt_shape:
+- 1
+- 3
+flip_idx:
+- 0
+names:
+  0: fire

@@ -1,0 +1,13 @@
+﻿image,status,gt_contact_box_relation,distance_outside_contact_px,gt_in_contact_rect_strict,v4_error_px,review_note
+val_843.jpg,occluded,not_applicable,,,5.288,Smoke and char obscure contact in the bin.
+val_1213.jpg,visible,inside,0.0,True,6.017,"Flame meets the upper ring area, above the reflection."
+val_147.jpg,occluded,not_applicable,,,13.96,Metal enclosure blocks the source of the horizontal flame.
+val_663.jpg,ambiguous,not_applicable,,,6.746,Low illumination and glowing fuel obscure the flame boundary.
+val_1021.jpg,visible,inside,0.0,True,2.987,Flame meets the inner scorched mattress edge.
+val_757.jpg,visible,inside,0.08,False,2.186,Flame meets the shallow pan.
+val_1232.jpg,occluded,not_applicable,,,68.239,Wires cross the lowest visible flames inside the computer.
+val_992.jpg,visible,inside,0.0,True,57.665,Flame attaches to the orange material on the rod.
+val_305.jpg,visible,outside,38.81,False,95.31,Flame meets fuel at the lower grate.
+val_489.jpg,visible,outside,27.73,False,499.87,Visible fire meets the lower wooden floor.
+val_552.jpg,visible,inside,0.0,True,17.772,Flame meets logs in the fireplace.
+val_319.jpg,ambiguous,not_applicable,,,59.835,"Smoke, glare and a reflection complicate the contact."

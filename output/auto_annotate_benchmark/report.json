@@ -1,0 +1,82 @@
+{
+  "total_images": 894,
+  "total_instances": 897,
+  "summary": [
+    {
+      "method": "M0: Box Bottom-Center (Naive)",
+      "count": 897,
+      "mean_px": 31.391320738343996,
+      "median_px": 19.49952000332312,
+      "p90_px": 72.78170341891054,
+      "pck5_pct": 15.384615384615385,
+      "pck10_pct": 30.76923076923077,
+      "pck25_pct": 59.308807134894096,
+      "norm_mean_pct_diag": 15.88668793499147,
+      "norm_median_pct_diag": 13.3074388235639
+    },
+    {
+      "method": "M1: Flame-Mask Bottom-Band (Ding et al.)",
+      "count": 897,
+      "mean_px": 29.90458647003663,
+      "median_px": 17.011357076402835,
+      "p90_px": 69.44287762816788,
+      "pck5_pct": 13.600891861761427,
+      "pck10_pct": 29.87736900780379,
+      "pck25_pct": 63.322185061315494,
+      "norm_mean_pct_diag": 15.380242983640452,
+      "norm_median_pct_diag": 12.012731684199903
+    },
+    {
+      "method": "M2: Adaptive Mask + Box Prior (All)",
+      "count": 897,
+      "mean_px": 27.52936232054458,
+      "median_px": 15.454214967261727,
+      "p90_px": 66.78931662299617,
+      "pck5_pct": 17.94871794871795,
+      "pck10_pct": 33.55629877369008,
+      "pck25_pct": 65.66332218506132,
+      "norm_mean_pct_diag": 14.145404238919332,
+      "norm_median_pct_diag": 10.800790269038396
+    },
+    {
+      "method": "M2 [Auto-Accept Tier]",
+      "count": 788,
+      "mean_px": 25.949237965332028,
+      "median_px": 15.182788661543608,
+      "p90_px": 64.94535563660591,
+      "pck5_pct": 18.02030456852792,
+      "pck10_pct": 34.13705583756345,
+      "pck25_pct": 66.75126903553299,
+      "norm_mean_pct_diag": 13.606938991142997,
+      "norm_median_pct_diag": 10.37400832019079
+    },
+    {
+      "method": "M2 [Needs-Review Tier]",
+      "count": 109,
+      "mean_px": 38.95264664997111,
+      "median_px": 19.190666912286282,
+      "p90_px": 90.7660356337417,
+      "pck5_pct": 17.431192660550458,
+      "pck10_pct": 29.357798165137616,
+      "pck25_pct": 57.798165137614674,
+      "norm_mean_pct_diag": 18.038162176972104,
+      "norm_median_pct_diag": 14.770686470944415
+    }
+  ],
+  "auto_accept_rate": 0.8784838350055741,
+  "reason_counts": {
+    "wide_ambiguous_base": 344,
+    "ok": 414,
+    "high_bottom_gap": 69,
+    "ir_grayscale": 16,
+    "low_mask_frac": 5,
+    "high_bottom_gap,wide_ambiguous_base": 19,
+    "low_mask_frac,high_bottom_gap": 5,
+    "very_large_fire": 9,
+    "wide_ambiguous_base,ir_grayscale": 2,
+    "sparse_flame_mask": 5,
+    "high_bottom_gap,very_large_fire": 3,
+    "wide_ambiguous_base,very_large_fire": 5,
+    "high_bottom_gap,wide_ambiguous_base,very_large_fire": 1
+  }
+}

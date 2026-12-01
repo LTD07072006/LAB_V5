@@ -143,6 +143,116 @@ Sau đó **chỉ đọc phần bạn cần** theo bảng dưới — đừng đ�
 *Quy ước: file này chỉ giữ các entry **mới nhất**. Lịch sử đầy đủ (Agent #2–#4, 6 entry) nằm ở
 `docs/DEPTH3D_HISTORY.md` — đọc khi cần biết vì sao một quyết định cũ được chốt, hoặc tìm lỗi đã gặp.*
 
+### [2026-11-04 tối] — Phase 2A Hard Negatives - Chuẩn bị hoàn tất
+
+**Bối cảnh:** Stage 2 roadmap nhắm vào 3 failure mode: test_418 (thảm đỏ, conf ~0.35), test_888 (thảm đỏ góc 2, conf ~0.28), test_99 (đèn LED trắng, conf ~0.55). Baseline model đã huấn luyện với dataset cân bằng nhưng vẫn false positive trên các failure mode này.
+
+**Đã làm (Phase 2A):**
+
+| Công việc | Kết quả |
+|---|---|
+| **Tìm Hard Negatives** | 150 candidates qua HSV histogram cosine similarity (50/target). Top match: train_1782 → test_418 (0.854), val_1113 → test_99 (0.999) |
+| **Chọn HN** | 45 unique images (top 15/target, loại duplicates như train_1782 xuất hiện cho cả 418 và 888) |
+| **Tạo labels** | 45 file .txt rỗng (negative samples theo YOLO pose format) |
+| **Merge dataset** | `dataset_fire_pose_run4`: train **3915** (2740 positive + 1175 negative bao gồm 45 HN), val/test 1300 giữ nguyên. Negative ratio: **0.429** (trong ngưỡng 0.2–0.5) |
+| **Config mới** | `fire_base_pose_run4.yaml`: path D:/LAB/.../dataset_fire_pose_run4 |
+| **Script training** | `train_flamefoot_run4.py`: imgsz=**768** (↑ từ 640), augmentation mạnh hơn (hsv_h=0.02, hsv_s=0.8, hsv_v=0.5, degrees=15°), loss weight kobj=**2.0** (↑ từ 1.0) — nhấn mạnh keypoint objectness vs negative |
+| **Kaggle notebook** | `Train_FlameFoot_Run4_HardNegatives_Kaggle.ipynb` (10 cells): install, setup, verify dataset, train, val test, export weights |
+| **Hướng dẫn** | `KAGGLE_RUN4_GUIDE.md`: 8 bước từ zip → upload → train → download → evaluate |
+| **Freeze state** | Git commit `89292dc`: 98 files changed, 1653 insertions |
+
+**Scripts viết:**
+- `tools/find_similar_negatives.py`: HSV histogram similarity search
+- `tools/create_negative_labels.py`: tạo empty .txt cho negative samples
+- `tools/make_hard_negative_crops.py`: augmentation strategies (multi_crop, color_jitter, rotate)
+
+**Quyết định thiết kế:**
+1. **Không dùng crops augmentation** — similarity scores đã rất cao (0.83–0.99), 15 unique/target đủ
+2. **Tăng resolution 768px** — keypoint nhỏ cần độ phân giải cao hơn
+3. **Augmentation mạnh** — ngăn overfit trên 45 HN samples
+4. **kobj weight 2.0** — HN không có keypoint, tăng trọng số objectness để phân biệt
+
+**Pass criteria (ghi trong spec, chưa chạy):**
+- MAE ≤ baseline + 0.5px (chấp nhận trade-off nhỏ)
+- Recall ≥ baseline − 2% (không bỏ sót lửa thật)
+- 3 FP (418/888/99) conf < 0.25
+- Precision ≥ baseline + 1%
+
+**Chưa làm (Phase 2B/2C):**
+- ⏳ Upload dataset lên Kaggle → user action
+- ⏳ Chạy training 6–8 giờ → user action
+- ⏳ Download `best_run4_hn.pt`, `last_run4_hn.pt`
+- ⏳ Viết `tools/test_fp_fixes.py` — so conf baseline vs Run 4 trên 4 FP images
+- ⏳ Viết `tools/visualize_model_comparison.py` — side-by-side predictions
+- ⏳ Chạy `score_benchmark.py` trên 93 clean → đo MAE/Recall/Precision
+- ⏳ Quyết định: adopt Run 4 hay giữ baseline
+
+**Liên quan:** `docs/STAGE2_HARD_NEGATIVES_SPEC.md` (spec đầy đủ), `docs/STAGE3_TEMPORAL_PIPELINE_SPEC.md` (stage tiếp theo).
+
+---
+
+### [2026-11-04 chiều] — Chốt bộ nhãn, sửa 6 nhóm lỗi benchmark, thêm fire guard
+
+**Quyết định đã chốt (đừng đảo lại):**
+
+| Hạng mục | Chốt | Lý do |
+|---|---|---|
+| Định dạng nhãn | **8 cột**, `kpt_shape [1,3]` | khớp `best.pt` hiện tại + dataset gốc Kaggle phát hành sẵn 8 cột |
+| Box cho train/val | **multi-box** (giữ nguyên) | model 1 keypoint nhưng nhiều box vẫn cho nhiều positive sample hơn |
+| Box cho test | **chỉ ảnh 1 box lửa** (loại 32 ảnh) | loại mơ hồ "ngắm đám nào" |
+| Nguồn nhãn | `yolo_pose_primary_labels_old_8col.zip` (từ `ITK_SNAP/fire_pose_labels.zip`) | bản này có `test_1093` đúng; bản `manual` sau đó làm hỏng |
+| Benchmark | `output/gold_100_clean.json` — **93 ảnh** | loại 6 nhãn sai do người duyệt + 1 ảnh không lửa |
+
+**Lỗi đã tìm ra và sửa:**
+
+1. **Symlink ảnh → Ultralytics resolve về ảnh gốc** rồi đọc `labels/` nằm cạnh ảnh gốc (dataset public
+   có labels riêng) → loại toàn bộ ảnh, train "xong" trong 9 phút với 0 mẫu. Đã đổi sang
+   `place_images()` hardlink/copy từng file + `verify_dataset` fail nếu thấy symlink.
+2. **Kaggle CLI mặc định `--dir-mode skip`** → thư mục con (`output/`, `tools/`) bị bỏ qua khi upload
+   dataset. Mọi file phụ phải nằm ở **thư mục gốc** của bundle.
+3. **`!python` trong notebook không làm kernel fail** → train chết mà kernel báo COMPLETE.
+   Đã đổi sang `subprocess.run` + `assert rc == 0`.
+4. **3.4% ảnh là hồng ngoại/xám** (`sat < 0.05`). `fire_guard` bản đầu sẽ **reject lửa thật trên ảnh
+   ban đêm**. Đã thêm `is_grayscale()` → trả `ok_ir`, conf 0.5, không veto.
+5. **QA gate dùng resize bilinear 1/4** → ngọn lửa vài pixel bị xoá, báo sai "không có lửa"
+   (vd `test_975`). Đổi sang **OR-pooling 4×4** + ngưỡng theo **đường chéo box** thay vì đường chéo
+   ảnh (keypoint nằm ở đáy ngọn lửa nên luôn cách lửa một khoảng). Cảnh báo giảm 147 → 70 ảnh.
+
+**Quy tắc chấm điểm (3 tầng):** xem `docs/BENCHMARK_SCORING.md`.
+Nhóm 5 (box >80% một chiều / >40% diện tích) và nhóm 6 (25–80px, cả 2 điểm trên lửa) chấm theo
+ngưỡng, không dùng MAE.
+
+**Giới hạn đã biết, đừng cố vượt bằng heuristic màu:**
+
+- `fire_guard` **không** phân biệt được thảm đỏ với lửa mờ (phân bố chồng lấn: thảm 0.015–0.022,
+  11/71 detection đúng có tỉ lệ lửa <0.02). Nó chỉ veto được nguồn sáng trắng.
+- `tools/calibrate_unlabeled.py` chứng minh **không thể** dò "ảnh có lửa nhưng thiếu nhãn" bằng màu:
+  bộ ngưỡng chặt nhất vẫn bỏ sót 20/60 và báo nhầm 6/60. Dùng `tools/triage_missing_labels.py`
+  (chạy model trên ảnh nền) thay thế.
+
+**Chưa làm:** bộ test thứ 2 độc lập (mọi con số hiện tại đều đo trên 93 ảnh đã dùng để tinh chỉnh
+guard → còn thiên lệch).
+
+### [2026-11-04] — Viết lại script train FlameFoot, dùng bộ nhãn primary-box mới nhất
+
+**Bối cảnh:** Script train dán tay (`yolov8n-pose` + tự "đồng bộ 8 cột") chạy được nhưng có 3 lỗi
+im lặng: (a) vòng chọn zip `break` ngay khi tên chứa "label" nên có thể nạp nhầm
+`dataset_labels_latest_100gold.zip` và bỏ qua bộ nhãn 6500; (b) ép `visibility=1` cho mọi dòng
+8 cột; (c) không kiểm tra tên ảnh ↔ nhãn khớp nhau. Ngoài ra `yolov8n-pose` lệch kiến trúc
+`firebase_yolo26n_pose.yaml` mà `pipeline.py` đang nạp.
+
+**Đã làm:** thêm `train_flamefoot_final.py` (thay cell 1–8 của `Train_FlameFoot_Optimal_Kaggle.ipynb`):
+- Nguồn nhãn: `yolo_pose_primary_labels_all6500.zip` — đã verify **khớp từng byte** với
+  `dataset_labels.json` (6500 file / 4509 dòng lửa: train 2763, val 894, test 852).
+  Fallback: sinh từ JSON (có assert 6500/4509), cuối cùng mới dùng nhãn có sẵn.
+- Dataset gốc **chỉ đọc**; dựng `runs/_work_dataset` với `images` = junction/symlink, `labels` = file thật.
+- Verify cứng: 0 ảnh thiếu nhãn, 0 dòng sai định dạng, fail nếu tập train toàn nền.
+- Model: `firebase_yolo26n_pose.yaml` + `yolo11n-pose.pt` (fallback model gốc nếu thiếu `Pose26`).
+- Thêm `val(split=test)` + benchmark 100 ảnh gold: MAE / Median / PCK@5-10-25-50.
+- `--dry-run` chạy được khi chưa cài torch/ultralytics.
+
+**Không đổi:** `models/FireBase_YOLO26/best.pt`, `datasets/`, các yaml cũ.
+
 ### [2026-10-09] — Notebook so 4 model depth, chưa có số — AI Agent #5
 
 **Bối cảnh:** User muốn tự bấm so DepthART MNV4-S, DepthART MNV4-M-slim-SPF, YOLO26n-depth

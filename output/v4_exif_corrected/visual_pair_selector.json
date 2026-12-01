@@ -1,0 +1,730 @@
+{
+  "protocol": "Train-fit pairwise candidate preference; threshold frozen on train-stop; selected validation failures only are diagnostic; Gold not read.",
+  "training": {
+    "fit_images": 213,
+    "informative_images": 186,
+    "mirrored_pairs": 1384
+  },
+  "train_stop_baseline": {
+    "n": 53,
+    "mae_px": 18.486438677768717,
+    "median_px": 7.865477652473722,
+    "p90_px": 29.173530220197417,
+    "pck25": 45,
+    "pck50": 50,
+    "changed": 0
+  },
+  "train_stop_grid": [
+    {
+      "threshold": 0.5,
+      "metrics": {
+        "n": 53,
+        "mae_px": 54.095832918084064,
+        "median_px": 5.550877385038465,
+        "p90_px": 52.427502777327,
+        "pck25": 44,
+        "pck50": 47,
+        "changed": 50
+      },
+      "eligible": false
+    },
+    {
+      "threshold": 0.55,
+      "metrics": {
+        "n": 53,
+        "mae_px": 54.095832918084064,
+        "median_px": 5.550877385038465,
+        "p90_px": 52.427502777327,
+        "pck25": 44,
+        "pck50": 47,
+        "changed": 50
+      },
+      "eligible": false
+    },
+    {
+      "threshold": 0.6,
+      "metrics": {
+        "n": 53,
+        "mae_px": 54.15083569396959,
+        "median_px": 5.550877385038465,
+        "p90_px": 52.427502777327,
+        "pck25": 44,
+        "pck50": 47,
+        "changed": 48
+      },
+      "eligible": false
+    },
+    {
+      "threshold": 0.65,
+      "metrics": {
+        "n": 53,
+        "mae_px": 54.17372701784028,
+        "median_px": 5.550877385038465,
+        "p90_px": 52.427502777327,
+        "pck25": 44,
+        "pck50": 47,
+        "changed": 44
+      },
+      "eligible": false
+    },
+    {
+      "threshold": 0.7,
+      "metrics": {
+        "n": 53,
+        "mae_px": 54.80421737461426,
+        "median_px": 6.4687064602974695,
+        "p90_px": 52.427502777327,
+        "pck25": 44,
+        "pck50": 47,
+        "changed": 36
+      },
+      "eligible": false
+    },
+    {
+      "threshold": 0.75,
+      "metrics": {
+        "n": 53,
+        "mae_px": 55.260877615667155,
+        "median_px": 7.768198122410583,
+        "p90_px": 56.239411782851896,
+        "pck25": 43,
+        "pck50": 47,
+        "changed": 24
+      },
+      "eligible": false
+    },
+    {
+      "threshold": 0.8,
+      "metrics": {
+        "n": 53,
+        "mae_px": 55.67942512327672,
+        "median_px": 7.865477652473722,
+        "p90_px": 56.239411782851896,
+        "pck25": 42,
+        "pck50": 47,
+        "changed": 16
+      },
+      "eligible": false
+    },
+    {
+      "threshold": 0.85,
+      "metrics": {
+        "n": 53,
+        "mae_px": 55.18535465463612,
+        "median_px": 8.530038008924468,
+        "p90_px": 55.217161429379566,
+        "pck25": 42,
+        "pck50": 47,
+        "changed": 9
+      },
+      "eligible": false
+    },
+    {
+      "threshold": 0.9,
+      "metrics": {
+        "n": 53,
+        "mae_px": 55.38568277118131,
+        "median_px": 8.732012252650264,
+        "p90_px": 55.217161429379566,
+        "pck25": 42,
+        "pck50": 47,
+        "changed": 7
+      },
+      "eligible": false
+    },
+    {
+      "threshold": 0.95,
+      "metrics": {
+        "n": 53,
+        "mae_px": 53.79943249644587,
+        "median_px": 8.25768449491017,
+        "p90_px": 42.13738337057298,
+        "pck25": 43,
+        "pck50": 48,
+        "changed": 4
+      },
+      "eligible": false
+    }
+  ],
+  "locked_threshold": null,
+  "train_stop_selected": {
+    "n": 53,
+    "mae_px": 18.486438677768717,
+    "median_px": 7.865477652473722,
+    "p90_px": 29.173530220197417,
+    "pck25": 45,
+    "pck50": 50,
+    "changed": 0
+  },
+  "train_stop_per_image": [
+    {
+      "image": "train_3720.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 12.101742443636663,
+      "error_px": 12.101742443636663
+    },
+    {
+      "image": "train_308.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 10.731048929768555,
+      "error_px": 10.731048929768555
+    },
+    {
+      "image": "train_24.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 14.152022696750976,
+      "error_px": 14.152022696750976
+    },
+    {
+      "image": "train_4015.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 9.456930792085831,
+      "error_px": 9.456930792085831
+    },
+    {
+      "image": "train_2265.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 14.842433912397045,
+      "error_px": 14.842433912397045
+    },
+    {
+      "image": "train_2561.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 6.633312664814647,
+      "error_px": 6.633312664814647
+    },
+    {
+      "image": "train_2575.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 28.339887676861455,
+      "error_px": 28.339887676861455
+    },
+    {
+      "image": "train_3900.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 11.328223395011477,
+      "error_px": 11.328223395011477
+    },
+    {
+      "image": "train_514.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 26.302723310530258,
+      "error_px": 26.302723310530258
+    },
+    {
+      "image": "train_4153.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 2.142073167091468,
+      "error_px": 2.142073167091468
+    },
+    {
+      "image": "train_4046.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 8.25768449491017,
+      "error_px": 8.25768449491017
+    },
+    {
+      "image": "train_19.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 5.390239041555665,
+      "error_px": 5.390239041555665
+    },
+    {
+      "image": "train_8.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 2.461655515296735,
+      "error_px": 2.461655515296735
+    },
+    {
+      "image": "train_1488.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 11.949529000881782,
+      "error_px": 11.949529000881782
+    },
+    {
+      "image": "train_1643.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 11.227162968706258,
+      "error_px": 11.227162968706258
+    },
+    {
+      "image": "train_3293.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 8.041501924107715,
+      "error_px": 8.041501924107715
+    },
+    {
+      "image": "train_1075.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 12.96615823289079,
+      "error_px": 12.96615823289079
+    },
+    {
+      "image": "train_2906.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 1.6801665290050265,
+      "error_px": 1.6801665290050265
+    },
+    {
+      "image": "train_2495.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 18.162445519690014,
+      "error_px": 18.162445519690014
+    },
+    {
+      "image": "train_3128.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 5.828290522113194,
+      "error_px": 5.828290522113194
+    },
+    {
+      "image": "train_1920.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 7.4545118433581825,
+      "error_px": 7.4545118433581825
+    },
+    {
+      "image": "train_3987.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 0.4200882171870831,
+      "error_px": 0.4200882171870831
+    },
+    {
+      "image": "train_2309.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 2.005933171176727,
+      "error_px": 2.005933171176727
+    },
+    {
+      "image": "train_791.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 13.284626511574103,
+      "error_px": 13.284626511574103
+    },
+    {
+      "image": "train_734.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 6.4687064602974695,
+      "error_px": 6.4687064602974695
+    },
+    {
+      "image": "train_529.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 59.293542125529335,
+      "error_px": 59.293542125529335
+    },
+    {
+      "image": "train_197.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 29.381940856031402,
+      "error_px": 29.381940856031402
+    },
+    {
+      "image": "train_3283.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 2.7568820798029674,
+      "error_px": 2.7568820798029674
+    },
+    {
+      "image": "train_431.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 5.204151938692957,
+      "error_px": 5.204151938692957
+    },
+    {
+      "image": "train_509.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 1.4911911106480935,
+      "error_px": 1.4911911106480935
+    },
+    {
+      "image": "train_4134.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 8.732012252650264,
+      "error_px": 8.732012252650264
+    },
+    {
+      "image": "train_2769.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 2.414539180057421,
+      "error_px": 2.414539180057421
+    },
+    {
+      "image": "train_2531.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 12.478452950636433,
+      "error_px": 12.478452950636433
+    },
+    {
+      "image": "train_1708.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 7.768198122410583,
+      "error_px": 7.768198122410583
+    },
+    {
+      "image": "train_2654.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 5.271894204193706,
+      "error_px": 5.271894204193706
+    },
+    {
+      "image": "train_1574.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 44.73685741769568,
+      "error_px": 44.73685741769568
+    },
+    {
+      "image": "train_481.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 31.73948718208189,
+      "error_px": 31.73948718208189
+    },
+    {
+      "image": "train_3097.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 2.4761761242104456,
+      "error_px": 2.4761761242104456
+    },
+    {
+      "image": "train_2763.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 7.865477652473722,
+      "error_px": 7.865477652473722
+    },
+    {
+      "image": "train_3846.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 17.474843853911963,
+      "error_px": 17.474843853911963
+    },
+    {
+      "image": "train_143.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 5.498669721830114,
+      "error_px": 5.498669721830114
+    },
+    {
+      "image": "train_2243.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 4.225528774509612,
+      "error_px": 4.225528774509612
+    },
+    {
+      "image": "train_2300.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 5.490972375088533,
+      "error_px": 5.490972375088533
+    },
+    {
+      "image": "train_2198.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 6.621087265603374,
+      "error_px": 6.621087265603374
+    },
+    {
+      "image": "train_238.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 283.237293305943,
+      "error_px": 283.237293305943
+    },
+    {
+      "image": "train_2455.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 7.1224090941406315,
+      "error_px": 7.1224090941406315
+    },
+    {
+      "image": "train_114.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 3.0992404785128915,
+      "error_px": 3.0992404785128915
+    },
+    {
+      "image": "train_2541.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 4.717520767737605,
+      "error_px": 4.717520767737605
+    },
+    {
+      "image": "train_3918.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 125.8943162653302,
+      "error_px": 125.8943162653302
+    },
+    {
+      "image": "train_932.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 7.511166833113455,
+      "error_px": 7.511166833113455
+    },
+    {
+      "image": "train_694.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 4.8307109209077765,
+      "error_px": 4.8307109209077765
+    },
+    {
+      "image": "train_755.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 8.530038008924468,
+      "error_px": 8.530038008924468
+    },
+    {
+      "image": "train_2024.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 22.28755011737429,
+      "error_px": 22.28755011737429
+    }
+  ],
+  "diagnostic_threshold_0_95": {
+    "metrics": {
+      "n": 53,
+      "mae_px": 53.79943249644587,
+      "median_px": 8.25768449491017,
+      "p90_px": 42.13738337057298,
+      "pck25": 43,
+      "pck50": 48,
+      "changed": 4
+    },
+    "changed_cases": [
+      {
+        "image": "train_3293.jpg",
+        "selected": "tile2",
+        "changed": true,
+        "pair_probability": 0.9956417083740234,
+        "base_error_px": 8.041501924107715,
+        "error_px": 466.9508802321113
+      },
+      {
+        "image": "train_2906.jpg",
+        "selected": "tile1",
+        "changed": true,
+        "pair_probability": 1.0,
+        "base_error_px": 1.6801665290050265,
+        "error_px": 941.4301985512433
+      },
+      {
+        "image": "train_2531.jpg",
+        "selected": "tile3",
+        "changed": true,
+        "pair_probability": 0.9799037575721741,
+        "base_error_px": 12.478452950636433,
+        "error_px": 21.159165911551728
+      },
+      {
+        "image": "train_238.jpg",
+        "selected": "tile2",
+        "changed": true,
+        "pair_probability": 0.999555766582489,
+        "base_error_px": 283.237293305943,
+        "error_px": 747.4858424046747
+      }
+    ]
+  },
+  "validation_extreme": {
+    "n": 11,
+    "mae_px": 400.7698261045434,
+    "median_px": 316.5393751222138,
+    "p90_px": 721.9171147545926,
+    "pck25": 0,
+    "pck50": 0,
+    "changed": 0
+  },
+  "validation_extreme_per_image": [
+    {
+      "image": "val_1003.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 721.9171147545926,
+      "error_px": 721.9171147545926
+    },
+    {
+      "image": "val_1194.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 1090.9422202090784,
+      "error_px": 1090.9422202090784
+    },
+    {
+      "image": "val_228.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 583.3778242444662,
+      "error_px": 583.3778242444662
+    },
+    {
+      "image": "val_362.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 316.5393751222138,
+      "error_px": 316.5393751222138
+    },
+    {
+      "image": "val_568.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 103.30697888187525,
+      "error_px": 103.30697888187525
+    },
+    {
+      "image": "val_91.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 473.6326388189945,
+      "error_px": 473.6326388189945
+    },
+    {
+      "image": "val_1149.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 142.21090466715003,
+      "error_px": 142.21090466715003
+    },
+    {
+      "image": "val_38.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 113.64260437140248,
+      "error_px": 113.64260437140248
+    },
+    {
+      "image": "val_489.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 499.8704392507617,
+      "error_px": 499.8704392507617
+    },
+    {
+      "image": "val_724.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 110.8947748667161,
+      "error_px": 110.8947748667161
+    },
+    {
+      "image": "val_815.jpg",
+      "selected": "v4",
+      "changed": false,
+      "pair_probability": 0.5,
+      "base_error_px": 252.1332119627267,
+      "error_px": 252.1332119627267
+    }
+  ],
+  "limitations": "Frozen V4 was trained on train-fit/train-stop images; V4 predictions are not out-of-fold. Validation cases were selected for large error. Background false positives have not been measured."
+}

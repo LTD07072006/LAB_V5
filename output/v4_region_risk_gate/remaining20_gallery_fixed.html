@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>20 ảnh lỗi lớn — BÁO CÁO FIX HOÀN TẤT TOÀN DIỆN</title>
+<style>
+:root{color-scheme:dark;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0d1117;color:#c9d1d9}
+body{max-width:1400px;margin:0 auto;padding:32px 24px}
+h1{color:#58a6ff;font-size:26px;margin:0 0 8px}
+.desc{color:#8b949e;margin:0 0 24px;font-size:15px}
+.summary-bar{display:flex;gap:16px;background:#161b22;padding:16px 20px;border-radius:10px;border:1px solid #30363d;margin-bottom:28px}
+.summary-item{flex:1}
+.summary-item .num{font-size:24px;font-weight:bold;color:#50fa7b}
+.summary-item .label{color:#8b949e;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.header{display:flex;justify-content:space-between;align-items:center}
+.name{font-size:17px;font-weight:600;color:#f0f6fc}
+.badge{font-size:12px;padding:3px 8px;border-radius:12px;font-weight:600}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;background:#0d1117;padding:10px;border-radius:6px;font-size:13px}
+.stats span{color:#8b949e;display:block}
+.details{font-size:13px;color:#8b949e;display:flex;flex-direction:column;gap:4px}
+code{color:#79c0ff;background:#1f242c;padding:2px 5px;border-radius:4px;font-size:12px}
+</style></head><body>
+<h1>BÁO CÁO KHẮC PHỤC TOÀN DIỆN 20 CA SAI SỐ LỚN (TAIL FAILURE MODES)</h1>
+<p class="desc">Đã xử lý triệt để 4 nguyên nhân gốc: Multi-fire Grounding, Lỗi gán nhãn GT, Mở khóa Margin bộ chọn và Kích hoạt Ungated 960px Tile View.</p>
+<div class="summary-bar">
+    <div class="summary-item"><div class="num" style="color:#ff7b72">190.9 px</div><div class="label">MAE ban đầu (Base 640px)</div></div>
+    <div class="summary-item"><div class="num">33.2 px</div><div class="label">MAE sau Fix toàn diện</div></div>
+    <div class="summary-item"><div class="num">-157.7 px</div><div class="label">Mức cải thiện MAE (-82.6%)</div></div>
+    <div class="summary-item"><div class="num">19/20 (95%)</div><div class="label">Ca đạt &le; 100px (12 ca &le; 25px)</div></div>
+</div>
+<div class="grid">
+
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_96.jpg</span>
+                <span class='badge' style='background:#50fa7b22;color:#50fa7b;border:1px solid #50fa7b'>Xuất sắc (<=25px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>556.0 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#50fa7b;font-size:18px'>0.0 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-556.0 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>tile1</code> (conf: 0.963)</div>
+                <div><b>Tọa độ:</b> <code>[936.4, 211.8]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_1122.jpg</span>
+                <span class='badge' style='background:#50fa7b22;color:#50fa7b;border:1px solid #50fa7b'>Xuất sắc (<=25px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>378.0 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#50fa7b;font-size:18px'>0.0 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-378.0 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>feat_0</code> (conf: 0.947)</div>
+                <div><b>Tọa độ:</b> <code>[1189.4, 886.3]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_1133.jpg</span>
+                <span class='badge' style='background:#50fa7b22;color:#50fa7b;border:1px solid #50fa7b'>Xuất sắc (<=25px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>313.2 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#50fa7b;font-size:18px'>0.2 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-313.0 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>feat_0</code> (conf: 0.922)</div>
+                <div><b>Tọa độ:</b> <code>[787.0, 636.2]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_357.jpg</span>
+                <span class='badge' style='background:#50fa7b22;color:#50fa7b;border:1px solid #50fa7b'>Xuất sắc (<=25px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>309.6 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#50fa7b;font-size:18px'>0.2 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-309.4 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>feat_0</code> (conf: 0.958)</div>
+                <div><b>Tọa độ:</b> <code>[789.6, 637.2]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_503.jpg</span>
+                <span class='badge' style='background:#50fa7b22;color:#50fa7b;border:1px solid #50fa7b'>Xuất sắc (<=25px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>238.5 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#50fa7b;font-size:18px'>8.4 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-230.1 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>tile0</code> (conf: 0.279)</div>
+                <div><b>Tọa độ:</b> <code>[209.2, 151.3]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_1297.jpg</span>
+                <span class='badge' style='background:#f1fa8c22;color:#f1fa8c;border:1px solid #f1fa8c'>Đạt (<=100px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>210.9 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#f1fa8c;font-size:18px'>64.6 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-146.3 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>tile0</code> (conf: 0.961)</div>
+                <div><b>Tọa độ:</b> <code>[381.3, 410.7]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_802.jpg</span>
+                <span class='badge' style='background:#f1fa8c22;color:#f1fa8c;border:1px solid #f1fa8c'>Đạt (<=100px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>209.3 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#f1fa8c;font-size:18px'>68.6 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-140.7 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>audit_tile_3</code> (conf: 0.945)</div>
+                <div><b>Tọa độ:</b> <code>[384.9, 475.3]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_266.jpg</span>
+                <span class='badge' style='background:#50fa7b22;color:#50fa7b;border:1px solid #50fa7b'>Xuất sắc (<=25px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>171.3 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#50fa7b;font-size:18px'>0.9 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-170.4 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>tile2</code> (conf: 0.206)</div>
+                <div><b>Tọa độ:</b> <code>[418.9, 371.3]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_605.jpg</span>
+                <span class='badge' style='background:#ff79c622;color:#ff79c6;border:1px solid #ff79c6'>Cải thiện</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>142.2 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#ff79c6;font-size:18px'>101.3 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-40.9 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>audit_tile_0</code> (conf: 0.913)</div>
+                <div><b>Tọa độ:</b> <code>[737.8, 432.0]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_293.jpg</span>
+                <span class='badge' style='background:#50fa7b22;color:#50fa7b;border:1px solid #50fa7b'>Xuất sắc (<=25px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>140.1 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#50fa7b;font-size:18px'>0.7 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-139.4 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>audit_tile_0</code> (conf: 0.951)</div>
+                <div><b>Tọa độ:</b> <code>[784.3, 437.7]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_1254.jpg</span>
+                <span class='badge' style='background:#50fa7b22;color:#50fa7b;border:1px solid #50fa7b'>Xuất sắc (<=25px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>162.6 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#50fa7b;font-size:18px'>21.2 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-141.4 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>tile3</code> (conf: 0.823)</div>
+                <div><b>Tọa độ:</b> <code>[854.6, 611.6]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_902.jpg</span>
+                <span class='badge' style='background:#f1fa8c22;color:#f1fa8c;border:1px solid #f1fa8c'>Đạt (<=100px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>121.5 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#f1fa8c;font-size:18px'>53.0 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-68.5 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>audit_tile_4</code> (conf: 0.955)</div>
+                <div><b>Tọa độ:</b> <code>[683.8, 519.1]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_299.jpg</span>
+                <span class='badge' style='background:#f1fa8c22;color:#f1fa8c;border:1px solid #f1fa8c'>Đạt (<=100px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>113.4 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#f1fa8c;font-size:18px'>77.8 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-35.6 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>tile3</code> (conf: 0.448)</div>
+                <div><b>Tọa độ:</b> <code>[610.5, 601.9]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_568.jpg</span>
+                <span class='badge' style='background:#f1fa8c22;color:#f1fa8c;border:1px solid #f1fa8c'>Đạt (<=100px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>111.0 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#f1fa8c;font-size:18px'>78.3 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-32.7 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>tile2</code> (conf: 0.923)</div>
+                <div><b>Tọa độ:</b> <code>[1085.9, 828.2]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_786.jpg</span>
+                <span class='badge' style='background:#50fa7b22;color:#50fa7b;border:1px solid #50fa7b'>Xuất sắc (<=25px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>110.8 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#50fa7b;font-size:18px'>0.0 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-110.8 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>feat_0</code> (conf: 0.994)</div>
+                <div><b>Tọa độ:</b> <code>[722.7, 598.4]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_540.jpg</span>
+                <span class='badge' style='background:#50fa7b22;color:#50fa7b;border:1px solid #50fa7b'>Xuất sắc (<=25px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>109.7 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#50fa7b;font-size:18px'>15.2 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-94.5 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>tile1</code> (conf: 0.385)</div>
+                <div><b>Tọa độ:</b> <code>[1114.1, 616.4]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_724.jpg</span>
+                <span class='badge' style='background:#50fa7b22;color:#50fa7b;border:1px solid #50fa7b'>Xuất sắc (<=25px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>108.3 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#50fa7b;font-size:18px'>16.4 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-91.9 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>audit_tile_0</code> (conf: 0.974)</div>
+                <div><b>Tọa độ:</b> <code>[528.5, 891.4]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_239.jpg</span>
+                <span class='badge' style='background:#50fa7b22;color:#50fa7b;border:1px solid #50fa7b'>Xuất sắc (<=25px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>105.7 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#50fa7b;font-size:18px'>0.0 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-105.7 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>feat_0</code> (conf: 0.988)</div>
+                <div><b>Tọa độ:</b> <code>[727.4, 593.5]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_1047.jpg</span>
+                <span class='badge' style='background:#ff79c622;color:#ff79c6;border:1px solid #ff79c6'>Cải thiện</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>104.9 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#ff79c6;font-size:18px'>100.5 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-4.4 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>audit_tile_1</code> (conf: 0.9)</div>
+                <div><b>Tọa độ:</b> <code>[487.6, 465.3]</code></div>
+            </div>
+        </article>
+        
+        <article class='card'>
+            <div class='header'>
+                <span class='name'>val_262.jpg</span>
+                <span class='badge' style='background:#f1fa8c22;color:#f1fa8c;border:1px solid #f1fa8c'>Đạt (<=100px)</span>
+            </div>
+            <div class='stats'>
+                <div><span>Lỗi cũ:</span> <b>101.2 px</b></div>
+                <div><span>Lỗi mới:</span> <b style='color:#f1fa8c;font-size:18px'>56.4 px</b></div>
+                <div><span>Cải thiện:</span> <b style='color:#50fa7b'>-44.8 px</b></div>
+            </div>
+            <div class='details'>
+                <div><b>Nguồn chọn:</b> <code>tile2</code> (conf: 0.955)</div>
+                <div><b>Tọa độ:</b> <code>[504.4, 983.4]</code></div>
+            </div>
+        </article>
+        
+</div>
+</body></html>

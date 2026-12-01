@@ -1,0 +1,2068 @@
+{
+  "description": "Benchmark gold: da loai anh nhieu box lua o test + test_846 (chi co tro)",
+  "total": 93,
+  "dropped_multibox": 1,
+  "records": [
+    {
+      "filename": "test_1010.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1010.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "fire_base_norm": [
+        0.4375,
+        0.851389
+      ],
+      "fire_base_px": [
+        560.0,
+        613.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1013.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1013.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        742.3,
+        381.2,
+        790.9,
+        453.1
+      ],
+      "fire_base_norm": [
+        0.617969,
+        0.633333
+      ],
+      "fire_base_px": [
+        791.0,
+        456.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1025.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1025.jpg",
+      "width": 640,
+      "height": 368,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.523438,
+        0.880435
+      ],
+      "fire_base_px": [
+        335.0,
+        324.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1028.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1028.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "fire_base_norm": [
+        0.559375,
+        0.575
+      ],
+      "fire_base_px": [
+        1288.8,
+        745.2
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_105.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_105.jpg",
+      "width": 960,
+      "height": 540,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        240.0,
+        318.8,
+        278.9,
+        405.8
+      ],
+      "fire_base_norm": [
+        0.264583,
+        0.75
+      ],
+      "fire_base_px": [
+        254.0,
+        405.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1055.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1055.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        447.7,
+        626.0,
+        463.3,
+        647.6
+      ],
+      "fire_base_norm": [
+        0.350781,
+        0.897222
+      ],
+      "fire_base_px": [
+        449.0,
+        646.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1067.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1067.jpg",
+      "width": 960,
+      "height": 540,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        128.8,
+        199.8,
+        267.4,
+        368.6
+      ],
+      "fire_base_norm": [
+        0.233333,
+        0.674074
+      ],
+      "fire_base_px": [
+        224.0,
+        364.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1068.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1068.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.421875,
+        0.806944
+      ],
+      "fire_base_px": [
+        540.0,
+        581.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1070.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1070.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        497.5,
+        64.6,
+        723.4,
+        525.9
+      ],
+      "fire_base_norm": [
+        0.525781,
+        0.745833
+      ],
+      "fire_base_px": [
+        673.0,
+        537.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1093.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1093.jpg",
+      "width": 1920,
+      "height": 1080,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        1043.0,
+        761.0,
+        1147.0,
+        817.0
+      ],
+      "fire_base_norm": [
+        0.576562,
+        0.759259
+      ],
+      "fire_base_px": [
+        1107.0,
+        820.0
+      ],
+      "status": "confirmed",
+      "note": "Sua ve goc dong lua trai that tu ITK-SNAP (0.5766, 0.7593)"
+    },
+    {
+      "filename": "test_1101.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1101.jpg",
+      "width": 960,
+      "height": 544,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        428.1,
+        435.8,
+        465.0,
+        462.8
+      ],
+      "fire_base_norm": [
+        0.46875,
+        0.84375
+      ],
+      "fire_base_px": [
+        450.0,
+        459.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1105.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1105.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.431424,
+        0.854938
+      ],
+      "fire_base_px": [
+        994.0,
+        1108.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1137.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1137.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        518.9,
+        477.7,
+        561.1,
+        524.0
+      ],
+      "fire_base_norm": [
+        0.424219,
+        0.713889
+      ],
+      "fire_base_px": [
+        543.0,
+        514.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1160.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1160.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "fire_base_norm": [
+        0.435937,
+        0.856944
+      ],
+      "fire_base_px": [
+        558.0,
+        617.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1161.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1161.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        551.9,
+        558.6,
+        643.5,
+        634.1
+      ],
+      "fire_base_norm": [
+        0.45625,
+        0.8875
+      ],
+      "fire_base_px": [
+        584.0,
+        639.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1164.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1164.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.494531,
+        0.791667
+      ],
+      "fire_base_px": [
+        1139.4,
+        1026.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1166.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1166.jpg",
+      "width": 960,
+      "height": 540,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        485.2,
+        8.3,
+        609.4,
+        170.7
+      ],
+      "fire_base_norm": [
+        0.529167,
+        0.307407
+      ],
+      "fire_base_px": [
+        508.0,
+        166.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1168.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1168.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.483941,
+        0.864198
+      ],
+      "fire_base_px": [
+        1115.0,
+        1120.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1174.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1174.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.03125,
+        0.747222
+      ],
+      "fire_base_px": [
+        40.0,
+        538.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_118.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_118.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        1117.1,
+        991.3,
+        1186.8,
+        1029.5
+      ],
+      "fire_base_norm": [
+        0.490017,
+        0.793981
+      ],
+      "fire_base_px": [
+        1129.0,
+        1029.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1188.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1188.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.129688,
+        0.565278
+      ],
+      "fire_base_px": [
+        166.0,
+        407.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1194.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1194.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.490017,
+        0.793981
+      ],
+      "fire_base_px": [
+        1129.0,
+        1029.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_120.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_120.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "fire_base_norm": [
+        0.928125,
+        0.679167
+      ],
+      "fire_base_px": [
+        1188.0,
+        489.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1202.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1202.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        531.6,
+        303.1,
+        655.5,
+        389.3
+      ],
+      "fire_base_norm": [
+        0.509375,
+        0.5375
+      ],
+      "fire_base_px": [
+        652.0,
+        387.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1203.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1203.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        798.5,
+        383.2,
+        835.0,
+        458.6
+      ],
+      "fire_base_norm": [
+        0.64375,
+        0.631944
+      ],
+      "fire_base_px": [
+        824.0,
+        455.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1207.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1207.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "fire_base_norm": [
+        0.435156,
+        0.855556
+      ],
+      "fire_base_px": [
+        557.0,
+        616.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1209.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1209.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        455.4,
+        340.6,
+        508.9,
+        405.7
+      ],
+      "fire_base_norm": [
+        0.375781,
+        0.568056
+      ],
+      "fire_base_px": [
+        481.0,
+        409.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1216.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1216.jpg",
+      "width": 1366,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        838.8,
+        8.4,
+        1016.0,
+        506.8
+      ],
+      "fire_base_norm": [
+        0.674231,
+        0.723611
+      ],
+      "fire_base_px": [
+        921.0,
+        521.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1224.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1224.jpg",
+      "width": 960,
+      "height": 544,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        448.3,
+        394.6,
+        481.4,
+        417.9
+      ],
+      "fire_base_norm": [
+        0.484375,
+        0.762868
+      ],
+      "fire_base_px": [
+        465.0,
+        415.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1231.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1231.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        1101.9,
+        905.3,
+        1210.9,
+        1037.7
+      ],
+      "fire_base_norm": [
+        0.501302,
+        0.79321
+      ],
+      "fire_base_px": [
+        1155.0,
+        1028.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1232.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1232.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "fire_base_norm": [
+        0.425,
+        0.716667
+      ],
+      "fire_base_px": [
+        979.2,
+        928.8
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1249.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1249.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        234.0,
+        181.0,
+        255.0,
+        208.0
+      ],
+      "fire_base_norm": [
+        0.191016,
+        0.288889
+      ],
+      "fire_base_px": [
+        244.5,
+        208.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_127.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_127.jpg",
+      "width": 960,
+      "height": 544,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        455.1,
+        493.5,
+        475.9,
+        526.1
+      ],
+      "fire_base_norm": [
+        0.486458,
+        0.963235
+      ],
+      "fire_base_px": [
+        467.0,
+        524.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_1280.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_1280.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        1224.6,
+        674.6,
+        1356.0,
+        759.8
+      ],
+      "fire_base_norm": [
+        0.546007,
+        0.561728
+      ],
+      "fire_base_px": [
+        1258.0,
+        728.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_135.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_135.jpg",
+      "width": 960,
+      "height": 544,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        177.8,
+        209.6,
+        209.6,
+        251.3
+      ],
+      "fire_base_norm": [
+        0.191667,
+        0.466912
+      ],
+      "fire_base_px": [
+        184.0,
+        254.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_136.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_136.jpg",
+      "width": 960,
+      "height": 544,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.5,
+        0.827206
+      ],
+      "fire_base_px": [
+        480.0,
+        450.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_140.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_140.jpg",
+      "width": 960,
+      "height": 544,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        434.1,
+        409.1,
+        533.3,
+        464.1
+      ],
+      "fire_base_norm": [
+        0.454167,
+        0.838235
+      ],
+      "fire_base_px": [
+        436.0,
+        456.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_143.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_143.jpg",
+      "width": 960,
+      "height": 544,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        532.5,
+        387.0,
+        565.0,
+        405.2
+      ],
+      "fire_base_norm": [
+        0.570833,
+        0.742647
+      ],
+      "fire_base_px": [
+        548.0,
+        404.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_152.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_152.jpg",
+      "width": 960,
+      "height": 544,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        456.0,
+        228.0,
+        505.0,
+        445.0
+      ],
+      "fire_base_norm": [
+        0.465625,
+        0.841912
+      ],
+      "fire_base_px": [
+        447.0,
+        458.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_216.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_216.jpg",
+      "width": 960,
+      "height": 544,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        413.4,
+        374.9,
+        470.6,
+        437.1
+      ],
+      "fire_base_norm": [
+        0.461458,
+        0.772059
+      ],
+      "fire_base_px": [
+        443.0,
+        420.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_226.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_226.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.4,
+        0.861111
+      ],
+      "fire_base_px": [
+        921.6,
+        1116.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_232.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_232.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "fire_base_norm": [
+        0.616406,
+        0.7125
+      ],
+      "fire_base_px": [
+        789.0,
+        513.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_240.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_240.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        805.1,
+        421.8,
+        852.8,
+        492.7
+      ],
+      "fire_base_norm": [
+        0.653125,
+        0.686111
+      ],
+      "fire_base_px": [
+        836.0,
+        494.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_251.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_251.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        327.4,
+        442.4,
+        388.0,
+        502.1
+      ],
+      "fire_base_norm": [
+        0.271875,
+        0.7
+      ],
+      "fire_base_px": [
+        348.0,
+        504.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_255.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_255.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        994.0,
+        1066.0,
+        1032.0,
+        1113.0
+      ],
+      "fire_base_norm": [
+        0.434896,
+        0.856481
+      ],
+      "fire_base_px": [
+        1002.0,
+        1110.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_264.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_264.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        125.5,
+        0.0,
+        829.3,
+        720.0
+      ],
+      "fire_base_norm": [
+        0.511719,
+        0.941667
+      ],
+      "fire_base_px": [
+        655.0,
+        678.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_271.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_271.jpg",
+      "width": 1920,
+      "height": 1080,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        1246.0,
+        457.5,
+        1306.0,
+        504.3
+      ],
+      "fire_base_norm": [
+        0.663542,
+        0.463889
+      ],
+      "fire_base_px": [
+        1274.0,
+        501.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_272.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_272.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        517.5,
+        405.0,
+        576.3,
+        479.4
+      ],
+      "fire_base_norm": [
+        0.425,
+        0.666667
+      ],
+      "fire_base_px": [
+        544.0,
+        480.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_3.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_3.jpg",
+      "width": 1920,
+      "height": 1080,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        1055.6,
+        940.5,
+        1149.1,
+        1013.1
+      ],
+      "fire_base_norm": [
+        0.564063,
+        0.937037
+      ],
+      "fire_base_px": [
+        1083.0,
+        1012.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_302.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_302.jpg",
+      "width": 960,
+      "height": 544,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.483333,
+        0.876838
+      ],
+      "fire_base_px": [
+        464.0,
+        477.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_328.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_328.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        498.4,
+        378.8,
+        626.4,
+        457.3
+      ],
+      "fire_base_norm": [
+        0.483594,
+        0.6375
+      ],
+      "fire_base_px": [
+        619.0,
+        459.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_348.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_348.jpg",
+      "width": 1920,
+      "height": 1080,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        1548.1,
+        396.8,
+        1728.8,
+        613.1
+      ],
+      "fire_base_norm": [
+        0.810417,
+        0.558333
+      ],
+      "fire_base_px": [
+        1556.0,
+        603.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_354.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_354.jpg",
+      "width": 960,
+      "height": 544,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        431.2,
+        230.1,
+        451.8,
+        251.0
+      ],
+      "fire_base_norm": [
+        0.455208,
+        0.452206
+      ],
+      "fire_base_px": [
+        437.0,
+        246.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_376.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_376.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        975.3,
+        887.1,
+        1032.4,
+        975.3
+      ],
+      "fire_base_norm": [
+        0.432292,
+        0.760031
+      ],
+      "fire_base_px": [
+        996.0,
+        985.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_385.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_385.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        552.6,
+        159.3,
+        971.3,
+        407.3
+      ],
+      "fire_base_norm": [
+        0.490625,
+        0.538889
+      ],
+      "fire_base_px": [
+        628.0,
+        388.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_391.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_391.jpg",
+      "width": 960,
+      "height": 544,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.441667,
+        0.691176
+      ],
+      "fire_base_px": [
+        424.0,
+        376.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_403.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_403.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        674.4,
+        285.8,
+        869.5,
+        466.2
+      ],
+      "fire_base_norm": [
+        0.628125,
+        0.644444
+      ],
+      "fire_base_px": [
+        804.0,
+        464.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_418.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_418.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        917.0,
+        387.0,
+        1090.0,
+        730.0
+      ],
+      "fire_base_norm": [
+        0.431424,
+        0.721451
+      ],
+      "fire_base_px": [
+        994.0,
+        935.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_484.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_484.jpg",
+      "width": 960,
+      "height": 544,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "fire_base_norm": [
+        0.45625,
+        0.841912
+      ],
+      "fire_base_px": [
+        438.0,
+        458.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_485.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_485.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        945.0,
+        860.0,
+        1017.0,
+        929.0
+      ],
+      "fire_base_norm": [
+        0.418403,
+        0.718364
+      ],
+      "fire_base_px": [
+        964.0,
+        931.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_491.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_491.jpg",
+      "width": 960,
+      "height": 540,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        235.4,
+        338.2,
+        275.9,
+        402.1
+      ],
+      "fire_base_norm": [
+        0.267708,
+        0.751852
+      ],
+      "fire_base_px": [
+        257.0,
+        406.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_493.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_493.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.325781,
+        0.2625
+      ],
+      "fire_base_px": [
+        417.0,
+        189.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_50.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_50.jpg",
+      "width": 1920,
+      "height": 1080,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        830.7,
+        407.3,
+        1573.2,
+        880.9
+      ],
+      "fire_base_norm": [
+        0.621875,
+        0.807407
+      ],
+      "fire_base_px": [
+        1194.0,
+        872.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_526.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_526.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        1.1,
+        258.2,
+        131.8,
+        538.7
+      ],
+      "fire_base_norm": [
+        0.0,
+        0.744444
+      ],
+      "fire_base_px": [
+        0.0,
+        536.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_533.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_533.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        813.0,
+        347.0,
+        1206.0,
+        874.0
+      ],
+      "fire_base_norm": [
+        0.418837,
+        0.716821
+      ],
+      "fire_base_px": [
+        965.0,
+        929.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_535.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_535.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.579687,
+        0.433333
+      ],
+      "fire_base_px": [
+        1335.6,
+        561.6
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_555.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_555.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        1124.7,
+        1087.7,
+        1193.9,
+        1129.7
+      ],
+      "fire_base_norm": [
+        0.497396,
+        0.863426
+      ],
+      "fire_base_px": [
+        1146.0,
+        1119.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_557.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_557.jpg",
+      "width": 960,
+      "height": 540,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        235.9,
+        329.8,
+        274.7,
+        404.2
+      ],
+      "fire_base_norm": [
+        0.264583,
+        0.75
+      ],
+      "fire_base_px": [
+        254.0,
+        405.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_631.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_631.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        944.0,
+        864.0,
+        1020.0,
+        929.0
+      ],
+      "fire_base_norm": [
+        0.418403,
+        0.721451
+      ],
+      "fire_base_px": [
+        964.0,
+        935.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_642.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_642.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        945.0,
+        881.0,
+        1020.0,
+        929.0
+      ],
+      "fire_base_norm": [
+        0.414931,
+        0.718364
+      ],
+      "fire_base_px": [
+        956.0,
+        931.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_679.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_679.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        965.5,
+        897.3,
+        1024.9,
+        982.2
+      ],
+      "fire_base_norm": [
+        0.435764,
+        0.760031
+      ],
+      "fire_base_px": [
+        1004.0,
+        985.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_696.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_696.jpg",
+      "width": 1920,
+      "height": 1280,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        413.7,
+        706.1,
+        573.6,
+        874.3
+      ],
+      "fire_base_norm": [
+        0.254688,
+        0.680469
+      ],
+      "fire_base_px": [
+        489.0,
+        871.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_697.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_697.jpg",
+      "width": 462,
+      "height": 360,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.424242,
+        0.397222
+      ],
+      "fire_base_px": [
+        196.0,
+        143.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_708.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_708.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.499219,
+        0.4875
+      ],
+      "fire_base_px": [
+        639.0,
+        351.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_737.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_737.jpg",
+      "width": 960,
+      "height": 544,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.438542,
+        0.720588
+      ],
+      "fire_base_px": [
+        421.0,
+        392.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_778.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_778.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        490.5,
+        706.6,
+        588.9,
+        803.8
+      ],
+      "fire_base_norm": [
+        0.209635,
+        0.61034
+      ],
+      "fire_base_px": [
+        483.0,
+        791.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_797.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_797.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.580469,
+        0.434722
+      ],
+      "fire_base_px": [
+        1337.4,
+        563.4
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_806.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_806.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "fire_base_norm": [
+        0.56033,
+        0.583333
+      ],
+      "fire_base_px": [
+        1291.0,
+        756.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_837.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_837.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        495.1,
+        713.2,
+        591.5,
+        802.6
+      ],
+      "fire_base_norm": [
+        0.228299,
+        0.621142
+      ],
+      "fire_base_px": [
+        526.0,
+        805.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_859.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_859.jpg",
+      "width": 960,
+      "height": 540,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        235.2,
+        329.9,
+        278.4,
+        405.3
+      ],
+      "fire_base_norm": [
+        0.275,
+        0.755556
+      ],
+      "fire_base_px": [
+        264.0,
+        408.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_877.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_877.jpg",
+      "width": 960,
+      "height": 544,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "fire_base_norm": [
+        0.532292,
+        0.474265
+      ],
+      "fire_base_px": [
+        511.0,
+        258.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_878.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_878.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        568.1,
+        535.7,
+        608.8,
+        598.9
+      ],
+      "fire_base_norm": [
+        0.469531,
+        0.833333
+      ],
+      "fire_base_px": [
+        601.0,
+        600.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_888.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_888.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        975.0,
+        437.0,
+        1056.0,
+        732.0
+      ],
+      "fire_base_norm": [
+        0.416233,
+        0.717593
+      ],
+      "fire_base_px": [
+        959.0,
+        930.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_896.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_896.jpg",
+      "width": 2304,
+      "height": 1296,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        508.3,
+        686.1,
+        599.2,
+        803.6
+      ],
+      "fire_base_norm": [
+        0.233507,
+        0.62037
+      ],
+      "fire_base_px": [
+        538.0,
+        804.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_9.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_9.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 3,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        599.5,
+        193.3,
+        785.9,
+        458.2
+      ],
+      "fire_base_norm": [
+        0.577344,
+        0.6125
+      ],
+      "fire_base_px": [
+        739.0,
+        441.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_923.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_923.jpg",
+      "width": 640,
+      "height": 368,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        113.0,
+        119.7,
+        151.2,
+        195.6
+      ],
+      "fire_base_norm": [
+        0.195312,
+        0.532609
+      ],
+      "fire_base_px": [
+        125.0,
+        196.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_935.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_935.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "fire_base_norm": [
+        0.485938,
+        0.644444
+      ],
+      "fire_base_px": [
+        622.0,
+        464.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_938.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_938.jpg",
+      "width": 640,
+      "height": 360,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "fire_base_norm": [
+        0.625,
+        0.805556
+      ],
+      "fire_base_px": [
+        400.0,
+        290.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_95.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_95.jpg",
+      "width": 1920,
+      "height": 1080,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        1023.0,
+        312.2,
+        1165.7,
+        587.3
+      ],
+      "fire_base_norm": [
+        0.560417,
+        0.547222
+      ],
+      "fire_base_px": [
+        1076.0,
+        591.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_966.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_966.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 2,
+      "is_multi_box": true,
+      "primary_box_xyxy": [
+        637.5,
+        211.3,
+        946.0,
+        446.3
+      ],
+      "fire_base_norm": [
+        0.583594,
+        0.505556
+      ],
+      "fire_base_px": [
+        747.0,
+        364.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_967.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_967.jpg",
+      "width": 1920,
+      "height": 1280,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        413.7,
+        706.1,
+        573.6,
+        874.3
+      ],
+      "fire_base_norm": [
+        0.254688,
+        0.680469
+      ],
+      "fire_base_px": [
+        489.0,
+        871.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_969.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_969.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        679.3,
+        616.4,
+        716.7,
+        643.4
+      ],
+      "fire_base_norm": [
+        0.546094,
+        0.894444
+      ],
+      "fire_base_px": [
+        699.0,
+        644.0
+      ],
+      "status": "confirmed"
+    },
+    {
+      "filename": "test_99.jpg",
+      "image_path": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset\\test\\images\\test_99.jpg",
+      "width": 1280,
+      "height": 720,
+      "source": "canonical_sam3_itk_snap",
+      "boxes_count": 1,
+      "is_multi_box": false,
+      "primary_box_xyxy": [
+        1017.6,
+        537.4,
+        1045.0,
+        588.7
+      ],
+      "fire_base_norm": [
+        0.799219,
+        0.818056
+      ],
+      "fire_base_px": [
+        1023.0,
+        589.0
+      ],
+      "status": "confirmed"
+    }
+  ],
+  "excluded": [
+    "test_115.jpg",
+    "test_174.jpg",
+    "test_248.jpg",
+    "test_53.jpg",
+    "test_846.jpg",
+    "test_949.jpg"
+  ]
+}

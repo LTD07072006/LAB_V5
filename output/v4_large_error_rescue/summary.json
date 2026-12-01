@@ -1,0 +1,342 @@
+{
+  "protocol": "Pair ranking on grouped OOF predictions. Gate selected on disjoint train-stop to minimize >100 px errors while maintaining PCK and improving mean. Validation uses exact frozen V4 640 px benchmark and alternatives from the 768 px full/flip/tile cache. A matching full view is required to score the frozen detection. Only existing detections may change. Validation previously explored. Test/Gold unused.",
+  "inputs": {
+    "kaggle_outputs\\fire_oof_selector_full\\oof_selector_results\\oof_fold0.jsonl": "a399f62cb219447e15ebfe78f8929dfd61e1bdd946e51fe86117d12e3a76e71f",
+    "kaggle_outputs\\fire_oof_selector_full\\oof_selector_results\\oof_fold1.jsonl": "999aa0e4bf7d2cd9ba8724bbceeda2b5c1bb65ebd8fb8463a09b5cd924629449",
+    "kaggle_outputs\\fire_oof_selector_full\\oof_selector_results\\oof_fold2.jsonl": "f5c67110fbcc275d1ad9f2e62480e8d1124717e5c16a90213456eb9920376fc0",
+    "kaggle_outputs\\fire_oof_selector_full\\oof_selector_results\\train_stop.jsonl": "1f9b7986c5d7ec04ffb55a75fe0b5a2479c79caff6ca931bf6cc909bc6b8e043",
+    "kaggle_outputs\\fire_oof_selector_full\\oof_selector_results\\validation.jsonl": "9b7411208ff3d3048fca133c01c23dfbad0d110fbce89119cffdc03f00e1acdf",
+    "DDAF_Reproduction\\results\\v4_validation_640_cpu\\per_image.csv": "89ca7f4c1365f06c7fedc706730dc089109e8f381587a55dff3180ec39efe1b6",
+    "DDAF_Reproduction\\work\\data\\val.json": "d1d19943630c8981d8ea35b79a319d0d4cd5f8123b64732d701482e93de30f48"
+  },
+  "training": {
+    "fit_images": 1767,
+    "labelled_images_with_pairs": 1238,
+    "pairs": 8891
+  },
+  "train_stop_base": {
+    "positive": 321,
+    "scored": 315,
+    "missing": 6,
+    "mean_px": 48.949604910613346,
+    "p90_px": 86.45329109501952,
+    "pck25": 228,
+    "pck50": 266,
+    "over100": 28,
+    "over300": 17,
+    "rescued100": 0,
+    "new100": 0,
+    "changed_positive": 0,
+    "background": 121,
+    "background_fp": 32
+  },
+  "locked": {
+    "tail_weight": 100,
+    "mode": "agree_or_same",
+    "threshold": 60,
+    "stop_metrics": {
+      "positive": 321,
+      "scored": 315,
+      "missing": 6,
+      "mean_px": 35.935463657088626,
+      "p90_px": 64.2445574687897,
+      "pck25": 236,
+      "pck50": 275,
+      "over100": 19,
+      "over300": 10,
+      "rescued100": 9,
+      "new100": 0,
+      "changed_positive": 10,
+      "background": 121,
+      "background_fp": 32
+    },
+    "accepted": true
+  },
+  "validation_base": {
+    "positive": 894,
+    "scored": 871,
+    "missing": 23,
+    "mean_px": 27.649355905162125,
+    "p90_px": 50.60966199043594,
+    "pck25": 721,
+    "pck50": 783,
+    "over100": 49,
+    "over300": 16,
+    "rescued100": 0,
+    "new100": 0,
+    "changed_positive": 0,
+    "background": 406,
+    "background_fp": 36
+  },
+  "validation_selected": {
+    "positive": 894,
+    "scored": 871,
+    "missing": 23,
+    "mean_px": 28.180315685351697,
+    "p90_px": 50.60966199043594,
+    "pck25": 722,
+    "pck50": 783,
+    "over100": 49,
+    "over300": 17,
+    "rescued100": 7,
+    "new100": 7,
+    "changed_positive": 14,
+    "background": 406,
+    "background_fp": 36
+  },
+  "validation_tail_oracle": {
+    "cases": 49,
+    "has_candidate_within100": 43,
+    "has_candidate_within100_and_anchor": 37,
+    "no_candidate_within100": [
+      "val_1133.jpg",
+      "val_1254.jpg",
+      "val_496.jpg",
+      "val_605.jpg",
+      "val_689.jpg",
+      "val_91.jpg"
+    ]
+  },
+  "rescued": [
+    {
+      "image": "val_1094.jpg",
+      "v4_error_px": 625.6207748487799,
+      "selected_error_px": 2.526735753564328,
+      "v4_point": [
+        898.800537109375,
+        678.3365478515625
+      ],
+      "selected_point": [
+        278.46990966796875,
+        618.4669799804688
+      ],
+      "changed": true,
+      "selected_source": "tile2",
+      "oracle_candidate_error_px": 1.6208201649629546,
+      "anchor_found": true
+    },
+    {
+      "image": "val_1112.jpg",
+      "v4_error_px": 663.4514688555934,
+      "selected_error_px": 5.3752540663766,
+      "v4_point": [
+        1000.39599609375,
+        535.18798828125
+      ],
+      "selected_point": [
+        338.1392822265625,
+        488.30560302734375
+      ],
+      "changed": true,
+      "selected_source": "full",
+      "oracle_candidate_error_px": 5.3752540663766,
+      "anchor_found": true
+    },
+    {
+      "image": "val_1181.jpg",
+      "v4_error_px": 712.7493115576175,
+      "selected_error_px": 4.279221943385955,
+      "v4_point": [
+        1032.3297119140625,
+        706.68994140625
+      ],
+      "selected_point": [
+        356.36614990234375,
+        493.6413879394531
+      ],
+      "changed": true,
+      "selected_source": "tile2",
+      "oracle_candidate_error_px": 1.6984450617750546,
+      "anchor_found": true
+    },
+    {
+      "image": "val_276.jpg",
+      "v4_error_px": 650.9382864528567,
+      "selected_error_px": 5.19713772062058,
+      "v4_point": [
+        1026.48876953125,
+        475.9283447265625
+      ],
+      "selected_point": [
+        384.1864929199219,
+        409.3377380371094
+      ],
+      "changed": true,
+      "selected_source": "tile0",
+      "oracle_candidate_error_px": 2.6170231067202985,
+      "anchor_found": true
+    },
+    {
+      "image": "val_337.jpg",
+      "v4_error_px": 457.0462605697011,
+      "selected_error_px": 9.8158692938564,
+      "v4_point": [
+        605.5267333984375,
+        79.39755249023438
+      ],
+      "selected_point": [
+        486.7952880859375,
+        518.6353759765625
+      ],
+      "changed": true,
+      "selected_source": "flip",
+      "oracle_candidate_error_px": 9.54745794334009,
+      "anchor_found": true
+    },
+    {
+      "image": "val_442.jpg",
+      "v4_error_px": 298.5602588041139,
+      "selected_error_px": 4.149483286109579,
+      "v4_point": [
+        834.4974975585938,
+        399.86383056640625
+      ],
+      "selected_point": [
+        939.1282958984375,
+        681.4216918945312
+      ],
+      "changed": true,
+      "selected_source": "full",
+      "oracle_candidate_error_px": 2.2125661015735867,
+      "anchor_found": true
+    },
+    {
+      "image": "val_569.jpg",
+      "v4_error_px": 683.5107031622912,
+      "selected_error_px": 43.36539972128419,
+      "v4_point": [
+        933.4202880859375,
+        519.9202270507812
+      ],
+      "selected_point": [
+        296.32879638671875,
+        456.77325439453125
+      ],
+      "changed": true,
+      "selected_source": "full",
+      "oracle_candidate_error_px": 33.3865254007463,
+      "anchor_found": true
+    }
+  ],
+  "new_large_errors": [
+    {
+      "image": "val_1003.jpg",
+      "v4_error_px": 48.1953611493419,
+      "selected_error_px": 721.9171147545926,
+      "v4_point": [
+        416.1351013183594,
+        344.7071533203125
+      ],
+      "selected_point": [
+        1106.6611328125,
+        678.9328002929688
+      ],
+      "changed": true,
+      "selected_source": "full",
+      "oracle_candidate_error_px": 47.87632549747023,
+      "anchor_found": true
+    },
+    {
+      "image": "val_1189.jpg",
+      "v4_error_px": 12.762014683619498,
+      "selected_error_px": 431.38448837535435,
+      "v4_point": [
+        537.753662109375,
+        186.45248413085938
+      ],
+      "selected_point": [
+        953.5081176757812,
+        136.26953125
+      ],
+      "changed": true,
+      "selected_source": "flip",
+      "oracle_candidate_error_px": 12.655796274256845,
+      "anchor_found": true
+    },
+    {
+      "image": "val_1194.jpg",
+      "v4_error_px": 10.307749751716615,
+      "selected_error_px": 1090.9422202090784,
+      "v4_point": [
+        1509.7379150390625,
+        729.6146850585938
+      ],
+      "selected_point": [
+        424.4802551269531,
+        794.6796875
+      ],
+      "changed": true,
+      "selected_source": "full",
+      "oracle_candidate_error_px": 16.382203516929323,
+      "anchor_found": true
+    },
+    {
+      "image": "val_270.jpg",
+      "v4_error_px": 16.146940295155947,
+      "selected_error_px": 639.6244537871148,
+      "v4_point": [
+        978.1276245117188,
+        640.1976318359375
+      ],
+      "selected_point": [
+        323.0331726074219,
+        669.9832153320312
+      ],
+      "changed": true,
+      "selected_source": "full",
+      "oracle_candidate_error_px": 3.6217486485197146,
+      "anchor_found": true
+    },
+    {
+      "image": "val_553.jpg",
+      "v4_error_px": 6.413056804630155,
+      "selected_error_px": 667.780108216982,
+      "v4_point": [
+        1046.2109375,
+        451.75927734375
+      ],
+      "selected_point": [
+        389.0180969238281,
+        369.092041015625
+      ],
+      "changed": true,
+      "selected_source": "full",
+      "oracle_candidate_error_px": 4.657845357403132,
+      "anchor_found": true
+    },
+    {
+      "image": "val_697.jpg",
+      "v4_error_px": 2.057748389243479,
+      "selected_error_px": 644.2630594848806,
+      "v4_point": [
+        1059.97607421875,
+        575.42822265625
+      ],
+      "selected_point": [
+        416.61322021484375,
+        515.1829833984375
+      ],
+      "changed": true,
+      "selected_source": "flip",
+      "oracle_candidate_error_px": 1.813096955272902,
+      "anchor_found": true
+    },
+    {
+      "image": "val_964.jpg",
+      "v4_error_px": 38.84534191532532,
+      "selected_error_px": 418.45069917190654,
+      "v4_point": [
+        666.4345703125,
+        273.36578369140625
+      ],
+      "selected_point": [
+        1039.5922241210938,
+        354.4508361816406
+      ],
+      "changed": true,
+      "selected_source": "flip",
+      "oracle_candidate_error_px": 25.90639190541853,
+      "anchor_found": true
+    }
+  ]
+}

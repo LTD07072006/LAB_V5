@@ -1,0 +1,591 @@
+{
+  "protocol": "Individual candidate cost min(error,400)+100*I(error>100), fitted only on grouped OOF train predictions. Includes negative candidates. Stop margin locked before validation. Gate uses box size, image border, and flip disagreement. Support fraction replaces absolute tile count. Mixed replay is exploratory because 25 validation failure images receive a different tile grid.",
+  "training_candidates": 6735,
+  "locked": {
+    "margin": 200,
+    "accepted": true,
+    "metrics": {
+      "point_labels": 321,
+      "scored": 315,
+      "missing": 6,
+      "mean_px": 36.062990064747005,
+      "p90_px": 65.54386501466381,
+      "paired_n": 315,
+      "paired_v4_mean_px": 48.949604910613346,
+      "paired_mean_px": 36.062990064747005,
+      "pck25": 235,
+      "pck50": 273,
+      "over100": 20,
+      "over100_or_missing": 26,
+      "rescued100": 8,
+      "new100": 0,
+      "prior_large_now_missing": 0,
+      "background": 121,
+      "background_fp": 32,
+      "mean_ms": null,
+      "median_ms": null
+    }
+  },
+  "baseline": {
+    "point_labels": 894,
+    "scored": 871,
+    "missing": 23,
+    "mean_px": 27.649357661958447,
+    "p90_px": 50.60966199043594,
+    "paired_n": 871,
+    "paired_v4_mean_px": 27.649357661958447,
+    "paired_mean_px": 27.649357661958447,
+    "pck25": 721,
+    "pck50": 783,
+    "over100": 49,
+    "over100_or_missing": 72,
+    "rescued100": 0,
+    "new100": 0,
+    "prior_large_now_missing": 0,
+    "background": 406,
+    "background_fp": 36,
+    "mean_ms": null,
+    "median_ms": null
+  },
+  "validation768": {
+    "point_labels": 894,
+    "scored": 871,
+    "missing": 23,
+    "mean_px": 24.360935410113743,
+    "p90_px": 47.0758613908068,
+    "paired_n": 871,
+    "paired_v4_mean_px": 27.649357661958447,
+    "paired_mean_px": 24.360935410113743,
+    "pck25": 726,
+    "pck50": 790,
+    "over100": 44,
+    "over100_or_missing": 67,
+    "rescued100": 5,
+    "new100": 0,
+    "prior_large_now_missing": 0,
+    "background": 406,
+    "background_fp": 36,
+    "mean_ms": null,
+    "median_ms": null
+  },
+  "target25_960": {
+    "point_labels": 25,
+    "scored": 25,
+    "missing": 0,
+    "mean_px": 177.88308906007106,
+    "p90_px": 311.76192391456686,
+    "paired_n": 25,
+    "paired_v4_mean_px": 177.88308906007106,
+    "paired_mean_px": 177.88308906007106,
+    "pck25": 0,
+    "pck50": 0,
+    "over100": 25,
+    "over100_or_missing": 25,
+    "rescued100": 0,
+    "new100": 0,
+    "prior_large_now_missing": 0,
+    "background": 0,
+    "background_fp": 0,
+    "mean_ms": null,
+    "median_ms": null
+  },
+  "mixed_replay": {
+    "point_labels": 894,
+    "scored": 871,
+    "missing": 23,
+    "mean_px": 24.360935410113743,
+    "p90_px": 47.0758613908068,
+    "paired_n": 871,
+    "paired_v4_mean_px": 27.649357661958447,
+    "paired_mean_px": 24.360935410113743,
+    "pck25": 726,
+    "pck50": 790,
+    "over100": 44,
+    "over100_or_missing": 67,
+    "rescued100": 5,
+    "new100": 0,
+    "prior_large_now_missing": 0,
+    "background": 406,
+    "background_fp": 36,
+    "mean_ms": null,
+    "median_ms": null
+  },
+  "target_decisions": [
+    {
+      "image": "val_96.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 158.71221377706377,
+      "base_error_px": 556.0179640282078,
+      "selected_error_px": 556.0179640282078,
+      "selected_point": [
+        947.0134887695312,
+        228.30929565429688
+      ],
+      "selected_box": [
+        892.430908203125,
+        91.23797607421875,
+        954.6199951171875,
+        238.76983642578125
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_1122.jpg",
+      "changed": false,
+      "gate": false,
+      "predicted_gain": 0.0,
+      "base_error_px": 377.9909311625638,
+      "selected_error_px": 377.9909311625638,
+      "selected_point": [
+        1189.428955078125,
+        886.3395080566406
+      ],
+      "selected_box": [
+        889.2652587890625,
+        405.0443115234375,
+        1490.7073974609375,
+        883.8425903320312
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_1133.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 0.0,
+      "base_error_px": 313.1825136431549,
+      "selected_error_px": 313.1825136431549,
+      "selected_point": [
+        786.9515991210938,
+        636.1641235351562
+      ],
+      "selected_box": [
+        735.07861328125,
+        467.7337646484375,
+        850.41845703125,
+        635.1431884765625
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_357.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 0.0,
+      "base_error_px": 309.6310393216848,
+      "selected_error_px": 309.6310393216848,
+      "selected_point": [
+        789.6099243164062,
+        637.2053833007812
+      ],
+      "selected_box": [
+        702.7457275390625,
+        471.8529052734375,
+        858.1317138671875,
+        635.9669189453125
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_503.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 80.21750406034593,
+      "base_error_px": 238.47772260013406,
+      "selected_error_px": 238.47772260013406,
+      "selected_point": [
+        299.37245178222656,
+        370.24273681640625
+      ],
+      "selected_box": [
+        157.289794921875,
+        232.45513916015625,
+        493.5322265625,
+        375.347900390625
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_1297.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 9.399285542446272,
+      "base_error_px": 210.9163777218485,
+      "selected_error_px": 210.9163777218485,
+      "selected_point": [
+        535.653564453125,
+        467.05169677734375
+      ],
+      "selected_box": [
+        274.2908935546875,
+        0.0,
+        948.6304931640625,
+        466.2401123046875
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_802.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 0.0,
+      "base_error_px": 209.25667397865112,
+      "selected_error_px": 209.25667397865112,
+      "selected_point": [
+        532.306884765625,
+        470.4970703125
+      ],
+      "selected_box": [
+        262.532958984375,
+        0.0,
+        916.07958984375,
+        470.08270263671875
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_266.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 60.60799547345087,
+      "base_error_px": 171.3362293131188,
+      "selected_error_px": 171.3362293131188,
+      "selected_point": [
+        416.85693359375,
+        366.66741943359375
+      ],
+      "selected_box": [
+        371.418212890625,
+        290.48388671875,
+        495.185546875,
+        369.4853515625
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_1254.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 109.33360608283535,
+      "base_error_px": 162.60491724693142,
+      "selected_error_px": 162.60491724693142,
+      "selected_point": [
+        470.7308349609375,
+        497.3363037109375
+      ],
+      "selected_box": [
+        393.40081787109375,
+        245.479736328125,
+        585.9247436523438,
+        497.40234375
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_605.jpg",
+      "changed": false,
+      "gate": false,
+      "predicted_gain": 0.0,
+      "base_error_px": 142.1799213861676,
+      "selected_error_px": 142.1799213861676,
+      "selected_point": [
+        696.8231201171875,
+        435.87994384765625
+      ],
+      "selected_box": [
+        590.49609375,
+        120.0809326171875,
+        821.54296875,
+        435.4278564453125
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_293.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 78.47346919235784,
+      "base_error_px": 140.12095437701748,
+      "selected_error_px": 140.12095437701748,
+      "selected_point": [
+        644.1775512695312,
+        446.14105224609375
+      ],
+      "selected_box": [
+        624.294921875,
+        339.832275390625,
+        826.056640625,
+        445.949462890625
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_1149.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 0.0,
+      "base_error_px": 139.4272452142998,
+      "selected_error_px": 139.4272452142998,
+      "selected_point": [
+        522.658203125,
+        208.51962280273438
+      ],
+      "selected_box": [
+        432.9862060546875,
+        124.96731567382812,
+        572.1556396484375,
+        210.64328002929688
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_397.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 0.0,
+      "base_error_px": 138.13141535487804,
+      "selected_error_px": 138.13141535487804,
+      "selected_point": [
+        1061.129150390625,
+        628.2665405273438
+      ],
+      "selected_box": [
+        660.0661010742188,
+        319.8050537109375,
+        1089.1195068359375,
+        629.6953125
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_38.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 43.216324234233525,
+      "base_error_px": 127.04702038645652,
+      "selected_error_px": 127.04702038645652,
+      "selected_point": [
+        140.67080688476562,
+        627.0601806640625
+      ],
+      "selected_box": [
+        9.633087158203125,
+        440.90924072265625,
+        158.1820831298828,
+        631.2008666992188
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_902.jpg",
+      "changed": false,
+      "gate": false,
+      "predicted_gain": 0.0,
+      "base_error_px": 121.54457637798733,
+      "selected_error_px": 121.54457637798733,
+      "selected_point": [
+        556.3985595703125,
+        500.8388671875
+      ],
+      "selected_box": [
+        347.4259338378906,
+        12.748016357421875,
+        825.8162841796875,
+        507.177978515625
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_496.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 193.27417074921618,
+      "base_error_px": 120.59351130530324,
+      "selected_error_px": 120.59351130530324,
+      "selected_point": [
+        838.4146728515625,
+        402.107421875
+      ],
+      "selected_box": [
+        779.1763305664062,
+        269.6964111328125,
+        853.0534057617188,
+        402.9317626953125
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_299.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 0.0,
+      "base_error_px": 113.40823828923911,
+      "selected_error_px": 113.40823828923911,
+      "selected_point": [
+        642.920166015625,
+        636.9088134765625
+      ],
+      "selected_box": [
+        503.99908447265625,
+        362.350341796875,
+        651.6397094726562,
+        638.423828125
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_568.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 0.0,
+      "base_error_px": 111.02992372075337,
+      "selected_error_px": 111.02992372075337,
+      "selected_point": [
+        1118.1662292480469,
+        833.8216552734375
+      ],
+      "selected_box": [
+        994.5035400390625,
+        716.3068237304688,
+        1186.3399658203125,
+        833.1292114257812
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_786.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 15.426609184586482,
+      "base_error_px": 110.79838389116642,
+      "selected_error_px": 110.79838389116642,
+      "selected_point": [
+        722.692626953125,
+        598.423095703125
+      ],
+      "selected_box": [
+        717.5693359375,
+        474.18011474609375,
+        874.533447265625,
+        596.9526977539062
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_540.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 0.0,
+      "base_error_px": 109.71475204023817,
+      "selected_error_px": 109.71475204023817,
+      "selected_point": [
+        989.2863464355469,
+        617.5864562988281
+      ],
+      "selected_box": [
+        831.6041259765625,
+        477.213134765625,
+        1168.906005859375,
+        616.5714111328125
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_724.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 2.1189645614740087,
+      "base_error_px": 108.26104119623922,
+      "selected_error_px": 108.26104119623922,
+      "selected_point": [
+        561.8018646240234,
+        771.9882202148438
+      ],
+      "selected_box": [
+        440.41534423828125,
+        441.59619140625,
+        612.5311889648438,
+        774.4749755859375
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_239.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 0.0,
+      "base_error_px": 105.69454940659831,
+      "selected_error_px": 105.69454940659831,
+      "selected_point": [
+        727.403076171875,
+        593.5494995117188
+      ],
+      "selected_box": [
+        716.5604248046875,
+        465.0816650390625,
+        865.6365966796875,
+        593.7100830078125
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_1047.jpg",
+      "changed": false,
+      "gate": false,
+      "predicted_gain": 0.0,
+      "base_error_px": 104.85839676225044,
+      "selected_error_px": 104.85839676225044,
+      "selected_point": [
+        483.4272155761719,
+        461.2659912109375
+      ],
+      "selected_box": [
+        464.3697204589844,
+        44.30743408203125,
+        733.9088134765625,
+        463.60150146484375
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_223.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 137.9248452409144,
+      "base_error_px": 103.69468178082734,
+      "selected_error_px": 103.69468178082734,
+      "selected_point": [
+        562.0379028320312,
+        401.58599853515625
+      ],
+      "selected_box": [
+        469.39825439453125,
+        315.5775146484375,
+        586.1195678710938,
+        411.5885009765625
+      ],
+      "selected_source": "full640"
+    },
+    {
+      "image": "val_262.jpg",
+      "changed": false,
+      "gate": true,
+      "predicted_gain": 3.312597452212536,
+      "base_error_px": 101.15824599605912,
+      "selected_error_px": 101.15824599605912,
+      "selected_point": [
+        549.1207122802734,
+        987.7317810058594
+      ],
+      "selected_box": [
+        422.9645690917969,
+        732.0611572265625,
+        735.0185546875,
+        983.259521484375
+      ],
+      "selected_source": "full640"
+    }
+  ],
+  "production_ready": false
+}

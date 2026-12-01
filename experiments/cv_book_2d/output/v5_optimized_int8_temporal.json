@@ -1,0 +1,97 @@
+{
+  "quantization": {
+    "fp32_mb": 12.88,
+    "int8_mb": 5.0,
+    "quant_sec": 65.7
+  },
+  "2d_benchmark": {
+    "fp32": {
+      "name": "V5 ONNX FP32",
+      "size_mb": 12.88,
+      "cpu_ms": 463.2,
+      "cpu_fps": 2.16,
+      "gold93_recall_025_pct": 95.7,
+      "gold93_recall_050_pct": 93.55,
+      "gold93_tp_050": 87,
+      "neg448_fp_025": 43,
+      "neg448_fp_050": 17,
+      "neg448_fpr_050_pct": 3.79,
+      "precision_050_pct": 83.65,
+      "f1_050_pct": 88.32,
+      "base_mae_050_px": 14.77,
+      "base_med_050_px": 6.66
+    },
+    "int8": {
+      "name": "V5 ONNX INT8",
+      "size_mb": 5.0,
+      "cpu_ms": 559.1,
+      "cpu_fps": 1.79,
+      "gold93_recall_025_pct": 94.62,
+      "gold93_recall_050_pct": 91.4,
+      "gold93_tp_050": 85,
+      "neg448_fp_025": 24,
+      "neg448_fp_050": 13,
+      "neg448_fpr_050_pct": 2.9,
+      "precision_050_pct": 86.73,
+      "f1_050_pct": 89.01,
+      "base_mae_050_px": 15.34,
+      "base_med_050_px": 7.0
+    }
+  },
+  "3d_end_to_end_temporal": {
+    "fp32": {
+      "min_hits=1": {
+        "recall_vis_pct": 100.0,
+        "detected_vis": 92,
+        "total_vis": 92,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 8.89,
+        "3d_all_mae_m": 0.417,
+        "3d_all_med_m": 0.358,
+        "3d_floor_mae_m": 0.343,
+        "3d_elev_mae_m": 0.587
+      },
+      "min_hits=2": {
+        "recall_vis_pct": 75.0,
+        "detected_vis": 69,
+        "total_vis": 92,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 8.55,
+        "3d_all_mae_m": 0.436,
+        "3d_all_med_m": 0.358,
+        "3d_floor_mae_m": 0.355,
+        "3d_elev_mae_m": 0.621
+      },
+      "transient_1frame_fp_blocked": "1/50"
+    },
+    "int8": {
+      "min_hits=1": {
+        "recall_vis_pct": 100.0,
+        "detected_vis": 92,
+        "total_vis": 92,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 9.52,
+        "3d_all_mae_m": 0.456,
+        "3d_all_med_m": 0.409,
+        "3d_floor_mae_m": 0.402,
+        "3d_elev_mae_m": 0.581
+      },
+      "min_hits=2": {
+        "recall_vis_pct": 75.0,
+        "detected_vis": 69,
+        "total_vis": 92,
+        "fp_neg": 0,
+        "total_neg": 52,
+        "2d_mae_px": 9.35,
+        "3d_all_mae_m": 0.467,
+        "3d_all_med_m": 0.429,
+        "3d_floor_mae_m": 0.403,
+        "3d_elev_mae_m": 0.614
+      },
+      "transient_1frame_fp_blocked": "1/50"
+    }
+  }
+}

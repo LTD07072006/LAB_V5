@@ -1,0 +1,253 @@
+
+---PAGE 1---
+FireGrounder-V3 | benchmark paper và trạng thái 3D | 09–15/11/2026
+1
+FireGrounder-V3 | Flame-foot
+BÁO CÁO TUẦN 09–15/11/2026 · Đối chiếu bài báo, demo ảnh, 3D/Ray-Casting
+Kết luận điều hành
+3 nhánh phương pháp từ bài báo đã được benchmark trên Home-Fire: DDAF tái hiện, checkpoint fire-detector đi kèm ProFSAM, và thử nghiệm chuyển giao AEGG-FD-inspired. DDAF là so sánh gần nhất cho
+flame-foot; ProFSAM không dự đoán foot; AEGG nhắm flame-centre. Thêm hai baseline kiến trúc nội bộ: Swin-T và HRNet-W18.
+ Test Home-Fire
+V4
+DDAF reproduction
+Điều kiện
+Flame-foot mean
+37,64 px
+95,99 px
+852 nhãn; point returned 795 / 815
+Median / P90
+8,71 / 48,68 px
+29,95 / 252,13 px
+mean/median tính trên điểm trả về
+PCK@25 / PCK@50
+73,2% / 84,0%
+40,5% / 62,1%
+mẫu số đủ 852 nhãn
+Box AP50 / AP50:95
+83,39 / 45,65%
+84,22 / 50,23%
+DDAF AP nhỉnh; V4 precision/F1 nhỉnh
+Precision / recall
+74,19 / 84,28%
+58,18 / 86,06%
+confidence 0,25; IoU 0,5
+T4 FPS / params
+50,7 / 2,86M
+14,6 / 13,71M
+640 px, FP32, batch 1
+V4 tốt hơn DDAF tái hiện trên flame-foot trong test này: mean thấp hơn 58,35 px, PCK@25 cao hơn 32,7 điểm %, PCK@50 cao hơn 21,9 điểm %. DDAF vẫn nhỉnh hơn box AP và
+recall. Chưa thể kết luận V4 vượt DDAF nguyên bản hoặc mọi bài báo vì khác split, task, label, thiết bị và kiến trúc/checkpoint.
+Thiết lập: 1.300 ảnh test, 852 ảnh có điểm nhãn. PCK trên đủ 852, điểm không trả về tính không đạt. Mean/median/P90 trên các ảnh có điểm trả về. 767 ảnh trả điểm từ cả hai: paired mean V4 thấp hơn 50,73 px; bootstrap 95% 37,84–64,32 px thấp
+hơn; chưa gom near-duplicate theo scene/clip.
+
+---PAGE 2---
+FireGrounder-V3 | benchmark paper và trạng thái 3D | 09–15/11/2026
+2
+1. DDAF: đối chiếu trọng tâm
+Bài DDAF đề xuất Dynamic Deformable Adaptive Framework định vị root-region, với YOLOv5s, DCNv2, attention, Dynamic Head và Inductive Modeling; dùng temporal consistency cho video. Bài gốc công bố
+detection/root localization nhưng không công bố pixel MAE/PCK flame-foot tương thích nhãn Home-Fire. Nguồn PLOS ONE
+ Hạng mục
+DDAF bài báo
+DDAF reproduction
+V4
+Cấu hình
+YOLOv5s + DDAF; Eq.9 root
+DDAF-style modules; 60 epoch; chưa pruning; không có head foot độc lập
+YOLO26n-Pose; học keypoint flame-foot
+Box AP50 / AP50:95
+82,6 / 49,5%
+84,22 / 50,23%
+83,39 / 45,65%
+P / R
+80,4 / 76,4%
+58,18 / 86,06%
+74,19 / 84,28%
+Point metric
+Không công bố mean/PCK pixel
+Mean 95,99; median 29,95; PCK25 40,5%; PCK50 62,1%
+Mean 37,64; median 8,71; PCK25 73,2%; PCK50 84,0%
+Tốc độ / params
+89,6 FPS; 5,24M; 11,7 GFLOPs
+14,6 FPS; 13,71M
+50,7 FPS; 2,86M
+Kết luận benchmark
+Trên cùng test của dự án, V4 mạnh hơn DDAF reproduction về point accuracy/PCK; DDAF cao hơn V4 0,83 điểm % AP50, 4,58 điểm % AP50:95 và 1,78 điểm % recall. Precision V4 cao hơn 16,01 điểm %, F1
+78,91% so với 69,42%; ảnh nền có FP 51 so với 177. Đây là so sánh reproduction trên Home-Fire, không phải V4 thắng mô hình gốc của bài báo. Bản tái hiện chưa pruning, thiếu một số protocol/video temporal
+consistency; so FPS/params với paper chỉ để tham khảo.
+
+---PAGE 3---
+FireGrounder-V3 | benchmark paper và trạng thái 3D | 09–15/11/2026
+3
+2. Danh mục đối chiếu bài báo
+Trong nhóm đã rà có 13 công trình: 9 bài lửa (phát hiện, định vị, segmentation) và 4 bài phương pháp keypoint/coordinate decoding. 3 nhánh phương pháp đã có benchmark Home-Fire; 2 baseline kiến trúc được
+huấn luyện nội bộ.
+ Công trình / năm
+Kết quả công bố / nội dung
+Tình trạng so với V4
+DDAF · PLOS ONE 2024
+AP50 82,6%; AP50:95 49,5%; P/R 80,4/76,4%; 5,24M; 89,6 FPS.
+DDAF-style reproduction benchmark cùng split; điểm Eq.9 là proxy, không phải foot head.
+AEGG-FD · Applied Sciences 2024
+mAP@0.5 84,7%; @0.95 53,5%; P/R 79,3/76,1%; 5,24M; 60,2 FPS.
+Transfer experiment trên Home-Fire; mục tiêu flame-centre, không phải foot; không phải checkpoint reproduce.
+FSSD / DeepLabv3+ · Electronics 2023
+aAcc 91,53%; mAcc 89,67%; mIoU 0,8018.
+Literature-only: phân đoạn flame/smoke, không có foot point.
+Multi-Scale Flame Segmentation · 2023
+Pixel-level mask và thống kê hình học tình huống lửa.
+Literature-only; mask không quy đổi trực tiếp sang flame-foot.
+Wildfire segmentation · WACV 2025
+63,3% mIoU trên dữ liệu UAV wildfire.
+Khác domain/đầu ra; chưa benchmark cùng nhãn.
+ProFSAM · arXiv 2025
+Box+MP mIoU 0,64 / Dice 0,75 trên Khan dataset.
+Checkpoint detector liên quan được test: mAP50 60,31%, P/R 61,9/60,9%; không có foot output.
+FireDet · Fire Safety Journal 2026
+FSDNet +2,5 điểm % mAP50; +3,0 điểm % trên small-fire; stereo localization <2 m trong
+0–120 m.
+Paper mới sát localization; stereo meter không so trực tiếp pixel foot.
+RNFD RGB–NIR · IJIS 2026
+Hệ RGB–NIR fusion cho fire detection/localization; công bố 30/07/2026.
+Literature-only; cần cặp RGB-NIR đồng bộ, khác đầu vào hiện tại.
+WFSDet · IEEE Access 2026
+Scale-guided routing, uncertainty-aware UAV wildfire localization.
+Literature-only; không có split và pixel-foot label chung.
+4 bài method: Integral Human Pose Regression (arXiv:1711.08229), DARK (1910.06278), UDP (1911.07524), On Calibration of Human Pose Estimation (2311.17105). Decoder/coordinate calibration đã được khảo sát ở nhánh V3 lịch sử; không có
+benchmark hiện hành đủ điều kiện xếp hạng trên Home-Fire.
+FSDNet tăng mAP@50 2,5% so baseline; +3,0% trên small­fire; stereo localization lỗi TB
+<2 m, phạm vi 0­120 m.
+---PAGE 4---
+FireGrounder-V3 | benchmark paper và trạng thái 3D | 09–15/11/2026
+4
+3. Các benchmark bổ sung và giới hạn so sánh
+Benchmark phương pháp/checkpoint trên test Home-Fire
+ Nhánh
+Số liệu test / validation
+Kết luận đúng phạm vi
+AEGG-FD center transfer
+Test mean 105,63 px; median 52,89; PCK25 204/852 (23,9%); PCK50 379/852 (44,5%).
+Cùng V4 boxes, quy tắc tâm/độ sáng; không học foot label, không thắng V4.
+ProFSAM-associated public checkpoint
+Box mAP50 60,31%; AP50:95 32,04%; P/R 61,9/60,9%; 336 FP; 47 ảnh nền FP. CPU median
+136,6 ms.
+Không có flame-foot output. Không dùng Eq.9 giả định để so keypoint.
+Swin-T heatmap
+Validation cohort 408: top-1 mean 33,63 px; PCK25 311/408. V4 26,74 px; PCK25 354/408.
+Baseline kiến trúc nội bộ, không phải reproduce bài báo đầy đủ.
+HRNet-W18 heatmap
+3 seed: mean 41,16 ± 9,04 px; PCK25 TB 280,7/408.
+Chưa vượt V4 trong cohort; seed spread lớn.
+OOF selector
+Train-stop mean 38,69→35,27; validation paired mean 25,932→25,958 px.
+Không deploy: validation mean tăng 0,026 px; cần scene-grouped OOF.
+Không tạo bảng xếp hạng giữa metric khác bản chất. mAP box, mIoU mask, pixel MAE/PCK và stereo 3D error trả lời câu hỏi khác nhau. Trong báo cáo, benchmark cùng
+Home-Fire được tách rõ với số paper tự công bố trên dataset/thiết bị của tác giả.
+Cần giữ test split nguyên trạng; mọi chọn threshold, selector, crop scale hoặc model phải quyết định trên validation/train-stop, sau đó mới báo test một lần. Gần trùng theo scene/clip là rủi ro lớn nhất cho ước
+lượng độ tổng quát.
+
+---PAGE 5---
+FireGrounder-V3 | benchmark paper và trạng thái 3D | 09–15/11/2026
+5
+4. Demo ảnh: cùng cảnh và ground truth
+Xanh lá = GT; xanh dương = V4; cam = box/điểm Eq.9 DDAF. Các ví dụ minh họa trường hợp tốt và lỗi, không đại diện toàn bộ test.
+ V4 đúng; DDAF nhầm vùng sáng xa · V4 2,6 px / DDAF 781,4 px
+ Cả hai gần nhãn; V4 lệch ít hơn · 0,2 / 11,0 px
+ DDAF cứu ca V4 bỏ sót · 490,9 / 11,6 px
+ V4 đúng chân lửa, dù box DDAF IoU cao · 3,5 / 79,4 px
+Box phủ vùng cháy không đảm bảo Eq.9 xác định đúng flame-foot: vùng cháy rộng hoặc vật sáng có thể kéo điểm hình học sang vị trí khác. Keypoint foot cần được đánh giá riêng.
+
+---PAGE 6---
+FireGrounder-V3 | benchmark paper và trạng thái 3D | 09–15/11/2026
+6
+5. 3D: Ray-Casting và kết quả benchmark
+Luồng xử lý: 2D flame-foot → camera ray → giao với sàn/tường/bàn/tủ trong mesh → XYZ. Ray-Casting hình học là nhánh chuẩn; plane selector/IPM và Scene-MLP là đối chứng hoặc fallback.
+Latest raycasting benchmark · synthetic · n=92
+Ray-mesh center: 85/92 valid (92,4% coverage), MAE 0,312 m, median 0,164 m, P95 0,575 m; 1 lỗi >1 m. Selector + ray
+fallback: 88/92 valid (95,7%), MAE 0,312 m, median 0,166 m, P95 0,575 m.
+Một benchmark synthetic khác (test n=88, noisy point + estimated pose) ghi Ray 83/88, MAE 0,265 m, median 0,172 m, P95
+0,600 m; Physics-MLP 1,209 m, direct Scene-MLP 1,180 m. Đây là protocol/model set khác nhau, không gộp thành một số
+duy nhất.
+Kết quả cho thấy Ray-Casting có lợi thế metric khi tia cắt đúng mesh; fallback làm tăng coverage nhưng chưa giảm MAE.
+EMA có thể giảm nhiễu chuỗi nhưng benchmark hiện có làm MAE xấu hơn (0,493 m), nên chỉ cân nhắc cho video có thứ tự
+và phải báo riêng.
+Hình là asset-backed synthetic 3D visualization để minh họa mesh, camera và candidate points; không phải CCTV capture hay bằng chứng
+accuracy vật lý.
+Thực tế hiện tại: real_fire_inference có 60 ảnh, phát hiện fire ở 15 (25%); 3D metric chưa được tính vì run không có calibration đo được, mesh phù hợp và XYZ ground truth đồng bộ. Đây là
+thiếu dữ liệu đánh giá, không phải 0 m error.
+
+---PAGE 7---
+FireGrounder-V3 | benchmark paper và trạng thái 3D | 09–15/11/2026
+7
+6. Ma trận nội quan và phép chiếu tia
+Ma trận nội quan K ánh xạ tia camera chuẩn hóa sang tọa độ pixel. Với mô hình pinhole, không skew (cấu hình OpenCV hiện dùng):
+K =
+fx
+0
+cx
+0
+fy
+cy
+0
+0
+1
+fx, fy là tiêu cự tính theo pixel; cx, cy là tâm quang học. K không bao gồm distortion lens. Distortion được lưu riêng; nếu dùng mô hình radial-tangential:
+ r2 = x^2 + y^2; q = 1 + k1*r2 + k2*r2^2 + k3*r2^3 xd = x*q + 2*p1*x*y + p2*(r2 + 2*x^2) yd = y*q + p1*(r2 + 2*y^2) + 2*p2*x*y
+Undistort pixel trước khi đổi về ray chuẩn. Nếu EXIF orientation, crop hoặc resize thay đổi hệ pixel, phải áp dụng cùng phép biến đổi lên tọa độ keypoint/K (ví dụ scale hàng fx,cx theo chiều ngang; fy,cy theo chiều dọc).
+Từ pixel đến tia trong world frame
+ p = [u, v, 1]^T; rc = normalize(K^-1 * p_undistorted)
+Quy ước extrinsics trong code: Xc = R * Xw + t (world-to-camera). Do đó:
+ Cw = -R^T * t dw = normalize(R^T * rc) Xw(lambda) = Cw + lambda * dw, lambda > 0
+Cw là camera center trong tọa độ world. Vì dw được chuẩn hóa, lambda là khoảng cách dọc tia; chỉ có đơn vị mét nếu pose, mesh và world coordinates cùng dùng mét.
+Giao với mặt phẳng hoặc mesh
+ Plane n^T * X + d = 0 => lambda = -(n^T * Cw + d) / (n^T * dw)
+Nếu abs(n^T*dw) gần 0 thì tia song song; nếu lambda <= 0 thì giao điểm ở phía sau camera. Cả hai là invalid. Với mesh, Moller-Trumbore kiểm tra giao với triangle bằng barycentric coordinates; BVH giảm số mặt
+cần xét; hệ thống chọn giao điểm hợp lệ gần camera nhất để không xuyên qua vật thể gần.
+Đọc sai số đúng cách
+Lỗi pixel 2D, K, pose R/t, lệch gốc/trục/scale giữa pose và mesh, bề mặt thiếu, hoặc chọn nhầm mặt phẳng đều truyền thành sai số XYZ. Khi vật thể xa, cùng một sai lệch pixel thường tạo dịch chuyển metric lớn
+hơn. Ray hit đúng một mặt hình học cũng chưa chứng minh đó là đúng chân lửa.
+Nguồn/khâu
+Vai trò
+Trạng thái dự án
+Checkerboard
+Nhiều ảnh bảng phẳng ở các góc → K và distortion; xem reprojection error.
+Quy trình có sẵn; benchmark tổng hợp không dùng checkerboard capture thật.
+ArUco + solvePnP
+Correspondence góc 2D với điểm 3D đã đo → R,t hoặc camera pose.
+Workflow thực đã mô tả; chưa có correspondence thật ghép đúng benchmark đang báo cáo.
+Mesh đo mét
+Sàn/tường/vật đỡ lửa trong cùng world origin, axes và scale; làm surface cho ray hit.
+Phòng đo 3,947 x 3,000 x 2,450 m; tâm camera ghi (0,000; 0,410; 2,450). Mesh hiện chỉ floor + 4 walls, thiếu
+furniture/support surfaces.
+Chưa có K/R/t thực gắn với đúng frame test và không được thay bằng identity rotation. Chưa có XYZ flame-contact đo độc lập để tính sai số 3D CCTV.
+
+---PAGE 8---
+FireGrounder-V3 | benchmark paper và trạng thái 3D | 09–15/11/2026
+8
+7. Hạn chế và giải pháp cho tuần 16–22/11
+Hạn chế cần phản ánh
+• Bài báo khác nhãn/đầu ra (root-region, centre, mask, stereo); không thể xếp hạng bằng PCK/MAE không cùng task.
+• DDAF là reproduction nội bộ, chưa trùng model cuối/pruning và temporal protocol.
+• Nhãn foot đến từ SAM3/YOLO fallback/thủ công; lửa rộng/nhiều ngọn gây mơ hồ; 14 lỗi >100 px kéo mean.
+• Near-duplicate scene/clip có thể làm validation lạc quan; selector chưa giảm mean validation.
+• 3D hiện chưa có K/R/t + mesh + XYZ GT đồng bộ trên CCTV thật.
+Việc
+Cách làm
+Cổng chấp nhận / chống overfit
+1. Chốt split scene
+Gom near-duplicate/clip; khóa test; ghi manifest/hash.
+Không trùng scene train-stop-test; không chọn theo test.
+2. Audit đuôi 2D
+Rà 14 lỗi >100 px và 11 hard cases; phân loại miss/nhầm target/box crop/nhãn mơ hồ.
+Taxonomy/contact sheet duyệt; đo đóng góp vào mean/PCK.
+3. ROI/candidate ablation
+Giữ backbone, box, loss; thử box lớn, whole-image grid, ROI residual riêng từng yếu tố.
+Scene-grouped train-stop: mean giảm, PCK25/50 không tụt, FP không tăng.
+4. Selector OOF
+V4 multi-view OOF; hard negatives nền; reliability nhãn vào ranker.
+Không deploy nếu validation mean xấu hơn hoặc lợi ích phụ thuộc cảnh/seed.
+5. Ray-Casting thực
+Một phòng/camera: đo K/distortion, R/t, mesh mét, GT XYZ/2D; ghi hit/fallback.
+Coverage/error theo surface; test room/camera held-out.
+Tuần sau báo cáo n/mẫu số, mean/median/P90/P95, PCK@25/50, FP, 3D coverage, latency và split. Chỉ nhận thay đổi nếu hiệu quả giữ trên scene-grouped evaluation, không đánh đổi lớn
+metric khác.
+Nguồn nội bộ: FireGrounder-V3 benchmark outputs; SAM_Experiment: raycast_sweep_r5_20261021, surface_selector_final_20261016, physical_room_mesh_20261021, real_fire_inference.

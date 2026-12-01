@@ -1,0 +1,174 @@
+{
+  "protocol": "Frozen selector, diagnostic only; no tuning, Gold is not used.",
+  "all_12": {
+    "n": 12,
+    "v4_mae_px": 69.65625969807742,
+    "selector_mae_px": 69.50334615210873,
+    "v4_median_px": 15.865791944460248,
+    "selector_median_px": 15.865791944460248,
+    "selector_improved_n": 3,
+    "pck25_v4": 7,
+    "pck25_selector": 7
+  },
+  "visible_7": {
+    "n": 7,
+    "v4_mae_px": 97.40109861120446,
+    "selector_mae_px": 97.36888973956778,
+    "v4_median_px": 17.77196756502053,
+    "selector_median_px": 17.77196756502053,
+    "selector_improved_n": 2,
+    "pck25_v4": 4,
+    "pck25_selector": 4
+  },
+  "visible_region_counts": {
+    "n": 7,
+    "gt_inside": 5,
+    "selector_inside": 4
+  },
+  "records": [
+    {
+      "image": "val_843.jpg",
+      "status": "occluded",
+      "v4_error_px": 5.288077996997615,
+      "selector_error_px": 5.288077996997615,
+      "selector_gain_px": 0.0,
+      "selected_source": "v4",
+      "gt_inside_contact_region": null,
+      "gt_contact_distance_px": null,
+      "selector_inside_contact_region": null,
+      "note": "Smoke and char obscure contact in the bin."
+    },
+    {
+      "image": "val_1213.jpg",
+      "status": "visible",
+      "v4_error_px": 6.0174441520225965,
+      "selector_error_px": 6.0174441520225965,
+      "selector_gain_px": 0.0,
+      "selected_source": "v4",
+      "gt_inside_contact_region": true,
+      "gt_contact_distance_px": 0.0,
+      "selector_inside_contact_region": true,
+      "note": "Flame meets the upper ring area, above the reflection."
+    },
+    {
+      "image": "val_147.jpg",
+      "status": "occluded",
+      "v4_error_px": 13.959616323899965,
+      "selector_error_px": 13.959616323899965,
+      "selector_gain_px": 0.0,
+      "selected_source": "v4",
+      "gt_inside_contact_region": null,
+      "gt_contact_distance_px": null,
+      "selector_inside_contact_region": null,
+      "note": "Metal enclosure blocks the source of the horizontal flame."
+    },
+    {
+      "image": "val_663.jpg",
+      "status": "ambiguous",
+      "v4_error_px": 6.746173906751541,
+      "selector_error_px": 5.136673456584086,
+      "selector_gain_px": 1.609500450167455,
+      "selected_source": "blend",
+      "gt_inside_contact_region": null,
+      "gt_contact_distance_px": null,
+      "selector_inside_contact_region": null,
+      "note": "Low illumination and glowing fuel obscure the flame boundary."
+    },
+    {
+      "image": "val_1021.jpg",
+      "status": "visible",
+      "v4_error_px": 2.9865617226150247,
+      "selector_error_px": 0.9021187327174472,
+      "selector_gain_px": 2.0844429898975774,
+      "selected_source": "blend",
+      "gt_inside_contact_region": true,
+      "gt_contact_distance_px": 0.0,
+      "selector_inside_contact_region": true,
+      "note": "Flame meets the inner scorched mattress edge."
+    },
+    {
+      "image": "val_757.jpg",
+      "status": "visible",
+      "v4_error_px": 2.186117827381855,
+      "selector_error_px": 2.186117827381855,
+      "selector_gain_px": 0.0,
+      "selected_source": "v4",
+      "gt_inside_contact_region": true,
+      "gt_contact_distance_px": 0.08003999999988765,
+      "selector_inside_contact_region": true,
+      "note": "Flame meets the shallow pan."
+    },
+    {
+      "image": "val_1232.jpg",
+      "status": "occluded",
+      "v4_error_px": 68.23862766240825,
+      "selector_error_px": 68.23862766240825,
+      "selector_gain_px": 0.0,
+      "selected_source": "v4",
+      "gt_inside_contact_region": null,
+      "gt_contact_distance_px": null,
+      "selector_inside_contact_region": null,
+      "note": "Wires cross the lowest visible flames inside the computer."
+    },
+    {
+      "image": "val_992.jpg",
+      "status": "visible",
+      "v4_error_px": 57.66491839202945,
+      "selector_error_px": 59.52392976402936,
+      "selector_gain_px": -1.8590113719999124,
+      "selected_source": "blend",
+      "gt_inside_contact_region": true,
+      "gt_contact_distance_px": 0.0,
+      "selector_inside_contact_region": false,
+      "note": "Flame attaches to the orange material on the rod."
+    },
+    {
+      "image": "val_305.jpg",
+      "status": "visible",
+      "v4_error_px": 95.31024136860012,
+      "selector_error_px": 95.31024136860012,
+      "selector_gain_px": 0.0,
+      "selected_source": "v4",
+      "gt_inside_contact_region": false,
+      "gt_contact_distance_px": 38.81023999999999,
+      "selector_inside_contact_region": false,
+      "note": "Flame meets fuel at the lower grate."
+    },
+    {
+      "image": "val_489.jpg",
+      "status": "visible",
+      "v4_error_px": 499.8704392507617,
+      "selector_error_px": 499.87040876720255,
+      "selector_gain_px": 3.048355915780121e-05,
+      "selected_source": "crop",
+      "gt_inside_contact_region": false,
+      "gt_contact_distance_px": 27.72993253738638,
+      "selector_inside_contact_region": false,
+      "note": "Visible fire meets the lower wooden floor."
+    },
+    {
+      "image": "val_552.jpg",
+      "status": "visible",
+      "v4_error_px": 17.77196756502053,
+      "selector_error_px": 17.77196756502053,
+      "selector_gain_px": 0.0,
+      "selected_source": "v4",
+      "gt_inside_contact_region": true,
+      "gt_contact_distance_px": 0.0,
+      "selector_inside_contact_region": true,
+      "note": "Flame meets logs in the fireplace."
+    },
+    {
+      "image": "val_319.jpg",
+      "status": "ambiguous",
+      "v4_error_px": 59.834930208440475,
+      "selector_error_px": 59.834930208440475,
+      "selector_gain_px": 0.0,
+      "selected_source": "v4",
+      "gt_inside_contact_region": null,
+      "gt_contact_distance_px": null,
+      "selector_inside_contact_region": null,
+      "note": "Smoke, glare and a reflection complicate the contact."
+    }
+  ]
+}

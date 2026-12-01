@@ -1,0 +1,55 @@
+{
+  "protocol": "Isolated local ROI pilot on V4, no detector or P0 policy replacement.",
+  "training_crops": 1384,
+  "train_roi_positive": 1086,
+  "policy": null,
+  "roi_contains_gt_among_refinements": 0,
+  "variants": {
+    "v4": {
+      "metrics": {
+        "positive": 894,
+        "scored": 871,
+        "missing": 23,
+        "mean_px": 27.649357661958447,
+        "median_px": 6.93467295663263,
+        "pck25": 721,
+        "pck50": 783,
+        "over100": 49,
+        "rescued100": 0,
+        "new100": 0,
+        "switches": 0,
+        "background_fp": 36,
+        "background": 406,
+        "p50_ms": 405.3977500007022,
+        "p95_ms": 1154.914730013115,
+        "latency_scope": "archived V4 640 detector"
+      },
+      "rescued": [],
+      "rescued_in_ungated25": [],
+      "regressions": []
+    },
+    "heatmap": {
+      "metrics": {
+        "positive": 894,
+        "scored": 871,
+        "missing": 23,
+        "mean_px": 27.649357661958447,
+        "median_px": 6.93467295663263,
+        "pck25": 721,
+        "pck50": 783,
+        "over100": 49,
+        "rescued100": 0,
+        "new100": 0,
+        "switches": 0,
+        "background_fp": 36,
+        "background": 406,
+        "p50_ms": 2.017649996560067,
+        "p95_ms": 3.961295011686161,
+        "latency_scope": "ROI extraction, presence head and any authorized heatmap decode, no detector or image decode"
+      },
+      "rescued": [],
+      "rescued_in_ungated25": [],
+      "regressions": []
+    }
+  }
+}

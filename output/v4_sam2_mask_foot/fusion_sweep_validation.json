@@ -1,0 +1,267 @@
+{
+  "protocol": "Exploratory alpha sweep on the same validation set; not an unbiased benchmark. Test split untouched.",
+  "n": 871,
+  "v4": {
+    "mae_px": 27.649355905162125,
+    "median_px": 6.934672956632629,
+    "p90_px": 50.609661990435946,
+    "pck5_count": 343,
+    "pck25_count": 721,
+    "pck50_count": 783
+  },
+  "best_alpha_by_mae": {
+    "alpha": 0.15,
+    "mae_px": 27.57876358223436,
+    "median_px": 6.9312422773617035,
+    "p90_px": 49.91630372716848,
+    "pck5_count": 345,
+    "pck25_count": 722,
+    "pck50_count": 784,
+    "wins_vs_v4": 479,
+    "losses_vs_v4": 392
+  },
+  "best_alpha_by_pck25": {
+    "alpha": 0.25,
+    "mae_px": 27.601110338815946,
+    "median_px": 7.16640536675829,
+    "p90_px": 49.328532356547974,
+    "pck5_count": 345,
+    "pck25_count": 726,
+    "pck50_count": 784,
+    "wins_vs_v4": 464,
+    "losses_vs_v4": 407
+  },
+  "sweep": [
+    {
+      "alpha": 0.0,
+      "mae_px": 27.649355905162125,
+      "median_px": 6.934672956632629,
+      "p90_px": 50.609661990435946,
+      "pck5_count": 343,
+      "pck25_count": 721,
+      "pck50_count": 783,
+      "wins_vs_v4": 0,
+      "losses_vs_v4": 0
+    },
+    {
+      "alpha": 0.05,
+      "mae_px": 27.611320786758277,
+      "median_px": 6.941439950250445,
+      "p90_px": 50.45559820525796,
+      "pck5_count": 347,
+      "pck25_count": 721,
+      "pck50_count": 782,
+      "wins_vs_v4": 493,
+      "losses_vs_v4": 378
+    },
+    {
+      "alpha": 0.1,
+      "mae_px": 27.587579880856648,
+      "median_px": 6.905076900296796,
+      "p90_px": 50.211164635674386,
+      "pck5_count": 348,
+      "pck25_count": 722,
+      "pck50_count": 783,
+      "wins_vs_v4": 485,
+      "losses_vs_v4": 386
+    },
+    {
+      "alpha": 0.15,
+      "mae_px": 27.57876358223436,
+      "median_px": 6.9312422773617035,
+      "p90_px": 49.91630372716848,
+      "pck5_count": 345,
+      "pck25_count": 722,
+      "pck50_count": 784,
+      "wins_vs_v4": 479,
+      "losses_vs_v4": 392
+    },
+    {
+      "alpha": 0.2,
+      "mae_px": 27.582950531844897,
+      "median_px": 6.949901951887234,
+      "p90_px": 49.62208911270931,
+      "pck5_count": 346,
+      "pck25_count": 723,
+      "pck50_count": 784,
+      "wins_vs_v4": 473,
+      "losses_vs_v4": 398
+    },
+    {
+      "alpha": 0.25,
+      "mae_px": 27.601110338815946,
+      "median_px": 7.16640536675829,
+      "p90_px": 49.328532356547974,
+      "pck5_count": 345,
+      "pck25_count": 726,
+      "pck50_count": 784,
+      "wins_vs_v4": 464,
+      "losses_vs_v4": 407
+    },
+    {
+      "alpha": 0.3,
+      "mae_px": 27.634850465825426,
+      "median_px": 7.243285216277655,
+      "p90_px": 49.03564527368782,
+      "pck5_count": 335,
+      "pck25_count": 725,
+      "pck50_count": 784,
+      "wins_vs_v4": 454,
+      "losses_vs_v4": 417
+    },
+    {
+      "alpha": 0.35,
+      "mae_px": 27.680663832933835,
+      "median_px": 7.208834078968103,
+      "p90_px": 48.87682572903017,
+      "pck5_count": 330,
+      "pck25_count": 725,
+      "pck50_count": 784,
+      "wins_vs_v4": 450,
+      "losses_vs_v4": 421
+    },
+    {
+      "alpha": 0.4,
+      "mae_px": 27.735570928278484,
+      "median_px": 7.068474671232252,
+      "p90_px": 49.033338622882084,
+      "pck5_count": 325,
+      "pck25_count": 723,
+      "pck50_count": 784,
+      "wins_vs_v4": 445,
+      "losses_vs_v4": 426
+    },
+    {
+      "alpha": 0.45,
+      "mae_px": 27.798253411482833,
+      "median_px": 7.2958444223113625,
+      "p90_px": 49.26428040176946,
+      "pck5_count": 317,
+      "pck25_count": 724,
+      "pck50_count": 784,
+      "wins_vs_v4": 439,
+      "losses_vs_v4": 432
+    },
+    {
+      "alpha": 0.5,
+      "mae_px": 27.870203131336545,
+      "median_px": 7.302065968946974,
+      "p90_px": 49.499156737840394,
+      "pck5_count": 316,
+      "pck25_count": 724,
+      "pck50_count": 784,
+      "wins_vs_v4": 433,
+      "losses_vs_v4": 438
+    },
+    {
+      "alpha": 0.55,
+      "mae_px": 27.950603660016355,
+      "median_px": 7.491707448672424,
+      "p90_px": 49.734184324741435,
+      "pck5_count": 316,
+      "pck25_count": 724,
+      "pck50_count": 784,
+      "wins_vs_v4": 420,
+      "losses_vs_v4": 451
+    },
+    {
+      "alpha": 0.6,
+      "mae_px": 28.03785687088935,
+      "median_px": 7.728454738640045,
+      "p90_px": 49.96936102827779,
+      "pck5_count": 313,
+      "pck25_count": 723,
+      "pck50_count": 784,
+      "wins_vs_v4": 410,
+      "losses_vs_v4": 461
+    },
+    {
+      "alpha": 0.65,
+      "mae_px": 28.132155641903864,
+      "median_px": 7.7875297695439905,
+      "p90_px": 50.2046847529025,
+      "pck5_count": 307,
+      "pck25_count": 724,
+      "pck50_count": 783,
+      "wins_vs_v4": 403,
+      "losses_vs_v4": 468
+    },
+    {
+      "alpha": 0.7,
+      "mae_px": 28.23424727340368,
+      "median_px": 7.896432045718692,
+      "p90_px": 50.44015344087702,
+      "pck5_count": 299,
+      "pck25_count": 723,
+      "pck50_count": 783,
+      "wins_vs_v4": 393,
+      "losses_vs_v4": 478
+    },
+    {
+      "alpha": 0.75,
+      "mae_px": 28.343311653356523,
+      "median_px": 8.019343994533054,
+      "p90_px": 50.35649903974535,
+      "pck5_count": 295,
+      "pck25_count": 721,
+      "pck50_count": 782,
+      "wins_vs_v4": 388,
+      "losses_vs_v4": 483
+    },
+    {
+      "alpha": 0.8,
+      "mae_px": 28.459554457269473,
+      "median_px": 8.210146845292229,
+      "p90_px": 50.30691542171052,
+      "pck5_count": 292,
+      "pck25_count": 720,
+      "pck50_count": 781,
+      "wins_vs_v4": 383,
+      "losses_vs_v4": 488
+    },
+    {
+      "alpha": 0.85,
+      "mae_px": 28.582146964624553,
+      "median_px": 8.22824241268215,
+      "p90_px": 50.468712057790064,
+      "pck5_count": 291,
+      "pck25_count": 719,
+      "pck50_count": 782,
+      "wins_vs_v4": 379,
+      "losses_vs_v4": 492
+    },
+    {
+      "alpha": 0.9,
+      "mae_px": 28.70952712265238,
+      "median_px": 8.21884069138488,
+      "p90_px": 50.71226587473256,
+      "pck5_count": 285,
+      "pck25_count": 713,
+      "pck50_count": 781,
+      "wins_vs_v4": 373,
+      "losses_vs_v4": 498
+    },
+    {
+      "alpha": 0.95,
+      "mae_px": 28.84140832133222,
+      "median_px": 8.25159447826826,
+      "p90_px": 50.7939779561548,
+      "pck5_count": 281,
+      "pck25_count": 711,
+      "pck50_count": 781,
+      "wins_vs_v4": 365,
+      "losses_vs_v4": 506
+    },
+    {
+      "alpha": 1.0,
+      "mae_px": 28.9780099190245,
+      "median_px": 8.393687457654197,
+      "p90_px": 51.10398585272294,
+      "pck5_count": 277,
+      "pck25_count": 705,
+      "pck50_count": 781,
+      "wins_vs_v4": 355,
+      "losses_vs_v4": 516
+    }
+  ]
+}

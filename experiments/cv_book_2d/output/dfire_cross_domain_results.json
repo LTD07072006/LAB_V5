@@ -1,0 +1,83 @@
+[
+  {
+    "model": "YOLOv9s",
+    "fp_checks": {
+      "test_418 (Thảm đỏ #1)": {
+        "max_fire_conf": 0.0,
+        "max_smoke_conf": 0.4338,
+        "pass_fire_lt_025": true
+      },
+      "test_888 (Thảm đỏ #2)": {
+        "max_fire_conf": 0.0,
+        "max_smoke_conf": 0.4938,
+        "pass_fire_lt_025": true
+      },
+      "test_99 (Đèn LED trắng)": {
+        "max_fire_conf": 0.0,
+        "max_smoke_conf": 0.0583,
+        "pass_fire_lt_025": true
+      }
+    },
+    "gold93_fire_recall_025": 39.78,
+    "gold93_fire_detected_025": 37,
+    "gold93_fire_recall_010": 55.91,
+    "gold93_fire_or_smoke_recall_025": 50.54,
+    "bottom_center_mae_px": 36.51,
+    "bottom_center_med_px": 16.66,
+    "cpu_ms_per_img": 744.7
+  },
+  {
+    "model": "YOLO12s",
+    "fp_checks": {
+      "test_418 (Thảm đỏ #1)": {
+        "max_fire_conf": 0.0103,
+        "max_smoke_conf": 0.1564,
+        "pass_fire_lt_025": true
+      },
+      "test_888 (Thảm đỏ #2)": {
+        "max_fire_conf": 0.0,
+        "max_smoke_conf": 0.1479,
+        "pass_fire_lt_025": true
+      },
+      "test_99 (Đèn LED trắng)": {
+        "max_fire_conf": 0.0,
+        "max_smoke_conf": 0.2872,
+        "pass_fire_lt_025": true
+      }
+    },
+    "gold93_fire_recall_025": 49.46,
+    "gold93_fire_detected_025": 46,
+    "gold93_fire_recall_010": 58.06,
+    "gold93_fire_or_smoke_recall_025": 58.06,
+    "bottom_center_mae_px": 33.43,
+    "bottom_center_med_px": 14.48,
+    "cpu_ms_per_img": 541.1
+  },
+  {
+    "model": "RT-DETR-L",
+    "fp_checks": {
+      "test_418 (Thảm đỏ #1)": {
+        "max_fire_conf": 0.1517,
+        "max_smoke_conf": 0.1952,
+        "pass_fire_lt_025": true
+      },
+      "test_888 (Thảm đỏ #2)": {
+        "max_fire_conf": 0.0606,
+        "max_smoke_conf": 0.1527,
+        "pass_fire_lt_025": true
+      },
+      "test_99 (Đèn LED trắng)": {
+        "max_fire_conf": 0.131,
+        "max_smoke_conf": 0.3681,
+        "pass_fire_lt_025": true
+      }
+    },
+    "gold93_fire_recall_025": 72.04,
+    "gold93_fire_detected_025": 67,
+    "gold93_fire_recall_010": 88.17,
+    "gold93_fire_or_smoke_recall_025": 86.02,
+    "bottom_center_mae_px": 44.39,
+    "bottom_center_med_px": 12.76,
+    "cpu_ms_per_img": 2200.0
+  }
+]

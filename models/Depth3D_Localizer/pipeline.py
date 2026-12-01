@@ -48,8 +48,10 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import math
 import sys
 import time
+from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
@@ -65,10 +67,12 @@ from localizer_3d import CameraIntrinsics, FireLocalizer3D, FireLocation3D  # no
 
 REPO_ROOT = _HERE.parent.parent
 
-DEFAULT_WEIGHTS = (
-    REPO_ROOT / "models" / "FireBase_YOLO26" / "training_runs"
-    / "firebase_yolo26n" / "weights" / "best.pt"
-)
+_CANDIDATE_WEIGHTS = [
+    REPO_ROOT / "models" / "FireBase_YOLO26" / "best.pt",
+    REPO_ROOT / "models" / "FireBase_YOLO26" / "training_runs" / "firebase_yolo26n_trained" / "weights" / "best.pt",
+    REPO_ROOT / "models" / "FireBase_YOLO26" / "training_runs" / "firebase_yolo26n" / "weights" / "best.pt",
+]
+DEFAULT_WEIGHTS = next((p for p in _CANDIDATE_WEIGHTS if p.exists()), _CANDIDATE_WEIGHTS[0])
 
 # Màu BGR
 ZONE_COLOR = {"NEAR": (0, 0, 255), "MID": (0, 200, 255), "FAR": (0, 220, 0)}
@@ -85,6 +89,124 @@ class Detection:
     bbox: tuple[int, int, int, int]     # x1, y1, x2, y2
     conf: float
     keypoint: Optional[tuple[float, float]]  # (kx, ky) — gốc lửa
+    uncertainty: Optional[dict] = None       # post-hoc 2D covariance, optional
+    # ── 3 tang (soft policy) ──────────────────────────────────────────
+    guard_action: str = ""        # ok | snap | ok_low_conf | ok_ir | reject | ""
+    guard_conf: float = 1.0       # do tin cay cua guard (1.0 / 0.9 / 0.5 / 0.4 / 0.0)
+    status: str = "spray"         # spray | tracking | dropped
+    risk_flag: bool = False       # co canh bao rui ro (khong loc bo)
+    track_hits: int = 0           # so frame da theo doi
+    flicker: float = 0.0          # do bien thien cua vung lua (0..~1)
+    # ── Saliency ranking (Huong 3) ────────────────────────────────────
+    saliency: float = 0.0         # Chi so Saliency vat ly (Area * Conf * Floor_bias)
+    rank: int = 1                 # Thu tu uu tien: 1 = Primary Fire
+    is_primary: bool = False      # Co phai ngon lua chinh khong
+    location: Optional[FireLocation3D] = None  # Toa do 3D dinh vi duoc tu depth
+
+
+def compute_saliency(
+    bbox: tuple[int, int, int, int],
+    conf: float,
+    keypoint: Optional[tuple[float, float]],
+    img_h: int,
+    img_w: int,
+    guard_conf: float = 1.0,
+) -> float:
+    """
+    Tính chỉ số Saliency vật lý đám cháy cho một detection.
+
+    Quy tắc vật lý:
+      - Area: đám cháy lớn nguy hiểm hơn tàn lửa nhỏ.
+      - Floor bias: chân bấc nằm gần sàn (y_max) là nguồn gốc phát tán lửa (ignition origin).
+      - Conf & Guard: độ tin cậy từ YOLO và bộ lọc quang phổ.
+
+    S = conf * guard_conf * (1.0 + 0.5 * sqrt(norm_area)) * (1.0 + 0.3 * norm_y)
+    """
+    x1, y1, x2, y2 = bbox
+    w = max(1, x2 - x1)
+    h = max(1, y2 - y1)
+    norm_area = float(w * h) / max(1.0, float(img_h * img_w))
+    area_weight = 1.0 + 0.5 * math.sqrt(norm_area)
+
+    ky = keypoint[1] if keypoint is not None else float(y2)
+    norm_y = max(0.0, min(1.0, float(ky) / max(1.0, float(img_h))))
+    floor_bias = 1.0 + 0.3 * norm_y
+
+    return float(conf * guard_conf * area_weight * floor_bias)
+
+
+def rank_detections_by_saliency(
+    dets: list[Detection],
+    img_h: int,
+    img_w: int,
+) -> list[Detection]:
+    """
+    Sắp xếp danh sách detections theo Saliency giảm dần (Primary Fire đứng đầu).
+    Gán rank (1, 2, ...), saliency và cờ is_primary.
+    """
+    if not dets:
+        return []
+    for d in dets:
+        d.saliency = compute_saliency(
+            bbox=d.bbox,
+            conf=d.conf,
+            keypoint=d.keypoint,
+            img_h=img_h,
+            img_w=img_w,
+            guard_conf=d.guard_conf,
+        )
+    ranked = sorted(dets, key=lambda d: d.saliency, reverse=True)
+    for i, d in enumerate(ranked):
+        d.rank = i + 1
+        d.is_primary = (i == 0)
+    return ranked
+
+
+def select_primary_fire(
+    dets: list[Detection],
+    img_h: int,
+    img_w: int,
+) -> Optional[Detection]:
+    """
+    Chọn ngọn lửa chính (Primary Fire) duy nhất từ danh sách detections.
+    Nếu không có detection nào, trả về None.
+    """
+    if not dets:
+        return None
+    ranked = rank_detections_by_saliency(dets, img_h, img_w)
+    return ranked[0]
+
+
+@dataclass
+class _PendingTrack:
+    """Mot detection chua du chac chan, dang duoc theo doi qua nhieu frame."""
+    cx: float
+    cy: float
+    box: tuple[int, int, int, int]
+    kpt: tuple[float, float]
+    hits: int = 1
+    counts: deque = field(default_factory=lambda: deque(maxlen=6))
+
+    def update(self, box, kpt, count: float) -> None:
+        self.box = box
+        self.kpt = kpt
+        self.cx = (box[0] + box[2]) / 2.0
+        self.cy = (box[1] + box[3]) / 2.0
+        self.hits += 1
+        self.counts.append(count)
+
+    def flicker(self) -> float:
+        """He so bien thien (std/mean) cua dien tich vung lua qua cac frame.
+
+        Lua nhap nhay -> cao. Tham/den dung im -> gan 0.
+        """
+        if len(self.counts) < 3:
+            return 0.0
+        arr = np.asarray(self.counts, dtype=np.float32)
+        m = float(arr.mean())
+        if m <= 1e-3:
+            return 0.0
+        return float(arr.std() / m)
 
 
 class FireDetector:
@@ -99,13 +221,28 @@ class FireDetector:
         conf: float = 0.20,
         imgsz: int = 384,
         device: Optional[str] = None,
+        uncertainty_checkpoint: str | Path | None = None,
+        fire_guard: bool = False,
+        guard_min_conf: float = 0.5,
     ):
         self.weights = Path(weights)
         self.conf = conf
         self.imgsz = imgsz
         self.device = device or ("cuda:0" if _cuda_ok() else "cpu")
+        self.fire_guard = fire_guard
+        # Chi chap nhan keypoint co do tin cay >= nguong nay de chot toa do 3D.
+        # ok=1.0 | snap=0.9 | ok_ir=0.5 | ok_low_conf=0.4 -> 0.4 bi loai.
+        self.guard_min_conf = float(guard_min_conf)
+        self._guard_fn = None
+        # 3 tang: so frame toi thieu + nguong nhap nhay de nang "tracking" -> "spray"
+        self.track_frames = 3
+        self.flicker_min = 0.02
+        self.track_gate_px = 120.0
+        self._tracks: list[_PendingTrack] = []
         self._model = None
         self._pt_filter = None  # EMA filter
+        self.uncertainty_checkpoint = Path(uncertainty_checkpoint) if uncertainty_checkpoint else None
+        self._uncertainty = None
 
     # ── Load ──────────────────────────────────────────────────────────
     def load(self) -> None:
@@ -128,13 +265,85 @@ class FireDetector:
             )
         self._model = YOLO(str(self.weights))
         self._ema_alpha = 0.65
+        if self.uncertainty_checkpoint:
+            import importlib.util
+            module_path = self.weights.resolve().parents[1] / "posthoc_uncertainty.py"
+            if not module_path.exists():
+                module_path = Path(__file__).resolve().parents[1] / "FireBase_YOLO26" / "posthoc_uncertainty.py"
+            spec = importlib.util.spec_from_file_location("firegrounder_posthoc_uncertainty", module_path)
+            if spec is None or spec.loader is None:
+                raise ImportError(f"Cannot load uncertainty module: {module_path}")
+            module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+            self._uncertainty = module.PostHocKeypointUncertainty.load(self.uncertainty_checkpoint)
+
+    def _get_guard(self):
+        """Nap guard tu tools/fire_guard.py (khong bat buoc phai co)."""
+        if self._guard_fn is not None:
+            return self._guard_fn
+        import sys
+
+        here = Path(__file__).resolve()
+        for cand in (here.parents[2] / "tools", here.parents[1] / "tools"):
+            if (cand / "fire_guard.py").is_file():
+                sys.path.insert(0, str(cand))
+                break
+        try:
+            from fire_guard import guard_keypoint  # type: ignore
+            self._guard_fn = guard_keypoint
+        except Exception as e:  # pragma: no cover
+            print(f"[warn] --fire-guard: khong nap duoc tools/fire_guard.py ({e}) -> tat guard")
+            self._guard_fn = False
+        return self._guard_fn
+
+    @staticmethod
+    def _fire_count(pil, box) -> float:
+        """So pixel 'giong lua' trong box — dung lam tin hieu nhap nhay."""
+        try:
+            import sys as _sys
+            for _td in (Path(__file__).resolve().parents[2] / "tools",):
+                if (_td / "fire_guard.py").is_file() and str(_td) not in _sys.path:
+                    _sys.path.insert(0, str(_td))
+            from fire_guard import fire_mask
+        except Exception:
+            return 0.0
+        a = np.asarray(pil.convert("RGB"))
+        x0, y0, x1, y1 = [int(v) for v in box]
+        x0, y0 = max(0, x0), max(0, y0)
+        x1, y1 = min(a.shape[1], x1), min(a.shape[0], y1)
+        if x1 <= x0 or y1 <= y0:
+            return 0.0
+        return float(fire_mask(a)[y0:y1, x0:x1].sum())
+
+    def _update_track(self, det: Detection, count: float):
+        """Cap nhat track cho detection chua chac chan. Tra ve (promoted, hits, flicker)."""
+        cx = (det.bbox[0] + det.bbox[2]) / 2.0
+        cy = (det.bbox[1] + det.bbox[3]) / 2.0
+        best, bestd = None, self.track_gate_px
+        for t in self._tracks:
+            d = ((t.cx - cx) ** 2 + (t.cy - cy) ** 2) ** 0.5
+            if d < bestd:
+                best, bestd = t, d
+        if best is None:
+            best = _PendingTrack(cx=cx, cy=cy, box=det.bbox, kpt=det.keypoint)
+            best.counts.append(count)
+            self._tracks.append(best)
+        else:
+            best.update(det.bbox, det.keypoint, count)
+
+        fl = best.flicker()
+        promoted = best.hits >= self.track_frames and fl >= self.flicker_min
+        if promoted:
+            self._tracks.remove(best)
+        return promoted, best.hits, fl
 
     def reset_track(self) -> None:
         self._pt_filter = None
+        self._tracks.clear()
 
     # ── Detect ────────────────────────────────────────────────────────
     def detect(self, frame: np.ndarray) -> list[Detection]:
         self.load()
+        H, W = frame.shape[:2]
         results = self._model.predict(
             frame, conf=self.conf, imgsz=self.imgsz,
             device=self.device, verbose=False,
@@ -153,16 +362,72 @@ class FireDetector:
         if kps is not None and len(kps.xy) > 0:
             kp_xy = kps.xy.cpu().numpy()
 
+        guard_fn = self._get_guard() if self.fire_guard else None
+        guarded_out = 0
+        low_conf_out = 0
+
         for i, (bx, cf) in enumerate(zip(boxes_xyxy, confs)):
             kpt = None
             if kp_xy is not None and i < len(kp_xy) and len(kp_xy[i]) > 0:
                 raw = (float(kp_xy[i][0][0]), float(kp_xy[i][0][1]))
                 kpt = self._smooth(raw)
-            out.append(Detection(
-                bbox=(int(bx[0]), int(bx[1]), int(bx[2]), int(bx[3])),
-                conf=float(cf),
-                keypoint=kpt,
-            ))
+
+            bbox = (int(bx[0]), int(bx[1]), int(bx[2]), int(bx[3]))
+
+            det = Detection(bbox=bbox, conf=float(cf), keypoint=kpt)
+            count_in_box = 0.0
+
+            if guard_fn and kpt is not None:
+                try:
+                    from PIL import Image as _Image
+                    pil = _Image.fromarray(frame[:, :, ::-1])  # BGR -> RGB
+                    res = guard_fn(pil, bbox, kpt)
+                except Exception as e:
+                    print(f"[warn] fire-guard loi ({e}) -> bo qua guard cho detection nay")
+                    res = None
+
+                if res is not None:
+                    det.guard_action = res.action
+                    det.guard_conf = float(res.confidence)
+
+                    if res.action == "reject":
+                        det.status = "dropped"
+                        guarded_out += 1
+                        continue                      # khong dua vao ket qua
+
+                    if res.action in ("ok", "snap"):
+                        det.status = "spray"
+                        det.keypoint = res.kpt
+                        if res.box is not None:
+                            det.bbox = tuple(int(v) for v in res.box)
+
+                    else:                             # ok_low_conf / ok_ir
+                        det.keypoint = res.kpt
+                        if res.box is not None:
+                            det.bbox = tuple(int(v) for v in res.box)
+                        det.risk_flag = True
+                        count_in_box = self._fire_count(pil, det.bbox)
+                        promoted, hits, fl = self._update_track(det, count_in_box)
+                        det.status = "spray" if promoted else "tracking"
+                        det.track_hits = hits
+                        det.flicker = fl
+                        if not promoted:
+                            low_conf_out += 1
+
+            out.append(det)
+            continue
+
+        if guarded_out or low_conf_out:
+            tracking = sum(1 for d in out if d.status == "tracking")
+            print(f"[guard] reject={guarded_out} | tracking={tracking} "
+                  f"| spray={sum(1 for d in out if d.status == 'spray')}")
+        if self._uncertainty and out:
+            rows = [{"dets": [{"conf": d.conf, "area": max(1, (d.bbox[2]-d.bbox[0])*(d.bbox[3]-d.bbox[1])),
+                                "pt": list(d.keypoint or (0.0, 0.0))}]} for d in out]
+            sizes = [(W, H)] * len(out)
+            enriched = self._uncertainty.predict_pixel(rows, sizes)
+            for d, q in zip(out, enriched):
+                d.uncertainty = {k: q[k] for k in ("sigma_x_px", "sigma_y_px", "rho", "covariance_px", "ellipse95_radius_px")}
         return out
 
     def _smooth(self, pt: tuple[float, float]) -> tuple[float, float]:
@@ -306,6 +571,8 @@ class FirePipeline3D:
             dets = self.detector.detect(frame)
         else:
             dets = []
+        # Xep hang detections theo Saliency (Primary Fire dung dau)
+        dets = rank_detections_by_saliency(dets, H, W)
         timings["detect"] = (time.perf_counter() - t0) * 1000
 
         # 2) Depth
@@ -318,28 +585,45 @@ class FirePipeline3D:
             depth_map = self.metric_backend.infer_bgr(frame)
         timings["depth"] = (time.perf_counter() - t0) * 1000
 
-        # 3) Localize
+        # 3) Localize (Batch 3D Localization)
         t0 = time.perf_counter()
         locations: list[FireLocation3D] = []
-        if depth_map is not None:
-            for d in dets:
-                if d.keypoint is None:
-                    continue
-                kx, ky = d.keypoint
+        if depth_map is not None and dets:
+            valid_dets = [d for d in dets if d.keypoint is not None]
+            if valid_dets:
+                keypoints = [(int(d.keypoint[0]), int(d.keypoint[1])) for d in valid_dets]
                 try:
-                    loc = self.localizer.localize(
-                        depth_map, kx=int(kx), ky=int(ky),
-                        img_w=W, img_h=H,
+                    batch_locs = self.localizer.localize_batch(
+                        depth_map,
+                        keypoints=keypoints,
+                        img_w=W,
+                        img_h=H,
                         intrinsics=self.cfg.intrinsics,
                         model_name=self.depth_model_name,
                         metric_depth=is_metric,
                     )
+                    for d, loc in zip(valid_dets, batch_locs):
+                        d.location = loc
+                        locations.append(loc)
                 except ValueError as e:
-                    # depth không hợp lệ tại điểm này (ví dụ 0 m) → bỏ qua,
-                    # không làm sập cả frame.
-                    print(f"  [warn] localize that bai: {e}")
-                    continue
-                locations.append(loc)
+                    # Fallback localize từng điểm nếu có điểm depth lỗi
+                    print(f"  [warn] localize_batch loi ({e}) -> thu localize tung diem")
+                    for d in valid_dets:
+                        try:
+                            loc = self.localizer.localize(
+                                depth_map,
+                                kx=int(d.keypoint[0]),
+                                ky=int(d.keypoint[1]),
+                                img_w=W,
+                                img_h=H,
+                                intrinsics=self.cfg.intrinsics,
+                                model_name=self.depth_model_name,
+                                metric_depth=is_metric,
+                            )
+                            d.location = loc
+                            locations.append(loc)
+                        except ValueError as err_item:
+                            print(f"  [warn] bo qua keypoint loi: {err_item}")
         timings["localize"] = (time.perf_counter() - t0) * 1000
 
         # 4) Annotate
@@ -371,11 +655,17 @@ class FirePipeline3D:
 
         for i, d in enumerate(dets):
             x1, y1, x2, y2 = d.bbox
-            cv2.rectangle(out, (x1, y1), (x2, y2), FIRE_COLOR, 2)
-            cv2.putText(out, f"FIRE {d.conf * 100:.0f}%", (x1, max(18, y1 - 6)),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.55, FIRE_COLOR, 2, cv2.LINE_AA)
+            is_pri = getattr(d, "is_primary", (i == 0))
+            rank = getattr(d, "rank", i + 1)
+            box_thick = 3 if is_pri else 2
+            box_col = (0, 165, 255) if is_pri else FIRE_COLOR
+            cv2.rectangle(out, (x1, y1), (x2, y2), box_col, box_thick)
 
-            loc = locations[i] if i < len(locations) else None
+            tag_title = f"FIRE #{rank} [PRIMARY] {d.conf * 100:.0f}%" if is_pri else f"FIRE #{rank} {d.conf * 100:.0f}%"
+            cv2.putText(out, tag_title, (x1, max(18, y1 - 6)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.55, box_col, 2, cv2.LINE_AA)
+
+            loc = d.location if d.location is not None else (locations[i] if i < len(locations) else None)
             if d.keypoint is None:
                 continue
             kx, ky = int(d.keypoint[0]), int(d.keypoint[1])
@@ -388,12 +678,13 @@ class FirePipeline3D:
             if loc is None:
                 continue
             col = ZONE_COLOR.get(loc.zone, (200, 200, 200))
+            pri_tag = " [PRI]" if is_pri else ""
             if loc.xyz_metric:
-                label = (f"#{i + 1} {loc.zone}  Z={loc.depth_m:.2f}m")
+                label = (f"#{rank}{pri_tag} {loc.zone}  Z={loc.depth_m:.2f}m")
                 detail = (f"XYZ=({loc.xyz_metric[0]:+.2f},"
                           f"{loc.xyz_metric[1]:+.2f},{loc.xyz_metric[2]:.2f})m")
             else:
-                label = f"#{i + 1} {loc.zone}  d_n={loc.depth_normalized:.2f}"
+                label = f"#{rank}{pri_tag} {loc.zone}  d_n={loc.depth_normalized:.2f}"
                 detail = f"Z_n={loc.xyz_normalized[2]:.2f}"
             _put_tag(out, label, (kx, ky), col)
             _put_tag(out, detail, (kx, ky + 26), col)
@@ -415,21 +706,34 @@ class FirePipeline3D:
 
     def summary(self, r: FrameResult) -> dict:
         """Tóm tắt JSON-friendly cho 1 frame."""
+        primary_det = next((d for d in r.detections if getattr(d, "is_primary", False)), None)
+
+        def _det_dict(d: Detection) -> dict:
+            return {
+                "rank": getattr(d, "rank", 1),
+                "is_primary": getattr(d, "is_primary", False),
+                "saliency": round(getattr(d, "saliency", 0.0), 3),
+                "bbox": list(d.bbox),
+                "conf": round(d.conf, 3),
+                "keypoint": (
+                    [round(d.keypoint[0], 1), round(d.keypoint[1], 1)]
+                    if d.keypoint else None
+                ),
+                "uncertainty": d.uncertainty,
+                "location": d.location.to_dict() if getattr(d, "location", None) else None,
+            }
+
+        secondary_dets = [d for d in r.detections if not getattr(d, "is_primary", False)]
+
         return {
             "depth_model": self.depth_model_name,
             "depth_mode": self.cfg.depth_mode,
             "timings_ms": {k: round(v, 2) for k, v in r.timings.items()},
-            "detections": [
-                {
-                    "bbox": list(d.bbox),
-                    "conf": round(d.conf, 3),
-                    "keypoint": (
-                        [round(d.keypoint[0], 1), round(d.keypoint[1], 1)]
-                        if d.keypoint else None
-                    ),
-                }
-                for d in r.detections
-            ],
+            "fire_count": len(r.detections),
+            "primary_fire": _det_dict(primary_det) if primary_det else None,
+            "secondary_fires": [_det_dict(d) for d in secondary_dets],
+            "all_fires_3d": [_det_dict(d) for d in r.detections],
+            "detections": [_det_dict(d) for d in r.detections],
             "locations": [loc.to_dict() for loc in r.locations],
         }
 
@@ -511,8 +815,18 @@ def parse_args() -> argparse.Namespace:
     d.add_argument("--conf", type=float, default=0.20)
     d.add_argument("--imgsz", type=int, default=384)
     d.add_argument("--device", default=None, help="'cpu' / '0' (cuda). Mặc định tự chọn")
+    d.add_argument("--uncertainty-checkpoint", default=None,
+                   help="checkpoint post-hoc uncertainty (.pth); giữ nguyên keypoint YOLO")
     d.add_argument("--no-detector", action="store_true",
                    help="bỏ qua YOLO (dùng --keypoints)")
+    d.add_argument("--track-frames", type=int, default=3,
+                   help="so frame toi thieu de nang 'tracking' len 'spray' (mac dinh 3)")
+    d.add_argument("--track-flicker", type=float, default=0.02,
+                   help="do nhap nhay toi thieu cua vung lua (mac dinh 0.02)")
+    d.add_argument("--guard-min-conf", type=float, default=0.5,
+                   help="nguong do tin cay toi thieu cua guard de chot toa do 3D (mac dinh 0.5)")
+    d.add_argument("--fire-guard", action="store_true",
+                   help="loai detection roi vao nguon sang/nen, snap keypoint ve dom lua")
     d.add_argument("--keypoints", default=None,
                    help="keypoint cố định 'x,y x,y' — bỏ qua detector")
 
@@ -563,7 +877,12 @@ def build_pipeline(args: argparse.Namespace) -> FirePipeline3D:
         detector = FireDetector(
             weights=args.weights, conf=args.conf,
             imgsz=args.imgsz, device=args.device,
+            uncertainty_checkpoint=args.uncertainty_checkpoint,
+            fire_guard=args.fire_guard,
+            guard_min_conf=args.guard_min_conf,
         )
+        detector.track_frames = args.track_frames
+        detector.flicker_min = args.track_flicker
 
     cfg = PipelineConfig(
         depth_mode=args.depth,

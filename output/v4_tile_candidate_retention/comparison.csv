@@ -1,0 +1,7 @@
+﻿image,candidate_count,initial_candidate_count,dense_candidate_count,spatial_clusters,legacy_retained,diverse_retained,near_edge_candidates,multi_tile_supported_clusters,base_error_px,legacy_error_px,all_candidates_error_px,diverse_error_px,oracle_error_px,oracle_initial_error_px,oracle_dense_error_px,diverse_changed
+val_569.jpg,57,18,39,10,2,10,43,7,683.511,394.947,395.626,683.511,42.281,48.466,42.281,False
+val_243.jpg,27,7,20,6,2,6,17,5,177.238,177.238,181.779,177.238,3.812,174.345,3.812,False
+val_689.jpg,10,0,10,4,0,4,10,3,156.508,156.508,156.508,156.508,46.279,,46.279,False
+val_1279.jpg,9,3,6,2,0,2,9,1,121.185,121.185,121.185,121.185,11.209,11.209,11.209,False
+val_356.jpg,50,10,40,7,2,7,16,6,120.866,120.866,43.514,43.514,33.418,34.471,33.418,True
+val_17.jpg,28,8,20,3,2,3,20,3,120.458,120.458,120.458,120.458,29.134,33.465,29.134,False

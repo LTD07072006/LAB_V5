@@ -1,0 +1,284 @@
+[
+  {
+    "depth_model": "DepthART-MNV4-S @ 224px  [CPU]",
+    "depth_mode": "relative",
+    "timings_ms": {
+      "detect": 0.06,
+      "depth": 469.65,
+      "localize": 72.51,
+      "annotate": 332.37
+    },
+    "fire_count": 2,
+    "primary_fire": {
+      "rank": 1,
+      "is_primary": true,
+      "saliency": 1.096,
+      "bbox": [
+        948,
+        227,
+        950,
+        229
+      ],
+      "conf": 1.0,
+      "keypoint": [
+        949.0,
+        228.0
+      ],
+      "uncertainty": null,
+      "location": {
+        "pixel": {
+          "x": 949,
+          "y": 228
+        },
+        "depth_value": 7465.076171875,
+        "depth_normalized": 0.6167061150751888,
+        "depth_percentile": 76.99034288194444,
+        "xyz_normalized": [
+          0.4828125,
+          -0.36666666666666664,
+          0.3832938849248112
+        ],
+        "xyz_metric": null,
+        "depth_m": null,
+        "relative_distance": 0.3832938849248112,
+        "zone": "MID",
+        "model_name": "DepthART-MNV4-S @ 224px  [CPU]",
+        "metadata": {}
+      }
+    },
+    "secondary_fires": [
+      {
+        "rank": 2,
+        "is_primary": false,
+        "saliency": 1.094,
+        "bbox": [
+          390,
+          223,
+          392,
+          225
+        ],
+        "conf": 1.0,
+        "keypoint": [
+          391.0,
+          224.0
+        ],
+        "uncertainty": null,
+        "location": {
+          "pixel": {
+            "x": 391,
+            "y": 224
+          },
+          "depth_value": 1956.9183349609375,
+          "depth_normalized": 0.15653153687529747,
+          "depth_percentile": 26.865668402777775,
+          "xyz_normalized": [
+            -0.3890625,
+            -0.37777777777777777,
+            0.8434684631247025
+          ],
+          "xyz_metric": null,
+          "depth_m": null,
+          "relative_distance": 0.8434684631247025,
+          "zone": "FAR",
+          "model_name": "DepthART-MNV4-S @ 224px  [CPU]",
+          "metadata": {}
+        }
+      }
+    ],
+    "all_fires_3d": [
+      {
+        "rank": 1,
+        "is_primary": true,
+        "saliency": 1.096,
+        "bbox": [
+          948,
+          227,
+          950,
+          229
+        ],
+        "conf": 1.0,
+        "keypoint": [
+          949.0,
+          228.0
+        ],
+        "uncertainty": null,
+        "location": {
+          "pixel": {
+            "x": 949,
+            "y": 228
+          },
+          "depth_value": 7465.076171875,
+          "depth_normalized": 0.6167061150751888,
+          "depth_percentile": 76.99034288194444,
+          "xyz_normalized": [
+            0.4828125,
+            -0.36666666666666664,
+            0.3832938849248112
+          ],
+          "xyz_metric": null,
+          "depth_m": null,
+          "relative_distance": 0.3832938849248112,
+          "zone": "MID",
+          "model_name": "DepthART-MNV4-S @ 224px  [CPU]",
+          "metadata": {}
+        }
+      },
+      {
+        "rank": 2,
+        "is_primary": false,
+        "saliency": 1.094,
+        "bbox": [
+          390,
+          223,
+          392,
+          225
+        ],
+        "conf": 1.0,
+        "keypoint": [
+          391.0,
+          224.0
+        ],
+        "uncertainty": null,
+        "location": {
+          "pixel": {
+            "x": 391,
+            "y": 224
+          },
+          "depth_value": 1956.9183349609375,
+          "depth_normalized": 0.15653153687529747,
+          "depth_percentile": 26.865668402777775,
+          "xyz_normalized": [
+            -0.3890625,
+            -0.37777777777777777,
+            0.8434684631247025
+          ],
+          "xyz_metric": null,
+          "depth_m": null,
+          "relative_distance": 0.8434684631247025,
+          "zone": "FAR",
+          "model_name": "DepthART-MNV4-S @ 224px  [CPU]",
+          "metadata": {}
+        }
+      }
+    ],
+    "detections": [
+      {
+        "rank": 1,
+        "is_primary": true,
+        "saliency": 1.096,
+        "bbox": [
+          948,
+          227,
+          950,
+          229
+        ],
+        "conf": 1.0,
+        "keypoint": [
+          949.0,
+          228.0
+        ],
+        "uncertainty": null,
+        "location": {
+          "pixel": {
+            "x": 949,
+            "y": 228
+          },
+          "depth_value": 7465.076171875,
+          "depth_normalized": 0.6167061150751888,
+          "depth_percentile": 76.99034288194444,
+          "xyz_normalized": [
+            0.4828125,
+            -0.36666666666666664,
+            0.3832938849248112
+          ],
+          "xyz_metric": null,
+          "depth_m": null,
+          "relative_distance": 0.3832938849248112,
+          "zone": "MID",
+          "model_name": "DepthART-MNV4-S @ 224px  [CPU]",
+          "metadata": {}
+        }
+      },
+      {
+        "rank": 2,
+        "is_primary": false,
+        "saliency": 1.094,
+        "bbox": [
+          390,
+          223,
+          392,
+          225
+        ],
+        "conf": 1.0,
+        "keypoint": [
+          391.0,
+          224.0
+        ],
+        "uncertainty": null,
+        "location": {
+          "pixel": {
+            "x": 391,
+            "y": 224
+          },
+          "depth_value": 1956.9183349609375,
+          "depth_normalized": 0.15653153687529747,
+          "depth_percentile": 26.865668402777775,
+          "xyz_normalized": [
+            -0.3890625,
+            -0.37777777777777777,
+            0.8434684631247025
+          ],
+          "xyz_metric": null,
+          "depth_m": null,
+          "relative_distance": 0.8434684631247025,
+          "zone": "FAR",
+          "model_name": "DepthART-MNV4-S @ 224px  [CPU]",
+          "metadata": {}
+        }
+      }
+    ],
+    "locations": [
+      {
+        "pixel": {
+          "x": 949,
+          "y": 228
+        },
+        "depth_value": 7465.076171875,
+        "depth_normalized": 0.6167061150751888,
+        "depth_percentile": 76.99034288194444,
+        "xyz_normalized": [
+          0.4828125,
+          -0.36666666666666664,
+          0.3832938849248112
+        ],
+        "xyz_metric": null,
+        "depth_m": null,
+        "relative_distance": 0.3832938849248112,
+        "zone": "MID",
+        "model_name": "DepthART-MNV4-S @ 224px  [CPU]",
+        "metadata": {}
+      },
+      {
+        "pixel": {
+          "x": 391,
+          "y": 224
+        },
+        "depth_value": 1956.9183349609375,
+        "depth_normalized": 0.15653153687529747,
+        "depth_percentile": 26.865668402777775,
+        "xyz_normalized": [
+          -0.3890625,
+          -0.37777777777777777,
+          0.8434684631247025
+        ],
+        "xyz_metric": null,
+        "depth_m": null,
+        "relative_distance": 0.8434684631247025,
+        "zone": "FAR",
+        "model_name": "DepthART-MNV4-S @ 224px  [CPU]",
+        "metadata": {}
+      }
+    ],
+    "source": "DDAF_Reproduction/work/data/val/images/val_96.jpg"
+  }
+]

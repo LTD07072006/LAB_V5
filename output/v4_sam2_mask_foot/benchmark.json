@@ -1,0 +1,211 @@
+{
+  "protocol": "Frozen V4 boxes; SAM2.1 Hiera Tiny box prompts; train-only head; validation evaluation.",
+  "test_split_used": false,
+  "sam_model": "facebook/sam2.1-hiera-tiny",
+  "sam_license": "Apache-2.0",
+  "train_cache_records": 242,
+  "train_fit_records": 194,
+  "train_stop_records": 48,
+  "best_epoch": 101,
+  "val_images_with_v4_box_and_point": 871,
+  "mask_area_nonempty": 871,
+  "v4_point": {
+    "n": 871,
+    "mae_px": 27.649355905162125,
+    "median_px": 6.93467295663263,
+    "p90_px": 50.60966199043594,
+    "pck5_count": 343,
+    "pck25_count": 721,
+    "pck50_count": 783
+  },
+  "mask_guided_head": {
+    "n": 871,
+    "mae_px": 42.51356620618396,
+    "median_px": 19.96379872145348,
+    "p90_px": 83.72616911924435,
+    "pck5_count": 98,
+    "pck25_count": 508,
+    "pck50_count": 691
+  },
+  "mask_bottom_heuristic_by_tail_fraction": {
+    "0.01": {
+      "n": 871,
+      "mae_px": 30.47678387499643,
+      "median_px": 7.158552935335455,
+      "p90_px": 58.008938622498505,
+      "pck5_count": 338,
+      "pck25_count": 687,
+      "pck50_count": 767
+    },
+    "0.03": {
+      "n": 871,
+      "mae_px": 30.035989715976644,
+      "median_px": 8.245570957550473,
+      "p90_px": 53.150729063673246,
+      "pck5_count": 283,
+      "pck25_count": 689,
+      "pck50_count": 774
+    },
+    "0.05": {
+      "n": 871,
+      "mae_px": 31.258158069812474,
+      "median_px": 10.049533330458699,
+      "p90_px": 59.00857937717529,
+      "pck5_count": 233,
+      "pck25_count": 681,
+      "pck50_count": 770
+    },
+    "0.1": {
+      "n": 871,
+      "mae_px": 34.78907561582228,
+      "median_px": 14.212828026539961,
+      "p90_px": 64.62230450942461,
+      "pck5_count": 131,
+      "pck25_count": 635,
+      "pck50_count": 758
+    },
+    "0.2": {
+      "n": 871,
+      "mae_px": 42.116859958098985,
+      "median_px": 21.400983155135634,
+      "p90_px": 77.46588616970445,
+      "pck5_count": 60,
+      "pck25_count": 493,
+      "pck50_count": 702
+    }
+  },
+  "note": "The head is a small 4-channel CNN trained on the available 256 V4-boxed train examples, with an internal train/stop split. Validation is exploratory for model assessment; do not treat it as an untouched final test.",
+  "v4_validation_reference": {
+    "split": "val",
+    "images": 1300,
+    "imgsz": 640,
+    "point_conf": 0.25,
+    "manifest": {
+      "source": "D:\\LAB\\FireGrounder-V3\\datasets\\home-fire-dataset",
+      "labels_sha256": "e5b6fd5a1d39ec883c2587503b11d5ae91da989dc2b4f5fd6087da67e3a39f0b",
+      "hard_negatives_sha256": "2d869439a7ad2359a57dc951bdb3c84affde3cf021d84014e5c16ed3f9b6177c",
+      "hard_negative_repeat": 3,
+      "sample_per_split": null,
+      "splits": {
+        "train": {
+          "images": 5412,
+          "positive_images": 2763,
+          "boxes": 2978
+        },
+        "val": {
+          "images": 1300,
+          "positive_images": 894,
+          "boxes": 963
+        },
+        "test": {
+          "images": 1300,
+          "positive_images": 852,
+          "boxes": 897
+        }
+      },
+      "conflicting_hard_negative_ids": [
+        "train_1471",
+        "train_1498",
+        "train_1644",
+        "train_1740",
+        "train_1810",
+        "train_207",
+        "train_2124",
+        "train_2261",
+        "train_2393",
+        "train_2457",
+        "train_2610",
+        "train_2640",
+        "train_266",
+        "train_286",
+        "train_2901",
+        "train_2926",
+        "train_2928",
+        "train_3070",
+        "train_3127",
+        "train_3383",
+        "train_3419",
+        "train_3649",
+        "train_3988",
+        "train_4050",
+        "train_458",
+        "train_521",
+        "train_591",
+        "train_719",
+        "train_812",
+        "train_898",
+        "train_958"
+      ]
+    },
+    "device": "Intel64 Family 6 Model 126 Stepping 5, GenuineIntel",
+    "torch": "2.14.0+cpu",
+    "precision": "FP32",
+    "batch": 1,
+    "warmup": 30,
+    "box_ap": {
+      "v4": {
+        "map50": 0.8929951174789641,
+        "map75": 0.5833479564142366,
+        "map50_95": 0.5336034038458533
+      }
+    },
+    "box_operating_point": {
+      "v4": {
+        "confidence": 0.25,
+        "iou": 0.5,
+        "tp": 857,
+        "fp": 189,
+        "fn": 106,
+        "precision": 0.8193116634799236,
+        "recall": 0.8899273104880582,
+        "f1": 0.8531607765057242
+      }
+    },
+    "point": {
+      "v4": {
+        "point_labels": 894,
+        "returned_points": 871,
+        "mae_px": 27.649355905162125,
+        "median_px": 6.93467295663263,
+        "p90_px": 50.60966199043594,
+        "pck5_count": 343,
+        "pck5_and_iou50_count": 331,
+        "pck25_count": 721,
+        "pck25_and_iou50_count": 693,
+        "pck50_count": 783,
+        "pck50_and_iou50_count": 750,
+        "background_fp_images": 36
+      },
+      "v4_box_eq9": {
+        "point_labels": 894,
+        "returned_points": 871,
+        "mae_px": 59.34551245037931,
+        "median_px": 35.11646104712484,
+        "p90_px": 117.2012550946679,
+        "pck5_count": 12,
+        "pck5_and_iou50_count": 11,
+        "pck25_count": 314,
+        "pck25_and_iou50_count": 296,
+        "pck50_count": 543,
+        "pck50_and_iou50_count": 518,
+        "background_fp_images": 36
+      }
+    },
+    "speed": {
+      "v4": {
+        "mean_ms": 279.26942584301844,
+        "median_ms": 269.9700000230223,
+        "p90_ms": 325.0172500149347,
+        "fps": 3.580771496848764,
+        "mean_fps_over_fixed_frames": 3.5605077586598184,
+        "fixed_frame_count": 30
+      }
+    },
+    "parameters": {
+      "v4": 2864032
+    },
+    "checkpoints_sha256": {
+      "v4": "840e7ace94fc43118638e7c7f1e589552af88d2f60cb5e4c44cf1bb21b268a8f"
+    }
+  }
+}

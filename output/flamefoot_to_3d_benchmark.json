@@ -1,0 +1,3129 @@
+{
+  "summary": {
+    "dataset_split": "test",
+    "total_samples": 144,
+    "visible_fire_samples": 92,
+    "floor_samples": 64,
+    "classification": {
+      "tp": 92,
+      "fp": 0,
+      "fn": 0,
+      "tn": 52,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_2d_flame_foot": {
+      "count": 92,
+      "mae_px": 7.41369197775593,
+      "median_px": 7.032709306565522,
+      "p90_px": 12.365313627652538,
+      "pck_10_percent": 76.08695652173914,
+      "pck_25_percent": 100.0
+    },
+    "metrics_3d_true_calibration": {
+      "count": 64,
+      "mae": 0.3662931463227803,
+      "median": 0.3506704180241046,
+      "rmse": 0.3939428216755353,
+      "p90": 0.5238539076969422,
+      "p95": 0.5732719540880297,
+      "max": 1.090318133181845,
+      "acc_15cm": 1.5625,
+      "acc_25cm": 18.75,
+      "acc_50cm": 85.9375,
+      "acc_100cm": 98.4375
+    },
+    "metrics_3d_estimated_calibration": {
+      "count": 64,
+      "mae": 0.4121088991836973,
+      "median": 0.3375333193583772,
+      "rmse": 0.4817963607376384,
+      "p90": 0.7169901525263827,
+      "p95": 0.8873646615212228,
+      "max": 1.2472464083880157,
+      "acc_15cm": 12.5,
+      "acc_25cm": 29.6875,
+      "acc_50cm": 64.0625,
+      "acc_100cm": 98.4375
+    },
+    "oracles_3d": {
+      "gt_pixel_true_cam": {
+        "count": 64,
+        "mae": 2.3478908062791137e-15,
+        "median": 1.897149936107019e-15,
+        "rmse": 2.8537334791184386e-15,
+        "p90": 4.5288390936029406e-15,
+        "p95": 5.717572530578901e-15,
+        "max": 7.588599744428075e-15,
+        "acc_15cm": 100.0,
+        "acc_25cm": 100.0,
+        "acc_50cm": 100.0,
+        "acc_100cm": 100.0
+      },
+      "gt_pixel_est_cam": {
+        "count": 64,
+        "mae": 0.19860921978736334,
+        "median": 0.1500662749473312,
+        "rmse": 0.2530532784256019,
+        "p90": 0.4446241641070223,
+        "p95": 0.5283671398922537,
+        "max": 0.6228493537368941,
+        "acc_15cm": 50.0,
+        "acc_25cm": 71.875,
+        "acc_50cm": 90.625,
+        "acc_100cm": 100.0
+      },
+      "noisy_pixel_true_cam": {
+        "count": 61,
+        "mae": 0.20660677013749096,
+        "median": 0.15406892521851834,
+        "rmse": 0.2652898409307258,
+        "p90": 0.4221435013715363,
+        "p95": 0.500284985770979,
+        "max": 0.9278565168439442,
+        "acc_15cm": 44.26229508196721,
+        "acc_25cm": 68.85245901639344,
+        "acc_50cm": 93.44262295081968,
+        "acc_100cm": 100.0
+      },
+      "noisy_pixel_est_cam": {
+        "count": 61,
+        "mae": 0.27944930855273464,
+        "median": 0.19586273460265172,
+        "rmse": 0.3873802427382406,
+        "p90": 0.5789587253106369,
+        "p95": 0.6317590336439823,
+        "max": 1.6220927755204892,
+        "acc_15cm": 45.90163934426229,
+        "acc_25cm": 59.01639344262295,
+        "acc_50cm": 83.60655737704919,
+        "acc_100cm": 96.72131147540983
+      }
+    },
+    "latency": {
+      "mean_2d_detector_ms": 921.5063527739808,
+      "mean_3d_ray_ms": 0.5175374972168356,
+      "total_end_to_end_ms": 922.0238902711976,
+      "fps_end_to_end": 1.0845705957856113
+    }
+  },
+  "samples": [
+    {
+      "sample_id": "scene_00204_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 10590.515299991239,
+      "pred_conf": 0.9765917658805847,
+      "pred_kp_2d": [
+        223.29428100585938,
+        384.9245910644531
+      ],
+      "gt_kp_2d": [
+        227.8606232929106,
+        377.2978243014876
+      ],
+      "error_2d_px": 8.889266175516843,
+      "pred_3d_true_cam": [
+        -1.747220499590843,
+        4.043394337611527,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.569183058159607,
+        3.9067567011381934,
+        0.0
+      ],
+      "gt_3d": [
+        -1.760553172327959,
+        4.574329484707257,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.531102523609029,
+      "error_3d_est_cam_m": 0.6944609002376996
+    },
+    {
+      "sample_id": "scene_00204_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 816.6803999920376,
+      "pred_conf": 0.9849740266799927,
+      "pred_kp_2d": [
+        228.7185821533203,
+        384.95703125
+      ],
+      "gt_kp_2d": [
+        230.18017497261712,
+        377.1214729472833
+      ],
+      "error_2d_px": 7.970710600987401,
+      "pred_3d_true_cam": [
+        -1.6891344967449344,
+        4.034678240039322,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.7047859626383963,
+        4.157338316598597,
+        0.0
+      ],
+      "gt_3d": [
+        -1.760553172327959,
+        4.574329484707257,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.5443565863417882,
+      "error_3d_est_cam_m": 0.42070371516922
+    },
+    {
+      "sample_id": "scene_00204_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 578.2332000089809,
+      "pred_conf": 0.9696959853172302,
+      "pred_kp_2d": [
+        229.87619018554688,
+        384.2602844238281
+      ],
+      "gt_kp_2d": [
+        229.718593599212,
+        375.762207076141
+      ],
+      "error_2d_px": 8.499538534020378,
+      "pred_3d_true_cam": [
+        -1.649346564872594,
+        3.9868473707809278,
+        4.440892098500626e-16
+      ],
+      "pred_3d_est_cam": [
+        -1.5367010357543962,
+        3.703311622910972,
+        0.0
+      ],
+      "gt_3d": [
+        -1.760553172327959,
+        4.574329484707257,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.5979148298253525,
+      "error_3d_est_cam_m": 0.8993230201750212
+    },
+    {
+      "sample_id": "scene_00204_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 718.5717999818735,
+      "pred_conf": 0.9889402985572815,
+      "pred_kp_2d": [
+        225.05697631835938,
+        387.92694091796875
+      ],
+      "gt_kp_2d": [
+        228.5621563973932,
+        378.85091413870435
+      ],
+      "error_2d_px": 9.729365317654594,
+      "pred_3d_true_cam": [
+        -1.7083083790595608,
+        3.95001317288449,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.7906200257445763,
+        4.400645296930893,
+        0.0
+      ],
+      "gt_3d": [
+        -1.760553172327959,
+        4.574329484707257,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.626498504093697,
+      "error_3d_est_cam_m": 0.1762674466766669
+    },
+    {
+      "sample_id": "scene_00205_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 527.8525999747217,
+      "pred_conf": 0.9710143804550171,
+      "pred_kp_2d": [
+        441.0193176269531,
+        353.9793395996094
+      ],
+      "gt_kp_2d": [
+        434.44643327129984,
+        351.39680674255806
+      ],
+      "error_2d_px": 7.062031202886416,
+      "pred_3d_true_cam": [
+        3.2112583514341826,
+        6.724745620261792,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        3.0085974988407944,
+        6.161236461605434,
+        0.0
+      ],
+      "gt_3d": [
+        3.1687845128779086,
+        7.137978212326625,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.4154096798418706,
+      "error_3d_est_cam_m": 0.9897900419119324
+    },
+    {
+      "sample_id": "scene_00205_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 545.9946999908425,
+      "pred_conf": 0.983242392539978,
+      "pred_kp_2d": [
+        445.64227294921875,
+        354.9119873046875
+      ],
+      "gt_kp_2d": [
+        437.72453956850603,
+        352.3644908922636
+      ],
+      "error_2d_px": 8.317465951800777,
+      "pred_3d_true_cam": [
+        3.2484624162992706,
+        6.736453106225222,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        3.117261617736345,
+        6.601273108961523,
+        0.0
+      ],
+      "gt_3d": [
+        3.1687845128779086,
+        7.137978212326625,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.4093543442097159,
+      "error_3d_est_cam_m": 0.5391724925308349
+    },
+    {
+      "sample_id": "scene_00205_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 908.9467000449076,
+      "pred_conf": 0.9760475158691406,
+      "pred_kp_2d": [
+        433.12054443359375,
+        355.8367919921875
+      ],
+      "gt_kp_2d": [
+        436.3444832520482,
+        352.7701494648437
+      ],
+      "error_2d_px": 4.449503106600874,
+      "pred_3d_true_cam": [
+        2.956650463393185,
+        6.686866350608768,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        2.979211853880246,
+        6.79019762246259,
+        0.0
+      ],
+      "gt_3d": [
+        3.1687845128779086,
+        7.137978212326625,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.4985005182879334,
+      "error_3d_est_cam_m": 0.39609232727436205
+    },
+    {
+      "sample_id": "scene_00205_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 683.2554000429809,
+      "pred_conf": 0.9632547497749329,
+      "pred_kp_2d": [
+        449.82037353515625,
+        352.3073425292969
+      ],
+      "gt_kp_2d": [
+        437.93985698777396,
+        351.8929527458234
+      ],
+      "error_2d_px": 11.887741262547378,
+      "pred_3d_true_cam": [
+        3.445194413926756,
+        7.04779715344876,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        3.4780418319250748,
+        7.018582388522477,
+        0.0
+      ],
+      "gt_3d": [
+        3.1687845128779086,
+        7.137978212326625,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.2907491303136891,
+      "error_3d_est_cam_m": 0.3315048297176256
+    },
+    {
+      "sample_id": "scene_00206_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 603.3092000288889,
+      "pred_conf": 0.958351731300354,
+      "pred_kp_2d": [
+        181.31170654296875,
+        382.9484558105469
+      ],
+      "gt_kp_2d": [
+        168.81283492968382,
+        378.86277261054323
+      ],
+      "error_2d_px": 13.149699571327549,
+      "pred_3d_true_cam": [
+        -2.495791269061542,
+        4.802541819947541,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -2.4404261263025218,
+        4.526048717610874,
+        0.0
+      ],
+      "gt_3d": [
+        -2.7715980555013426,
+        5.120371514373554,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.42081480262127513,
+      "error_3d_est_cam_m": 0.6803634568677851
+    },
+    {
+      "sample_id": "scene_00206_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 805.5828999495134,
+      "pred_conf": 0.9650393128395081,
+      "pred_kp_2d": [
+        158.56578063964844,
+        376.3912658691406
+      ],
+      "gt_kp_2d": [
+        166.83139372004956,
+        379.41936884328555
+      ],
+      "error_2d_px": 8.802827228619424,
+      "pred_3d_true_cam": [
+        -2.9659617393681224,
+        5.365315310902694,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -2.91797569472227,
+        5.284689182615375,
+        0.0
+      ],
+      "gt_3d": [
+        -2.7715980555013426,
+        5.120371514373554,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.31268947066438624,
+      "error_3d_est_cam_m": 0.22006069471925474
+    },
+    {
+      "sample_id": "scene_00206_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 1091.733800014481,
+      "pred_conf": 0.9424571990966797,
+      "pred_kp_2d": [
+        163.51539611816406,
+        366.1788635253906
+      ],
+      "gt_kp_2d": [
+        167.85938712743206,
+        378.99971979084705
+      ],
+      "error_2d_px": 13.536787405736064,
+      "pred_3d_true_cam": [
+        -3.0430597551261087,
+        6.176355499660252,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -3.1812678495184645,
+        6.298418314423015,
+        0.0
+      ],
+      "gt_3d": [
+        -2.7715980555013426,
+        5.120371514373554,
+        0.0
+      ],
+      "error_3d_true_cam_m": 1.090318133181845,
+      "error_3d_est_cam_m": 1.2472464083880157
+    },
+    {
+      "sample_id": "scene_00206_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 681.4873999683186,
+      "pred_conf": 0.9550859928131104,
+      "pred_kp_2d": [
+        158.65509033203125,
+        384.2672119140625
+      ],
+      "gt_kp_2d": [
+        168.48585351662524,
+        378.0484040074223
+      ],
+      "error_2d_px": 11.632604032256042,
+      "pred_3d_true_cam": [
+        -2.864641835210512,
+        4.676073507707947,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -2.8558672510426293,
+        4.9018416353223815,
+        0.0
+      ],
+      "gt_3d": [
+        -2.7715980555013426,
+        5.120371514373554,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.45393596868897695,
+      "error_3d_est_cam_m": 0.23421487005588626
+    },
+    {
+      "sample_id": "scene_00207_frame_000",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 782.3234999668784,
+      "pred_conf": 0.9813657999038696,
+      "pred_kp_2d": [
+        311.8659973144531,
+        308.8943786621094
+      ],
+      "gt_kp_2d": [
+        305.9241513902115,
+        305.2316386726036
+      ],
+      "error_2d_px": 6.980057107083859
+    },
+    {
+      "sample_id": "scene_00207_frame_001",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 1114.17519999668,
+      "pred_conf": 0.9511380791664124,
+      "pred_kp_2d": [
+        299.2923583984375,
+        308.5409851074219
+      ],
+      "gt_kp_2d": [
+        303.32871233670824,
+        305.4997427445153
+      ],
+      "error_2d_px": 5.053840937834442
+    },
+    {
+      "sample_id": "scene_00207_frame_002",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 968.6876999912784,
+      "pred_conf": 0.9876807928085327,
+      "pred_kp_2d": [
+        311.1468200683594,
+        305.7347106933594
+      ],
+      "gt_kp_2d": [
+        306.3979320165969,
+        304.4783177476251
+      ],
+      "error_2d_px": 4.912276555962966
+    },
+    {
+      "sample_id": "scene_00207_frame_003",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 907.4141999590211,
+      "pred_conf": 0.9843569397926331,
+      "pred_kp_2d": [
+        296.5958251953125,
+        309.2377014160156
+      ],
+      "gt_kp_2d": [
+        303.52147032915764,
+        306.7745815736874
+      ],
+      "error_2d_px": 7.35061357150707
+    },
+    {
+      "sample_id": "scene_00208_frame_000",
+      "fire_visible": true,
+      "fire_surface": "right_column",
+      "has_detection": true,
+      "latency_2d_ms": 597.5273000076413,
+      "pred_conf": 0.9345513582229614,
+      "pred_kp_2d": [
+        417.9508972167969,
+        257.1476135253906
+      ],
+      "gt_kp_2d": [
+        411.44199269945557,
+        258.421253023332
+      ],
+      "error_2d_px": 6.632344652276629
+    },
+    {
+      "sample_id": "scene_00208_frame_001",
+      "fire_visible": true,
+      "fire_surface": "right_column",
+      "has_detection": true,
+      "latency_2d_ms": 620.1288999873213,
+      "pred_conf": 0.9923892617225647,
+      "pred_kp_2d": [
+        406.4443664550781,
+        258.9600524902344
+      ],
+      "gt_kp_2d": [
+        412.4434487125277,
+        259.32520964869883
+      ],
+      "error_2d_px": 6.010185328425746
+    },
+    {
+      "sample_id": "scene_00208_frame_002",
+      "fire_visible": true,
+      "fire_surface": "right_column",
+      "has_detection": true,
+      "latency_2d_ms": 582.6768000260927,
+      "pred_conf": 0.9862662553787231,
+      "pred_kp_2d": [
+        424.7404479980469,
+        261.0251159667969
+      ],
+      "gt_kp_2d": [
+        415.42720913559344,
+        259.20242977687815
+      ],
+      "error_2d_px": 9.489921130127128
+    },
+    {
+      "sample_id": "scene_00208_frame_003",
+      "fire_visible": true,
+      "fire_surface": "right_column",
+      "has_detection": true,
+      "latency_2d_ms": 4182.188000006136,
+      "pred_conf": 0.9840821027755737,
+      "pred_kp_2d": [
+        416.62457275390625,
+        257.9090881347656
+      ],
+      "gt_kp_2d": [
+        413.86201237162265,
+        257.3337437614091
+      ],
+      "error_2d_px": 2.821836461192587
+    },
+    {
+      "sample_id": "scene_00209_frame_000",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 659.0243999962695
+    },
+    {
+      "sample_id": "scene_00209_frame_001",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 619.7342000086792
+    },
+    {
+      "sample_id": "scene_00209_frame_002",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 1082.716899982188
+    },
+    {
+      "sample_id": "scene_00209_frame_003",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 3116.031799989287
+    },
+    {
+      "sample_id": "scene_00210_frame_000",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 6764.115999976639
+    },
+    {
+      "sample_id": "scene_00210_frame_001",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 526.7317999969237
+    },
+    {
+      "sample_id": "scene_00210_frame_002",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 699.9490999733098
+    },
+    {
+      "sample_id": "scene_00210_frame_003",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 1325.1426999922842
+    },
+    {
+      "sample_id": "scene_00211_frame_000",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 1109.675999963656
+    },
+    {
+      "sample_id": "scene_00211_frame_001",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 2450.9530999930575
+    },
+    {
+      "sample_id": "scene_00211_frame_002",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 1690.557900001295
+    },
+    {
+      "sample_id": "scene_00211_frame_003",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 706.6143999691121
+    },
+    {
+      "sample_id": "scene_00212_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 581.493399979081,
+      "pred_conf": 0.9576582312583923,
+      "pred_kp_2d": [
+        204.39161682128906,
+        362.66632080078125
+      ],
+      "gt_kp_2d": [
+        205.0766667397651,
+        360.36087663314464
+      ],
+      "error_2d_px": 2.4050709346906345,
+      "pred_3d_true_cam": [
+        -2.485242006258284,
+        6.514177515799052,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -2.61985678263738,
+        6.936778390343236,
+        0.0
+      ],
+      "gt_3d": [
+        -2.5445490607229453,
+        6.76605197996697,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.25876257922881785,
+      "error_3d_est_cam_m": 0.1865978568470367
+    },
+    {
+      "sample_id": "scene_00212_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 561.6264999844134,
+      "pred_conf": 0.9795001745223999,
+      "pred_kp_2d": [
+        204.24053955078125,
+        364.3476867675781
+      ],
+      "gt_kp_2d": [
+        203.76658205959228,
+        360.89084369713663
+      ],
+      "error_2d_px": 3.4891832449892215,
+      "pred_3d_true_cam": [
+        -2.431216396456153,
+        6.403241983009799,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -2.366159079881534,
+        6.119922257099593,
+        0.0
+      ],
+      "gt_3d": [
+        -2.5445490607229453,
+        6.76605197996697,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.3800991800594571,
+      "error_3d_est_cam_m": 0.6703033671683831
+    },
+    {
+      "sample_id": "scene_00212_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 673.7429000204429,
+      "pred_conf": 0.9696437120437622,
+      "pred_kp_2d": [
+        208.23062133789062,
+        363.02459716796875
+      ],
+      "gt_kp_2d": [
+        205.78261737579513,
+        360.0206541269988
+      ],
+      "error_2d_px": 3.8750996363741423,
+      "pred_3d_true_cam": [
+        -2.4063771427797307,
+        6.455392731060836,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -2.3495012222978975,
+        6.459182745219067,
+        0.0
+      ],
+      "gt_3d": [
+        -2.5445490607229453,
+        6.76605197996697,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.34000095270312086,
+      "error_3d_est_cam_m": 0.36361021232777135
+    },
+    {
+      "sample_id": "scene_00212_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 664.9752999655902,
+      "pred_conf": 0.9691786766052246,
+      "pred_kp_2d": [
+        195.68687438964844,
+        361.4634704589844
+      ],
+      "gt_kp_2d": [
+        205.51093588880084,
+        359.3037792008922
+      ],
+      "error_2d_px": 10.058650539183091,
+      "pred_3d_true_cam": [
+        -2.6685094651585675,
+        6.510456261549993,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -2.583508366813277,
+        6.1193291738887865,
+        0.0
+      ],
+      "gt_3d": [
+        -2.5445490607229453,
+        6.76605197996697,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.2840692752497771,
+      "error_3d_est_cam_m": 0.6478952194858978
+    },
+    {
+      "sample_id": "scene_00213_frame_000",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 647.2597999963909
+    },
+    {
+      "sample_id": "scene_00213_frame_001",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 576.7617999808863
+    },
+    {
+      "sample_id": "scene_00213_frame_002",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 513.0103999981657
+    },
+    {
+      "sample_id": "scene_00213_frame_003",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 908.5965999984182
+    },
+    {
+      "sample_id": "scene_00214_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 508.51780001539737,
+      "pred_conf": 0.9897358417510986,
+      "pred_kp_2d": [
+        218.8405303955078,
+        383.23046875
+      ],
+      "gt_kp_2d": [
+        219.11574006147413,
+        379.7250578104863
+      ],
+      "error_2d_px": 3.5161976928357674,
+      "pred_3d_true_cam": [
+        -1.7958212034198868,
+        4.0243286140101775,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.827696343248084,
+        4.108100277936117,
+        0.0
+      ],
+      "gt_3d": [
+        -1.858882294126869,
+        4.253833830651765,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.23801123004357674,
+      "error_3d_est_cam_m": 0.14903298936590725
+    },
+    {
+      "sample_id": "scene_00214_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 702.2134999861009,
+      "pred_conf": 0.9771261215209961,
+      "pred_kp_2d": [
+        222.1485595703125,
+        383.6966552734375
+      ],
+      "gt_kp_2d": [
+        220.80501793339738,
+        381.08985277062936
+      ],
+      "error_2d_px": 2.932664900525003,
+      "pred_3d_true_cam": [
+        -1.7830918904063684,
+        4.08664014755913,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.7849441816250897,
+        4.237192663237227,
+        0.0
+      ],
+      "gt_3d": [
+        -1.858882294126869,
+        4.253833830651765,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.18356991300917738,
+      "error_3d_est_cam_m": 0.07578768325555582
+    },
+    {
+      "sample_id": "scene_00214_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 1130.6118000065908,
+      "pred_conf": 0.9755951166152954,
+      "pred_kp_2d": [
+        219.80284118652344,
+        385.73846435546875
+      ],
+      "gt_kp_2d": [
+        220.3370039856118,
+        380.83475544315206
+      ],
+      "error_2d_px": 4.932716390860519,
+      "pred_3d_true_cam": [
+        -1.7754399747546903,
+        3.934652109034893,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.8300719021025447,
+        4.517749228654808,
+        0.0
+      ],
+      "gt_3d": [
+        -1.858882294126869,
+        4.253833830651765,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.32990846014693126,
+      "error_3d_est_cam_m": 0.2654832875939647
+    },
+    {
+      "sample_id": "scene_00214_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 896.3982999557629,
+      "pred_conf": 0.9801299571990967,
+      "pred_kp_2d": [
+        220.3444366455078,
+        385.2789611816406
+      ],
+      "gt_kp_2d": [
+        217.98107647539592,
+        382.60397275717344
+      ],
+      "error_2d_px": 3.5694585534370256,
+      "pred_3d_true_cam": [
+        -1.7634782237485138,
+        4.084156660779415,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.775817577280223,
+        4.008347278599748,
+        0.0
+      ],
+      "gt_3d": [
+        -1.858882294126869,
+        4.253833830651765,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.19465939129836116,
+      "error_3d_est_cam_m": 0.2591590137795735
+    },
+    {
+      "sample_id": "scene_00215_frame_000",
+      "fire_visible": true,
+      "fire_surface": "left_table",
+      "has_detection": true,
+      "latency_2d_ms": 570.9676999831572,
+      "pred_conf": 0.9690651893615723,
+      "pred_kp_2d": [
+        225.38446044921875,
+        302.24359130859375
+      ],
+      "gt_kp_2d": [
+        220.93293731837667,
+        301.08021557304824
+      ],
+      "error_2d_px": 4.601032632624779
+    },
+    {
+      "sample_id": "scene_00215_frame_001",
+      "fire_visible": true,
+      "fire_surface": "left_table",
+      "has_detection": true,
+      "latency_2d_ms": 630.2468000212684,
+      "pred_conf": 0.8854806423187256,
+      "pred_kp_2d": [
+        221.60951232910156,
+        305.342041015625
+      ],
+      "gt_kp_2d": [
+        219.40263174454867,
+        303.3263287778176
+      ],
+      "error_2d_px": 2.988882356353802
+    },
+    {
+      "sample_id": "scene_00215_frame_002",
+      "fire_visible": true,
+      "fire_surface": "left_table",
+      "has_detection": true,
+      "latency_2d_ms": 711.8002999923192,
+      "pred_conf": 0.9308820366859436,
+      "pred_kp_2d": [
+        216.65013122558594,
+        303.2521057128906
+      ],
+      "gt_kp_2d": [
+        217.1370508161026,
+        302.1311653150638
+      ],
+      "error_2d_px": 1.2221284969711865
+    },
+    {
+      "sample_id": "scene_00215_frame_003",
+      "fire_visible": true,
+      "fire_surface": "left_table",
+      "has_detection": true,
+      "latency_2d_ms": 639.9972999934107,
+      "pred_conf": 0.9720066785812378,
+      "pred_kp_2d": [
+        225.26409912109375,
+        304.44000244140625
+      ],
+      "gt_kp_2d": [
+        219.9355956872766,
+        303.2887676817825
+      ],
+      "error_2d_px": 5.451448460360539
+    },
+    {
+      "sample_id": "scene_00216_frame_000",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 526.4682999695651
+    },
+    {
+      "sample_id": "scene_00216_frame_001",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 566.9577000080608
+    },
+    {
+      "sample_id": "scene_00216_frame_002",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 665.8999000210315
+    },
+    {
+      "sample_id": "scene_00216_frame_003",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 640.6404000008479
+    },
+    {
+      "sample_id": "scene_00217_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 624.7868000064045,
+      "pred_conf": 0.9032192230224609,
+      "pred_kp_2d": [
+        289.4844665527344,
+        445.2811584472656
+      ],
+      "gt_kp_2d": [
+        290.0201852803072,
+        434.45248942025677
+      ],
+      "error_2d_px": 10.841912536613325,
+      "pred_3d_true_cam": [
+        -0.16234662449371784,
+        2.093119571128943,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -0.175245000483229,
+        2.2728294883052476,
+        0.0
+      ],
+      "gt_3d": [
+        -0.2049906776746191,
+        2.4839349241152866,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.3931350345638708,
+      "error_3d_est_cam_m": 0.2131907839005263
+    },
+    {
+      "sample_id": "scene_00217_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 531.1587000032887,
+      "pred_conf": 0.9733399748802185,
+      "pred_kp_2d": [
+        282.88446044921875,
+        447.87860107421875
+      ],
+      "gt_kp_2d": [
+        287.49974910993296,
+        434.5219656105096
+      ],
+      "error_2d_px": 14.131546282418292,
+      "pred_3d_true_cam": [
+        -0.20148707214313566,
+        1.9971079065778383,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -0.23449393359494042,
+        1.801199200102321,
+        0.0
+      ],
+      "gt_3d": [
+        -0.2049906776746191,
+        2.4839349241152866,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.4868396247802013,
+      "error_3d_est_cam_m": 0.6833728930484501
+    },
+    {
+      "sample_id": "scene_00217_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 583.2826999831013,
+      "pred_conf": 0.9641463160514832,
+      "pred_kp_2d": [
+        292.6075744628906,
+        442.75067138671875
+      ],
+      "gt_kp_2d": [
+        291.1964896861417,
+        430.5575629880731
+      ],
+      "error_2d_px": 12.274487878045921,
+      "pred_3d_true_cam": [
+        -0.1305684335617121,
+        2.041718994350753,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -0.08548597544628767,
+        1.9388626636709008,
+        4.440892098500626e-16
+      ],
+      "gt_3d": [
+        -0.2049906776746191,
+        2.4839349241152866,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.44843460945416763,
+      "error_3d_est_cam_m": 0.5580189449836219
+    },
+    {
+      "sample_id": "scene_00217_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 1189.3819000106305,
+      "pred_conf": 0.9580206274986267,
+      "pred_kp_2d": [
+        300.4632263183594,
+        440.64923095703125
+      ],
+      "gt_kp_2d": [
+        289.65205901551826,
+        434.62682945844875
+      ],
+      "error_2d_px": 12.375405377608828,
+      "pred_3d_true_cam": [
+        -0.03362470594894873,
+        2.2697519004249953,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -0.0334530389303197,
+        2.222334495020144,
+        0.0
+      ],
+      "gt_3d": [
+        -0.2049906776746191,
+        2.4839349241152866,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.2743003169932531,
+      "error_3d_est_cam_m": 0.31282574383949363
+    },
+    {
+      "sample_id": "scene_00218_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 763.3777000010014,
+      "pred_conf": 0.9518001675605774,
+      "pred_kp_2d": [
+        240.8976593017578,
+        443.9505920410156
+      ],
+      "gt_kp_2d": [
+        243.37028220299715,
+        437.6753823157725
+      ],
+      "error_2d_px": 6.744784733964409,
+      "pred_3d_true_cam": [
+        -1.010772912827071,
+        1.7568749034486286,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -0.9999760430389117,
+        1.7114526006724962,
+        0.0
+      ],
+      "gt_3d": [
+        -1.0064292585395314,
+        2.014133099127609,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.25729486309791383,
+      "error_3d_est_cam_m": 0.3027492826338867
+    },
+    {
+      "sample_id": "scene_00218_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 692.1510999673046,
+      "pred_conf": 0.9581656455993652,
+      "pred_kp_2d": [
+        236.3837890625,
+        441.92645263671875
+      ],
+      "gt_kp_2d": [
+        242.90695865806208,
+        433.82075648323314
+      ],
+      "error_2d_px": 10.40452073404138,
+      "pred_3d_true_cam": [
+        -1.0522951699817784,
+        1.6804878515999748,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.0819752328356562,
+        1.6118131869777423,
+        0.0
+      ],
+      "gt_3d": [
+        -1.0064292585395314,
+        2.014133099127609,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.3367830652366658,
+      "error_3d_est_cam_m": 0.40935132336982516
+    },
+    {
+      "sample_id": "scene_00218_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 1080.5022999993525,
+      "pred_conf": 0.9630300402641296,
+      "pred_kp_2d": [
+        249.68588256835938,
+        440.8227844238281
+      ],
+      "gt_kp_2d": [
+        242.28606216658295,
+        434.8053480992904
+      ],
+      "error_2d_px": 9.537655996019796,
+      "pred_3d_true_cam": [
+        -0.8836083759798025,
+        1.7606191092071084,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -0.8563137641336694,
+        1.6430265068242047,
+        0.0
+      ],
+      "gt_3d": [
+        -1.0064292585395314,
+        2.014133099127609,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.2816989745777616,
+      "error_3d_est_cam_m": 0.400318328973033
+    },
+    {
+      "sample_id": "scene_00218_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 1133.6165000102483,
+      "pred_conf": 0.9601679444313049,
+      "pred_kp_2d": [
+        240.30599975585938,
+        443.4998474121094
+      ],
+      "gt_kp_2d": [
+        244.53510547099233,
+        436.6227357296443
+      ],
+      "error_2d_px": 8.073413171816963,
+      "pred_3d_true_cam": [
+        -1.0292274717619576,
+        1.7308827272252456,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.0684672859319335,
+        1.9831115629884293,
+        0.0
+      ],
+      "gt_3d": [
+        -1.0064292585395314,
+        2.014133099127609,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.2841663803284308,
+      "error_3d_est_cam_m": 0.06936175132718948
+    },
+    {
+      "sample_id": "scene_00219_frame_000",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 756.4400000264868
+    },
+    {
+      "sample_id": "scene_00219_frame_001",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 1612.8299999982119
+    },
+    {
+      "sample_id": "scene_00219_frame_002",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 1098.7682999693789
+    },
+    {
+      "sample_id": "scene_00219_frame_003",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 729.4725999818183
+    },
+    {
+      "sample_id": "scene_00220_frame_000",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 669.0670000389218,
+      "pred_conf": 0.99436354637146,
+      "pred_kp_2d": [
+        298.81768798828125,
+        311.1305236816406
+      ],
+      "gt_kp_2d": [
+        304.1442110550209,
+        307.84357971962373
+      ],
+      "error_2d_px": 6.259061318596324
+    },
+    {
+      "sample_id": "scene_00220_frame_001",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 516.9976000324823,
+      "pred_conf": 0.9703706502914429,
+      "pred_kp_2d": [
+        302.7629089355469,
+        309.57611083984375
+      ],
+      "gt_kp_2d": [
+        304.9009281245398,
+        306.8614546030957
+      ],
+      "error_2d_px": 3.4555006202020992
+    },
+    {
+      "sample_id": "scene_00220_frame_002",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 534.4220000552014,
+      "pred_conf": 0.9761903882026672,
+      "pred_kp_2d": [
+        292.852783203125,
+        310.02593994140625
+      ],
+      "gt_kp_2d": [
+        305.04480531254615,
+        309.9840725094977
+      ],
+      "error_2d_px": 12.192093995637856
+    },
+    {
+      "sample_id": "scene_00220_frame_003",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 855.5122999823652,
+      "pred_conf": 0.9796420335769653,
+      "pred_kp_2d": [
+        307.7616882324219,
+        313.0577087402344
+      ],
+      "gt_kp_2d": [
+        307.18012638176566,
+        310.3176806252566
+      ],
+      "error_2d_px": 2.801065557427599
+    },
+    {
+      "sample_id": "scene_00221_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 909.758800000418,
+      "pred_conf": 0.9532294869422913,
+      "pred_kp_2d": [
+        538.0826416015625,
+        447.3603515625
+      ],
+      "gt_kp_2d": [
+        523.2230469403053,
+        438.2519055002087
+      ],
+      "error_2d_px": 17.429037356278013,
+      "pred_3d_true_cam": [
+        2.741711475665675,
+        1.7303672208240632,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        2.8115860770504004,
+        1.739692766716197,
+        0.0
+      ],
+      "gt_3d": [
+        2.648944728396776,
+        2.094866964354332,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.3761193061150723,
+      "error_3d_est_cam_m": 0.3906416759125463
+    },
+    {
+      "sample_id": "scene_00221_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 1642.2256999649107,
+      "pred_conf": 0.9470899701118469,
+      "pred_kp_2d": [
+        511.64935302734375,
+        448.3980712890625
+      ],
+      "gt_kp_2d": [
+        522.4330702100939,
+        437.67515241414725
+      ],
+      "error_2d_px": 15.207548963444252,
+      "pred_3d_true_cam": [
+        2.4273097199588327,
+        1.6457573745895528,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        2.4073482444121588,
+        1.5574784133376376,
+        4.440892098500626e-16
+      ],
+      "gt_3d": [
+        2.648944728396776,
+        2.094866964354332,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.500820826827295,
+      "error_3d_est_cam_m": 0.5891988763037077
+    },
+    {
+      "sample_id": "scene_00221_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 1130.2410999778658,
+      "pred_conf": 0.9651739597320557,
+      "pred_kp_2d": [
+        517.614990234375,
+        442.964111328125
+      ],
+      "gt_kp_2d": [
+        526.0317294693173,
+        437.21285214682774
+      ],
+      "error_2d_px": 10.19404147134357,
+      "pred_3d_true_cam": [
+        2.4959790538794016,
+        1.8517827846976243,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        2.486886297418942,
+        1.9670527241135058,
+        0.0
+      ],
+      "gt_3d": [
+        2.648944728396776,
+        2.094866964354332,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.2872079664283878,
+      "error_3d_est_cam_m": 0.20639625737725234
+    },
+    {
+      "sample_id": "scene_00221_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 981.5644000191242,
+      "pred_conf": 0.9343199133872986,
+      "pred_kp_2d": [
+        527.3492431640625,
+        440.62762451171875
+      ],
+      "gt_kp_2d": [
+        520.4814815975415,
+        435.5955481452796
+      ],
+      "error_2d_px": 8.51398505356092,
+      "pred_3d_true_cam": [
+        2.6824382788124823,
+        1.8843368055352911,
+        4.440892098500626e-16
+      ],
+      "pred_3d_est_cam": [
+        2.6751391060426575,
+        1.7735995339540054,
+        0.0
+      ],
+      "gt_3d": [
+        2.648944728396776,
+        2.094866964354332,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.21317777954519568,
+      "error_3d_est_cam_m": 0.3223335341789368
+    },
+    {
+      "sample_id": "scene_00222_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 721.6904999804683,
+      "pred_conf": 0.9755984544754028,
+      "pred_kp_2d": [
+        196.83724975585938,
+        374.67706298828125
+      ],
+      "gt_kp_2d": [
+        198.48363991359074,
+        370.95950242784477
+      ],
+      "error_2d_px": 4.06581567117688,
+      "pred_3d_true_cam": [
+        -2.060394316001916,
+        6.37285670455018,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -2.0926632746689617,
+        6.531713280222345,
+        0.0
+      ],
+      "gt_3d": [
+        -2.048234507887157,
+        6.738892125337475,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.36623734135710473,
+      "error_3d_est_cam_m": 0.2118890964183652
+    },
+    {
+      "sample_id": "scene_00222_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 1558.0293000093661,
+      "pred_conf": 0.9730035662651062,
+      "pred_kp_2d": [
+        200.5038299560547,
+        366.6419372558594
+      ],
+      "gt_kp_2d": [
+        196.6692194858004,
+        364.9305987001936
+      ],
+      "error_2d_px": 4.199156714233461,
+      "pred_3d_true_cam": [
+        -1.9695266215883345,
+        6.558323390931538,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.9866835564970375,
+        6.9190344430069,
+        0.0
+      ],
+      "gt_3d": [
+        -2.048234507887157,
+        6.738892125337475,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.19697715403211158,
+      "error_3d_est_cam_m": 0.1903674715710142
+    },
+    {
+      "sample_id": "scene_00222_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 809.0903999982402,
+      "pred_conf": 0.9649679064750671,
+      "pred_kp_2d": [
+        207.53665161132812,
+        369.32916259765625
+      ],
+      "gt_kp_2d": [
+        199.14755203121763,
+        368.1026104933119
+      ],
+      "error_2d_px": 8.478291209299295,
+      "pred_3d_true_cam": [
+        -1.8879341582956592,
+        6.596340116499177,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.800511027449445,
+        6.565912694210591,
+        0.0
+      ],
+      "gt_3d": [
+        -2.048234507887157,
+        6.738892125337475,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.2145163800342312,
+      "error_3d_est_cam_m": 0.3021403752449415
+    },
+    {
+      "sample_id": "scene_00222_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 2068.3005999890156,
+      "pred_conf": 0.9721590876579285,
+      "pred_kp_2d": [
+        202.19456481933594,
+        370.9481506347656
+      ],
+      "gt_kp_2d": [
+        201.01503896983212,
+        368.5751488899955
+      ],
+      "error_2d_px": 2.649984624545926,
+      "pred_3d_true_cam": [
+        -2.0150990670494546,
+        6.500166286172296,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -2.042008911659858,
+        6.552021253353423,
+        0.0
+      ],
+      "gt_3d": [
+        -2.048234507887157,
+        6.738892125337475,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.24101448861972616,
+      "error_3d_est_cam_m": 0.18697454598010294
+    },
+    {
+      "sample_id": "scene_00223_frame_000",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 758.5674999863841
+    },
+    {
+      "sample_id": "scene_00223_frame_001",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 656.1653999960981
+    },
+    {
+      "sample_id": "scene_00223_frame_002",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 640.990599989891
+    },
+    {
+      "sample_id": "scene_00223_frame_003",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 511.34590001311153
+    },
+    {
+      "sample_id": "scene_00224_frame_000",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 496.72960001043975
+    },
+    {
+      "sample_id": "scene_00224_frame_001",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 516.4467000286095
+    },
+    {
+      "sample_id": "scene_00224_frame_002",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 635.5400999891572
+    },
+    {
+      "sample_id": "scene_00224_frame_003",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 602.9139999882318
+    },
+    {
+      "sample_id": "scene_00225_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 517.1083000022918,
+      "pred_conf": 0.9779443144798279,
+      "pred_kp_2d": [
+        232.65306091308594,
+        368.1961975097656
+      ],
+      "gt_kp_2d": [
+        235.2851409939828,
+        365.2907527233169
+      ],
+      "error_2d_px": 3.9203896438180625,
+      "pred_3d_true_cam": [
+        -1.824272914844452,
+        5.470262360276791,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.771545154916093,
+        4.99222998417024,
+        0.0
+      ],
+      "gt_3d": [
+        -1.8048616665761608,
+        5.795049614579793,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.3253668039567288,
+      "error_3d_est_cam_m": 0.80351064020343
+    },
+    {
+      "sample_id": "scene_00225_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 492.1209999592975,
+      "pred_conf": 0.9622339010238647,
+      "pred_kp_2d": [
+        240.8447723388672,
+        370.5296630859375
+      ],
+      "gt_kp_2d": [
+        236.46177042735917,
+        365.6481996669155
+      ],
+      "error_2d_px": 6.560441362250932,
+      "pred_3d_true_cam": [
+        -1.6537836557691665,
+        5.240561849085735,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.651674787982829,
+        5.084734522329858,
+        0.0
+      ],
+      "gt_3d": [
+        -1.8048616665761608,
+        5.795049614579793,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.5747010069871046,
+      "error_3d_est_cam_m": 0.7266455463643896
+    },
+    {
+      "sample_id": "scene_00225_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 482.1129000047222,
+      "pred_conf": 0.9797448515892029,
+      "pred_kp_2d": [
+        229.71151733398438,
+        370.3974304199219
+      ],
+      "gt_kp_2d": [
+        235.85109961803096,
+        366.93214261973884
+      ],
+      "error_2d_px": 7.050013486559868,
+      "pred_3d_true_cam": [
+        -1.889831560669954,
+        5.408161313223708,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.9942493093787608,
+        5.975345354478807,
+        0.0
+      ],
+      "gt_3d": [
+        -1.8048616665761608,
+        5.795049614579793,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.3961091271714238,
+      "error_3d_est_cam_m": 0.26148467081658566
+    },
+    {
+      "sample_id": "scene_00225_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 689.0803999849595,
+      "pred_conf": 0.9807312488555908,
+      "pred_kp_2d": [
+        239.29360961914062,
+        368.5850524902344
+      ],
+      "gt_kp_2d": [
+        234.75494438825115,
+        365.02549253503093
+      ],
+      "error_2d_px": 5.768010848877883,
+      "pred_3d_true_cam": [
+        -1.664605675959738,
+        5.390294466689294,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.665723749907709,
+        4.984569351916691,
+        0.0
+      ],
+      "gt_3d": [
+        -1.8048616665761608,
+        5.795049614579793,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.42836721705524283,
+      "error_3d_est_cam_m": 0.8223366804547197
+    },
+    {
+      "sample_id": "scene_00226_frame_000",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 597.4019999848679
+    },
+    {
+      "sample_id": "scene_00226_frame_001",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 528.2743000425398
+    },
+    {
+      "sample_id": "scene_00226_frame_002",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 479.89529999904335
+    },
+    {
+      "sample_id": "scene_00226_frame_003",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 485.95429997658357
+    },
+    {
+      "sample_id": "scene_00227_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 558.3059000200592,
+      "pred_conf": 0.9642977118492126,
+      "pred_kp_2d": [
+        560.0759887695312,
+        434.788330078125
+      ],
+      "gt_kp_2d": [
+        557.5619289843869,
+        427.92676674622214
+      ],
+      "error_2d_px": 7.307636277278305,
+      "pred_3d_true_cam": [
+        3.062432902481421,
+        2.6888589497309887,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        3.0331060501197538,
+        2.6593151365279404,
+        0.0
+      ],
+      "gt_3d": [
+        3.115728401879924,
+        2.9542636937180866,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.2707029523056459,
+      "error_3d_est_cam_m": 0.30630230883708703
+    },
+    {
+      "sample_id": "scene_00227_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 550.8941999869421,
+      "pred_conf": 0.9741870760917664,
+      "pred_kp_2d": [
+        560.064697265625,
+        432.6824645996094
+      ],
+      "gt_kp_2d": [
+        559.5763098283189,
+        429.11339732942656
+      ],
+      "error_2d_px": 3.6023275070443823,
+      "pred_3d_true_cam": [
+        3.0766656052235244,
+        2.8150657236902354,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        3.065760854224298,
+        2.8325498572597025,
+        0.0
+      ],
+      "gt_3d": [
+        3.115728401879924,
+        2.9542636937180866,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.14457516018491476,
+      "error_3d_est_cam_m": 0.13157132591919676
+    },
+    {
+      "sample_id": "scene_00227_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 530.074100010097,
+      "pred_conf": 0.9695587754249573,
+      "pred_kp_2d": [
+        571.4408569335938,
+        439.0435485839844
+      ],
+      "gt_kp_2d": [
+        558.5528245351848,
+        429.77502341199494
+      ],
+      "error_2d_px": 15.874726390279669,
+      "pred_3d_true_cam": [
+        3.1640843402754526,
+        2.5990850411460267,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        3.1741267803561946,
+        2.578096062530192,
+        0.0
+      ],
+      "gt_3d": [
+        3.115728401879924,
+        2.9542636937180866,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.3584552580462675,
+      "error_3d_est_cam_m": 0.38067368882307795
+    },
+    {
+      "sample_id": "scene_00227_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 469.1443999763578,
+      "pred_conf": 0.9676491022109985,
+      "pred_kp_2d": [
+        570.5352783203125,
+        426.297119140625
+      ],
+      "gt_kp_2d": [
+        557.6332642775578,
+        427.2027943286701
+      ],
+      "error_2d_px": 12.933762557959664,
+      "pred_3d_true_cam": [
+        3.2973605228306346,
+        2.988792539572106,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        3.322470655662552,
+        2.930842645984157,
+        0.0
+      ],
+      "gt_3d": [
+        3.115728401879924,
+        2.9542636937180866,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.18488501441994773,
+      "error_3d_est_cam_m": 0.20806466537131088
+    },
+    {
+      "sample_id": "scene_00228_frame_000",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 474.60770001634955
+    },
+    {
+      "sample_id": "scene_00228_frame_001",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 462.52020000247285
+    },
+    {
+      "sample_id": "scene_00228_frame_002",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 835.879499965813
+    },
+    {
+      "sample_id": "scene_00228_frame_003",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 2182.06530000316
+    },
+    {
+      "sample_id": "scene_00229_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 1580.258700007107,
+      "pred_conf": 0.9865596294403076,
+      "pred_kp_2d": [
+        503.46002197265625,
+        427.87255859375
+      ],
+      "gt_kp_2d": [
+        502.7111851472945,
+        418.0063004599203
+      ],
+      "error_2d_px": 9.89463522088505,
+      "pred_3d_true_cam": [
+        2.2872110491490183,
+        1.8507571219428174,
+        -4.440892098500626e-16
+      ],
+      "pred_3d_est_cam": [
+        2.2926138739058404,
+        1.9099529265918003,
+        0.0
+      ],
+      "gt_3d": [
+        2.431199481175919,
+        2.3368188177622775,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.5069404705687393,
+      "error_3d_est_cam_m": 0.4487989077384015
+    },
+    {
+      "sample_id": "scene_00229_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 1102.6073999819346,
+      "pred_conf": 0.9423109889030457,
+      "pred_kp_2d": [
+        506.6138610839844,
+        427.5382385253906
+      ],
+      "gt_kp_2d": [
+        503.70613393590065,
+        421.1538018296266
+      ],
+      "error_2d_px": 7.015405126571177,
+      "pred_3d_true_cam": [
+        2.369254363779658,
+        2.0125654927761047,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        2.364500666328081,
+        2.068699435737307,
+        0.0
+      ],
+      "gt_3d": [
+        2.431199481175919,
+        2.3368188177622775,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.3301172766363874,
+      "error_3d_est_cam_m": 0.27629103300606433
+    },
+    {
+      "sample_id": "scene_00229_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 1304.7261000028811,
+      "pred_conf": 0.9796305894851685,
+      "pred_kp_2d": [
+        504.2902526855469,
+        426.25067138671875
+      ],
+      "gt_kp_2d": [
+        503.08031099573304,
+        417.06307836959144
+      ],
+      "error_2d_px": 9.266920974148647,
+      "pred_3d_true_cam": [
+        2.304122034782588,
+        1.8790961595234243,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        2.2878081243161006,
+        1.730879200818551,
+        4.440892098500626e-16
+      ],
+      "gt_3d": [
+        2.431199481175919,
+        2.3368188177622775,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.47503548209275054,
+      "error_3d_est_cam_m": 0.6226747952213979
+    },
+    {
+      "sample_id": "scene_00229_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 1024.995299987495,
+      "pred_conf": 0.9799413681030273,
+      "pred_kp_2d": [
+        503.4317321777344,
+        430.9565124511719
+      ],
+      "gt_kp_2d": [
+        502.6643247492012,
+        419.7252644412907
+      ],
+      "error_2d_px": 11.257435143976103,
+      "pred_3d_true_cam": [
+        2.270552422103186,
+        1.7949570653394673,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        2.2613545547008407,
+        1.775542239139737,
+        0.0
+      ],
+      "gt_3d": [
+        2.431199481175919,
+        2.3368188177622775,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.5651739876599391,
+      "error_3d_est_cam_m": 0.5864117126725468
+    },
+    {
+      "sample_id": "scene_00230_frame_000",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 973.6577000003308
+    },
+    {
+      "sample_id": "scene_00230_frame_001",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 976.478099997621
+    },
+    {
+      "sample_id": "scene_00230_frame_002",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 796.9897000002675
+    },
+    {
+      "sample_id": "scene_00230_frame_003",
+      "fire_visible": false,
+      "fire_surface": "floor",
+      "has_detection": false,
+      "latency_2d_ms": 529.4045999762602
+    },
+    {
+      "sample_id": "scene_00231_frame_000",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 573.2152999844402
+    },
+    {
+      "sample_id": "scene_00231_frame_001",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 561.2153999973089
+    },
+    {
+      "sample_id": "scene_00231_frame_002",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 478.8733000168577
+    },
+    {
+      "sample_id": "scene_00231_frame_003",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 478.77169999992475
+    },
+    {
+      "sample_id": "scene_00232_frame_000",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 551.8305999576114,
+      "pred_conf": 0.9594693779945374,
+      "pred_kp_2d": [
+        312.8538818359375,
+        308.819580078125
+      ],
+      "gt_kp_2d": [
+        312.1648245157338,
+        306.31205797743604
+      ],
+      "error_2d_px": 2.6004743944076547
+    },
+    {
+      "sample_id": "scene_00232_frame_001",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 542.313399957493,
+      "pred_conf": 0.9801123142242432,
+      "pred_kp_2d": [
+        302.32830810546875,
+        307.1541748046875
+      ],
+      "gt_kp_2d": [
+        310.5106155864413,
+        304.47206053853034
+      ],
+      "error_2d_px": 8.610684795642166
+    },
+    {
+      "sample_id": "scene_00232_frame_002",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 540.3004999971017,
+      "pred_conf": 0.9811322093009949,
+      "pred_kp_2d": [
+        313.7904052734375,
+        310.2339172363281
+      ],
+      "gt_kp_2d": [
+        312.31582051990324,
+        306.6659538923658
+      ],
+      "error_2d_px": 3.8606686751409485
+    },
+    {
+      "sample_id": "scene_00232_frame_003",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 500.5618999712169,
+      "pred_conf": 0.9911007285118103,
+      "pred_kp_2d": [
+        317.2801208496094,
+        308.65936279296875
+      ],
+      "gt_kp_2d": [
+        311.03962984624104,
+        305.84328643669295
+      ],
+      "error_2d_px": 6.846459961724505
+    },
+    {
+      "sample_id": "scene_00233_frame_000",
+      "fire_visible": true,
+      "fire_surface": "left_table",
+      "has_detection": true,
+      "latency_2d_ms": 1054.4320000335574,
+      "pred_conf": 0.9796153903007507,
+      "pred_kp_2d": [
+        185.64085388183594,
+        306.24932861328125
+      ],
+      "gt_kp_2d": [
+        184.5028925713707,
+        303.66049662054763
+      ],
+      "error_2d_px": 2.8278979880322566
+    },
+    {
+      "sample_id": "scene_00233_frame_001",
+      "fire_visible": true,
+      "fire_surface": "left_table",
+      "has_detection": true,
+      "latency_2d_ms": 629.4500000076368,
+      "pred_conf": 0.9377592206001282,
+      "pred_kp_2d": [
+        183.06158447265625,
+        304.1477355957031
+      ],
+      "gt_kp_2d": [
+        182.1346355677427,
+        302.59237794641894
+      ],
+      "error_2d_px": 1.810627429789819
+    },
+    {
+      "sample_id": "scene_00233_frame_002",
+      "fire_visible": true,
+      "fire_surface": "left_table",
+      "has_detection": true,
+      "latency_2d_ms": 548.6245999927633,
+      "pred_conf": 0.9486792683601379,
+      "pred_kp_2d": [
+        183.0864715576172,
+        308.1143798828125
+      ],
+      "gt_kp_2d": [
+        180.28128808262474,
+        306.00827514244315
+      ],
+      "error_2d_px": 3.5078100726488786
+    },
+    {
+      "sample_id": "scene_00233_frame_003",
+      "fire_visible": true,
+      "fire_surface": "left_table",
+      "has_detection": true,
+      "latency_2d_ms": 575.4132000147365,
+      "pred_conf": 0.979701042175293,
+      "pred_kp_2d": [
+        183.57310485839844,
+        304.3328857421875
+      ],
+      "gt_kp_2d": [
+        182.19288778423774,
+        303.6875582489475
+      ],
+      "error_2d_px": 1.523629464579942
+    },
+    {
+      "sample_id": "scene_00234_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 518.3533999952488,
+      "pred_conf": 0.9803701639175415,
+      "pred_kp_2d": [
+        197.87167358398438,
+        384.32855224609375
+      ],
+      "gt_kp_2d": [
+        201.44487537275683,
+        381.24162163822393
+      ],
+      "error_2d_px": 4.721960567506908,
+      "pred_3d_true_cam": [
+        -2.1247386857335537,
+        4.184966464005911,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -2.0701460451835993,
+        4.346551868097933,
+        0.0
+      ],
+      "gt_3d": [
+        -2.1062649033933205,
+        4.388686168990809,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.2045556130569093,
+      "error_3d_est_cam_m": 0.05549658755369864
+    },
+    {
+      "sample_id": "scene_00234_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 1659.98989995569,
+      "pred_conf": 0.9850685000419617,
+      "pred_kp_2d": [
+        199.422607421875,
+        387.8091735839844
+      ],
+      "gt_kp_2d": [
+        202.727895279144,
+        381.3223155466213
+      ],
+      "error_2d_px": 7.280402119135422,
+      "pred_3d_true_cam": [
+        -2.075003136028839,
+        3.975038563291088,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -2.1058996144133837,
+        4.100924141688437,
+        0.0
+      ],
+      "gt_3d": [
+        -2.1062649033933205,
+        4.388686168990809,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.4148272409086252,
+      "error_3d_est_cam_m": 0.28776225915364545
+    },
+    {
+      "sample_id": "scene_00234_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 712.4231000198051,
+      "pred_conf": 0.9762786626815796,
+      "pred_kp_2d": [
+        202.57444763183594,
+        390.6994934082031
+      ],
+      "gt_kp_2d": [
+        201.85569174503632,
+        385.27988027759335
+      ],
+      "error_2d_px": 5.467066536113036,
+      "pred_3d_true_cam": [
+        -2.020829436498648,
+        4.046664084803067,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -2.0276588927145047,
+        4.3830862876979415,
+        0.0
+      ],
+      "gt_3d": [
+        -2.1062649033933205,
+        4.388686168990809,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.3525313107734371,
+      "error_3d_est_cam_m": 0.07880522562198719
+    },
+    {
+      "sample_id": "scene_00234_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 723.1252000201494,
+      "pred_conf": 0.9739459156990051,
+      "pred_kp_2d": [
+        209.89703369140625,
+        385.09417724609375
+      ],
+      "gt_kp_2d": [
+        199.28253377859795,
+        381.5289106586148
+      ],
+      "error_2d_px": 11.197264587335662,
+      "pred_3d_true_cam": [
+        -1.871991499972278,
+        4.166602002124533,
+        -4.440892098500626e-16
+      ],
+      "pred_3d_est_cam": [
+        -1.8477832111386785,
+        3.9315917463825167,
+        0.0
+      ],
+      "gt_3d": [
+        -2.1062649033933205,
+        4.388686168990809,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.3228086193445994,
+      "error_3d_est_cam_m": 0.5251172215900287
+    },
+    {
+      "sample_id": "scene_00235_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 777.827299956698,
+      "pred_conf": 0.9838171005249023,
+      "pred_kp_2d": [
+        485.2604064941406,
+        410.2990417480469
+      ],
+      "gt_kp_2d": [
+        497.08205413467067,
+        403.2336704908226
+      ],
+      "error_2d_px": 13.772103105163739,
+      "pred_3d_true_cam": [
+        2.317151920269427,
+        3.8469138168615657,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        2.265550199502437,
+        3.797054232612302,
+        0.0
+      ],
+      "gt_3d": [
+        2.526903600136806,
+        4.22634467775114,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.4335476276057692,
+      "error_3d_est_cam_m": 0.5025891824449173
+    },
+    {
+      "sample_id": "scene_00235_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 681.4059000462294,
+      "pred_conf": 0.9660053849220276,
+      "pred_kp_2d": [
+        513.68212890625,
+        408.268310546875
+      ],
+      "gt_kp_2d": [
+        495.679225914447,
+        408.19642713257747
+      ],
+      "error_2d_px": 18.003046502120714,
+      "pred_3d_true_cam": [
+        2.7760019126507975,
+        4.248357515156007,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        2.791909530704424,
+        4.401151740432765,
+        0.0
+      ],
+      "gt_3d": [
+        2.526903600136806,
+        4.22634467775114,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.25006905907755034,
+      "error_3d_est_cam_m": 0.31746756117655067
+    },
+    {
+      "sample_id": "scene_00235_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 555.8371000224724,
+      "pred_conf": 0.9715092182159424,
+      "pred_kp_2d": [
+        496.9833679199219,
+        410.61273193359375
+      ],
+      "gt_kp_2d": [
+        497.8602432069706,
+        406.3138940412675
+      ],
+      "error_2d_px": 4.387358828901166,
+      "pred_3d_true_cam": [
+        2.485232541112784,
+        4.000726942143945,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        2.4445607983482245,
+        4.235320180054941,
+        0.0
+      ],
+      "gt_3d": [
+        2.526903600136806,
+        4.22634467775114,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.2294337372330003,
+      "error_3d_est_cam_m": 0.08283052968561265
+    },
+    {
+      "sample_id": "scene_00235_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 821.3583999895491,
+      "pred_conf": 0.968982458114624,
+      "pred_kp_2d": [
+        504.8485107421875,
+        408.5185241699219
+      ],
+      "gt_kp_2d": [
+        497.02671436213177,
+        405.00181082342976
+      ],
+      "error_2d_px": 8.575999730203392,
+      "pred_3d_true_cam": [
+        2.6069219416216134,
+        4.0516945320235935,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        2.6516816183869283,
+        4.221761749200141,
+        0.0
+      ],
+      "gt_3d": [
+        2.526903600136806,
+        4.22634467775114,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.19210832458962415,
+      "error_3d_est_cam_m": 0.12486215228215244
+    },
+    {
+      "sample_id": "scene_00236_frame_000",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 662.2836000169627,
+      "pred_conf": 0.9803928732872009,
+      "pred_kp_2d": [
+        270.6397399902344,
+        308.8074035644531
+      ],
+      "gt_kp_2d": [
+        270.3157442052423,
+        308.17208617018076
+      ],
+      "error_2d_px": 0.713162996907193
+    },
+    {
+      "sample_id": "scene_00236_frame_001",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 910.8056999975815,
+      "pred_conf": 0.9600656032562256,
+      "pred_kp_2d": [
+        272.85614013671875,
+        309.9433898925781
+      ],
+      "gt_kp_2d": [
+        267.8976566812993,
+        308.640310270965
+      ],
+      "error_2d_px": 5.126848415735729
+    },
+    {
+      "sample_id": "scene_00236_frame_002",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 1002.8221000102349,
+      "pred_conf": 0.9833180904388428,
+      "pred_kp_2d": [
+        277.7330627441406,
+        314.1929016113281
+      ],
+      "gt_kp_2d": [
+        268.2561638360678,
+        310.4234023560503
+      ],
+      "error_2d_px": 10.199055718514924
+    },
+    {
+      "sample_id": "scene_00236_frame_003",
+      "fire_visible": true,
+      "fire_surface": "central_cabinet",
+      "has_detection": true,
+      "latency_2d_ms": 867.2363000223413,
+      "pred_conf": 0.9870033860206604,
+      "pred_kp_2d": [
+        281.0910339355469,
+        309.5728759765625
+      ],
+      "gt_kp_2d": [
+        269.52102440847375,
+        307.16475369368993
+      ],
+      "error_2d_px": 11.817959781021015
+    },
+    {
+      "sample_id": "scene_00237_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 566.8005000334233,
+      "pred_conf": 0.9809391498565674,
+      "pred_kp_2d": [
+        235.52166748046875,
+        372.14324951171875
+      ],
+      "gt_kp_2d": [
+        231.5298217386362,
+        368.6593858869397
+      ],
+      "error_2d_px": 5.298314654929948,
+      "pred_3d_true_cam": [
+        -1.7184852694285593,
+        5.29530288165112,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.7434629244552142,
+        5.403288286990397,
+        0.0
+      ],
+      "gt_3d": [
+        -1.8520181521624133,
+        5.617540455734588,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.3488095252747721,
+      "error_3d_est_cam_m": 0.24018374065317413
+    },
+    {
+      "sample_id": "scene_00237_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 504.5362000237219,
+      "pred_conf": 0.9954097867012024,
+      "pred_kp_2d": [
+        229.68861389160156,
+        370.25244140625
+      ],
+      "gt_kp_2d": [
+        230.31053608369518,
+        366.26470202799635
+      ],
+      "error_2d_px": 4.035945064280898,
+      "pred_3d_true_cam": [
+        -1.8029642875997858,
+        5.249367094928531,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.7740134777958774,
+        5.01327872273933,
+        0.0
+      ],
+      "gt_3d": [
+        -1.8520181521624133,
+        5.617540455734588,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.37142685045073864,
+      "error_3d_est_cam_m": 0.6092757759713259
+    },
+    {
+      "sample_id": "scene_00237_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 530.2517000236548,
+      "pred_conf": 0.9906122088432312,
+      "pred_kp_2d": [
+        224.99609375,
+        371.96624755859375
+      ],
+      "gt_kp_2d": [
+        230.45456989083624,
+        368.8869185469386
+      ],
+      "error_2d_px": 6.267154772470484,
+      "pred_3d_true_cam": [
+        -1.9106884740584924,
+        5.327729023970897,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.8749386002021817,
+        5.079690607835342,
+        0.0
+      ],
+      "gt_3d": [
+        -1.8520181521624133,
+        5.617540455734588,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.2956905014577066,
+      "error_3d_est_cam_m": 0.5383380033246633
+    },
+    {
+      "sample_id": "scene_00237_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 486.0447999672033,
+      "pred_conf": 0.9714213609695435,
+      "pred_kp_2d": [
+        224.3087615966797,
+        374.53448486328125
+      ],
+      "gt_kp_2d": [
+        228.13450846758064,
+        370.2163971506879
+      ],
+      "error_2d_px": 5.76907450236675,
+      "pred_3d_true_cam": [
+        -1.8588911372149415,
+        5.218560676167307,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        -1.7563339602567516,
+        4.723807711425982,
+        0.0
+      ],
+      "gt_3d": [
+        -1.8520181521624133,
+        5.617540455734588,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.39903897356910917,
+      "error_3d_est_cam_m": 0.8988401875917827
+    },
+    {
+      "sample_id": "scene_00238_frame_000",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 634.1536999680102,
+      "pred_conf": 0.9817984700202942,
+      "pred_kp_2d": [
+        492.0032653808594,
+        392.54998779296875
+      ],
+      "gt_kp_2d": [
+        488.1954226522791,
+        385.91453938542475
+      ],
+      "error_2d_px": 7.6504144864693435,
+      "pred_3d_true_cam": [
+        2.848038368711108,
+        3.668282235157201,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        2.8012414294685977,
+        3.544892842761249,
+        4.440892098500626e-16
+      ],
+      "gt_3d": [
+        2.928670531034487,
+        4.066941197456469,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.4067315008976719,
+      "error_3d_est_cam_m": 0.5373757163901953
+    },
+    {
+      "sample_id": "scene_00238_frame_001",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 584.8208999959752,
+      "pred_conf": 0.9860389232635498,
+      "pred_kp_2d": [
+        493.31439208984375,
+        388.9213562011719
+      ],
+      "gt_kp_2d": [
+        485.06509815786285,
+        384.2557393283436
+      ],
+      "error_2d_px": 9.477279735252969,
+      "pred_3d_true_cam": [
+        2.9672465321317856,
+        3.7722679727600674,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        2.91634862116383,
+        3.5324198163968425,
+        -4.440892098500626e-16
+      ],
+      "gt_3d": [
+        2.928670531034487,
+        4.066941197456469,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.2971875118736228,
+      "error_3d_est_cam_m": 0.5346633859474116
+    },
+    {
+      "sample_id": "scene_00238_frame_002",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 527.5068000191823,
+      "pred_conf": 0.9804983735084534,
+      "pred_kp_2d": [
+        494.31439208984375,
+        390.6601867675781
+      ],
+      "gt_kp_2d": [
+        487.0985798565492,
+        383.7386661139841
+      ],
+      "error_2d_px": 9.998769641525517,
+      "pred_3d_true_cam": [
+        2.897495436983239,
+        3.643640307811703,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        2.9010105961474313,
+        3.724494640159133,
+        0.0
+      ],
+      "gt_3d": [
+        2.928670531034487,
+        4.066941197456469,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.4244473226009967,
+      "error_3d_est_cam_m": 0.3435618089991288
+    },
+    {
+      "sample_id": "scene_00238_frame_003",
+      "fire_visible": true,
+      "fire_surface": "floor",
+      "has_detection": true,
+      "latency_2d_ms": 526.7658999655396,
+      "pred_conf": 0.9947628378868103,
+      "pred_kp_2d": [
+        490.5118713378906,
+        389.52313232421875
+      ],
+      "gt_kp_2d": [
+        485.0180154126929,
+        383.42209207302636
+      ],
+      "error_2d_px": 8.210063646129674,
+      "pred_3d_true_cam": [
+        2.885051978394635,
+        3.689786796038291,
+        0.0
+      ],
+      "pred_3d_est_cam": [
+        2.8804648255989997,
+        3.7436822351569026,
+        0.0
+      ],
+      "gt_3d": [
+        2.928670531034487,
+        4.066941197456469,
+        0.0
+      ],
+      "error_3d_true_cam_m": 0.37966830344854907,
+      "error_3d_est_cam_m": 0.32683351533085675
+    },
+    {
+      "sample_id": "scene_00239_frame_000",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 604.4684000080451
+    },
+    {
+      "sample_id": "scene_00239_frame_001",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 544.1256999620236
+    },
+    {
+      "sample_id": "scene_00239_frame_002",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 628.1245999853127
+    },
+    {
+      "sample_id": "scene_00239_frame_003",
+      "fire_visible": false,
+      "fire_surface": null,
+      "has_detection": false,
+      "latency_2d_ms": 618.2003999711014
+    }
+  ]
+}

@@ -1,0 +1,471 @@
+{
+  "protocol": "Home-Fire validation, frozen V4 boxes/points from 640 px CPU benchmark. Only the bottom edge is extended by 25% of the original ROI side. Both crops use the existing 224x224 input and the same frozen DSNT checkpoint. The rectangular crop is resized to square. No settings selected on this split. Mean/P90 use returned points, PCK uses all labels in each group.",
+  "downward_fraction": 0.25,
+  "locked_alpha": 0.05,
+  "inputs": {
+    "DDAF_Reproduction\\results\\v4_validation_640_cpu\\per_image.csv": "89ca7f4c1365f06c7fedc706730dc089109e8f381587a55dff3180ec39efe1b6",
+    "DDAF_Reproduction\\work\\data\\val.json": "d1d19943630c8981d8ea35b79a319d0d4cd5f8123b64732d701482e93de30f48",
+    "output\\roi_refiner_v4_exif\\roi_heatmap_dsnt.pt": "62fd3ed123cd4f0c0448d5136cb47e05e78e74bbd70b337fc244e70a2ab43855",
+    "output\\roi_refiner_v4_exif\\fusion_benchmark.json": "bdbb489d48c3e13675cb3ba2dcd9c7fc73adee83e8d4caf266c20b71616f0a1f"
+  },
+  "containment": {
+    "all": {
+      "point_labels": 894,
+      "with_roi": 871,
+      "current_contains_gt": 853,
+      "down_contains_gt": 856,
+      "newly_covered": [
+        "val_1286.jpg",
+        "val_159.jpg",
+        "val_442.jpg"
+      ]
+    },
+    "v4_box_iou_gte_0_5": {
+      "point_labels": 819,
+      "with_roi": 819,
+      "current_contains_gt": 808,
+      "down_contains_gt": 810,
+      "newly_covered": [
+        "val_159.jpg",
+        "val_442.jpg"
+      ]
+    },
+    "v4_box_iou_lt_0_5": {
+      "point_labels": 52,
+      "with_roi": 52,
+      "current_contains_gt": 45,
+      "down_contains_gt": 46,
+      "newly_covered": [
+        "val_1286.jpg"
+      ]
+    },
+    "v4_error_over100": {
+      "point_labels": 49,
+      "with_roi": 49,
+      "current_contains_gt": 31,
+      "down_contains_gt": 34,
+      "newly_covered": [
+        "val_1286.jpg",
+        "val_159.jpg",
+        "val_442.jpg"
+      ]
+    },
+    "v4_error_over100_with_gt_outside_box": {
+      "point_labels": 33,
+      "with_roi": 33,
+      "current_contains_gt": 15,
+      "down_contains_gt": 18,
+      "newly_covered": [
+        "val_1286.jpg",
+        "val_159.jpg",
+        "val_442.jpg"
+      ]
+    }
+  },
+  "metrics": {
+    "all": {
+      "v4": {
+        "scored": 871,
+        "point_labels": 894,
+        "mean_px": 27.649355905162125,
+        "median_px": 6.93467295663263,
+        "p90_px": 50.60966199043594,
+        "pck25": 721,
+        "pck50": 783,
+        "over100": 49,
+        "missing": 23
+      },
+      "current_direct": {
+        "scored": 871,
+        "point_labels": 894,
+        "mean_px": 42.552072635375914,
+        "median_px": 16.32001502532213,
+        "p90_px": 100.24146326826035,
+        "pck25": 536,
+        "pck50": 684,
+        "over100": 88,
+        "missing": 23
+      },
+      "down_direct": {
+        "scored": 871,
+        "point_labels": 894,
+        "mean_px": 41.3155746508429,
+        "median_px": 17.722799594259968,
+        "p90_px": 95.80214194028957,
+        "pck25": 520,
+        "pck50": 684,
+        "over100": 77,
+        "missing": 23
+      },
+      "current_blend": {
+        "scored": 871,
+        "point_labels": 894,
+        "mean_px": 27.678363401536586,
+        "median_px": 7.436517528305408,
+        "p90_px": 48.77070117473997,
+        "pck25": 720,
+        "pck50": 788,
+        "over100": 48,
+        "missing": 23
+      },
+      "down_blend": {
+        "scored": 871,
+        "point_labels": 894,
+        "mean_px": 27.604890727223754,
+        "median_px": 7.321935777544917,
+        "p90_px": 48.67326938838154,
+        "pck25": 720,
+        "pck50": 789,
+        "over100": 49,
+        "missing": 23
+      }
+    },
+    "v4_box_iou_gte_0_5": {
+      "v4": {
+        "scored": 819,
+        "point_labels": 819,
+        "mean_px": 22.449968584013785,
+        "median_px": 6.588971573362401,
+        "p90_px": 43.133080984536114,
+        "pck25": 693,
+        "pck50": 750,
+        "over100": 33,
+        "missing": 0
+      },
+      "current_direct": {
+        "scored": 819,
+        "point_labels": 819,
+        "mean_px": 38.42673427759887,
+        "median_px": 16.19782517145574,
+        "p90_px": 92.7065848640565,
+        "pck25": 509,
+        "pck50": 652,
+        "over100": 73,
+        "missing": 0
+      },
+      "down_direct": {
+        "scored": 819,
+        "point_labels": 819,
+        "mean_px": 37.34779928826519,
+        "median_px": 17.442685431137924,
+        "p90_px": 88.957181465088,
+        "pck25": 494,
+        "pck50": 651,
+        "over100": 65,
+        "missing": 0
+      },
+      "current_blend": {
+        "scored": 819,
+        "point_labels": 819,
+        "mean_px": 22.5177658706187,
+        "median_px": 7.193145037359144,
+        "p90_px": 42.150619023773,
+        "pck25": 692,
+        "pck50": 755,
+        "over100": 32,
+        "missing": 0
+      },
+      "down_blend": {
+        "scored": 819,
+        "point_labels": 819,
+        "mean_px": 22.451249330815,
+        "median_px": 7.134345269995471,
+        "p90_px": 42.56121652606943,
+        "pck25": 692,
+        "pck50": 756,
+        "over100": 33,
+        "missing": 0
+      }
+    },
+    "v4_box_iou_lt_0_5": {
+      "v4": {
+        "scored": 52,
+        "point_labels": 52,
+        "mean_px": 109.53970621324841,
+        "median_px": 19.62334793846874,
+        "p90_px": 292.938616335011,
+        "pck25": 28,
+        "pck50": 33,
+        "over100": 16,
+        "missing": 0
+      },
+      "current_direct": {
+        "scored": 52,
+        "point_labels": 52,
+        "mean_px": 107.5261517703644,
+        "median_px": 21.648167780294216,
+        "p90_px": 291.38535672075443,
+        "pck25": 27,
+        "pck50": 32,
+        "over100": 15,
+        "missing": 0
+      },
+      "down_direct": {
+        "scored": 52,
+        "point_labels": 52,
+        "mean_px": 103.80803661144175,
+        "median_px": 26.318601835148847,
+        "p90_px": 274.78715768559493,
+        "pck25": 26,
+        "pck50": 33,
+        "over100": 12,
+        "missing": 0
+      },
+      "current_blend": {
+        "scored": 52,
+        "point_labels": 52,
+        "mean_px": 108.95777451349328,
+        "median_px": 18.85749312959813,
+        "p90_px": 292.8299300468531,
+        "pck25": 28,
+        "pck50": 33,
+        "over100": 16,
+        "missing": 0
+      },
+      "down_blend": {
+        "scored": 52,
+        "point_labels": 52,
+        "mean_px": 108.77474272066166,
+        "median_px": 19.36693970789487,
+        "p90_px": 293.2150567184041,
+        "pck25": 28,
+        "pck50": 33,
+        "over100": 16,
+        "missing": 0
+      }
+    },
+    "v4_error_over100": {
+      "v4": {
+        "scored": 49,
+        "point_labels": 49,
+        "mean_px": 287.8925200358738,
+        "median_px": 210.9163777218485,
+        "p90_px": 653.4409229334041,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 49,
+        "missing": 0
+      },
+      "current_direct": {
+        "scored": 49,
+        "point_labels": 49,
+        "mean_px": 258.47539435808324,
+        "median_px": 179.91508691848756,
+        "p90_px": 614.3943457447575,
+        "pck25": 1,
+        "pck50": 5,
+        "over100": 35,
+        "missing": 0
+      },
+      "down_direct": {
+        "scored": 49,
+        "point_labels": 49,
+        "mean_px": 254.3810093981409,
+        "median_px": 170.71758236912143,
+        "p90_px": 619.1619022520355,
+        "pck25": 2,
+        "pck50": 5,
+        "over100": 34,
+        "missing": 0
+      },
+      "current_blend": {
+        "scored": 49,
+        "point_labels": 49,
+        "mean_px": 285.95994339009616,
+        "median_px": 209.1127274385193,
+        "p90_px": 650.1193747128768,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 48,
+        "missing": 0
+      },
+      "down_blend": {
+        "scored": 49,
+        "point_labels": 49,
+        "mean_px": 285.6578398603926,
+        "median_px": 210.66096353549736,
+        "p90_px": 645.3930459082502,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 49,
+        "missing": 0
+      }
+    },
+    "v4_error_over100_with_gt_outside_box": {
+      "v4": {
+        "scored": 33,
+        "point_labels": 33,
+        "mean_px": 349.27266278493954,
+        "median_px": 299.17531281452864,
+        "p90_px": 679.4988563009516,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 33,
+        "missing": 0
+      },
+      "current_direct": {
+        "scored": 33,
+        "point_labels": 33,
+        "mean_px": 328.420544292676,
+        "median_px": 281.5614309672557,
+        "p90_px": 658.7689332553889,
+        "pck25": 0,
+        "pck50": 1,
+        "over100": 28,
+        "missing": 0
+      },
+      "down_direct": {
+        "scored": 33,
+        "point_labels": 33,
+        "mean_px": 316.5484400195387,
+        "median_px": 276.2467719697259,
+        "p90_px": 672.7217774678995,
+        "pck25": 1,
+        "pck50": 2,
+        "over100": 27,
+        "missing": 0
+      },
+      "current_blend": {
+        "scored": 33,
+        "point_labels": 33,
+        "mean_px": 347.71621440702876,
+        "median_px": 299.5651691640042,
+        "p90_px": 678.3753658672609,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 32,
+        "missing": 0
+      },
+      "down_blend": {
+        "scored": 33,
+        "point_labels": 33,
+        "mean_px": 347.1383447918613,
+        "median_px": 299.9965218435774,
+        "p90_px": 676.7779510914737,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 33,
+        "missing": 0
+      }
+    },
+    "gt_newly_covered": {
+      "v4": {
+        "scored": 3,
+        "point_labels": 3,
+        "mean_px": 297.4985137875396,
+        "median_px": 298.5602588041139,
+        "p90_px": 299.33212325398824,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 3,
+        "missing": 0
+      },
+      "current_direct": {
+        "scored": 3,
+        "point_labels": 3,
+        "mean_px": 310.7632577836872,
+        "median_px": 318.7172668129699,
+        "p90_px": 320.6199353717083,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 3,
+        "missing": 0
+      },
+      "down_direct": {
+        "scored": 3,
+        "point_labels": 3,
+        "mean_px": 316.95079610160445,
+        "median_px": 321.81692457140684,
+        "p90_px": 326.37913175745797,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 3,
+        "missing": 0
+      },
+      "current_blend": {
+        "scored": 3,
+        "point_labels": 3,
+        "mean_px": 298.14868886236997,
+        "median_px": 299.5651691640042,
+        "p90_px": 300.39415559621915,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 3,
+        "missing": 0
+      },
+      "down_blend": {
+        "scored": 3,
+        "point_labels": 3,
+        "mean_px": 298.4570480415338,
+        "median_px": 299.9965218435774,
+        "p90_px": 300.5096907970453,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 3,
+        "missing": 0
+      }
+    },
+    "val_91": {
+      "v4": {
+        "scored": 1,
+        "point_labels": 1,
+        "mean_px": 739.2164942273563,
+        "median_px": 739.2164942273563,
+        "p90_px": 739.2164942273563,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 1,
+        "missing": 0
+      },
+      "current_direct": {
+        "scored": 1,
+        "point_labels": 1,
+        "mean_px": 737.7938347414639,
+        "median_px": 737.7938347414639,
+        "p90_px": 737.7938347414639,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 1,
+        "missing": 0
+      },
+      "down_direct": {
+        "scored": 1,
+        "point_labels": 1,
+        "mean_px": 737.4279678692463,
+        "median_px": 737.4279678692463,
+        "p90_px": 737.4279678692463,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 1,
+        "missing": 0
+      },
+      "current_blend": {
+        "scored": 1,
+        "point_labels": 1,
+        "mean_px": 739.1453575541254,
+        "median_px": 739.1453575541254,
+        "p90_px": 739.1453575541254,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 1,
+        "missing": 0
+      },
+      "down_blend": {
+        "scored": 1,
+        "point_labels": 1,
+        "mean_px": 739.127019545586,
+        "median_px": 739.127019545586,
+        "p90_px": 739.127019545586,
+        "pck25": 0,
+        "pck50": 0,
+        "over100": 1,
+        "missing": 0
+      }
+    }
+  },
+  "background": {
+    "images": 406,
+    "v4_false_positive_images": 36,
+    "policy": "ROI changes only the point of an existing detection."
+  }
+}

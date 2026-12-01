@@ -1,0 +1,194 @@
+{
+  "benchmark_id": "gold200_v4_crop_selector_v1",
+  "frozen_at": "2026-11-09",
+  "gold_is_final_only": true,
+  "gold_used_for_threshold_selection": false,
+  "selection_rule": {
+    "source": "validation",
+    "locked_rule": 0.025,
+    "validation_metrics": {
+      "n": 408,
+      "detected": 406,
+      "median_px": 5.392102991117039,
+      "mae_px": 26.643580863588813,
+      "p90_px": 32.722244727392834,
+      "changed": 112,
+      "within10": 286,
+      "rescued10": 6,
+      "lost10": 5,
+      "within25": 355,
+      "rescued25": 1,
+      "lost25": 0,
+      "within50": 375,
+      "rescued50": 0,
+      "lost50": 0
+    },
+    "selector_training": {
+      "images": 276,
+      "candidates": 1086,
+      "labels_at_threshold": {
+        "25": 830,
+        "50": 948
+      }
+    }
+  },
+  "gold200_metrics": {
+    "n": 200,
+    "detected": 200,
+    "median_px": 6.790924559644548,
+    "mae_px": 20.785182831152373,
+    "p90_px": 45.281622193060834,
+    "changed": 66,
+    "within10": 125,
+    "rescued10": 1,
+    "lost10": 1,
+    "within25": 165,
+    "rescued25": 1,
+    "lost25": 0,
+    "within50": 182,
+    "rescued50": 1,
+    "lost50": 0
+  },
+  "reproduction_check": {
+    "computed_from_saved_candidates_and_frozen_selector": {
+      "n": 200,
+      "detected": 200,
+      "median_px": 6.790924559644548,
+      "mae_px": 20.785182831152373,
+      "p90_px": 45.281622193060834,
+      "within25": 165,
+      "within50": 182
+    },
+    "matches_saved_metrics": {
+      "median_px": true,
+      "mae_px": true,
+      "p90_px": true,
+      "within25": true,
+      "within50": true
+    }
+  },
+  "integrity": {
+    "benchmark_file": "output\\v4_crop_selector\\benchmark.json",
+    "benchmark_sha256": "9cef447e1d4366e2e9275d3a35f39a2ff3f1517e36a88f6784ee4ad09e11d4d6",
+    "frozen_copy_sha256": "9cef447e1d4366e2e9275d3a35f39a2ff3f1517e36a88f6784ee4ad09e11d4d6",
+    "gold_annotations_file": "output\\gold_200_clean.json",
+    "gold_annotations_sha256": "16b934384fd6a8fe63db8080f940df1852d5ea66a95922c7c2d19ab076fb9075",
+    "candidate_cohort_file": "output\\v4_visual\\cohort.json",
+    "candidate_cohort_sha256": "8a8a4341511f2310a54cbb6099aba454f5786453dcec457b8946c66133d4b43e",
+    "selector_model_file": "output\\v4_crop_selector\\selector.joblib",
+    "selector_model_sha256": "9d3088641dbe554533acecf84bbdabf314e74e1cb11f980dcae09552f352c377",
+    "model_checkpoint_file": "kaggle_outputs\\flamefoot-train\\runs\\v4_targeted\\weights\\best.pt",
+    "model_checkpoint_sha256": "840e7ace94fc43118638e7c7f1e589552af88d2f60cb5e4c44cf1bb21b268a8f"
+  },
+  "audit_scope": "Review labels only after benchmark freeze. No threshold/model tuning from Gold-200. Do not overwrite canonical annotations.",
+  "audit_findings": {
+    "gold200": {
+      "images": 200,
+      "over_25_px": 35,
+      "over_50_px": 18,
+      "over_100_px": 11,
+      "over_200_px": 2,
+      "candidate_near_duplicate_pairs": 114,
+      "candidate_near_duplicate_components": 18,
+      "unique_images_in_candidate_components": 66,
+      "multi_box_records_in_metadata": 0,
+      "multi_contact_semantics": "box count is not a contact-count label; visually complex contact cases are flagged in the queue",
+      "high_priority_label_consistency_group": {
+        "images": [
+          "test_193.jpg",
+          "test_316.jpg",
+          "test_472.jpg",
+          "test_594.jpg"
+        ],
+        "gt_x_normalized_groups": {
+          "right_root": [
+            0.6742,
+            0.6773
+          ],
+          "left_root": [
+            0.5602,
+            0.5602
+          ]
+        },
+        "interpretation": "same heuristic near-duplicate fireplace scene with different annotated contact roots; human review required, no annotation changes made"
+      }
+    },
+    "validation_contact_review": {
+      "total_existing_contact_annotations": 12,
+      "visible": 7,
+      "ambiguous": 2,
+      "occluded": 3,
+      "validation_visible": 7,
+      "validation_visible_inside": 5,
+      "validation_visible_near_boundary": 0,
+      "validation_visible_outside": 2,
+      "outside_cases": [
+        "val_305.jpg",
+        "val_489.jpg"
+      ]
+    },
+    "visual_triage_files": [
+      "gold200_worst20_review.jpg",
+      "gold200_label_audit_queue.csv",
+      "gold200_near_duplicate_audit.json",
+      "validation_contact_overlay.jpg",
+      "validation_contact_label_audit.csv",
+      "validation_contact_selector_audit.json",
+      "validation_contact_selector_audit.csv",
+      "validation_contact_selector_overlay.jpg"
+    ],
+    "validation_contact_selector_diagnostic": {
+      "protocol": "Apply already locked selector to saved candidates for the existing 12 contact-reviewed validation images; diagnostic only, no tuning.",
+      "all_12": {
+        "n": 12,
+        "v4_mae_px": 69.65625969807742,
+        "selector_mae_px": 69.50334615210873,
+        "v4_median_px": 15.865791944460248,
+        "selector_median_px": 15.865791944460248,
+        "selector_improved_n": 3,
+        "pck25_v4": 7,
+        "pck25_selector": 7
+      },
+      "visible_7": {
+        "n": 7,
+        "v4_mae_px": 97.40109861120446,
+        "selector_mae_px": 97.36888973956778,
+        "v4_median_px": 17.77196756502053,
+        "selector_median_px": 17.77196756502053,
+        "selector_improved_n": 2,
+        "pck25_v4": 4,
+        "pck25_selector": 4,
+        "gt_inside_contact_region": 5,
+        "selector_inside_contact_region": 4
+      },
+      "cases": {
+        "val_305.jpg": "GT is 38.81 px outside the manually marked contact region; selector did not change prediction.",
+        "val_489.jpg": "GT is 27.73 px outside the manually marked contact region; ~499.87 px error persists.",
+        "val_992.jpg": "GT is inside marked region; selector moves outside and worsens error 57.66 to 59.52 px.",
+        "val_1021.jpg": "Selector improves error 2.99 to 0.90 px and stays inside marked region."
+      },
+      "interpretation": "No meaningful aggregate improvement on this small diagnostic subset. Resolve target/contact-region inconsistencies before fitting a new contact-aware selector or auxiliary head.",
+      "files": [
+        "validation_contact_selector_audit.json",
+        "validation_contact_selector_audit.csv",
+        "validation_contact_selector_overlay.jpg"
+      ]
+    }
+  },
+  "inference_provenance": {
+    "weights": "kaggle_outputs\\flamefoot-train\\runs\\v4_targeted\\weights\\best.pt",
+    "imgsz": 768,
+    "conf": 0.15,
+    "iou": 0.7,
+    "rect": false,
+    "batch": 8,
+    "guard": false,
+    "tile_overlap_fraction": 0.25,
+    "tile_trigger": "no full-image candidate",
+    "small_box_area_fraction": 0.01,
+    "ultralytics": "8.4.143",
+    "torch": "2.14.0+cpu",
+    "validation_seed": 20261104,
+    "gold_sha256": "16b934384fd6a8fe63db8080f940df1852d5ea66a95922c7c2d19ab076fb9075"
+  }
+}

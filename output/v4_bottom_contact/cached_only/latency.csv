@@ -1,0 +1,3 @@
+﻿variant,images,routed_crops,P50_ms,P95_ms,scope
+v4,1300,0,405.3977500007022,1154.914730013115,archived 640 detector
+options_768,1300,0,0.438150018453598,1.0058049752842633,feature and extra detector CPU only; cached full/flip/tile768 generation excluded

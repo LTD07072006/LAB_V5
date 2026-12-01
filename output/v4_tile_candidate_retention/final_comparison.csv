@@ -1,0 +1,7 @@
+﻿image,base_error_px,legacy_selected_error_px,selected_error_px,change_px,old_grid_candidates,dense_grid_candidates,retained_candidates,edge_candidates,oracle_old_top2_px,oracle_new_pool_px,rescued_under100,selected_source
+val_569.jpg,683.51,394.95,395.63,287.88,18,39,14,43,184.69,44.64,False,tile101
+val_243.jpg,177.24,177.24,116.59,60.65,7,20,7,17,174.34,3.81,False,tile114
+val_689.jpg,156.51,156.51,156.51,0.0,0,10,4,10,,46.91,False,full640
+val_1279.jpg,121.18,121.18,121.18,0.0,3,6,3,9,,16.55,False,full640
+val_356.jpg,120.87,120.87,43.51,77.35,10,40,12,16,117.56,43.51,True,tile105
+val_17.jpg,120.46,114.12,30.03,90.43,8,20,5,20,104.45,30.03,True,tile105

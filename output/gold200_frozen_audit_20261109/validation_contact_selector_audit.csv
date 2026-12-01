@@ -1,0 +1,13 @@
+﻿image,status,v4_error_px,selector_error_px,selector_gain_px,selected_source,gt_inside_contact_region,gt_contact_distance_px,selector_inside_contact_region,note
+val_843.jpg,occluded,5.288077996997615,5.288077996997615,0.0,v4,,,,Smoke and char obscure contact in the bin.
+val_1213.jpg,visible,6.0174441520225965,6.0174441520225965,0.0,v4,True,0.0,True,"Flame meets the upper ring area, above the reflection."
+val_147.jpg,occluded,13.959616323899965,13.959616323899965,0.0,v4,,,,Metal enclosure blocks the source of the horizontal flame.
+val_663.jpg,ambiguous,6.746173906751541,5.136673456584086,1.609500450167455,blend,,,,Low illumination and glowing fuel obscure the flame boundary.
+val_1021.jpg,visible,2.9865617226150247,0.9021187327174472,2.0844429898975774,blend,True,0.0,True,Flame meets the inner scorched mattress edge.
+val_757.jpg,visible,2.186117827381855,2.186117827381855,0.0,v4,True,0.08003999999988765,True,Flame meets the shallow pan.
+val_1232.jpg,occluded,68.23862766240825,68.23862766240825,0.0,v4,,,,Wires cross the lowest visible flames inside the computer.
+val_992.jpg,visible,57.66491839202945,59.52392976402936,-1.8590113719999124,blend,True,0.0,False,Flame attaches to the orange material on the rod.
+val_305.jpg,visible,95.31024136860012,95.31024136860012,0.0,v4,False,38.81023999999999,False,Flame meets fuel at the lower grate.
+val_489.jpg,visible,499.8704392507617,499.87040876720255,3.048355915780121e-05,crop,False,27.72993253738638,False,Visible fire meets the lower wooden floor.
+val_552.jpg,visible,17.77196756502053,17.77196756502053,0.0,v4,True,0.0,True,Flame meets logs in the fireplace.
+val_319.jpg,ambiguous,59.834930208440475,59.834930208440475,0.0,v4,,,,"Smoke, glare and a reflection complicate the contact."
