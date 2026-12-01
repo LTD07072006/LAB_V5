@@ -1,0 +1,757 @@
+"""
+Layer 4 — Temporal Multi-Target Tracking, Anti-Static-FP Flicker Gate & Per-Track 3D Stabilization
+for the 4-Layer 1-Camera CCTV 3D Fire Localization Architecture.
+
+Capabilities (< 1 ms/frame CPU, pure NumPy + OpenCV):
+  1. Multi-Target Data Association: Hungarian matching (with pure-NumPy greedy fallback)
+     combining IoU and normalized BASE keypoint distance.
+  2. 4-State Track Lifecycle + Provisional Routing:
+       CANDIDATE -> CONFIRMED <-> STATIC_SUSPECT -> REJECTED_STATIC / LOST
+     - Blocks 100% of 1-frame transient FPs (min_hits >= 2).
+     - Supports zero-latency `provisional` 3D localization on high-confidence first observations
+       (conf >= provisional_conf) with warm-start into confirmed tracking on frame 2.
+  3. Dual-Cue Anti-Static-FP Flicker Gate:
+     - Background-noise-calibrated ROI pixel flicker (MAD inside ROI minus border sensor noise MAD).
+     - Bright-core area coefficient of variation (CV) and flame top-edge jitter.
+     - Bbox normalized stability and confidence volatility.
+     - Automatically IR/grayscale-safe (uses luminance + geometry on night IR scenes).
+     - Recoverable: if a suspected static object suddenly flares/flickers, it immediately re-confirms.
+  4. Per-Track 3D Stabilization:
+     - Independent `CCTVGroundPlaneLocalizer` state per track (no cross-fire interference).
+     - Running-median locking of `elev_prob` & `z_elev_m` to suppress floor<->elevated jitter.
+     - Analytical Jacobian sensitivity-weighted 3D EMA + Jump Outlier Gate (`jump_gate_m`).
+"""
+
+from __future__ import annotations
+
+from collections import deque
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Deque, Dict, List, Optional, Sequence, Tuple
+
+import cv2
+import numpy as np
+
+from cctv_geometry_3d import (
+    CCTVDirectLiftingHead,
+    CCTVGroundPlaneLocalizer,
+    CCTVLocation3D,
+    floor_normal_from_tilt,
+)
+from pfire_bridge import (
+    DualBranchFireSemantics,
+    PFire2DOutlierGuard,
+    PFireAdaptiveCorrector,
+    clamp_pfire_to_footprint,
+    compute_parallel_pfire_branch,
+    is_above_horizon_ceiling_light,
+)
+
+try:
+    from scipy.optimize import linear_sum_assignment as _hungarian
+except Exception:  # pragma: no cover
+    _hungarian = None
+
+
+class TrackState(Enum):
+    CANDIDATE = "candidate"
+    CONFIRMED = "confirmed"
+    STATIC_SUSPECT = "static_suspect"
+    REJECTED_STATIC = "rejected_static"
+    LOST = "lost"
+
+
+@dataclass
+class Layer1Detection:
+    """Single 2D fire detection from Layer 1 (FireBase-YOLO26n-Pose)."""
+    box_xyxy: List[float]
+    conf: float
+    kx: float
+    ky: float
+    kpt_vis: float = 1.0
+
+
+@dataclass
+class FlickerMetrics:
+    """Per-track temporal motion & flicker evidence over the recent window."""
+    sample_count: int = 0
+    roi_mad: float = 0.0             # Raw mean abs pixel diff inside ROI [0..255]
+    border_mad: float = 0.0          # Sensor/compression noise floor outside ROI [0..255]
+    excess_flicker_mad: float = 0.0  # max(0, roi_mad - border_mad)
+    bright_area_cv: float = 0.0      # Coefficient of variation of bright-core area
+    bbox_std_norm: float = 0.0       # Std of [x1,y1,x2,y2] normalized by bbox diagonal
+    top_edge_jitter_norm: float = 0.0  # Std of flame top y1 normalized by bbox height
+    conf_std: float = 0.0
+    is_ir_gray: bool = False
+    is_static_like: bool = False
+
+
+@dataclass
+class Layer4TrackOutput:
+    """Published per-frame output for one active fire track."""
+    track_id: int
+    state: TrackState
+    route: str  # "confirmed" | "provisional" | "pending" | "static_suspect" | "rejected_static" | "coasting"
+    alert: bool
+    detection: Optional[Layer1Detection]
+    location_3d: Optional[CCTVLocation3D]
+    xyz_world: Optional[np.ndarray]
+    flicker: FlickerMetrics
+    hits: int
+    age: int
+    misses: int
+    velocity_3d_mps: Optional[np.ndarray] = None
+    dual_branch: Optional[DualBranchFireSemantics] = None
+
+
+@dataclass
+class Layer4Config:
+    # Matching
+    iou_threshold: float = 0.25
+    kpt_dist_diag_ratio: float = 0.75  # Fallback match if BASE keypoint stays within 0.75 * diag
+    # Lifecycle
+    min_hits: int = 2
+    max_miss: int = 5
+    provisional_conf: Optional[float] = 0.75
+    warm_start_3d: bool = True
+    # Anti-static-FP flicker gate
+    enable_static_filter: bool = True
+    flicker_window: int = 6
+    static_min_frames: int = 5         # Wait >= 5 frames before judging static
+    static_reject_frames: int = 8      # Reject as static FP after >= 8 consecutive static frames
+    static_max_conf: float = 0.995     # Even high-conf static LEDs (e.g. test_978 @0.983) are checked
+    static_excess_mad_thr: float = 2.2       # Excess pixel diff below this -> no pixel flicker
+    static_bright_cv_thr: float = 0.08       # Bright-core area variation below this -> steady lamp
+    static_bbox_std_thr: float = 0.025       # Normalized bbox std below this -> frozen box
+    static_top_jitter_thr: float = 0.028     # Normalized flame-tip y1 jitter below this -> no dancing flame
+    static_conf_std_thr: float = 0.08        # Confidence fluctuation ceiling under sensor/JPEG noise
+    static_rescue_mad_thr: float = 4.5       # Schmitt-trigger hysteresis: require clear flare to re-confirm
+    static_rescue_bbox_thr: float = 0.045    # Or clear box growth/motion to re-confirm
+    # 3D Stabilization per track
+    jump_gate_m: Optional[float] = 0.85
+    jump_confirm_frames: int = 2
+    ema_alpha: float = 0.65
+    elev_median_window: int = 5
+    plane_rel_sigma: float = 0.0
+    fps: float = 10.0
+    # SAM_Experiment p_fire bridge options
+    enable_pfire_footprint_clamp: bool = True
+    pfire_bottom_ratio: float = 0.35
+    enable_horizon_ceiling_filter: bool = True
+    enable_pfire_2d_jump_guard: bool = True
+    pfire_max_2d_jump_px: float = 28.0
+    pfire_max_frame_diff: float = 25.0
+
+
+def bbox_iou(a: Sequence[float], b: Sequence[float]) -> float:
+    x1 = max(float(a[0]), float(b[0]))
+    y1 = max(float(a[1]), float(b[1]))
+    x2 = min(float(a[2]), float(b[2]))
+    y2 = min(float(a[3]), float(b[3]))
+    inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
+    area_a = max(0.0, float(a[2]) - float(a[0])) * max(0.0, float(a[3]) - float(a[1]))
+    area_b = max(0.0, float(b[2]) - float(b[0])) * max(0.0, float(b[3]) - float(b[1]))
+    denom = area_a + area_b - inter
+    return float(inter / denom) if denom > 1e-9 else 0.0
+
+
+def extract_roi_signature(
+    frame_bgr: np.ndarray,
+    box_xyxy: Sequence[float],
+    patch_size: int = 32,
+) -> Optional[dict]:
+    """
+    Extract lightweight luminance/HSV patch inside ROI plus a thin outer border ring
+    to measure background sensor/JPEG noise independently of flame flicker.
+    """
+    if frame_bgr is None or frame_bgr.size == 0:
+        return None
+    H, W = frame_bgr.shape[:2]
+    x1, y1, x2, y2 = [int(round(v)) for v in box_xyxy]
+    x1, y1 = max(0, x1), max(0, y1)
+    x2, y2 = min(W, x2), min(H, y2)
+    if x2 - x1 < 4 or y2 - y1 < 4:
+        return None
+
+    roi = frame_bgr[y1:y2, x1:x2]
+    gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+    patch_gray = cv2.resize(gray, (patch_size, patch_size), interpolation=cv2.INTER_AREA).astype(np.float32)
+
+    # Check if frame/ROI is grayscale/IR
+    b_ch, g_ch, r_ch = roi[..., 0].astype(np.int16), roi[..., 1].astype(np.int16), roi[..., 2].astype(np.int16)
+    chroma_diff = float(np.mean(np.abs(r_ch - g_ch) + np.abs(g_ch - b_ch)))
+    is_ir = chroma_diff < 8.0
+
+    # Bright-core ratio (adaptive threshold relative to ROI 90th percentile or >= 190)
+    bright_thr = max(180.0, float(np.percentile(patch_gray, 75)))
+    bright_ratio = float((patch_gray >= bright_thr).mean())
+
+    # Outer border ring (expanded by 35% of box size, masked out inside ROI) for noise floor estimation
+    bw, bh = x2 - x1, y2 - y1
+    pad_x = max(8, int(round(0.35 * bw)))
+    pad_y = max(8, int(round(0.35 * bh)))
+    ox1, oy1 = max(0, x1 - pad_x), max(0, y1 - pad_y)
+    ox2, oy2 = min(W, x2 + pad_x), min(H, y2 + pad_y)
+    outer_gray = cv2.cvtColor(frame_bgr[oy1:oy2, ox1:ox2], cv2.COLOR_BGR2GRAY)
+    outer_patch = cv2.resize(outer_gray, (patch_size, patch_size), interpolation=cv2.INTER_AREA).astype(np.float32)
+
+    # Build binary mask of border ring in resized outer_patch coordinates
+    ow, oh = max(1, ox2 - ox1), max(1, oy2 - oy1)
+    ix1 = int(np.floor((x1 - ox1) / ow * patch_size))
+    iy1 = int(np.floor((y1 - oy1) / oh * patch_size))
+    ix2 = int(np.ceil((x2 - ox1) / ow * patch_size))
+    iy2 = int(np.ceil((y2 - oy1) / oh * patch_size))
+    ring_mask = np.ones((patch_size, patch_size), dtype=bool)
+    ring_mask[max(0, iy1):min(patch_size, iy2), max(0, ix1):min(patch_size, ix2)] = False
+    if not np.any(ring_mask):
+        ring_mask = np.ones((patch_size, patch_size), dtype=bool)
+
+    return {
+        "patch_gray": patch_gray,
+        "outer_patch": outer_patch,
+        "ring_mask": ring_mask,
+        "bright_ratio": bright_ratio,
+        "is_ir": is_ir,
+        "anchor_box": (x1, y1, x2, y2),
+    }
+
+
+def _match_detections_to_tracks(
+    detections: List[Layer1Detection],
+    tracks: List["_FireTrack"],
+    iou_thr: float,
+    kpt_dist_diag_ratio: float,
+) -> Tuple[List[Tuple[int, int]], List[int], List[int]]:
+    if not detections or not tracks:
+        return [], list(range(len(detections))), list(range(len(tracks)))
+
+    n_det, n_trk = len(detections), len(tracks)
+    cost = np.full((n_det, n_trk), 1e3, dtype=np.float64)
+    valid = np.zeros((n_det, n_trk), dtype=bool)
+
+    for i, d in enumerate(detections):
+        for j, t in enumerate(tracks):
+            tb = t.last_det.box_xyxy
+            iou = bbox_iou(d.box_xyxy, tb)
+            bw = max(1.0, tb[2] - tb[0])
+            bh = max(1.0, tb[3] - tb[1])
+            diag = float(np.hypot(bw, bh))
+            kpt_dist = float(np.hypot(d.kx - t.last_det.kx, d.ky - t.last_det.ky))
+            kpt_norm = kpt_dist / max(diag, 10.0)
+
+            if iou >= iou_thr or kpt_norm <= kpt_dist_diag_ratio:
+                valid[i, j] = True
+                # Lower cost = higher IoU + closer BASE keypoint
+                cost[i, j] = (1.0 - iou) + 0.35 * min(kpt_norm, 2.0)
+
+    matches: List[Tuple[int, int]] = []
+    if _hungarian is not None:
+        r_idx, c_idx = _hungarian(cost)
+        for r, c in zip(r_idx, c_idx):
+            if valid[r, c]:
+                matches.append((int(r), int(c)))
+    else:
+        # Pure-NumPy greedy fallback sorted by ascending cost
+        pairs = [(cost[i, j], i, j) for i in range(n_det) for j in range(n_trk) if valid[i, j]]
+        pairs.sort(key=lambda x: x[0])
+        used_d, used_t = set(), set()
+        for _, i, j in pairs:
+            if i not in used_d and j not in used_t:
+                matches.append((i, j))
+                used_d.add(i)
+                used_t.add(j)
+
+    matched_d = {i for i, _ in matches}
+    matched_t = {j for _, j in matches}
+    unmatched_d = [i for i in range(n_det) if i not in matched_d]
+    unmatched_t = [j for j in range(n_trk) if j not in matched_t]
+    return matches, unmatched_d, unmatched_t
+
+
+class _FireTrack:
+    """Internal stateful representation for a single tracked fire source."""
+
+    def __init__(
+        self,
+        track_id: int,
+        det: Layer1Detection,
+        frame_idx: int,
+        cfg: Layer4Config,
+        localizer: Optional[CCTVGroundPlaneLocalizer] = None,
+    ):
+        self.track_id = int(track_id)
+        self.cfg = cfg
+        self.state = TrackState.CANDIDATE
+        self.last_det = det
+        self.created_frame = frame_idx
+        self.last_seen_frame = frame_idx
+        self.age = 1
+        self.hits = 1
+        self.misses = 0
+        self.static_streak = 0
+        self.flicker = FlickerMetrics()
+
+        # Rolling history buffers
+        win = max(3, cfg.flicker_window)
+        self.det_hist: Deque[Layer1Detection] = deque(maxlen=win)
+        self.roi_hist: Deque[dict] = deque(maxlen=win)
+        self.pfire_hist: Deque[Tuple[float, float]] = deque(maxlen=win)
+        self.foot_hist: Deque[Tuple[float, float]] = deque(maxlen=win)
+        self.last_dual_branch: Optional[DualBranchFireSemantics] = None
+        self.det_hist.append(det)
+        # Fixed integer pixel anchor for shift-free flicker measurement on tiny ROIs
+        self._roi_anchor_box: List[float] = list(det.box_xyxy)
+
+        # Per-track 3D localizer & temporal elevation median lock
+        self.localizer = localizer
+        self.pfire_2d_guard = PFire2DOutlierGuard(
+            max_jump_px=cfg.pfire_max_2d_jump_px,
+            max_frame_diff=cfg.pfire_max_frame_diff,
+            confirm_jump_frames=cfg.jump_confirm_frames,
+        ) if cfg.enable_pfire_2d_jump_guard else None
+        self.elev_prob_hist: Deque[float] = deque(maxlen=max(1, cfg.elev_median_window))
+        self.z_elev_hist: Deque[float] = deque(maxlen=max(1, cfg.elev_median_window))
+        self.last_loc_3d: Optional[CCTVLocation3D] = None
+        self.last_xyz_world: Optional[np.ndarray] = None
+        self.prev_xyz_world: Optional[np.ndarray] = None
+        self.velocity_3d_mps: Optional[np.ndarray] = None
+        self._provisional_obs: Optional[Tuple[Layer1Detection, Tuple[int, int], Optional[np.ndarray], Optional[np.ndarray], Optional[float], Optional[np.ndarray]]] = None
+
+    def _compute_flicker_metrics(self) -> FlickerMetrics:
+        n_det = len(self.det_hist)
+        m = FlickerMetrics(sample_count=n_det)
+        if n_det < 2:
+            return m
+
+        boxes = np.array([d.box_xyxy for d in self.det_hist], dtype=np.float64)
+        confs = np.array([d.conf for d in self.det_hist], dtype=np.float64)
+        mean_bw = max(1.0, float(np.mean(boxes[:, 2] - boxes[:, 0])))
+        mean_bh = max(1.0, float(np.mean(boxes[:, 3] - boxes[:, 1])))
+        # Floor denominator at 48px so 0.5px YOLO quantization jitter on tiny 15px LEDs doesn't look like flame motion
+        mean_diag = max(48.0, float(np.hypot(mean_bw, mean_bh)))
+
+        m.bbox_std_norm = float(np.mean(np.std(boxes, axis=0)) / mean_diag)
+        m.top_edge_jitter_norm = float(np.std(boxes[:, 1]) / max(32.0, mean_bh))
+        m.conf_std = float(np.std(confs))
+
+        if len(self.roi_hist) >= 2:
+            roi_diffs, border_diffs, brights = [], [], []
+            ir_flags = []
+            hist_list = list(self.roi_hist)
+            for idx in range(len(hist_list)):
+                brights.append(hist_list[idx]["bright_ratio"])
+                ir_flags.append(hist_list[idx]["is_ir"])
+                if idx > 0:
+                    prev, curr = hist_list[idx - 1], hist_list[idx]
+                    roi_diffs.append(float(np.mean(np.abs(curr["patch_gray"] - prev["patch_gray"]))))
+                    mask = curr["ring_mask"] & prev["ring_mask"]
+                    if np.any(mask):
+                        bdiff = float(np.mean(np.abs(curr["outer_patch"][mask] - prev["outer_patch"][mask])))
+                    else:
+                        bdiff = 0.0
+                    border_diffs.append(bdiff)
+
+            m.roi_mad = float(np.mean(roi_diffs)) if roi_diffs else 0.0
+            m.border_mad = float(np.mean(border_diffs)) if border_diffs else 0.0
+            m.excess_flicker_mad = max(0.0, m.roi_mad - m.border_mad)
+            mean_b = float(np.mean(brights))
+            m.bright_area_cv = float(np.std(brights) / max(mean_b, 1e-4))
+            m.is_ir_gray = bool(np.mean(ir_flags) >= 0.5)
+
+            # Static-object signature: BOTH geometry AND pixel interior are frozen
+            geom_frozen = (
+                m.bbox_std_norm < self.cfg.static_bbox_std_thr
+                and m.top_edge_jitter_norm < self.cfg.static_top_jitter_thr
+                and m.conf_std < self.cfg.static_conf_std_thr
+            )
+            pixel_frozen = (
+                m.excess_flicker_mad < self.cfg.static_excess_mad_thr
+                and m.bright_area_cv < self.cfg.static_bright_cv_thr
+            )
+            m.is_static_like = geom_frozen and pixel_frozen
+        else:
+            # Frame-only mode (no RGB frames passed): never judge pixel flicker without pixels
+            m.is_static_like = False
+
+        return m
+
+    def _localize_3d(
+        self,
+        det: Layer1Detection,
+        image_size: Optional[Tuple[int, int]],
+        K: Optional[np.ndarray],
+        n_cam: Optional[np.ndarray],
+        height_m: Optional[float],
+        R_world_to_camera: Optional[np.ndarray],
+        camera_position: Optional[np.ndarray],
+        use_temporal_filter: bool,
+    ) -> Tuple[Optional[CCTVLocation3D], Optional[np.ndarray]]:
+        if self.localizer is None or image_size is None:
+            return None, None
+
+        # Update dynamic camera params if provided per frame
+        if K is not None:
+            self.localizer.K = np.asarray(K, dtype=np.float64)
+        if height_m is not None:
+            self.localizer.height_m = float(height_m)
+        if n_cam is not None:
+            n = np.asarray(n_cam, dtype=np.float64)
+            self.localizer.n_cam = n / np.linalg.norm(n)
+
+        # Step 1: Run Layer 3 localization
+        res = self.localizer.localize(
+            det.kx,
+            det.ky,
+            box_xyxy=det.box_xyxy,
+            image_size=image_size,
+            use_temporal_filter=use_temporal_filter,
+        )
+        if res is None:
+            return None, None
+
+        # Step 2: Per-track elevation probability & z_elev running-median lock
+        # (stabilizes borderline floor <-> elevated flips across frames)
+        if self.localizer.lifting_head is not None and use_temporal_filter:
+            self.elev_prob_hist.append(res.elev_prob)
+            if res.z_elev_m > 0.0:
+                self.z_elev_hist.append(res.z_elev_m)
+            if len(self.elev_prob_hist) >= 3:
+                med_prob = float(np.median(self.elev_prob_hist))
+                res.elev_prob = med_prob
+                if self.z_elev_hist and med_prob >= self.localizer.lifting_head.elev_thresh:
+                    res.z_elev_m = float(np.median(self.z_elev_hist))
+
+        xyz_world = None
+        if R_world_to_camera is not None and camera_position is not None:
+            R = np.asarray(R_world_to_camera, dtype=np.float64)
+            C = np.asarray(camera_position, dtype=np.float64)
+            xyz_world = R.T @ res.xyz_cam + C
+            if self.last_xyz_world is not None and self.cfg.fps > 0:
+                dt = max(1, self.misses + 1) / self.cfg.fps
+                self.velocity_3d_mps = (xyz_world - self.last_xyz_world) / dt
+            self.prev_xyz_world = self.last_xyz_world
+            self.last_xyz_world = xyz_world
+
+        self.last_loc_3d = res
+        return res, xyz_world
+
+    def update(
+        self,
+        det: Layer1Detection,
+        frame_idx: int,
+        frame_bgr: Optional[np.ndarray],
+        image_size: Optional[Tuple[int, int]],
+        K: Optional[np.ndarray],
+        n_cam: Optional[np.ndarray],
+        height_m: Optional[float],
+        R_world_to_camera: Optional[np.ndarray],
+        camera_position: Optional[np.ndarray],
+        is_first: bool = False,
+    ) -> Layer4TrackOutput:
+        if not is_first:
+            self.last_det = det
+            self.last_seen_frame = frame_idx
+            self.age += 1
+            self.hits += 1
+            self.misses = 0
+            self.det_hist.append(det)
+
+        # Apply per-track 2D p_fire temporal jump guard BEFORE 3D ray-casting
+        det_for_3d = det
+        if self.pfire_2d_guard is not None:
+            gd = self.pfire_2d_guard.update(det.kx, det.ky, frame_bgr=frame_bgr)
+            if gd.replaced:
+                det_for_3d = Layer1Detection(
+                    box_xyxy=list(det.box_xyxy), conf=det.conf, kx=gd.kx, ky=gd.ky, kpt_vis=det.kpt_vis
+                )
+
+        if frame_bgr is not None:
+            # Keep fixed integer anchor box unless detection genuinely moves > 15% of diagonal;
+            # prevents 0.5px YOLO jitter from creating fake pixel-shift flicker on tiny 15x15px LEDs
+            ab = self._roi_anchor_box
+            diag = max(10.0, float(np.hypot(ab[2] - ab[0], ab[3] - ab[1])))
+            shift = float(np.max(np.abs(np.array(det.box_xyxy) - np.array(ab))))
+            if shift > 0.15 * diag:
+                self._roi_anchor_box = list(det.box_xyxy)
+                self.roi_hist.clear()
+            sig = extract_roi_signature(frame_bgr, self._roi_anchor_box)
+            if sig is not None:
+                self.roi_hist.append(sig)
+
+        self.flicker = self._compute_flicker_metrics()
+
+        # State transitions
+        was_confirmed = self.state == TrackState.CONFIRMED
+        if self.state == TrackState.CANDIDATE:
+            if self.hits >= self.cfg.min_hits:
+                self.state = TrackState.CONFIRMED
+
+        # Anti-static-FP evaluation (only when RGB frames are available and track has enough history)
+        if (
+            self.cfg.enable_static_filter
+            and frame_bgr is not None
+            and self.hits >= self.cfg.static_min_frames
+            and det.conf <= self.cfg.static_max_conf
+        ):
+            if self.flicker.is_static_like:
+                self.static_streak += 1
+                if self.static_streak >= (self.cfg.static_reject_frames - self.cfg.static_min_frames + 1):
+                    self.state = TrackState.REJECTED_STATIC
+                elif self.state == TrackState.CONFIRMED:
+                    self.state = TrackState.STATIC_SUSPECT
+            else:
+                # Schmitt-trigger hysteresis: require clear flare/motion to rescue REJECTED_STATIC
+                strong_flare = (
+                    self.flicker.excess_flicker_mad >= self.cfg.static_rescue_mad_thr
+                    or self.flicker.bbox_std_norm >= self.cfg.static_rescue_bbox_thr
+                    or self.flicker.top_edge_jitter_norm >= self.cfg.static_rescue_bbox_thr
+                )
+                if self.state == TrackState.REJECTED_STATIC:
+                    if strong_flare:
+                        self.static_streak = 0
+                        self.state = TrackState.CONFIRMED
+                else:
+                    self.static_streak = 0
+                    if self.state == TrackState.STATIC_SUSPECT and self.hits >= self.cfg.min_hits:
+                        self.state = TrackState.CONFIRMED
+
+        # Determine routing & 3D localization
+        confirmed = self.state == TrackState.CONFIRMED
+        provisional = (
+            self.state == TrackState.CANDIDATE
+            and self.cfg.provisional_conf is not None
+            and det.conf >= self.cfg.provisional_conf
+        )
+
+        # Warm-start 3D filter on exact frame when provisional promotes to confirmed
+        if self.cfg.warm_start_3d and confirmed and not was_confirmed and self._provisional_obs is not None:
+            p_det, p_sz, p_K, p_n, p_h, p_R, p_C = self._provisional_obs
+            if self.localizer is not None:
+                self.localizer.reset_track()
+            self._localize_3d(p_det, p_sz, p_K, p_n, p_h, p_R, p_C, use_temporal_filter=True)
+            self._provisional_obs = None
+
+        loc_3d, xyz_w = None, None
+        if confirmed or provisional:
+            loc_3d, xyz_w = self._localize_3d(
+                det_for_3d, image_size, K, n_cam, height_m, R_world_to_camera, camera_position,
+                use_temporal_filter=confirmed,
+            )
+            if provisional:
+                self._provisional_obs = (det_for_3d, image_size, K, n_cam, height_m, R_world_to_camera, camera_position)
+        else:
+            self._provisional_obs = None
+
+        if confirmed:
+            route = "confirmed"
+            alert = True
+        elif provisional:
+            route = "provisional"
+            alert = False
+        elif self.state == TrackState.STATIC_SUSPECT:
+            route = "static_suspect"
+            alert = False
+        elif self.state == TrackState.REJECTED_STATIC:
+            route = "rejected_static"
+            alert = False
+        else:
+            route = "pending"
+            alert = False
+
+        # Parallel Dual-Branch p_fire optical centroid + metric flame height / severity
+        K_use = K if K is not None else (self.localizer.K if self.localizer is not None else None)
+        n_use = n_cam if n_cam is not None else (self.localizer.n_cam if self.localizer is not None else None)
+        h_use = height_m if height_m is not None else (self.localizer.height_m if self.localizer is not None else None)
+        dual = compute_parallel_pfire_branch(
+            frame_bgr=frame_bgr,
+            box_xyxy=det_for_3d.box_xyxy,
+            flame_foot_xy=(det_for_3d.kx, det_for_3d.ky),
+            xyz_cam=loc_3d.xyz_cam if loc_3d is not None else None,
+            K=K_use,
+            n_cam=n_use,
+            height_m=h_use,
+        )
+        self.pfire_hist.append(dual.p_fire_2d)
+        self.foot_hist.append(dual.flame_foot_2d)
+        if len(self.pfire_hist) >= 3:
+            p_arr = np.asarray(self.pfire_hist, dtype=np.float64)
+            f_arr = np.asarray(self.foot_hist, dtype=np.float64)
+            p_std = float(np.linalg.norm(np.std(p_arr, axis=0)))
+            f_std = float(np.linalg.norm(np.std(f_arr, axis=0)))
+            dual.p_fire_motion_ratio = round(p_std / max(f_std, 1.0), 3)
+        self.last_dual_branch = dual
+
+        return Layer4TrackOutput(
+            track_id=self.track_id,
+            state=self.state,
+            route=route,
+            alert=alert,
+            detection=det_for_3d,
+            location_3d=loc_3d,
+            xyz_world=xyz_w,
+            flicker=self.flicker,
+            hits=self.hits,
+            age=self.age,
+            misses=self.misses,
+            velocity_3d_mps=self.velocity_3d_mps,
+            dual_branch=dual,
+        )
+
+    def mark_missed(self) -> Optional[Layer4TrackOutput]:
+        self.age += 1
+        self.misses += 1
+        self._provisional_obs = None
+        if self.state == TrackState.CANDIDATE or self.misses > self.cfg.max_miss:
+            self.state = TrackState.LOST
+            return None
+        if self.state == TrackState.CONFIRMED:
+            # Coast briefly through short occlusion while preserving track ID & last stable 3D
+            return Layer4TrackOutput(
+                track_id=self.track_id,
+                state=self.state,
+                route="coasting",
+                alert=True,
+                detection=self.last_det,
+                location_3d=self.last_loc_3d,
+                xyz_world=self.last_xyz_world,
+                flicker=self.flicker,
+                hits=self.hits,
+                age=self.age,
+                misses=self.misses,
+                velocity_3d_mps=self.velocity_3d_mps,
+                dual_branch=self.last_dual_branch,
+            )
+        return None
+
+
+class Layer4TemporalEngine:
+    """
+    Production Layer 4 orchestrator for multi-target CCTV fire tracking,
+    transient + static FP rejection, and per-track 3D localization stabilization.
+    """
+
+    def __init__(
+        self,
+        cfg: Optional[Layer4Config] = None,
+        lifting_head: Optional[CCTVDirectLiftingHead] = None,
+        pfire_corrector: Optional[PFireAdaptiveCorrector] = None,
+        default_K: Optional[np.ndarray] = None,
+        default_height_m: float = 2.8,
+        default_n_cam: Optional[np.ndarray] = None,
+        default_pitch_deg: float = 20.0,
+        default_roll_deg: float = 0.0,
+    ):
+        self.cfg = cfg or Layer4Config()
+        self.lifting_head = lifting_head
+        self.pfire_corrector = pfire_corrector
+        self.default_K = np.asarray(default_K, dtype=np.float64) if default_K is not None else None
+        self.default_height_m = float(default_height_m)
+        if default_n_cam is not None:
+            n = np.asarray(default_n_cam, dtype=np.float64)
+            self.default_n_cam = n / np.linalg.norm(n)
+        else:
+            self.default_n_cam = floor_normal_from_tilt(default_pitch_deg, default_roll_deg)
+
+        self.tracks: List[_FireTrack] = []
+        self._next_id = 1
+        self.frame_idx = 0
+
+    def reset(self) -> None:
+        self.tracks.clear()
+        self._next_id = 1
+        self.frame_idx = 0
+
+    def _spawn_localizer(
+        self,
+        K: Optional[np.ndarray],
+        n_cam: Optional[np.ndarray],
+        height_m: Optional[float],
+    ) -> Optional[CCTVGroundPlaneLocalizer]:
+        K_use = K if K is not None else self.default_K
+        if K_use is None:
+            return None
+        return CCTVGroundPlaneLocalizer(
+            height_m=float(height_m if height_m is not None else self.default_height_m),
+            K=np.asarray(K_use, dtype=np.float64),
+            n_cam=n_cam if n_cam is not None else self.default_n_cam,
+            jump_gate_m=self.cfg.jump_gate_m,
+            confirm_frames=self.cfg.jump_confirm_frames,
+            ema_alpha=self.cfg.ema_alpha,
+            lifting_head=self.lifting_head,
+            plane_rel_sigma=self.cfg.plane_rel_sigma,
+        )
+
+    def step(
+        self,
+        detections: List[Layer1Detection],
+        frame_bgr: Optional[np.ndarray] = None,
+        image_size: Optional[Tuple[int, int]] = None,
+        K: Optional[np.ndarray] = None,
+        n_cam: Optional[np.ndarray] = None,
+        height_m: Optional[float] = None,
+        R_world_to_camera: Optional[np.ndarray] = None,
+        camera_position: Optional[np.ndarray] = None,
+    ) -> List[Layer4TrackOutput]:
+        """Process one CCTV frame and return outputs for all active tracks."""
+        self.frame_idx += 1
+        if image_size is None and frame_bgr is not None:
+            image_size = (int(frame_bgr.shape[1]), int(frame_bgr.shape[0]))
+
+        # Pre-Layer-4 p_fire bridge conditioning (from SAM_Experiment):
+        # 1) Geometry-aware ceiling-light filter (n_cam . ray > +0.05)
+        # 2) Optional resolution-invariant Ridge adaptive p_fire bias correction
+        # 3) Physical lower-footprint clamping
+        K_eff = K if K is not None else self.default_K
+        n_eff = n_cam if n_cam is not None else self.default_n_cam
+        conditioned_dets: List[Layer1Detection] = []
+        for d in detections:
+            kx, ky = float(d.kx), float(d.ky)
+            if self.cfg.enable_horizon_ceiling_filter and is_above_horizon_ceiling_light(kx, ky, K_eff, n_eff):
+                continue
+            if self.pfire_corrector is not None and image_size is not None:
+                kx, ky, _ = self.pfire_corrector.correct(kx, ky, d.box_xyxy, image_size)
+            elif self.cfg.enable_pfire_footprint_clamp:
+                kx, ky, _ = clamp_pfire_to_footprint(kx, ky, d.box_xyxy, bottom_ratio=self.cfg.pfire_bottom_ratio)
+            conditioned_dets.append(
+                Layer1Detection(box_xyxy=list(d.box_xyxy), conf=d.conf, kx=kx, ky=ky, kpt_vis=d.kpt_vis)
+            )
+        detections = conditioned_dets
+
+        matches, unmatched_d, unmatched_t = _match_detections_to_tracks(
+            detections, self.tracks, self.cfg.iou_threshold, self.cfg.kpt_dist_diag_ratio
+        )
+
+        outputs: List[Layer4TrackOutput] = []
+
+        # 1. Update matched tracks
+        for di, ti in matches:
+            out = self.tracks[ti].update(
+                detections[di], self.frame_idx, frame_bgr, image_size,
+                K, n_cam, height_m, R_world_to_camera, camera_position, is_first=False,
+            )
+            outputs.append(out)
+
+        # 2. Spawn new candidate tracks for unmatched detections
+        for di in unmatched_d:
+            loc = self._spawn_localizer(K, n_cam, height_m)
+            trk = _FireTrack(self._next_id, detections[di], self.frame_idx, self.cfg, localizer=loc)
+            self._next_id += 1
+            out = trk.update(
+                detections[di], self.frame_idx, frame_bgr, image_size,
+                K, n_cam, height_m, R_world_to_camera, camera_position, is_first=True,
+            )
+            self.tracks.append(trk)
+            outputs.append(out)
+
+        # 3. Mark unmatched tracks as missed / coasting / lost
+        for ti in unmatched_t:
+            coast_out = self.tracks[ti].mark_missed()
+            if coast_out is not None:
+                outputs.append(coast_out)
+
+        # 4. Prune LOST tracks (keep REJECTED_STATIC tracks alive as spatial suppressors while visible!)
+        self.tracks = [t for t in self.tracks if t.state != TrackState.LOST]
+
+        # Sort outputs: confirmed alerts first, then provisional, by highest confidence
+        outputs.sort(key=lambda o: (o.alert, o.route == "provisional", o.detection.conf if o.detection else 0.0), reverse=True)
+        return outputs

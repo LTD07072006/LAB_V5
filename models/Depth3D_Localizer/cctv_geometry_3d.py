@@ -375,6 +375,7 @@ class CCTVLocation3D:
     source: str  # "floor_geom" | "elev_plane_fused" | "elev_direct_depth" | "depth_fallback" | "gated_hold"
     z_elev_m: float = 0.0
     elev_prob: float = 0.0
+    sigma_xyz_m: Optional[Tuple[float, float, float]] = None
 
 
 class CCTVGroundPlaneLocalizer:
@@ -395,6 +396,7 @@ class CCTVGroundPlaneLocalizer:
         ema_alpha: float = 0.65,
         lifting_head: Optional[CCTVDirectLiftingHead] = None,
         blend_direct_thresh: float = 0.12,
+        plane_rel_sigma: float = 0.0,
     ):
         self.height_m = float(height_m)
         self.K = np.asarray(K, dtype=np.float64)
@@ -409,6 +411,7 @@ class CCTVGroundPlaneLocalizer:
         self.ema_alpha = float(ema_alpha)
         self.lifting_head = lifting_head
         self.blend_direct_thresh = float(blend_direct_thresh)
+        self.plane_rel_sigma = float(plane_rel_sigma)
 
         # Temporal track state
         self._stable_xyz: Optional[np.ndarray] = None
@@ -555,7 +558,13 @@ class CCTVGroundPlaneLocalizer:
                 if denom < -self.blend_direct_thresh and eff_h > 0.35:
                     z_plane = -eff_h / denom
                     if 0.5 <= z_plane <= 30.0 and abs(z_plane - z_direct) < 4.0:
-                        z_use = 0.5 * z_plane + 0.5 * z_direct
+                        # Analytical Inverse-Variance Fusion:
+                        # sigma_plane = sigma_h / |denom|, sigma_direct = sigma_rel * z_direct
+                        # => w_plane = (|denom| * z_direct)^2 / ((|denom| * z_direct)^2 + r^2)
+                        dz = abs(denom) * z_direct
+                        r = self.plane_rel_sigma
+                        w_plane = (dz * dz) / (dz * dz + r * r) if r > 0.0 else 0.5
+                        z_use = w_plane * z_plane + (1.0 - w_plane) * z_direct
                         xyz = z_use * ray
                         src = "elev_plane_fused"
                     else:
@@ -595,6 +604,17 @@ class CCTVGroundPlaneLocalizer:
         if use_temporal_filter:
             xyz, src = self._apply_temporal(xyz, sens, src)
 
+        # Analytical 3x2 Jacobian covariance propagation (from SAM_Experiment p_fire bridge)
+        sigma_xyz = None
+        try:
+            from pfire_bridge import propagate_pfire_covariance_3d
+            eff_h = max(0.25, self.height_m - z_elev_out)
+            cov_res = propagate_pfire_covariance_3d(kx, ky, self.K, self.n_cam, eff_h)
+            if cov_res is not None:
+                sigma_xyz = cov_res[1]
+        except Exception:
+            sigma_xyz = None
+
         return CCTVLocation3D(
             xyz_cam=xyz,
             distance_m=float(np.linalg.norm(xyz)),
@@ -602,6 +622,7 @@ class CCTVGroundPlaneLocalizer:
             source=src,
             z_elev_m=z_elev_out,
             elev_prob=elev_prob_out,
+            sigma_xyz_m=sigma_xyz,
         )
 
     def _apply_temporal(self, xyz: np.ndarray, sens: float, src: str) -> Tuple[np.ndarray, str]:

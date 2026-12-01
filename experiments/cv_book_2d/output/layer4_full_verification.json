@@ -1,0 +1,171 @@
+{
+  "test_1_unit_lifecycle": {
+    "passed": true,
+    "static_rejected_at_frame": 8,
+    "flare_rescued_at_frame": 14,
+    "ir_alerts": "11/11"
+  },
+  "test_2_transient_fp": {
+    "conf_0.65": {
+      "injected": 100,
+      "confirmed_alerts": 0,
+      "provisional": 0
+    },
+    "conf_0.95": {
+      "injected": 100,
+      "confirmed_alerts": 0,
+      "provisional": 100
+    }
+  },
+  "test_3_real_static_fp_12": {
+    "suppressed": 11,
+    "total": 12,
+    "suppression_pct": 91.7,
+    "details": [
+      {
+        "filename": "test_978.jpg",
+        "v6_conf": 0.983,
+        "final_state": "rejected_static",
+        "rejected_at_frame": 9,
+        "excess_mad": 0.93,
+        "bbox_std_norm": 0.0019,
+        "suppressed": true
+      },
+      {
+        "filename": "test_1118.jpg",
+        "v6_conf": 0.976,
+        "final_state": "rejected_static",
+        "rejected_at_frame": 8,
+        "excess_mad": 0.27,
+        "bbox_std_norm": 0.002,
+        "suppressed": true
+      },
+      {
+        "filename": "test_211.jpg",
+        "v6_conf": 0.811,
+        "final_state": "no_det",
+        "rejected_at_frame": null,
+        "excess_mad": null,
+        "bbox_std_norm": null,
+        "suppressed": true
+      },
+      {
+        "filename": "test_1057.jpg",
+        "v6_conf": 0.654,
+        "final_state": "rejected_static",
+        "rejected_at_frame": 8,
+        "excess_mad": 0.48,
+        "bbox_std_norm": 0.0032,
+        "suppressed": true
+      },
+      {
+        "filename": "test_1061.jpg",
+        "v6_conf": 0.652,
+        "final_state": "rejected_static",
+        "rejected_at_frame": 8,
+        "excess_mad": 0.47,
+        "bbox_std_norm": 0.0023,
+        "suppressed": true
+      },
+      {
+        "filename": "test_35.jpg",
+        "v6_conf": 0.634,
+        "final_state": "no_det",
+        "rejected_at_frame": null,
+        "excess_mad": null,
+        "bbox_std_norm": null,
+        "suppressed": true
+      },
+      {
+        "filename": "test_604.jpg",
+        "v6_conf": 0.608,
+        "final_state": "rejected_static",
+        "rejected_at_frame": 8,
+        "excess_mad": 0.2,
+        "bbox_std_norm": 0.0045,
+        "suppressed": true
+      },
+      {
+        "filename": "test_48.jpg",
+        "v6_conf": 0.59,
+        "final_state": "confirmed",
+        "rejected_at_frame": null,
+        "excess_mad": 0.63,
+        "bbox_std_norm": 0.0037,
+        "suppressed": false
+      },
+      {
+        "filename": "test_882.jpg",
+        "v6_conf": 0.547,
+        "final_state": "no_det",
+        "rejected_at_frame": null,
+        "excess_mad": null,
+        "bbox_std_norm": null,
+        "suppressed": true
+      },
+      {
+        "filename": "test_735.jpg",
+        "v6_conf": 0.539,
+        "final_state": "no_det",
+        "rejected_at_frame": null,
+        "excess_mad": null,
+        "bbox_std_norm": null,
+        "suppressed": true
+      },
+      {
+        "filename": "test_814.jpg",
+        "v6_conf": 0.522,
+        "final_state": "rejected_static",
+        "rejected_at_frame": 13,
+        "excess_mad": 1.66,
+        "bbox_std_norm": 0.0014,
+        "suppressed": true
+      },
+      {
+        "filename": "test_838.jpg",
+        "v6_conf": 0.502,
+        "final_state": "no_det",
+        "rejected_at_frame": null,
+        "excess_mad": null,
+        "bbox_std_norm": null,
+        "suppressed": true
+      }
+    ]
+  },
+  "test_4_real_3d_fp32": {
+    "label": "V6-12ep FP32 + L4",
+    "vis_recall_pct": 98.9,
+    "detected_vis": 91,
+    "total_vis": 92,
+    "fp_neg": 0,
+    "total_neg": 52,
+    "static_false_vetoes_on_real_fire": 0,
+    "2d_mae_px": 5.92,
+    "3d_all_mae_m": 0.366,
+    "3d_all_med_m": 0.317,
+    "3d_floor_mae_m": 0.31,
+    "3d_elev_mae_m": 0.491
+  },
+  "test_4_real_3d_int8": {
+    "label": "V6-3ep INT8 + L4",
+    "vis_recall_pct": 100.0,
+    "detected_vis": 92,
+    "total_vis": 92,
+    "fp_neg": 0,
+    "total_neg": 52,
+    "static_false_vetoes_on_real_fire": 0,
+    "2d_mae_px": 7.96,
+    "3d_all_mae_m": 0.385,
+    "3d_all_med_m": 0.399,
+    "3d_floor_mae_m": 0.367,
+    "3d_elev_mae_m": 0.426
+  },
+  "test_5_multifire_plus_lamp": {
+    "confirmed_fires": 2,
+    "rejected_static_lamps": 1,
+    "fire_3d_separation_m": 3.74
+  },
+  "test_6_latency": {
+    "layer3_plus_layer4_ms": 3.112
+  }
+}

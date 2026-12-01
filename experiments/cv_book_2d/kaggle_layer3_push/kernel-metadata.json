@@ -1,0 +1,17 @@
+{
+  "id": "tdl070706/flamefoot-layer-3-lifting-v6",
+  "title": "FlameFoot Layer 3 Lifting V6",
+  "code_file": "Train_Layer3_LiftingHead_V6.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "tdl070706/flamefoot-layer3-v6-bundle"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
