@@ -1,0 +1,757 @@
+{
+  "unit_latencies_1280x720": {
+    "v6_12ep_768_fp32": {
+      "ms": 595.4,
+      "fps": 1.68,
+      "size_mb": 12.88
+    },
+    "v6_12ep_768_m3": {
+      "ms": 361.6,
+      "fps": 2.77,
+      "size_mb": 6.47
+    },
+    "v6_12ep_512_m3": {
+      "ms": 189.2,
+      "fps": 5.29,
+      "size_mb": 5.49
+    },
+    "v6_3ep_768_m3": {
+      "ms": 467.3,
+      "fps": 2.14,
+      "size_mb": 6.47
+    },
+    "v6_3ep_512_m3": {
+      "ms": 202.2,
+      "fps": 4.95,
+      "size_mb": 5.49
+    }
+  },
+  "suite_12_videos_1fps": {
+    "v6_12ep_always_on_768": {
+      "tag": "V6-12ep M3 Always-On 768",
+      "sample_fps": 1.0,
+      "total_frames": 982,
+      "avg_ms_per_frame": 410.3,
+      "effective_cpu_fps": 2.44,
+      "event_recall_pct": 40.0,
+      "event_hits": "2/5",
+      "l4_confirmed_fpr_pct": 1.23,
+      "l4_fp_frames": "7/567",
+      "l4_false_alarm_episodes": 2,
+      "tier_breakdown": {
+        "tier0_skip_pct": 0.0,
+        "tier1_fast_only_pct": 0.0,
+        "tier2_highres_pct": 0.0,
+        "tier2_roi_zoom_calls": 0
+      },
+      "fire_clips": [
+        {
+          "video": "fire1.mp4",
+          "is_fire": true,
+          "frames": 71,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 440.8,
+          "eff_fps": 2.27,
+          "tier_pct": {}
+        },
+        {
+          "video": "fire2.mp4",
+          "is_fire": true,
+          "frames": 120,
+          "l4_alert_frames": 69,
+          "first_alert_sec": 2.0,
+          "event_detected": true,
+          "episodes": 2,
+          "avg_ms": 487.5,
+          "eff_fps": 2.05,
+          "tier_pct": {}
+        },
+        {
+          "video": "fire3.mp4",
+          "is_fire": true,
+          "frames": 78,
+          "l4_alert_frames": 1,
+          "first_alert_sec": 67.0,
+          "event_detected": true,
+          "episodes": 1,
+          "avg_ms": 313.2,
+          "eff_fps": 3.19,
+          "tier_pct": {}
+        },
+        {
+          "video": "fire4.mp4",
+          "is_fire": true,
+          "frames": 87,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 308.3,
+          "eff_fps": 3.24,
+          "tier_pct": {}
+        },
+        {
+          "video": "fire and smoke.mp4",
+          "is_fire": true,
+          "frames": 59,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 531.4,
+          "eff_fps": 1.88,
+          "tier_pct": {}
+        }
+      ],
+      "nonfire_clips": [
+        {
+          "video": "nofire1.mp4",
+          "is_fire": false,
+          "frames": 120,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 407.7,
+          "eff_fps": 2.45,
+          "tier_pct": {}
+        },
+        {
+          "video": "nofire2.mp4",
+          "is_fire": false,
+          "frames": 120,
+          "l4_alert_frames": 2,
+          "first_alert_sec": 55.06,
+          "event_detected": true,
+          "episodes": 1,
+          "avg_ms": 369.9,
+          "eff_fps": 2.7,
+          "tier_pct": {}
+        },
+        {
+          "video": "newsmoke1.mp4",
+          "is_fire": false,
+          "frames": 120,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 321.5,
+          "eff_fps": 3.11,
+          "tier_pct": {}
+        },
+        {
+          "video": "newsmoke2.mp4",
+          "is_fire": false,
+          "frames": 120,
+          "l4_alert_frames": 5,
+          "first_alert_sec": 42.0,
+          "event_detected": true,
+          "episodes": 1,
+          "avg_ms": 472.6,
+          "eff_fps": 2.12,
+          "tier_pct": {}
+        },
+        {
+          "video": "smoke1.mp4",
+          "is_fire": false,
+          "frames": 26,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 409.8,
+          "eff_fps": 2.44,
+          "tier_pct": {}
+        },
+        {
+          "video": "smoke2.mp4",
+          "is_fire": false,
+          "frames": 32,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 320.5,
+          "eff_fps": 3.12,
+          "tier_pct": {}
+        },
+        {
+          "video": "smoke5.mp4",
+          "is_fire": false,
+          "frames": 29,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 725.3,
+          "eff_fps": 1.38,
+          "tier_pct": {}
+        }
+      ]
+    },
+    "v6_12ep_a2_cascade": {
+      "tag": "V6-12ep M3 + A2 Cascade (512->768)",
+      "sample_fps": 1.0,
+      "total_frames": 982,
+      "avg_ms_per_frame": 226.9,
+      "effective_cpu_fps": 4.41,
+      "event_recall_pct": 40.0,
+      "event_hits": "2/5",
+      "l4_confirmed_fpr_pct": 0.0,
+      "l4_fp_frames": "0/567",
+      "l4_false_alarm_episodes": 0,
+      "tier_breakdown": {
+        "tier0_skip_pct": 2.4,
+        "tier1_fast_only_pct": 79.5,
+        "tier2_highres_pct": 18.0,
+        "tier2_roi_zoom_calls": 0
+      },
+      "fire_clips": [
+        {
+          "video": "fire1.mp4",
+          "is_fire": true,
+          "frames": 71,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 223.7,
+          "eff_fps": 4.47,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 94.4,
+            "high_pct": 5.6
+          }
+        },
+        {
+          "video": "fire2.mp4",
+          "is_fire": true,
+          "frames": 120,
+          "l4_alert_frames": 68,
+          "first_alert_sec": 43.04,
+          "event_detected": true,
+          "episodes": 1,
+          "avg_ms": 285.8,
+          "eff_fps": 3.5,
+          "tier_pct": {
+            "skip_pct": 8.3,
+            "fast_pct": 26.7,
+            "high_pct": 65.0
+          }
+        },
+        {
+          "video": "fire3.mp4",
+          "is_fire": true,
+          "frames": 78,
+          "l4_alert_frames": 1,
+          "first_alert_sec": 67.0,
+          "event_detected": true,
+          "episodes": 1,
+          "avg_ms": 292.8,
+          "eff_fps": 3.41,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 75.6,
+            "high_pct": 24.4
+          }
+        },
+        {
+          "video": "fire4.mp4",
+          "is_fire": true,
+          "frames": 87,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 398.9,
+          "eff_fps": 2.51,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 43.7,
+            "high_pct": 56.3
+          }
+        },
+        {
+          "video": "fire and smoke.mp4",
+          "is_fire": true,
+          "frames": 59,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 223.5,
+          "eff_fps": 4.47,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 86.4,
+            "high_pct": 13.6
+          }
+        }
+      ],
+      "nonfire_clips": [
+        {
+          "video": "nofire1.mp4",
+          "is_fire": false,
+          "frames": 120,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 148.8,
+          "eff_fps": 6.72,
+          "tier_pct": {
+            "skip_pct": 4.2,
+            "fast_pct": 95.8,
+            "high_pct": 0.0
+          }
+        },
+        {
+          "video": "nofire2.mp4",
+          "is_fire": false,
+          "frames": 120,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 221.8,
+          "eff_fps": 4.51,
+          "tier_pct": {
+            "skip_pct": 2.5,
+            "fast_pct": 94.2,
+            "high_pct": 3.3
+          }
+        },
+        {
+          "video": "newsmoke1.mp4",
+          "is_fire": false,
+          "frames": 120,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 184.0,
+          "eff_fps": 5.44,
+          "tier_pct": {
+            "skip_pct": 5.0,
+            "fast_pct": 88.3,
+            "high_pct": 6.7
+          }
+        },
+        {
+          "video": "newsmoke2.mp4",
+          "is_fire": false,
+          "frames": 120,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 171.2,
+          "eff_fps": 5.84,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 96.7,
+            "high_pct": 3.3
+          }
+        },
+        {
+          "video": "smoke1.mp4",
+          "is_fire": false,
+          "frames": 26,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 156.4,
+          "eff_fps": 6.39,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 100.0,
+            "high_pct": 0.0
+          }
+        },
+        {
+          "video": "smoke2.mp4",
+          "is_fire": false,
+          "frames": 32,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 147.4,
+          "eff_fps": 6.78,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 100.0,
+            "high_pct": 0.0
+          }
+        },
+        {
+          "video": "smoke5.mp4",
+          "is_fire": false,
+          "frames": 29,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 209.5,
+          "eff_fps": 4.77,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 89.7,
+            "high_pct": 10.3
+          }
+        }
+      ]
+    },
+    "v6_3ep_a2_cascade": {
+      "tag": "V6-3ep M3 + A2 Cascade (512->768)",
+      "sample_fps": 1.0,
+      "total_frames": 982,
+      "avg_ms_per_frame": 263.5,
+      "effective_cpu_fps": 3.79,
+      "event_recall_pct": 60.0,
+      "event_hits": "3/5",
+      "l4_confirmed_fpr_pct": 3.7,
+      "l4_fp_frames": "21/567",
+      "l4_false_alarm_episodes": 6,
+      "tier_breakdown": {
+        "tier0_skip_pct": 2.4,
+        "tier1_fast_only_pct": 74.8,
+        "tier2_highres_pct": 22.7,
+        "tier2_roi_zoom_calls": 0
+      },
+      "fire_clips": [
+        {
+          "video": "fire1.mp4",
+          "is_fire": true,
+          "frames": 71,
+          "l4_alert_frames": 1,
+          "first_alert_sec": 39.0,
+          "event_detected": true,
+          "episodes": 1,
+          "avg_ms": 195.3,
+          "eff_fps": 5.12,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 83.1,
+            "high_pct": 16.9
+          }
+        },
+        {
+          "video": "fire2.mp4",
+          "is_fire": true,
+          "frames": 120,
+          "l4_alert_frames": 68,
+          "first_alert_sec": 43.04,
+          "event_detected": true,
+          "episodes": 1,
+          "avg_ms": 515.0,
+          "eff_fps": 1.94,
+          "tier_pct": {
+            "skip_pct": 8.3,
+            "fast_pct": 27.5,
+            "high_pct": 64.2
+          }
+        },
+        {
+          "video": "fire3.mp4",
+          "is_fire": true,
+          "frames": 78,
+          "l4_alert_frames": 28,
+          "first_alert_sec": 28.0,
+          "event_detected": true,
+          "episodes": 3,
+          "avg_ms": 477.9,
+          "eff_fps": 2.09,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 47.4,
+            "high_pct": 52.6
+          }
+        },
+        {
+          "video": "fire4.mp4",
+          "is_fire": true,
+          "frames": 87,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 310.1,
+          "eff_fps": 3.22,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 78.2,
+            "high_pct": 21.8
+          }
+        },
+        {
+          "video": "fire and smoke.mp4",
+          "is_fire": true,
+          "frames": 59,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 227.4,
+          "eff_fps": 4.4,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 81.4,
+            "high_pct": 18.6
+          }
+        }
+      ],
+      "nonfire_clips": [
+        {
+          "video": "nofire1.mp4",
+          "is_fire": false,
+          "frames": 120,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 143.0,
+          "eff_fps": 7.0,
+          "tier_pct": {
+            "skip_pct": 4.2,
+            "fast_pct": 95.8,
+            "high_pct": 0.0
+          }
+        },
+        {
+          "video": "nofire2.mp4",
+          "is_fire": false,
+          "frames": 120,
+          "l4_alert_frames": 13,
+          "first_alert_sec": 43.04,
+          "event_detected": true,
+          "episodes": 4,
+          "avg_ms": 230.4,
+          "eff_fps": 4.34,
+          "tier_pct": {
+            "skip_pct": 2.5,
+            "fast_pct": 64.2,
+            "high_pct": 33.3
+          }
+        },
+        {
+          "video": "newsmoke1.mp4",
+          "is_fire": false,
+          "frames": 120,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 180.9,
+          "eff_fps": 5.53,
+          "tier_pct": {
+            "skip_pct": 5.0,
+            "fast_pct": 93.3,
+            "high_pct": 1.7
+          }
+        },
+        {
+          "video": "newsmoke2.mp4",
+          "is_fire": false,
+          "frames": 120,
+          "l4_alert_frames": 8,
+          "first_alert_sec": 35.0,
+          "event_detected": true,
+          "episodes": 2,
+          "avg_ms": 194.1,
+          "eff_fps": 5.15,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 85.8,
+            "high_pct": 14.2
+          }
+        },
+        {
+          "video": "smoke1.mp4",
+          "is_fire": false,
+          "frames": 26,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 191.2,
+          "eff_fps": 5.23,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 100.0,
+            "high_pct": 0.0
+          }
+        },
+        {
+          "video": "smoke2.mp4",
+          "is_fire": false,
+          "frames": 32,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 174.6,
+          "eff_fps": 5.73,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 93.8,
+            "high_pct": 6.2
+          }
+        },
+        {
+          "video": "smoke5.mp4",
+          "is_fire": false,
+          "frames": 29,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 176.2,
+          "eff_fps": 5.67,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 93.1,
+            "high_pct": 6.9
+          }
+        }
+      ]
+    },
+    "speedup_12ep_vs_always_on": 1.81
+  },
+  "suite_realistic_5fps_stream": {
+    "always_on_768": {
+      "tag": "5FPS Stream: Always-On 768 M3",
+      "sample_fps": 5.0,
+      "total_frames": 444,
+      "avg_ms_per_frame": 413.0,
+      "effective_cpu_fps": 2.42,
+      "event_recall_pct": 0.0,
+      "event_hits": "0/1",
+      "l4_confirmed_fpr_pct": 0.0,
+      "l4_fp_frames": "0/300",
+      "l4_false_alarm_episodes": 0,
+      "tier_breakdown": {
+        "tier0_skip_pct": 0.0,
+        "tier1_fast_only_pct": 0.0,
+        "tier2_highres_pct": 0.0,
+        "tier2_roi_zoom_calls": 0
+      },
+      "fire_clips": [
+        {
+          "video": "fire2.mp4",
+          "is_fire": true,
+          "frames": 144,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 398.7,
+          "eff_fps": 2.51,
+          "tier_pct": {}
+        }
+      ],
+      "nonfire_clips": [
+        {
+          "video": "nofire1.mp4",
+          "is_fire": false,
+          "frames": 150,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 523.4,
+          "eff_fps": 1.91,
+          "tier_pct": {}
+        },
+        {
+          "video": "nofire2.mp4",
+          "is_fire": false,
+          "frames": 150,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 316.3,
+          "eff_fps": 3.16,
+          "tier_pct": {}
+        }
+      ]
+    },
+    "a2_cascade": {
+      "tag": "5FPS Stream: A2 Cascade (512->768)",
+      "sample_fps": 5.0,
+      "total_frames": 444,
+      "avg_ms_per_frame": 133.7,
+      "effective_cpu_fps": 7.48,
+      "event_recall_pct": 0.0,
+      "event_hits": "0/1",
+      "l4_confirmed_fpr_pct": 0.0,
+      "l4_fp_frames": "0/300",
+      "l4_false_alarm_episodes": 0,
+      "tier_breakdown": {
+        "tier0_skip_pct": 27.5,
+        "tier1_fast_only_pct": 69.8,
+        "tier2_highres_pct": 2.7,
+        "tier2_roi_zoom_calls": 0
+      },
+      "fire_clips": [
+        {
+          "video": "fire2.mp4",
+          "is_fire": true,
+          "frames": 144,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 104.7,
+          "eff_fps": 9.56,
+          "tier_pct": {
+            "skip_pct": 54.2,
+            "fast_pct": 38.2,
+            "high_pct": 7.6
+          }
+        }
+      ],
+      "nonfire_clips": [
+        {
+          "video": "nofire1.mp4",
+          "is_fire": false,
+          "frames": 150,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 177.6,
+          "eff_fps": 5.63,
+          "tier_pct": {
+            "skip_pct": 0.0,
+            "fast_pct": 100.0,
+            "high_pct": 0.0
+          }
+        },
+        {
+          "video": "nofire2.mp4",
+          "is_fire": false,
+          "frames": 150,
+          "l4_alert_frames": 0,
+          "first_alert_sec": null,
+          "event_detected": false,
+          "episodes": 0,
+          "avg_ms": 117.6,
+          "eff_fps": 8.5,
+          "tier_pct": {
+            "skip_pct": 29.3,
+            "fast_pct": 70.0,
+            "high_pct": 0.7
+          }
+        }
+      ]
+    },
+    "speedup_vs_always_on": 3.09
+  }
+}

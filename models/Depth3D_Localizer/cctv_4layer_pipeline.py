@@ -25,7 +25,7 @@ from cctv_geometry_3d import (
 )
 from pfire_bridge import DEFAULT_PFIRE_CORRECTOR_PATH, DualBranchFireSemantics, PFireAdaptiveCorrector
 from static_elevation_prior import StaticRoomElevationPrior
-from temporal_layer4 import Layer1Detection, Layer4Config, Layer4TemporalEngine, Layer4TrackOutput
+from temporal_layer4 import Layer1Detection, Layer4Config, Layer4TemporalEngine, Layer4TrackOutput, TrackState
 
 
 @dataclass
@@ -146,6 +146,96 @@ def _nms(boxes: np.ndarray, scores: np.ndarray, iou_thr: float = 0.45) -> List[i
     return keep
 
 
+@dataclass
+class AdaptiveLayer1Config:
+    """
+    3-Tier Motion-Gated & Resolution-Adaptive Layer 1 Compute Cascade:
+      - Tier 0 (~0.25 ms): 160x90 frame-diff motion + warm-luminous flame anomaly gate + heartbeat.
+      - Tier 1 (~90 ms):   512x512 M3 INT8 fast full-frame scanner (escalates if conf >= fast_conf_thr).
+      - Tier 2 (~250 ms):  768x768 M3 INT8 high-precision verification & exact FlameFoot keypoint.
+    """
+    enabled: bool = True
+    downscale_wh: Tuple[int, int] = (160, 90)
+    motion_pixel_diff_thr: float = 18.0
+    motion_area_ratio_thr: float = 0.004
+    warm_cue_area_thr: float = 0.0012
+    heartbeat_interval: int = 5
+    fast_conf_thr: float = 0.22
+    enable_small_roi_zoom: bool = False
+    small_box_px: float = 72.0
+
+
+class MotionGatedLayer1Gate:
+    """Ultra-lightweight (~0.25 ms CPU) Tier-0 idle-frame suppressor with warm-flame & heartbeat safety."""
+
+    def __init__(self, cfg: AdaptiveLayer1Config):
+        self.cfg = cfg
+        self._prev_gray: Optional[np.ndarray] = None
+        self.frame_count: int = 0
+        self.stats = {
+            "total_frames": 0,
+            "tier0_skip": 0,
+            "tier1_fast_only": 0,
+            "tier2_highres": 0,
+            "tier2_roi_zoom": 0,
+            "reasons": {},
+        }
+
+    def reset(self) -> None:
+        self._prev_gray = None
+        self.frame_count = 0
+        self.stats = {
+            "total_frames": 0,
+            "tier0_skip": 0,
+            "tier1_fast_only": 0,
+            "tier2_highres": 0,
+            "tier2_roi_zoom": 0,
+            "reasons": {},
+        }
+
+    def _bump_reason(self, reason: str) -> None:
+        self.stats["reasons"][reason] = self.stats["reasons"].get(reason, 0) + 1
+
+    def check(self, img_bgr: np.ndarray, has_active_track: bool = False) -> Tuple[bool, str]:
+        self.frame_count += 1
+        self.stats["total_frames"] += 1
+        w, h = self.cfg.downscale_wh
+        small = cv2.resize(img_bgr, (w, h), interpolation=cv2.INTER_NEAREST)
+        gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+
+        prev = self._prev_gray
+        self._prev_gray = gray
+
+        if has_active_track:
+            self._bump_reason("active_track")
+            return True, "active_track"
+        if prev is None:
+            self._bump_reason("first_frame")
+            return True, "first_frame"
+        if self.cfg.heartbeat_interval > 0 and (self.frame_count % self.cfg.heartbeat_interval == 0):
+            self._bump_reason("heartbeat")
+            return True, "heartbeat"
+
+        # 1) Motion cue (pixel absdiff)
+        diff = cv2.absdiff(gray, prev)
+        motion_ratio = float((diff >= self.cfg.motion_pixel_diff_thr).mean())
+        if motion_ratio >= self.cfg.motion_area_ratio_thr:
+            self._bump_reason("motion")
+            return True, "motion"
+
+        # 2) Warm-luminous flame anomaly cue (catches steady/slowly growing flames even without motion)
+        b_ch = small[..., 0].astype(np.int16)
+        g_ch = small[..., 1].astype(np.int16)
+        r_ch = small[..., 2].astype(np.int16)
+        warm_mask = (r_ch >= 185) & ((r_ch - b_ch) >= 40) & (r_ch >= (g_ch - 10))
+        if float(warm_mask.mean()) >= self.cfg.warm_cue_area_thr:
+            self._bump_reason("warm_cue")
+            return True, "warm_cue"
+
+        self._bump_reason("skip_idle")
+        return False, "skip_idle"
+
+
 class FireCCTV4LayerPipeline:
     """End-to-end 4-Layer CCTV 3D Fire Localization Pipeline (ONNX Runtime + Pure NumPy)."""
 
@@ -158,6 +248,9 @@ class FireCCTV4LayerPipeline:
         elevation_prior_path: Optional[Path | str] = None,
         elevation_prior: Optional[StaticRoomElevationPrior] = None,
         layer4_cfg: Optional[Layer4Config] = None,
+        fast_onnx_path: Optional[Path | str] = None,
+        fast_imgsz: int = 512,
+        adaptive_cfg: Optional[AdaptiveLayer1Config] = None,
         imgsz: int = 768,
         conf_thr: float = 0.50,
         iou_thr: float = 0.45,
@@ -172,6 +265,19 @@ class FireCCTV4LayerPipeline:
         self.conf_thr = float(conf_thr)
         self.iou_thr = float(iou_thr)
         self.camera = camera
+
+        # Optional Tier-1 Fast-Scan ONNX session (e.g., 512x512 M3_StemAndHeadFP32)
+        if fast_onnx_path is not None and Path(fast_onnx_path).exists():
+            self.fast_sess = ort.InferenceSession(str(fast_onnx_path), sess_options=opts, providers=["CPUExecutionProvider"])
+            self.fast_input_name = self.fast_sess.get_inputs()[0].name
+            self.fast_imgsz = int(fast_imgsz)
+        else:
+            self.fast_sess = None
+            self.fast_input_name = None
+            self.fast_imgsz = int(fast_imgsz)
+
+        self.adaptive_cfg = adaptive_cfg
+        self.adaptive_gate = MotionGatedLayer1Gate(adaptive_cfg) if (adaptive_cfg is not None and adaptive_cfg.enabled) else None
 
         self.lifting_head = CCTVDirectLiftingHead(lifting_weights) if lifting_weights is not None else None
         self.pfire_corrector = (
@@ -226,14 +332,22 @@ class FireCCTV4LayerPipeline:
 
     def reset(self) -> None:
         self.layer4.reset()
+        if self.adaptive_gate is not None:
+            self.adaptive_gate.reset()
 
-    def detect_layer1(self, img_bgr: np.ndarray, conf_thr: Optional[float] = None) -> List[Layer1Detection]:
-        thr = self.conf_thr if conf_thr is None else float(conf_thr)
-        inp, r, (dw, dh) = _letterbox(img_bgr, self.imgsz)
-        raw = self.sess.run(None, {self.input_name: inp})[0]
+    def _run_session(
+        self,
+        sess: ort.InferenceSession,
+        input_name: str,
+        imgsz: int,
+        img_bgr: np.ndarray,
+        conf_thr: float,
+    ) -> List[Layer1Detection]:
+        inp, r, (dw, dh) = _letterbox(img_bgr, imgsz)
+        raw = sess.run(None, {input_name: inp})[0]
         preds = raw[0].T
         scores = preds[:, 4]
-        mask = scores >= thr
+        mask = scores >= conf_thr
         if not np.any(mask):
             return []
         preds = preds[mask]
@@ -262,13 +376,85 @@ class FireCCTV4LayerPipeline:
             )
         return dets
 
+    def detect_layer1(self, img_bgr: np.ndarray, conf_thr: Optional[float] = None) -> List[Layer1Detection]:
+        thr = self.conf_thr if conf_thr is None else float(conf_thr)
+        return self._run_session(self.sess, self.input_name, self.imgsz, img_bgr, thr)
+
+    def _refine_small_roi_zoom(self, img_bgr: np.ndarray, det: Layer1Detection, thr: float) -> Layer1Detection:
+        """2x localized crop refinement for tiny distant fires (mapped cleanly back to full-frame coords)."""
+        H, W = img_bgr.shape[:2]
+        x1, y1, x2, y2 = det.box_xyxy
+        cx, cy = 0.5 * (x1 + x2), 0.5 * (y1 + y2)
+        side = min(max(W, H) * 0.5, max(320.0, 5.0 * max(x2 - x1, y2 - y1)))
+        rx1 = int(max(0, round(cx - 0.5 * side)))
+        ry1 = int(max(0, round(cy - 0.5 * side)))
+        rx2 = int(min(W, round(cx + 0.5 * side)))
+        ry2 = int(min(H, round(cy + 0.5 * side)))
+        if rx2 - rx1 < 64 or ry2 - ry1 < 64:
+            return det
+        crop = img_bgr[ry1:ry2, rx1:rx2]
+        sub = self._run_session(self.sess, self.input_name, self.imgsz, crop, thr)
+        if not sub:
+            return det
+        best = max(sub, key=lambda d: d.conf)
+        if self.adaptive_gate is not None:
+            self.adaptive_gate.stats["tier2_roi_zoom"] += 1
+        return Layer1Detection(
+            box_xyxy=[best.box_xyxy[0] + rx1, best.box_xyxy[1] + ry1, best.box_xyxy[2] + rx1, best.box_xyxy[3] + ry1],
+            conf=max(det.conf, best.conf),
+            kx=best.kx + rx1,
+            ky=best.ky + ry1,
+            kpt_vis=best.kpt_vis,
+        )
+
+    def detect_layer1_adaptive(
+        self,
+        img_bgr: np.ndarray,
+        has_active_track: bool = False,
+        conf_thr: Optional[float] = None,
+    ) -> List[Layer1Detection]:
+        """3-Tier Adaptive Cascade: Tier 0 Motion/Warm Gate -> Tier 1 512px Fast-Scan -> Tier 2 768px High-Res."""
+        thr = self.conf_thr if conf_thr is None else float(conf_thr)
+        if self.adaptive_gate is None or self.adaptive_cfg is None:
+            return self.detect_layer1(img_bgr, conf_thr=thr)
+
+        should_scan, _ = self.adaptive_gate.check(img_bgr, has_active_track=has_active_track)
+        if not should_scan:
+            self.adaptive_gate.stats["tier0_skip"] += 1
+            return []
+
+        # Tier 1: 512px fast scan when no active confirmed track yet
+        if self.fast_sess is not None and not has_active_track:
+            fast_cands = self._run_session(
+                self.fast_sess, self.fast_input_name, self.fast_imgsz, img_bgr, self.adaptive_cfg.fast_conf_thr
+            )
+            if not fast_cands:
+                self.adaptive_gate.stats["tier1_fast_only"] += 1
+                return []
+
+        # Tier 2: Full 768px high-precision verification & exact FlameFoot keypoint
+        self.adaptive_gate.stats["tier2_highres"] += 1
+        dets = self._run_session(self.sess, self.input_name, self.imgsz, img_bgr, thr)
+        if self.adaptive_cfg.enable_small_roi_zoom and dets:
+            refined = []
+            for d in dets:
+                bw = d.box_xyxy[2] - d.box_xyxy[0]
+                bh = d.box_xyxy[3] - d.box_xyxy[1]
+                if max(bw, bh) < self.adaptive_cfg.small_box_px:
+                    refined.append(self._refine_small_roi_zoom(img_bgr, d, thr))
+                else:
+                    refined.append(d)
+            dets = refined
+        return dets
+
     def process_frame(
         self,
         img_bgr: np.ndarray,
         camera_override: Optional[CameraCalibrationProfile] = None,
     ) -> List[Layer4TrackOutput]:
         cam = camera_override or self.camera
-        dets = self.detect_layer1(img_bgr)
+        has_active = any(t.state in (TrackState.CANDIDATE, TrackState.CONFIRMED) for t in self.layer4.tracks)
+        dets = self.detect_layer1_adaptive(img_bgr, has_active_track=has_active)
         return self.layer4.step(
             detections=dets,
             frame_bgr=img_bgr,

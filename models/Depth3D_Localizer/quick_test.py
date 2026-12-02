@@ -418,6 +418,43 @@ try:
 except Exception as e:
     check(False, f"Test 14 StaticRoomElevationPrior that bai: {e}")
 
+# --- Test 15: A2 Motion-Gated Tier-0 Layer 1 Scheduler ---
+print("\n[15] Test A2 Motion-Gated Tier-0 Layer 1 Scheduler")
+try:
+    import time as _t2
+    from cctv_4layer_pipeline import AdaptiveLayer1Config, MotionGatedLayer1Gate
+
+    gate = MotionGatedLayer1Gate(AdaptiveLayer1Config(heartbeat_interval=5))
+    bg = np.full((360, 640, 3), 80, dtype=np.uint8)
+    s1, r1 = gate.check(bg, has_active_track=False)
+    check(s1 and r1 == "first_frame", f"frame 1 triggers scan ({r1})")
+    s2, r2 = gate.check(bg, has_active_track=False)
+    check((not s2) and r2 == "skip_idle", f"identical frame 2 skips idle ({r2})")
+    # Warm-luminous flame triggers scan even on steady/static frame
+    bg_fire = bg.copy()
+    bg_fire[140:190, 280:330] = (20, 140, 245)  # BGR orange-red flame
+    s3, r3 = gate.check(bg_fire, has_active_track=False)
+    check(s3 and r3 in ("motion", "warm_cue"), f"flame onset triggers ({r3})")
+    s4, r4 = gate.check(bg_fire, has_active_track=False)
+    check(s4 and r4 == "warm_cue", f"static flame still triggers warm_cue ({r4})")
+    # Heartbeat triggers on frame 5 even if 100% static dark frame
+    gate.reset()
+    for _ in range(4):
+        gate.check(bg, has_active_track=False)
+    s5, r5 = gate.check(bg, has_active_track=False)
+    check(s5 and r5 == "heartbeat", f"frame 5 triggers safety heartbeat ({r5})")
+    # Active track always forces scan
+    s6, r6 = gate.check(bg, has_active_track=True)
+    check(s6 and r6 == "active_track", f"active track forces scan ({r6})")
+    # Latency check (< 2.0 ms)
+    t0 = _t2.perf_counter()
+    for _ in range(100):
+        gate.check(bg, has_active_track=False)
+    dt_g = (_t2.perf_counter() - t0) * 1000.0 / 100.0
+    check(dt_g < 2.0, f"Tier-0 gate latency={dt_g:.3f}ms < 2.0ms")
+except Exception as e:
+    check(False, f"Test 15 MotionGatedLayer1Gate that bai: {e}")
+
 # --- Summary ---
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")
