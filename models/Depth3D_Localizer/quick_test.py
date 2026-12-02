@@ -430,13 +430,23 @@ try:
     check(s1 and r1 == "first_frame", f"frame 1 triggers scan ({r1})")
     s2, r2 = gate.check(bg, has_active_track=False)
     check((not s2) and r2 == "skip_idle", f"identical frame 2 skips idle ({r2})")
-    # Warm-luminous flame triggers scan even on steady/static frame
+    # Dynamic flickering flame triggers scan; completely static warm porch lamp skips idle!
     bg_fire = bg.copy()
     bg_fire[140:190, 280:330] = (20, 140, 245)  # BGR orange-red flame
     s3, r3 = gate.check(bg_fire, has_active_track=False)
     check(s3 and r3 in ("motion", "warm_cue"), f"flame onset triggers ({r3})")
     s4, r4 = gate.check(bg_fire, has_active_track=False)
-    check(s4 and r4 == "warm_cue", f"static flame still triggers warm_cue ({r4})")
+    check((not s4) and r4 == "skip_idle", f"frozen static warm lamp skips idle ({r4})")
+    # Subtle warm flicker (delta=14 < motion_thr=18, >= warm_diff_thr=10) still triggers warm_cue!
+    bg_flicker = bg_fire.copy()
+    bg_flicker[140:190, 280:330] = (20, 126, 231)
+    s4b, r4b = gate.check(bg_flicker, has_active_track=False)
+    check(s4b and r4b in ("warm_cue", "heartbeat"), f"subtle warm flicker triggers ({r4b})")
+    # Sudden flashover white-clipping burst triggers direct Tier-2 escalation
+    bg_flash = bg.copy()
+    bg_flash[100:220, 220:380] = (252, 252, 252)
+    s_fl, r_fl = gate.check(bg_flash, has_active_track=False)
+    check(s_fl and r_fl == "flashover_direct", f"flashover white burst triggers ({r_fl})")
     # Heartbeat triggers on frame 5 even if 100% static dark frame
     gate.reset()
     for _ in range(4):

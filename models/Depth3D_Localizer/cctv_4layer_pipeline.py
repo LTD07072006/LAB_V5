@@ -149,29 +149,35 @@ def _nms(boxes: np.ndarray, scores: np.ndarray, iou_thr: float = 0.45) -> List[i
 @dataclass
 class AdaptiveLayer1Config:
     """
-    3-Tier Motion-Gated & Resolution-Adaptive Layer 1 Compute Cascade:
-      - Tier 0 (~0.25 ms): 160x90 frame-diff motion + warm-luminous flame anomaly gate + heartbeat.
-      - Tier 1 (~90 ms):   512x512 M3 INT8 fast full-frame scanner (escalates if conf >= fast_conf_thr).
-      - Tier 2 (~250 ms):  768x768 M3 INT8 high-precision verification & exact FlameFoot keypoint.
+    3-Tier Motion-Gated & Resolution-Adaptive Layer 1 Compute Cascade (A2 v2):
+      - Tier 0 (~0.45 ms): 160x90 frame-diff motion + DYNAMIC flickering warm-flame cue +
+                           flashover brightness-spike direct-to-Tier-2 trigger + periodic heartbeat.
+      - Tier 1 (~100-185 ms): 384x384 or 512x512 M3_StemAndHeadFP32 fast full-frame scanner.
+      - Tier 2 (~280-360 ms): 768x768 M3_StemAndHeadFP32 high-precision verification & FlameFoot,
+                              with escalation hysteresis cooldown to preserve min_hits=2 continuity.
     """
     enabled: bool = True
     downscale_wh: Tuple[int, int] = (160, 90)
     motion_pixel_diff_thr: float = 18.0
     motion_area_ratio_thr: float = 0.004
-    warm_cue_area_thr: float = 0.0012
+    warm_cue_area_thr: float = 0.0010
+    warm_diff_thr: float = 10.0           # Require warm pixels to actually change/flicker (ignores static yellow lamps!)
+    flashover_white_thr: float = 0.004    # Sudden white-clipped pixel burst -> direct Tier 2 escalation
     heartbeat_interval: int = 5
-    fast_conf_thr: float = 0.22
+    fast_conf_thr: float = 0.15           # Sensitive Tier-1 trigger to catch small distant flames (e.g. fire4)
+    escalate_cooldown_frames: int = 2     # Keep Tier 2 warm for N frames after a Tier-1 candidate hit
     enable_small_roi_zoom: bool = False
     small_box_px: float = 72.0
 
 
 class MotionGatedLayer1Gate:
-    """Ultra-lightweight (~0.25 ms CPU) Tier-0 idle-frame suppressor with warm-flame & heartbeat safety."""
+    """Ultra-lightweight (~0.45 ms CPU) Tier-0 idle-frame suppressor with dynamic warm-flicker & flashover cues."""
 
     def __init__(self, cfg: AdaptiveLayer1Config):
         self.cfg = cfg
         self._prev_gray: Optional[np.ndarray] = None
         self.frame_count: int = 0
+        self.cooldown_left: int = 0
         self.stats = {
             "total_frames": 0,
             "tier0_skip": 0,
@@ -184,6 +190,7 @@ class MotionGatedLayer1Gate:
     def reset(self) -> None:
         self._prev_gray = None
         self.frame_count = 0
+        self.cooldown_left = 0
         self.stats = {
             "total_frames": 0,
             "tier0_skip": 0,
@@ -212,23 +219,35 @@ class MotionGatedLayer1Gate:
         if prev is None:
             self._bump_reason("first_frame")
             return True, "first_frame"
+        if self.cooldown_left > 0:
+            self.cooldown_left -= 1
+            self._bump_reason("cooldown_tier2")
+            return True, "cooldown_tier2"
+
+        diff = cv2.absdiff(gray, prev)
+
+        # 1) Sudden flashover / white-clipped brightness burst -> escalate directly to Tier 2!
+        white_burst = float(((gray >= 242) & (diff >= 25)).mean())
+        if white_burst >= self.cfg.flashover_white_thr:
+            self._bump_reason("flashover_direct")
+            return True, "flashover_direct"
+
         if self.cfg.heartbeat_interval > 0 and (self.frame_count % self.cfg.heartbeat_interval == 0):
             self._bump_reason("heartbeat")
             return True, "heartbeat"
 
-        # 1) Motion cue (pixel absdiff)
-        diff = cv2.absdiff(gray, prev)
+        # 2) Motion cue (pixel absdiff)
         motion_ratio = float((diff >= self.cfg.motion_pixel_diff_thr).mean())
         if motion_ratio >= self.cfg.motion_area_ratio_thr:
             self._bump_reason("motion")
             return True, "motion"
 
-        # 2) Warm-luminous flame anomaly cue (catches steady/slowly growing flames even without motion)
+        # 3) Dynamic flickering warm-luminous flame cue (ignores static yellow porch/street lights!)
         b_ch = small[..., 0].astype(np.int16)
         g_ch = small[..., 1].astype(np.int16)
         r_ch = small[..., 2].astype(np.int16)
-        warm_mask = (r_ch >= 185) & ((r_ch - b_ch) >= 40) & (r_ch >= (g_ch - 10))
-        if float(warm_mask.mean()) >= self.cfg.warm_cue_area_thr:
+        warm_dynamic = (r_ch >= 185) & ((r_ch - b_ch) >= 40) & (r_ch >= (g_ch - 10)) & (diff >= self.cfg.warm_diff_thr)
+        if float(warm_dynamic.mean()) >= self.cfg.warm_cue_area_thr:
             self._bump_reason("warm_cue")
             return True, "warm_cue"
 
@@ -418,23 +437,31 @@ class FireCCTV4LayerPipeline:
         if self.adaptive_gate is None or self.adaptive_cfg is None:
             return self.detect_layer1(img_bgr, conf_thr=thr)
 
-        should_scan, _ = self.adaptive_gate.check(img_bgr, has_active_track=has_active_track)
+        should_scan, reason = self.adaptive_gate.check(img_bgr, has_active_track=has_active_track)
         if not should_scan:
             self.adaptive_gate.stats["tier0_skip"] += 1
             return []
 
-        # Tier 1: 512px fast scan when no active confirmed track yet
-        if self.fast_sess is not None and not has_active_track:
+        # Direct Tier-2 fast-path for active tracks, flashover bursts, or active escalation cooldown
+        direct_tier2 = has_active_track or reason in ("flashover_direct", "cooldown_tier2")
+
+        # Tier 1: Fast scan (384px or 512px) when not on direct Tier-2 path
+        if self.fast_sess is not None and not direct_tier2:
             fast_cands = self._run_session(
                 self.fast_sess, self.fast_input_name, self.fast_imgsz, img_bgr, self.adaptive_cfg.fast_conf_thr
             )
             if not fast_cands:
                 self.adaptive_gate.stats["tier1_fast_only"] += 1
                 return []
+            # Arm short hysteresis cooldown so consecutive frames stay at Tier 2 for min_hits=2 continuity
+            self.adaptive_gate.cooldown_left = max(self.adaptive_gate.cooldown_left, self.adaptive_cfg.escalate_cooldown_frames)
 
         # Tier 2: Full 768px high-precision verification & exact FlameFoot keypoint
         self.adaptive_gate.stats["tier2_highres"] += 1
         dets = self._run_session(self.sess, self.input_name, self.imgsz, img_bgr, thr)
+        if not dets and reason == "cooldown_tier2":
+            # False alarm cleared cleanly at Tier 2 -> drop cooldown immediately
+            self.adaptive_gate.cooldown_left = 0
         if self.adaptive_cfg.enable_small_roi_zoom and dets:
             refined = []
             for d in dets:

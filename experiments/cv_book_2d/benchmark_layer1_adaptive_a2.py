@@ -43,8 +43,10 @@ M3_DIR = ROOT / "experiments/cv_book_2d/output/mixed_int8_models"
 
 M3_12_768 = M3_DIR / "v6_12ep_M3_StemAndHeadFP32.onnx"
 M3_12_512 = M3_DIR / "v6_12ep_512_M3_StemAndHeadFP32.onnx"
+M3_12_384 = M3_DIR / "v6_12ep_384_M3_StemAndHeadFP32.onnx"
 M3_03_768 = M3_DIR / "v6_3ep_M3_StemAndHeadFP32.onnx"
 M3_03_512 = M3_DIR / "v6_3ep_512_M3_StemAndHeadFP32.onnx"
+M3_03_384 = M3_DIR / "v6_3ep_384_M3_StemAndHeadFP32.onnx"
 FP32_12_768 = ROOT / "experiments/cv_book_2d/kaggle_v6_12ep_out/v6_v5init_output/v6_kd_best.onnx"
 
 OUT_JSON = ROOT / "experiments/cv_book_2d/output/paper_layer1_adaptive_a2.json"
@@ -61,8 +63,10 @@ def measure_unit_latencies() -> Dict:
         ("v6_12ep_768_fp32", FP32_12_768, 768),
         ("v6_12ep_768_m3", M3_12_768, 768),
         ("v6_12ep_512_m3", M3_12_512, 512),
+        ("v6_12ep_384_m3", M3_12_384, 384),
         ("v6_3ep_768_m3", M3_03_768, 768),
         ("v6_3ep_512_m3", M3_03_512, 512),
+        ("v6_3ep_384_m3", M3_03_384, 384),
     ]:
         pipe = FireCCTV4LayerPipeline(path, cam, lifting_weights=None, imgsz=imgsz, conf_thr=0.50, num_threads=4)
         for _ in range(2):
@@ -78,7 +82,8 @@ def measure_unit_latencies() -> Dict:
 
 def run_video_suite_timed(
     onnx_768: Path,
-    fast_512: Optional[Path],
+    fast_onnx: Optional[Path],
+    fast_imgsz: int,
     adaptive_cfg: Optional[AdaptiveLayer1Config],
     tag: str,
     videos_fire: List[str],
@@ -98,8 +103,8 @@ def run_video_suite_timed(
         onnx_path=onnx_768,
         camera=cam,
         layer4_cfg=l4_cfg,
-        fast_onnx_path=fast_512,
-        fast_imgsz=512,
+        fast_onnx_path=fast_onnx,
+        fast_imgsz=fast_imgsz,
         adaptive_cfg=adaptive_cfg,
         imgsz=768,
         conf_thr=0.50,
@@ -223,69 +228,100 @@ def run_video_suite_timed(
 
 def main():
     print("=" * 80)
-    print("  LAYER 1 UPGRADE A2: Motion-Gated + 512->768 Adaptive Cascade Benchmark")
+    print("  LAYER 1 UPGRADE A2 v2: Dynamic-Warm + Flashover + 384/512->768 Cascade")
     print("=" * 80)
+
+    # Preserve Always-On 768 baselines from previous run if available (saves ~7 min)
+    prev = json.loads(OUT_JSON.read_text(encoding="utf-8")) if OUT_JSON.exists() else {}
 
     print("\n--- 1. Single-Frame Unit Latencies (1280x720, CPU 4 threads) ---")
     unit_lat = measure_unit_latencies()
 
-    cfg_a2 = AdaptiveLayer1Config(
+    cfg_v2_1fps = AdaptiveLayer1Config(
         enabled=True,
         downscale_wh=(160, 90),
         motion_pixel_diff_thr=18.0,
         motion_area_ratio_thr=0.004,
-        warm_cue_area_thr=0.0012,
+        warm_cue_area_thr=0.0010,
+        warm_diff_thr=10.0,
+        flashover_white_thr=0.004,
         heartbeat_interval=5,
-        fast_conf_thr=0.22,
+        fast_conf_thr=0.15,
+        escalate_cooldown_frames=2,
         enable_small_roi_zoom=False,
     )
 
     print("\n--- 2. Full 12 Unseen Real CCTV Videos (1.0 FPS, 982 frames total) ---")
-    v12_always = run_video_suite_timed(M3_12_768, None, None, "V6-12ep M3 Always-On 768", FIRE_VIDEOS, NONFIRE_VIDEOS, sample_fps=1.0)
-    v12_a2 = run_video_suite_timed(M3_12_768, M3_12_512, cfg_a2, "V6-12ep M3 + A2 Cascade (512->768)", FIRE_VIDEOS, NONFIRE_VIDEOS, sample_fps=1.0)
-    v03_a2 = run_video_suite_timed(M3_03_768, M3_03_512, cfg_a2, "V6-3ep M3 + A2 Cascade (512->768)", FIRE_VIDEOS, NONFIRE_VIDEOS, sample_fps=1.0)
+    if "suite_12_videos_1fps" in prev and "v6_12ep_always_on_768" in prev["suite_12_videos_1fps"]:
+        v12_always = prev["suite_12_videos_1fps"]["v6_12ep_always_on_768"]
+        print(f"  [Cached Always-On 768               ] {v12_always['avg_ms_per_frame']:5.1f}ms/f ({v12_always['effective_cpu_fps']:5.2f} FPS) | EvRec={v12_always['event_recall_pct']}% | L4_FPR={v12_always['l4_confirmed_fpr_pct']}%", flush=True)
+    else:
+        v12_always = run_video_suite_timed(M3_12_768, None, 512, None, "V6-12ep M3 Always-On 768", FIRE_VIDEOS, NONFIRE_VIDEOS, sample_fps=1.0)
+
+    v12_a2_384 = run_video_suite_timed(M3_12_768, M3_12_384, 384, cfg_v2_1fps, "V6-12ep M3 + A2v2 (384->768)", FIRE_VIDEOS, NONFIRE_VIDEOS, sample_fps=1.0)
+    v03_a2_512 = run_video_suite_timed(M3_03_768, M3_03_512, 512, cfg_v2_1fps, "V6-3ep M3 + A2v2 (512->768)", FIRE_VIDEOS, NONFIRE_VIDEOS, sample_fps=1.0)
+    v03_a2_384 = run_video_suite_timed(M3_03_768, M3_03_384, 384, cfg_v2_1fps, "V6-3ep M3 + A2v2 (384->768)", FIRE_VIDEOS, NONFIRE_VIDEOS, sample_fps=1.0)
 
     print("\n--- 3. Realistic 5.0 FPS CCTV Streaming (Quiet Courtyard + Kitchen + Warehouse Fire, 30s each) ---")
-    cfg_a2_5fps = AdaptiveLayer1Config(
+    cfg_v2_5fps = AdaptiveLayer1Config(
         enabled=True,
         downscale_wh=(160, 90),
         motion_pixel_diff_thr=18.0,
         motion_area_ratio_thr=0.005,
-        warm_cue_area_thr=0.0015,
+        warm_cue_area_thr=0.0012,
+        warm_diff_thr=10.0,
+        flashover_white_thr=0.004,
         heartbeat_interval=10,  # every 2.0s at 5 FPS
-        fast_conf_thr=0.22,
+        fast_conf_thr=0.15,
+        escalate_cooldown_frames=2,
         enable_small_roi_zoom=False,
     )
-    stream_5fps_always = run_video_suite_timed(
-        M3_12_768, None, None, "5FPS Stream: Always-On 768 M3",
+    if "suite_realistic_5fps_stream" in prev and "always_on_768" in prev["suite_realistic_5fps_stream"]:
+        stream_5fps_always = prev["suite_realistic_5fps_stream"]["always_on_768"]
+        print(f"  [Cached 5FPS Always-On 768          ] {stream_5fps_always['avg_ms_per_frame']:5.1f}ms/f ({stream_5fps_always['effective_cpu_fps']:5.2f} FPS)", flush=True)
+    else:
+        stream_5fps_always = run_video_suite_timed(
+            M3_12_768, None, 512, None, "5FPS Stream: Always-On 768 M3",
+            ["fire2.mp4"], ["nofire1.mp4", "nofire2.mp4"], sample_fps=5.0, max_sec_per_video=30.0,
+        )
+
+    stream_5fps_512 = run_video_suite_timed(
+        M3_12_768, M3_12_512, 512, cfg_v2_5fps, "5FPS Stream: A2v2 (512->768)",
         ["fire2.mp4"], ["nofire1.mp4", "nofire2.mp4"], sample_fps=5.0, max_sec_per_video=30.0,
     )
-    stream_5fps_a2 = run_video_suite_timed(
-        M3_12_768, M3_12_512, cfg_a2_5fps, "5FPS Stream: A2 Cascade (512->768)",
+    stream_5fps_384 = run_video_suite_timed(
+        M3_12_768, M3_12_384, 384, cfg_v2_5fps, "5FPS Stream: A2v2 (384->768)",
         ["fire2.mp4"], ["nofire1.mp4", "nofire2.mp4"], sample_fps=5.0, max_sec_per_video=30.0,
     )
 
-    speedup_1fps = round(v12_always["avg_ms_per_frame"] / max(v12_a2["avg_ms_per_frame"], 0.1), 2)
-    speedup_5fps = round(stream_5fps_always["avg_ms_per_frame"] / max(stream_5fps_a2["avg_ms_per_frame"], 0.1), 2)
-    print(f"\n>>> Speed-up (12-video 1.0 FPS): {speedup_1fps}x ({v12_always['avg_ms_per_frame']}ms -> {v12_a2['avg_ms_per_frame']}ms)")
-    print(f">>> Speed-up (Real 5.0 FPS stream): {speedup_5fps}x ({stream_5fps_always['avg_ms_per_frame']}ms -> {stream_5fps_a2['avg_ms_per_frame']}ms | {stream_5fps_a2['effective_cpu_fps']} FPS!)")
+    sp_1fps_384 = round(v12_always["avg_ms_per_frame"] / max(v12_a2_384["avg_ms_per_frame"], 0.1), 2)
+    sp_5fps_512 = round(stream_5fps_always["avg_ms_per_frame"] / max(stream_5fps_512["avg_ms_per_frame"], 0.1), 2)
+    sp_5fps_384 = round(stream_5fps_always["avg_ms_per_frame"] / max(stream_5fps_384["avg_ms_per_frame"], 0.1), 2)
+    print(f"\n>>> Speed-up 12-video 1 FPS (384->768): {sp_1fps_384}x ({v12_always['avg_ms_per_frame']}ms -> {v12_a2_384['avg_ms_per_frame']}ms | {v12_a2_384['effective_cpu_fps']} FPS!)")
+    print(f">>> Speed-up 5 FPS stream   (512->768): {sp_5fps_512}x ({stream_5fps_always['avg_ms_per_frame']}ms -> {stream_5fps_512['avg_ms_per_frame']}ms | {stream_5fps_512['effective_cpu_fps']} FPS!)")
+    print(f">>> Speed-up 5 FPS stream   (384->768): {sp_5fps_384}x ({stream_5fps_always['avg_ms_per_frame']}ms -> {stream_5fps_384['avg_ms_per_frame']}ms | {stream_5fps_384['effective_cpu_fps']} FPS!)")
 
     out = {
         "unit_latencies_1280x720": unit_lat,
         "suite_12_videos_1fps": {
             "v6_12ep_always_on_768": v12_always,
-            "v6_12ep_a2_cascade": v12_a2,
-            "v6_3ep_a2_cascade": v03_a2,
-            "speedup_12ep_vs_always_on": speedup_1fps,
+            "v6_12ep_a2v1_512": prev.get("suite_12_videos_1fps", {}).get("v6_12ep_a2_cascade"),
+            "v6_12ep_a2v2_384": v12_a2_384,
+            "v6_3ep_a2v2_512": v03_a2_512,
+            "v6_3ep_a2v2_384": v03_a2_384,
+            "speedup_12ep_384_vs_always_on": sp_1fps_384,
         },
         "suite_realistic_5fps_stream": {
             "always_on_768": stream_5fps_always,
-            "a2_cascade": stream_5fps_a2,
-            "speedup_vs_always_on": speedup_5fps,
+            "a2v1_512": prev.get("suite_realistic_5fps_stream", {}).get("a2_cascade"),
+            "a2v2_512": stream_5fps_512,
+            "a2v2_384": stream_5fps_384,
+            "speedup_512_vs_always_on": sp_5fps_512,
+            "speedup_384_vs_always_on": sp_5fps_384,
         },
     }
     OUT_JSON.write_text(json.dumps(out, indent=2), encoding="utf-8")
-    print(f"\nSaved A2 report -> {OUT_JSON}")
+    print(f"\nSaved A2 v2 report -> {OUT_JSON}")
 
 
 if __name__ == "__main__":
