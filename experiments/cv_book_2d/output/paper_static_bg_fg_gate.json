@@ -1,0 +1,686 @@
+{
+  "exp1_real_indoor_hard_fps": {
+    "n_neg_total": 448,
+    "raw_fp_025": 13,
+    "raw_fp_050": 8,
+    "by_perturbation": {
+      "noise_jpeg": {
+        "vetoed_025": "13/13",
+        "veto_rate_025_pct": 100.0,
+        "vetoed_050": "8/8",
+        "veto_rate_050_pct": 100.0,
+        "effective_frame1_fpr_050_pct": 0.0
+      },
+      "dim_25": {
+        "vetoed_025": "13/13",
+        "veto_rate_025_pct": 100.0,
+        "vetoed_050": "8/8",
+        "veto_rate_050_pct": 100.0,
+        "effective_frame1_fpr_050_pct": 0.0
+      },
+      "bright_25": {
+        "vetoed_025": "13/13",
+        "veto_rate_025_pct": 100.0,
+        "vetoed_050": "8/8",
+        "veto_rate_050_pct": 100.0,
+        "effective_frame1_fpr_050_pct": 0.0
+      },
+      "jitter_1_5px": {
+        "vetoed_025": "9/13",
+        "veto_rate_025_pct": 69.2,
+        "vetoed_050": "4/8",
+        "veto_rate_050_pct": 50.0,
+        "effective_frame1_fpr_050_pct": 0.89
+      }
+    }
+  },
+  "exp2_gold93_fire_preservation": {
+    "kept": 87,
+    "checked": 87,
+    "preservation_pct": 100.0
+  },
+  "exp3_12_unseen_real_cctv_videos": {
+    "v6_soup_a50_m3": {
+      "without_bg_gate": {
+        "event_recall_pct": 60.0,
+        "event_hits": "3/5",
+        "raw_l1_fpr_pct": 1.76,
+        "raw_l1_fp_frames": "10/567",
+        "l4_confirmed_fpr_pct": 1.06,
+        "l4_fp_frames": "6/567",
+        "l4_episodes": 2,
+        "clips": [
+          {
+            "video": "fire1.mp4",
+            "is_fire": true,
+            "frames": 71,
+            "raw_pos": 2,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false
+          },
+          {
+            "video": "fire2.mp4",
+            "is_fire": true,
+            "frames": 120,
+            "raw_pos": 66,
+            "l4_alerts": 66,
+            "episodes": 1,
+            "detected": true
+          },
+          {
+            "video": "fire3.mp4",
+            "is_fire": true,
+            "frames": 78,
+            "raw_pos": 12,
+            "l4_alerts": 6,
+            "episodes": 2,
+            "detected": true
+          },
+          {
+            "video": "fire4.mp4",
+            "is_fire": true,
+            "frames": 87,
+            "raw_pos": 22,
+            "l4_alerts": 27,
+            "episodes": 6,
+            "detected": true
+          },
+          {
+            "video": "fire and smoke.mp4",
+            "is_fire": true,
+            "frames": 59,
+            "raw_pos": 0,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false
+          },
+          {
+            "video": "nofire1.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 0,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false
+          },
+          {
+            "video": "nofire2.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 1,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false
+          },
+          {
+            "video": "newsmoke1.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 3,
+            "l4_alerts": 1,
+            "episodes": 1,
+            "detected": true
+          },
+          {
+            "video": "newsmoke2.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 5,
+            "l4_alerts": 5,
+            "episodes": 1,
+            "detected": true
+          },
+          {
+            "video": "smoke1.mp4",
+            "is_fire": false,
+            "frames": 26,
+            "raw_pos": 0,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false
+          },
+          {
+            "video": "smoke2.mp4",
+            "is_fire": false,
+            "frames": 32,
+            "raw_pos": 1,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false
+          },
+          {
+            "video": "smoke5.mp4",
+            "is_fire": false,
+            "frames": 29,
+            "raw_pos": 0,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false
+          }
+        ]
+      },
+      "with_bg_gate": {
+        "event_recall_pct": 60.0,
+        "event_hits": "3/5",
+        "raw_l1_fpr_pct": 1.76,
+        "raw_l1_fp_frames": "10/567",
+        "l4_confirmed_fpr_pct": 1.06,
+        "l4_fp_frames": "6/567",
+        "l4_episodes": 2,
+        "clips": [
+          {
+            "video": "fire1.mp4",
+            "is_fire": true,
+            "frames": 71,
+            "raw_pos": 2,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false,
+            "fg_stats": {
+              "checked": 2,
+              "kept": 2,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 1
+            }
+          },
+          {
+            "video": "fire2.mp4",
+            "is_fire": true,
+            "frames": 120,
+            "raw_pos": 66,
+            "l4_alerts": 66,
+            "episodes": 1,
+            "detected": true,
+            "fg_stats": {
+              "checked": 70,
+              "kept": 70,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 0
+            }
+          },
+          {
+            "video": "fire3.mp4",
+            "is_fire": true,
+            "frames": 78,
+            "raw_pos": 12,
+            "l4_alerts": 6,
+            "episodes": 2,
+            "detected": true,
+            "fg_stats": {
+              "checked": 12,
+              "kept": 12,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 5
+            }
+          },
+          {
+            "video": "fire4.mp4",
+            "is_fire": true,
+            "frames": 87,
+            "raw_pos": 22,
+            "l4_alerts": 27,
+            "episodes": 6,
+            "detected": true,
+            "fg_stats": {
+              "checked": 22,
+              "kept": 22,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 22
+            }
+          },
+          {
+            "video": "fire and smoke.mp4",
+            "is_fire": true,
+            "frames": 59,
+            "raw_pos": 0,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false,
+            "fg_stats": {
+              "checked": 0,
+              "kept": 0,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 0
+            }
+          },
+          {
+            "video": "nofire1.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 0,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false,
+            "fg_stats": {
+              "checked": 0,
+              "kept": 0,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 0
+            }
+          },
+          {
+            "video": "nofire2.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 1,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false,
+            "fg_stats": {
+              "checked": 1,
+              "kept": 1,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 0
+            }
+          },
+          {
+            "video": "newsmoke1.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 3,
+            "l4_alerts": 1,
+            "episodes": 1,
+            "detected": true,
+            "fg_stats": {
+              "checked": 3,
+              "kept": 3,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 1
+            }
+          },
+          {
+            "video": "newsmoke2.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 5,
+            "l4_alerts": 5,
+            "episodes": 1,
+            "detected": true,
+            "fg_stats": {
+              "checked": 5,
+              "kept": 5,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 5
+            }
+          },
+          {
+            "video": "smoke1.mp4",
+            "is_fire": false,
+            "frames": 26,
+            "raw_pos": 0,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false,
+            "fg_stats": {
+              "checked": 0,
+              "kept": 0,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 0
+            }
+          },
+          {
+            "video": "smoke2.mp4",
+            "is_fire": false,
+            "frames": 32,
+            "raw_pos": 1,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false,
+            "fg_stats": {
+              "checked": 1,
+              "kept": 1,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 0
+            }
+          },
+          {
+            "video": "smoke5.mp4",
+            "is_fire": false,
+            "frames": 29,
+            "raw_pos": 0,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false,
+            "fg_stats": {
+              "checked": 0,
+              "kept": 0,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 0
+            }
+          }
+        ]
+      },
+      "veto_counts": {
+        "fire_vetoed": 0,
+        "fire_checked": 106,
+        "nonfire_vetoed": 0,
+        "nonfire_checked": 10
+      }
+    },
+    "v6_3ep_m3": {
+      "without_bg_gate": {
+        "event_recall_pct": 80.0,
+        "event_hits": "4/5",
+        "raw_l1_fpr_pct": 8.11,
+        "raw_l1_fp_frames": "46/567",
+        "l4_confirmed_fpr_pct": 7.41,
+        "l4_fp_frames": "42/567",
+        "l4_episodes": 10,
+        "clips": [
+          {
+            "video": "fire1.mp4",
+            "is_fire": true,
+            "frames": 71,
+            "raw_pos": 3,
+            "l4_alerts": 1,
+            "episodes": 1,
+            "detected": true
+          },
+          {
+            "video": "fire2.mp4",
+            "is_fire": true,
+            "frames": 120,
+            "raw_pos": 66,
+            "l4_alerts": 68,
+            "episodes": 1,
+            "detected": true
+          },
+          {
+            "video": "fire3.mp4",
+            "is_fire": true,
+            "frames": 78,
+            "raw_pos": 30,
+            "l4_alerts": 28,
+            "episodes": 3,
+            "detected": true
+          },
+          {
+            "video": "fire4.mp4",
+            "is_fire": true,
+            "frames": 87,
+            "raw_pos": 13,
+            "l4_alerts": 6,
+            "episodes": 3,
+            "detected": true
+          },
+          {
+            "video": "fire and smoke.mp4",
+            "is_fire": true,
+            "frames": 59,
+            "raw_pos": 4,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false
+          },
+          {
+            "video": "nofire1.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 1,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false
+          },
+          {
+            "video": "nofire2.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 20,
+            "l4_alerts": 16,
+            "episodes": 5,
+            "detected": true
+          },
+          {
+            "video": "newsmoke1.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 4,
+            "l4_alerts": 2,
+            "episodes": 1,
+            "detected": true
+          },
+          {
+            "video": "newsmoke2.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 9,
+            "l4_alerts": 8,
+            "episodes": 2,
+            "detected": true
+          },
+          {
+            "video": "smoke1.mp4",
+            "is_fire": false,
+            "frames": 26,
+            "raw_pos": 0,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false
+          },
+          {
+            "video": "smoke2.mp4",
+            "is_fire": false,
+            "frames": 32,
+            "raw_pos": 12,
+            "l4_alerts": 16,
+            "episodes": 2,
+            "detected": true
+          },
+          {
+            "video": "smoke5.mp4",
+            "is_fire": false,
+            "frames": 29,
+            "raw_pos": 0,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false
+          }
+        ]
+      },
+      "with_bg_gate": {
+        "event_recall_pct": 80.0,
+        "event_hits": "4/5",
+        "raw_l1_fpr_pct": 8.11,
+        "raw_l1_fp_frames": "46/567",
+        "l4_confirmed_fpr_pct": 7.41,
+        "l4_fp_frames": "42/567",
+        "l4_episodes": 10,
+        "clips": [
+          {
+            "video": "fire1.mp4",
+            "is_fire": true,
+            "frames": 71,
+            "raw_pos": 3,
+            "l4_alerts": 1,
+            "episodes": 1,
+            "detected": true,
+            "fg_stats": {
+              "checked": 3,
+              "kept": 3,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 3
+            }
+          },
+          {
+            "video": "fire2.mp4",
+            "is_fire": true,
+            "frames": 120,
+            "raw_pos": 66,
+            "l4_alerts": 68,
+            "episodes": 1,
+            "detected": true,
+            "fg_stats": {
+              "checked": 80,
+              "kept": 80,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 0
+            }
+          },
+          {
+            "video": "fire3.mp4",
+            "is_fire": true,
+            "frames": 78,
+            "raw_pos": 30,
+            "l4_alerts": 28,
+            "episodes": 3,
+            "detected": true,
+            "fg_stats": {
+              "checked": 32,
+              "kept": 32,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 8
+            }
+          },
+          {
+            "video": "fire4.mp4",
+            "is_fire": true,
+            "frames": 87,
+            "raw_pos": 13,
+            "l4_alerts": 6,
+            "episodes": 3,
+            "detected": true,
+            "fg_stats": {
+              "checked": 13,
+              "kept": 13,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 13
+            }
+          },
+          {
+            "video": "fire and smoke.mp4",
+            "is_fire": true,
+            "frames": 59,
+            "raw_pos": 4,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false,
+            "fg_stats": {
+              "checked": 4,
+              "kept": 4,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 4
+            }
+          },
+          {
+            "video": "nofire1.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 1,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false,
+            "fg_stats": {
+              "checked": 1,
+              "kept": 1,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 0
+            }
+          },
+          {
+            "video": "nofire2.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 20,
+            "l4_alerts": 16,
+            "episodes": 5,
+            "detected": true,
+            "fg_stats": {
+              "checked": 21,
+              "kept": 21,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 0
+            }
+          },
+          {
+            "video": "newsmoke1.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 4,
+            "l4_alerts": 2,
+            "episodes": 1,
+            "detected": true,
+            "fg_stats": {
+              "checked": 4,
+              "kept": 4,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 0
+            }
+          },
+          {
+            "video": "newsmoke2.mp4",
+            "is_fire": false,
+            "frames": 120,
+            "raw_pos": 9,
+            "l4_alerts": 8,
+            "episodes": 2,
+            "detected": true,
+            "fg_stats": {
+              "checked": 9,
+              "kept": 9,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 9
+            }
+          },
+          {
+            "video": "smoke1.mp4",
+            "is_fire": false,
+            "frames": 26,
+            "raw_pos": 0,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false,
+            "fg_stats": {
+              "checked": 0,
+              "kept": 0,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 0
+            }
+          },
+          {
+            "video": "smoke2.mp4",
+            "is_fire": false,
+            "frames": 32,
+            "raw_pos": 12,
+            "l4_alerts": 16,
+            "episodes": 2,
+            "detected": true,
+            "fg_stats": {
+              "checked": 12,
+              "kept": 12,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 0
+            }
+          },
+          {
+            "video": "smoke5.mp4",
+            "is_fire": false,
+            "frames": 29,
+            "raw_pos": 0,
+            "l4_alerts": 0,
+            "episodes": 0,
+            "detected": false,
+            "fg_stats": {
+              "checked": 0,
+              "kept": 0,
+              "vetoed_static_bg": 0,
+              "failsafe_pass": 0
+            }
+          }
+        ]
+      },
+      "veto_counts": {
+        "fire_vetoed": 0,
+        "fire_checked": 132,
+        "nonfire_vetoed": 0,
+        "nonfire_checked": 47
+      }
+    }
+  },
+  "exp4_failsafe_and_cost": {
+    "camera_bump_failsafe_pass": "10/10",
+    "day_to_night_ir_failsafe_pass": "10/10",
+    "avg_latency_ms_per_det": 2.829,
+    "avg_storage_npz_kb": 133.2
+  }
+}

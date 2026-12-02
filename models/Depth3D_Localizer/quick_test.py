@@ -465,6 +465,65 @@ try:
 except Exception as e:
     check(False, f"Test 15 MotionGatedLayer1Gate that bai: {e}")
 
+# --- Test 16: 1-Shot Static Background Foreground Gate (Frame-1 Static-FP Veto) ---
+print("\n[16] Test 1-Shot Static Background Foreground Gate (Frame-1 Veto + Illumination + Fail-Safe)")
+try:
+    import time as _t3
+    import tempfile as _tf3
+    from static_bg_foreground_gate import StaticBackgroundForegroundGate
+
+    rng_fg = np.random.default_rng(123)
+    # Build textured indoor room with a static red carpet/lamp distractor at (120..210, 140..220)
+    bg_room = rng_fg.integers(55, 95, size=(360, 640, 3), dtype=np.uint8)
+    # Add non-periodic room landmarks (left cabinet, right window, floor split) so global NCC detects camera bump
+    bg_room[200:, :, :] = np.clip(bg_room[200:, :, :].astype(np.int32) + 35, 0, 255).astype(np.uint8)
+    bg_room[30:190, 20:110, :] = 35
+    bg_room[40:170, 460:610, :] = 195
+    # Pre-existing red-orange LED lamp / distractor inside bg_room
+    bg_room[145:215, 130:200] = (30, 85, 225)
+    bg_room[160:200, 145:185] = (60, 165, 250)
+
+    fg_gate = StaticBackgroundForegroundGate(bg_room)
+    box_dist = [125.0, 140.0, 205.0, 220.0]
+
+    # 1) Same static distractor under sensor noise + 25% room dimming -> MUST VETO AT FRAME 1!
+    fr_dim = np.clip(bg_room.astype(np.float32) * 0.75 + rng_fg.normal(0, 3.0, bg_room.shape), 0, 255).astype(np.uint8)
+    dec_dim = fg_gate.evaluate_detection(fr_dim, box_dist, conf=0.92)
+    check((not dec_dim.keep) and dec_dim.reason == "veto_static_bg",
+          f"dimmed static distractor vetoed at Frame 1 (ncc={dec_dim.roi_ncc}, mad={dec_dim.excess_fg_mad})")
+
+    # 2) Same static distractor under 25% room brightening -> MUST VETO AT FRAME 1!
+    fr_brt = np.clip(bg_room.astype(np.float32) * 1.25 + rng_fg.normal(0, 3.0, bg_room.shape), 0, 255).astype(np.uint8)
+    dec_brt = fg_gate.evaluate_detection(fr_brt, box_dist, conf=0.92)
+    check((not dec_brt.keep) and dec_brt.reason == "veto_static_bg",
+          f"brightened static distractor vetoed at Frame 1 (ncc={dec_brt.roi_ncc}, mad={dec_brt.excess_fg_mad})")
+
+    # 3) Real newly-ignited flame on clean floor region -> MUST PASS AT FRAME 1!
+    fr_fire = bg_room.copy()
+    fr_fire[220:290, 380:440] = (20, 145, 250)
+    fr_fire[235:275, 395:425] = (180, 235, 255)
+    dec_fire = fg_gate.evaluate_detection(fr_fire, [375.0, 215.0, 445.0, 295.0], conf=0.80)
+    check(dec_fire.keep and dec_fire.reason == "fg_emerged",
+          f"new fire passed at Frame 1 (ncc={dec_fire.roi_ncc}, mad={dec_fire.excess_fg_mad}, lgain={dec_fire.luma_gain})")
+
+    # 4) Camera bumped / panned (90px horizontal + 50px vertical shift) -> MUST FAIL-SAFE PASS!
+    fr_shift = np.roll(np.roll(bg_room, 90, axis=1), 50, axis=0)
+    dec_sh = fg_gate.evaluate_detection(fr_shift, box_dist, conf=0.80)
+    check(dec_sh.keep and dec_sh.reason == "failsafe_bg_mismatch",
+          f"camera bump triggers fail-safe pass (gncc={dec_sh.global_ncc})")
+
+    # 5) Save/load roundtrip + < 1.5 ms/det latency
+    with _tf3.TemporaryDirectory() as td3:
+        p_fg = fg_gate.save(Path(td3) / "bg_ref.npz")
+        fg2 = StaticBackgroundForegroundGate.load(p_fg)
+    t0 = _t3.perf_counter()
+    for _ in range(100):
+        _ = fg2.evaluate_detection(fr_dim, box_dist, conf=0.90)
+    dt_fg = (_t3.perf_counter() - t0) * 1000.0 / 100.0
+    check(dt_fg < 1.5, f"ForegroundGate latency={dt_fg:.3f}ms < 1.5ms")
+except Exception as e:
+    check(False, f"Test 16 StaticBackgroundForegroundGate that bai: {e}")
+
 # --- Summary ---
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")

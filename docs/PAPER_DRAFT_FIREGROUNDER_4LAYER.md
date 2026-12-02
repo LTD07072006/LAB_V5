@@ -279,6 +279,21 @@ Because `V6-12ep` (ultra-low FPR) and `V6-3ep` (best 3D & high recall) were fine
 
 - **Strict Pareto Dominance over `12.88 MB` FP32:** At **half the footprint (`6.36 MB`)**, `V6-Soup α=0.50 M3` improves 2D F1 (`91.67% → 92.55%`), cuts indoor 2D FPR (`2.46% → 1.79%`), matches exact BASE MAE (`14.72 px`) with sharper median (`6.95 → 6.69 px`), improves 3D All MAE (`0.192 → 0.184 m`) & **cuts Elevated Median error by 38% (`0.175 → 0.109 m`, all-time record)**, preserves `60.0%` real-CCTV Event Recall (`fire4.mp4`: `27` confirmed alert frames), and **cuts real-CCTV L4 FPR by 57% (`2.47% → 1.06%`, `0` FP on live kitchen stove `nofire2.mp4` and `5/7` non-fire clips at `0` FP)**—all preserved identically under `A2 v2 (384→768)`!
 
+### Table 11 — 1-Shot Static Background Foreground Gate (`I_bg` Frame-1 Veto, Zero Extra Setup)
+*Sources: [static_bg_foreground_gate.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/static_bg_foreground_gate.py), [paper_static_bg_fg_gate.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_static_bg_fg_gate.json)*
+
+Reusing the **exact same single empty-room reference image `I_bg`** captured once for `StaticRoomElevationPrior` (Table 7; `133.2 KB` JPEG-`.npz`, `~1.3–2.0 ms/det` CPU), `StaticBackgroundForegroundGate` computes illumination-compensated foreground emergence (local border gain compensation clamped at `255`, `3×3` Gaussian-smoothed `32×32` NCC, excess MAD, luminance & warm-chroma emergence, plus global-NCC fail-safe for camera bump / day→night IR switch):
+
+| Audit Benchmark (`V6-Soup α=0.50 M3`, 448 Indoor Neg + 93 Gold + 12 Real CCTV Videos) | Result | Key Takeaway |
+|---|---:|---|
+| Hard Real Indoor Static FPs (`σ=4` noise + JPEG `Q=75`) | **8/8 (100.0%) vetoed @0.50** *(13/13 @0.25)* | **Frame-1 FPR = `0.00%`** (0-frame latency vs 5–8 frames in Layer 4) |
+| Hard Real Indoor Static FPs (**-25% room dimming** + noise/JPEG) | **8/8 (100.0%) vetoed @0.50** *(13/13 @0.25)* | **Frame-1 FPR = `0.00%`**, illumination-invariant |
+| Hard Real Indoor Static FPs (**+25% room brightening** + noise/JPEG) | **8/8 (100.0%) vetoed @0.50** *(13/13 @0.25)* | **Frame-1 FPR = `0.00%`**, saturation-clamped gain |
+| Hard Real Indoor Static FPs (**±1.5 px camera vibration** + noise/JPEG) | **4/8 (50.0%) @0.50** *(9/13 = 69.2% @0.25)* | Frame-1 FPR cut `1.79% → 0.89%`; Layer 4 clears remaining |
+| Newly-Ignited Real Fires (`Gold-93` w/ inpainted empty `I_bg`) | **87/87 (100.0%) preserved** | **0.0%** real fire recall drop at Frame 1 |
+| 12 Unseen Real CCTV Videos (`V6-Soup α=0.50` & `V6-3ep`, real pre-fire `I_bg`) | **0/238 real fire dets vetoed** | **100.0% safety**; confirms remaining video FPs are dynamic foreground (`newsmoke2`, `nofire2`) |
+| Fail-Safe Audit (100 px Camera Bump & Day-RGB → Night-IR Switch) | **10/10 & 10/10 (100%) auto-pass** | Automatically disengages veto if camera is bumped or switches to IR |
+
 ---
 
 ## 6. Honest Limitations & Future Work
@@ -304,13 +319,14 @@ Because `V6-12ep` (ultra-low FPR) and `V6-3ep` (best 3D & high recall) were fine
 ---
 
 ## Appendix — Reproducibility Index (All Committed Artifacts on `lab_v5/train`)
-- **Core Pipeline:** [cctv_4layer_pipeline.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/cctv_4layer_pipeline.py), [cctv_geometry_3d.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/cctv_geometry_3d.py), [static_elevation_prior.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/static_elevation_prior.py), [temporal_layer4.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/temporal_layer4.py), [pfire_bridge.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/pfire_bridge.py), [quick_test.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/quick_test.py) (76/76 PASS)
+- **Core Pipeline:** [cctv_4layer_pipeline.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/cctv_4layer_pipeline.py), [cctv_geometry_3d.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/cctv_geometry_3d.py), [static_elevation_prior.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/static_elevation_prior.py), [static_bg_foreground_gate.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/static_bg_foreground_gate.py), [temporal_layer4.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/temporal_layer4.py), [pfire_bridge.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/pfire_bridge.py), [quick_test.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/quick_test.py) (81/81 PASS)
 - **Weights:** `v6_kd_best.onnx` (`12.88 MB`), `v6_kd_best_int8.onnx` (`5.00 MB`), `v6_12ep_M3_StemAndHeadFP32.onnx` (`6.47 MB`), `v6_3ep_M3_StemAndHeadFP32.onnx` (`6.47 MB`), `v6_12ep_512_M3_StemAndHeadFP32.onnx` (`5.49 MB`), `v6_3ep_512_M3_StemAndHeadFP32.onnx` (`5.49 MB`), `v6_12ep_384_M3_StemAndHeadFP32.onnx` (`5.18 MB`), `v6_3ep_384_M3_StemAndHeadFP32.onnx` (`5.18 MB`), `v6_soup_a50_M3_StemAndHeadFP32.onnx` (`6.36 MB`, **Unified Winner**), `v6_soup_a50_384_M3_StemAndHeadFP32.onnx` (`5.18 MB`), [cctv_lifting_head_ctx.npz](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/weights/cctv_lifting_head_ctx.npz), [pfire_adaptive_v6.json](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/weights/pfire_adaptive_v6.json)
 - **Benchmarks & Figures:**
   - [paper_2d_sota_comparison.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_2d_sota_comparison.json)
   - [paper_selective_mixed_int8.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_selective_mixed_int8.json)
   - [paper_layer1_adaptive_a2.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer1_adaptive_a2.json)
   - [paper_layer1_model_soup.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer1_model_soup.json)
+  - [paper_static_bg_fg_gate.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_static_bg_fg_gate.json)
   - [paper_3d_sota_comparison.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_3d_sota_comparison.json)
   - [paper_full_4layer_ablation.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_full_4layer_ablation.json) + [paper_full_4layer_ablation.png](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_full_4layer_ablation.png)
   - [paper_layer2_sensitivity_audit.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer2_sensitivity_audit.json) + [paper_layer2_sensitivity_curves.png](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer2_sensitivity_curves.png) + [paper_layer2_calib_modes.png](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer2_calib_modes.png)

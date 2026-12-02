@@ -24,6 +24,7 @@ from cctv_geometry_3d import (
     floor_normal_from_tilt,
 )
 from pfire_bridge import DEFAULT_PFIRE_CORRECTOR_PATH, DualBranchFireSemantics, PFireAdaptiveCorrector
+from static_bg_foreground_gate import ForegroundGateConfig, StaticBackgroundForegroundGate
 from static_elevation_prior import StaticRoomElevationPrior
 from temporal_layer4 import Layer1Detection, Layer4Config, Layer4TemporalEngine, Layer4TrackOutput, TrackState
 
@@ -266,6 +267,8 @@ class FireCCTV4LayerPipeline:
         pfire_corrector_path: Optional[Path | str] = None,
         elevation_prior_path: Optional[Path | str] = None,
         elevation_prior: Optional[StaticRoomElevationPrior] = None,
+        foreground_gate_path: Optional[Path | str] = None,
+        foreground_gate: Optional[StaticBackgroundForegroundGate] = None,
         layer4_cfg: Optional[Layer4Config] = None,
         fast_onnx_path: Optional[Path | str] = None,
         fast_imgsz: int = 512,
@@ -311,6 +314,13 @@ class FireCCTV4LayerPipeline:
         else:
             self.elevation_prior = None
 
+        if foreground_gate is not None:
+            self.foreground_gate: Optional[StaticBackgroundForegroundGate] = foreground_gate
+        elif foreground_gate_path is not None and Path(foreground_gate_path).exists():
+            self.foreground_gate = StaticBackgroundForegroundGate.load(foreground_gate_path)
+        else:
+            self.foreground_gate = None
+
         self.layer4 = Layer4TemporalEngine(
             cfg=layer4_cfg or Layer4Config(),
             lifting_head=self.lifting_head,
@@ -321,16 +331,31 @@ class FireCCTV4LayerPipeline:
             default_n_cam=camera.floor_normal(),
         )
 
+    def set_static_background_reference(
+        self,
+        bg_bgr: np.ndarray,
+        cfg: Optional[ForegroundGateConfig] = None,
+        save_path: Optional[Path | str] = None,
+    ) -> StaticBackgroundForegroundGate:
+        """Attach 1-shot static background reference `I_bg` for Frame-1 static-FP veto (<0.25 ms/det)."""
+        gate = StaticBackgroundForegroundGate(bg_bgr=bg_bgr, cfg=cfg)
+        if save_path is not None:
+            gate.save(save_path)
+        self.foreground_gate = gate
+        return gate
+
     def build_static_elevation_prior(
         self,
         bg_bgr: np.ndarray,
         backend: str = "dav2",
         save_path: Optional[Path | str] = None,
+        attach_foreground_gate: bool = True,
         **kwargs,
     ) -> StaticRoomElevationPrior:
         """
-        1-shot camera setup: build and attach a StaticRoomElevationPrior from a single empty/background
-        CCTV frame (`backend="dav2"` or `"depthart"`), optionally saving to `.npz` for zero-PyTorch runtime.
+        1-shot camera setup: build and attach a StaticRoomElevationPrior (and optionally the
+        Frame-1 StaticBackgroundForegroundGate sharing the exact same `bg_bgr`!) from a single
+        empty/background CCTV frame (`backend="dav2"` or `"depthart"`).
         """
         if backend == "depthart":
             prior = StaticRoomElevationPrior.from_background_image_depthart(
@@ -347,12 +372,16 @@ class FireCCTV4LayerPipeline:
         for t in self.layer4.tracks:
             if t.localizer is not None:
                 t.localizer.elevation_prior = prior
+        if attach_foreground_gate:
+            self.foreground_gate = StaticBackgroundForegroundGate(bg_bgr=bg_bgr)
         return prior
 
     def reset(self) -> None:
         self.layer4.reset()
         if self.adaptive_gate is not None:
             self.adaptive_gate.reset()
+        if self.foreground_gate is not None:
+            self.foreground_gate.reset_stats()
 
     def _run_session(
         self,
@@ -482,6 +511,8 @@ class FireCCTV4LayerPipeline:
         cam = camera_override or self.camera
         has_active = any(t.state in (TrackState.CANDIDATE, TrackState.CONFIRMED) for t in self.layer4.tracks)
         dets = self.detect_layer1_adaptive(img_bgr, has_active_track=has_active)
+        if self.foreground_gate is not None and dets:
+            dets, _ = self.foreground_gate.filter_detections(img_bgr, dets)
         return self.layer4.step(
             detections=dets,
             frame_bgr=img_bgr,
