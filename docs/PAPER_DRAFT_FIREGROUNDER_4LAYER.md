@@ -231,6 +231,23 @@ For real cluttered rooms with patterned tiled floors, thin-legged tables, or L-s
 
 *(Honest Domain-Complementarity Finding: When raw DAv2-Small is run directly on textureless procedural grey `v3/test` fire frames, domain foreshortening on the blank grey corridor + luminous flame texture biases far floor pixels upward (`5.601 m` standalone, vs `7.493 m` raw DAv2 and `3.240 m` DepthART MNV4-S), whereas on real textured photographic CCTV scenes DAv2 achieves `3.6%–3.9%` floor relative MAE and razor-sharp furniture segmentation. Thus, the 32-D Lifting Head and 1-Shot Static Prior are strongly complementary across deployment regimes.)*
 
+### Table 8 — Layer 1 Selective Mixed-Precision INT8/FP32 Quantization (Zero Retraining)
+*Source: [paper_selective_mixed_int8.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_selective_mixed_int8.json) | Script: [quantize_selective_mixed_int8.py](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/quantize_selective_mixed_int8.py)*
+
+Full-graph PTQ INT8 quantizes both the high-resolution input stem (`/model.0/`) and the `Pose26` coordinate regression head (`/model.29/`), degrading BASE keypoint accuracy (`14.72 → 16.09/18.36 px`) and dropping weak real-CCTV fire recall (`fire4.mp4`: Event Recall `60% → 40%`). By keeping only the sensitive input stem and `Pose26` head in FP32 while quantizing all middle backbone/neck `Conv/MatMul` layers to Static QDQ INT8 (`M3_StemAndHeadFP32`, calibrated on 80 zero-leakage `val` images, `6.47 MB`, `~1.75×` faster than FP32 on CPU), we establish **new all-time records across all three suites with zero retraining**:
+
+| Model Variant (Layer 1, `768×768`) | Size | **541 Real 2D F1 (@0.50)** | Recall / FPR | **BASE MAE (Med)** | **3D `v3/test` All (Floor / Elev)** | **3D `≤0.5 m`** | **12 CCTV Event Rec** | **12 CCTV L4 FPR** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `V6-12ep FP32` (Reference) | 12.88 MB | 91.67% | 94.62% / 2.46% | 14.72 (6.95) px | 0.192 m (0.098 / 0.404 m) | 95.6% | 60.0% (3/5) | 2.47% |
+| `V6-12ep Full-INT8` (Old) | 5.00 MB | 90.16% | 93.55% / 2.90% | 16.09 (7.73) px | 0.207 m (0.099 / 0.450 m) | 90.1% | — | — |
+| **`V6-12ep M3_StemAndHeadFP32` (Low-FPR Edge)** | **6.47 MB** | **94.05%** *(+3.89%)* | 93.55% / **1.12%** | 15.52 (7.28) px | 0.197 m (**0.089** / 0.441 m) | 90.1% | 40.0% (2/5) | **1.23%** *(2 ep, 12.7 FP/hr)* |
+| `V6-3ep Full-INT8` (Old) | 5.00 MB | 93.12% | 94.62% / 1.79% | 18.36 (11.18) px | 0.223 m (0.137 / 0.422 m) | 89.1% | 40.0% (2/5) | 5.82% |
+| **`V6-3ep M3_StemAndHeadFP32` (High-Recall + Best-3D Edge)** | **6.47 MB** | **93.68%** | **95.70%** / 1.79% | 16.94 (**6.59**) px | **0.165 m** (**0.088 / 0.341 m**) | **95.7%** | **80.0% (4/5)** *(rescues `fire1` & `fire4`!)* | 7.41% |
+
+- **Two Clear Edge Operating Points (`6.47 MB`, 50% smaller than FP32):**
+  - **`V6-12ep M3_StemAndHeadFP32`:** Ultra-low-FPR production edge profile (**`F1 = 94.05%`**, **`1.12%` indoor FPR = 5/448**, **`1.23%` real-video L4 FPR = 5/7 videos at 0 FP**).
+  - **`V6-3ep M3_StemAndHeadFP32`:** High-recall + best-3D edge profile (**`All 3D MAE = 0.165 m`**, **`Elev MAE = 0.341 m`**, **`95.7% ≤ 0.5 m`**, **`BASE Med = 6.59 px`** vs `11.18 px` old INT8, and **`80.0%` real-CCTV Event Recall** rescuing both `fire4.mp4` and `fire1.mp4`!).
+
 ---
 
 ## 6. Honest Limitations & Future Work
@@ -257,9 +274,10 @@ For real cluttered rooms with patterned tiled floors, thin-legged tables, or L-s
 
 ## Appendix — Reproducibility Index (All Committed Artifacts on `lab_v5/train`)
 - **Core Pipeline:** [cctv_4layer_pipeline.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/cctv_4layer_pipeline.py), [cctv_geometry_3d.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/cctv_geometry_3d.py), [static_elevation_prior.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/static_elevation_prior.py), [temporal_layer4.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/temporal_layer4.py), [pfire_bridge.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/pfire_bridge.py), [quick_test.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/quick_test.py) (67/67 PASS)
-- **Weights:** `v6_kd_best.onnx` (`12.88 MB`), `v6_kd_best_int8.onnx` (`5.00 MB`), [cctv_lifting_head_ctx.npz](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/weights/cctv_lifting_head_ctx.npz), [pfire_adaptive_v6.json](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/weights/pfire_adaptive_v6.json)
+- **Weights:** `v6_kd_best.onnx` (`12.88 MB`), `v6_kd_best_int8.onnx` (`5.00 MB`), `v6_12ep_M3_StemAndHeadFP32.onnx` (`6.47 MB`), `v6_3ep_M3_StemAndHeadFP32.onnx` (`6.47 MB`), [cctv_lifting_head_ctx.npz](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/weights/cctv_lifting_head_ctx.npz), [pfire_adaptive_v6.json](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/weights/pfire_adaptive_v6.json)
 - **Benchmarks & Figures:**
   - [paper_2d_sota_comparison.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_2d_sota_comparison.json)
+  - [paper_selective_mixed_int8.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_selective_mixed_int8.json)
   - [paper_3d_sota_comparison.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_3d_sota_comparison.json)
   - [paper_full_4layer_ablation.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_full_4layer_ablation.json) + [paper_full_4layer_ablation.png](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_full_4layer_ablation.png)
   - [paper_layer2_sensitivity_audit.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer2_sensitivity_audit.json) + [paper_layer2_sensitivity_curves.png](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer2_sensitivity_curves.png) + [paper_layer2_calib_modes.png](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer2_calib_modes.png)

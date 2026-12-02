@@ -1,0 +1,763 @@
+{
+  "calibration_set": {
+    "split": "dataset_fire_pose_run4/val",
+    "n_images": 80,
+    "pos": 50,
+    "neg": 50
+  },
+  "stage1_2d_541_images": [
+    {
+      "model": "V6-3ep Full-INT8 (Old)",
+      "onnx_path": "d:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\kaggle_v6_v5init_out\\v6_v5init_output\\v6_kd_best_int8.onnx",
+      "size_mb": 5.0,
+      "cpu_ms": 160.2,
+      "conf_025": {
+        "tp": 91,
+        "fp": 21,
+        "recall_pct": 97.85,
+        "fpr_pct": 4.69,
+        "precision_pct": 81.25,
+        "f1_pct": 88.78
+      },
+      "conf_050": {
+        "tp": 88,
+        "fp": 8,
+        "recall_pct": 94.62,
+        "fpr_pct": 1.79,
+        "precision_pct": 91.67,
+        "f1_pct": 93.12,
+        "base_mae_px": 18.36,
+        "base_med_px": 11.18
+      }
+    },
+    {
+      "model": "V6-12ep FP32 (Reference)",
+      "onnx_path": "d:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\kaggle_v6_12ep_out\\v6_v5init_output\\v6_kd_best.onnx",
+      "size_mb": 12.88,
+      "cpu_ms": 324.9,
+      "conf_025": {
+        "tp": 90,
+        "fp": 32,
+        "recall_pct": 96.77,
+        "fpr_pct": 7.14,
+        "precision_pct": 73.77,
+        "f1_pct": 83.72
+      },
+      "conf_050": {
+        "tp": 88,
+        "fp": 11,
+        "recall_pct": 94.62,
+        "fpr_pct": 2.46,
+        "precision_pct": 88.89,
+        "f1_pct": 91.67,
+        "base_mae_px": 14.72,
+        "base_med_px": 6.95
+      }
+    },
+    {
+      "model": "V6-12ep Full-INT8 (Old)",
+      "onnx_path": "d:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\kaggle_v6_12ep_out\\v6_v5init_output\\v6_kd_best_int8.onnx",
+      "size_mb": 5.0,
+      "cpu_ms": 190.3,
+      "conf_025": {
+        "tp": 89,
+        "fp": 30,
+        "recall_pct": 95.7,
+        "fpr_pct": 6.7,
+        "precision_pct": 74.79,
+        "f1_pct": 83.96
+      },
+      "conf_050": {
+        "tp": 87,
+        "fp": 13,
+        "recall_pct": 93.55,
+        "fpr_pct": 2.9,
+        "precision_pct": 87.0,
+        "f1_pct": 90.16,
+        "base_mae_px": 16.09,
+        "base_med_px": 7.73
+      }
+    },
+    {
+      "model": "V6-12ep M1_PoseHeadFP32",
+      "onnx_path": "d:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\mixed_int8_models\\v6_12ep_M1_PoseHeadFP32.onnx",
+      "size_mb": 5.05,
+      "cpu_ms": 418.7,
+      "conf_025": {
+        "tp": 91,
+        "fp": 24,
+        "recall_pct": 97.85,
+        "fpr_pct": 5.36,
+        "precision_pct": 79.13,
+        "f1_pct": 87.5,
+        "base_mae_px": 17.53,
+        "base_med_px": 6.1
+      },
+      "conf_050": {
+        "tp": 87,
+        "fp": 10,
+        "recall_pct": 93.55,
+        "fpr_pct": 2.23,
+        "precision_pct": 89.69,
+        "f1_pct": 91.58,
+        "base_mae_px": 15.3,
+        "base_med_px": 6.1
+      }
+    },
+    {
+      "model": "V6-12ep M2_FullHeadFP32",
+      "onnx_path": "d:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\mixed_int8_models\\v6_12ep_M2_FullHeadFP32.onnx",
+      "size_mb": 6.47,
+      "cpu_ms": 310.8,
+      "conf_025": {
+        "tp": 89,
+        "fp": 16,
+        "recall_pct": 95.7,
+        "fpr_pct": 3.57,
+        "precision_pct": 84.76,
+        "f1_pct": 89.9,
+        "base_mae_px": 14.84,
+        "base_med_px": 6.55
+      },
+      "conf_050": {
+        "tp": 86,
+        "fp": 6,
+        "recall_pct": 92.47,
+        "fpr_pct": 1.34,
+        "precision_pct": 93.48,
+        "f1_pct": 92.97,
+        "base_mae_px": 15.14,
+        "base_med_px": 6.49
+      }
+    },
+    {
+      "model": "V6-12ep M3_StemAndHeadFP32",
+      "onnx_path": "d:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\mixed_int8_models\\v6_12ep_M3_StemAndHeadFP32.onnx",
+      "size_mb": 6.47,
+      "cpu_ms": 552.3,
+      "conf_025": {
+        "tp": 88,
+        "fp": 16,
+        "recall_pct": 94.62,
+        "fpr_pct": 3.57,
+        "precision_pct": 84.62,
+        "f1_pct": 89.34,
+        "base_mae_px": 15.36,
+        "base_med_px": 7.09
+      },
+      "conf_050": {
+        "tp": 87,
+        "fp": 5,
+        "recall_pct": 93.55,
+        "fpr_pct": 1.12,
+        "precision_pct": 94.57,
+        "f1_pct": 94.05,
+        "base_mae_px": 15.52,
+        "base_med_px": 7.28
+      }
+    },
+    {
+      "model": "V6-3ep FP32 (Reference)",
+      "onnx_path": "d:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\kaggle_v6_v5init_out\\v6_v5init_output\\v6_kd_best.onnx",
+      "size_mb": 12.88,
+      "cpu_ms": 287.7,
+      "conf_025": {
+        "tp": 90,
+        "fp": 29,
+        "recall_pct": 96.77,
+        "fpr_pct": 6.47,
+        "precision_pct": 75.63,
+        "f1_pct": 84.91,
+        "base_mae_px": 16.57,
+        "base_med_px": 6.11
+      },
+      "conf_050": {
+        "tp": 87,
+        "fp": 12,
+        "recall_pct": 93.55,
+        "fpr_pct": 2.68,
+        "precision_pct": 87.88,
+        "f1_pct": 90.62,
+        "base_mae_px": 14.08,
+        "base_med_px": 6.08
+      }
+    },
+    {
+      "model": "V6-3ep M1_PoseHeadFP32",
+      "onnx_path": "d:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\mixed_int8_models\\v6_3ep_M1_PoseHeadFP32.onnx",
+      "size_mb": 5.05,
+      "cpu_ms": 1121.7,
+      "conf_025": {
+        "tp": 90,
+        "fp": 82,
+        "recall_pct": 96.77,
+        "fpr_pct": 18.3,
+        "precision_pct": 52.33,
+        "f1_pct": 67.92,
+        "base_mae_px": 20.17,
+        "base_med_px": 7.12
+      },
+      "conf_050": {
+        "tp": 89,
+        "fp": 38,
+        "recall_pct": 95.7,
+        "fpr_pct": 8.48,
+        "precision_pct": 70.08,
+        "f1_pct": 80.91,
+        "base_mae_px": 17.5,
+        "base_med_px": 6.97
+      }
+    },
+    {
+      "model": "V6-3ep M2_FullHeadFP32",
+      "onnx_path": "d:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\mixed_int8_models\\v6_3ep_M2_FullHeadFP32.onnx",
+      "size_mb": 6.47,
+      "cpu_ms": 363.7,
+      "conf_025": {
+        "tp": 89,
+        "fp": 38,
+        "recall_pct": 95.7,
+        "fpr_pct": 8.48,
+        "precision_pct": 70.08,
+        "f1_pct": 80.91,
+        "base_mae_px": 13.46,
+        "base_med_px": 6.36
+      },
+      "conf_050": {
+        "tp": 86,
+        "fp": 14,
+        "recall_pct": 92.47,
+        "fpr_pct": 3.12,
+        "precision_pct": 86.0,
+        "f1_pct": 89.12,
+        "base_mae_px": 13.69,
+        "base_med_px": 6.38
+      }
+    },
+    {
+      "model": "V6-3ep M3_StemAndHeadFP32",
+      "onnx_path": "d:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\mixed_int8_models\\v6_3ep_M3_StemAndHeadFP32.onnx",
+      "size_mb": 6.47,
+      "cpu_ms": 278.8,
+      "conf_025": {
+        "tp": 90,
+        "fp": 37,
+        "recall_pct": 96.77,
+        "fpr_pct": 8.26,
+        "precision_pct": 70.87,
+        "f1_pct": 81.82,
+        "base_mae_px": 19.47,
+        "base_med_px": 6.77
+      },
+      "conf_050": {
+        "tp": 89,
+        "fp": 8,
+        "recall_pct": 95.7,
+        "fpr_pct": 1.79,
+        "precision_pct": 91.75,
+        "f1_pct": 93.68,
+        "base_mae_px": 16.94,
+        "base_med_px": 6.59
+      }
+    }
+  ],
+  "best_12ep_mixed_int8": {
+    "model": "V6-12ep M3_StemAndHeadFP32",
+    "onnx_path": "d:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\mixed_int8_models\\v6_12ep_M3_StemAndHeadFP32.onnx",
+    "size_mb": 6.47,
+    "cpu_ms": 552.3,
+    "conf_025": {
+      "tp": 88,
+      "fp": 16,
+      "recall_pct": 94.62,
+      "fpr_pct": 3.57,
+      "precision_pct": 84.62,
+      "f1_pct": 89.34,
+      "base_mae_px": 15.36,
+      "base_med_px": 7.09
+    },
+    "conf_050": {
+      "tp": 87,
+      "fp": 5,
+      "recall_pct": 93.55,
+      "fpr_pct": 1.12,
+      "precision_pct": 94.57,
+      "f1_pct": 94.05,
+      "base_mae_px": 15.52,
+      "base_med_px": 7.28
+    }
+  },
+  "best_3ep_mixed_int8": {
+    "model": "V6-3ep M3_StemAndHeadFP32",
+    "onnx_path": "d:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\mixed_int8_models\\v6_3ep_M3_StemAndHeadFP32.onnx",
+    "size_mb": 6.47,
+    "cpu_ms": 278.8,
+    "conf_025": {
+      "tp": 90,
+      "fp": 37,
+      "recall_pct": 96.77,
+      "fpr_pct": 8.26,
+      "precision_pct": 70.87,
+      "f1_pct": 81.82,
+      "base_mae_px": 19.47,
+      "base_med_px": 6.77
+    },
+    "conf_050": {
+      "tp": 89,
+      "fp": 8,
+      "recall_pct": 95.7,
+      "fpr_pct": 1.79,
+      "precision_pct": 91.75,
+      "f1_pct": 93.68,
+      "base_mae_px": 16.94,
+      "base_med_px": 6.59
+    }
+  },
+  "stage2_3d_v3_test": [
+    {
+      "model": "V6-12ep FP32",
+      "frames_eval": 91,
+      "all_mae_m": 0.192,
+      "all_med_m": 0.092,
+      "all_p95_m": 0.492,
+      "floor_mae_m": 0.098,
+      "elev_mae_m": 0.404,
+      "elev_med_m": 0.175,
+      "within_0_5m_pct": 95.6,
+      "within_1_0m_pct": 95.6
+    },
+    {
+      "model": "V6-12ep Full-INT8 (Old)",
+      "frames_eval": 91,
+      "all_mae_m": 0.207,
+      "all_med_m": 0.075,
+      "all_p95_m": 1.05,
+      "floor_mae_m": 0.099,
+      "elev_mae_m": 0.45,
+      "elev_med_m": 0.124,
+      "within_0_5m_pct": 90.1,
+      "within_1_0m_pct": 94.5
+    },
+    {
+      "model": "V6-12ep M3_StemAndHeadFP32",
+      "frames_eval": 91,
+      "all_mae_m": 0.197,
+      "all_med_m": 0.083,
+      "all_p95_m": 0.988,
+      "floor_mae_m": 0.089,
+      "elev_mae_m": 0.441,
+      "elev_med_m": 0.143,
+      "within_0_5m_pct": 90.1,
+      "within_1_0m_pct": 94.5
+    },
+    {
+      "model": "V6-3ep Full-INT8 (Old)",
+      "frames_eval": 92,
+      "all_mae_m": 0.223,
+      "all_med_m": 0.11,
+      "all_p95_m": 0.966,
+      "floor_mae_m": 0.137,
+      "elev_mae_m": 0.422,
+      "elev_med_m": 0.138,
+      "within_0_5m_pct": 89.1,
+      "within_1_0m_pct": 94.6
+    },
+    {
+      "model": "V6-3ep M3_StemAndHeadFP32",
+      "frames_eval": 92,
+      "all_mae_m": 0.165,
+      "all_med_m": 0.078,
+      "all_p95_m": 0.449,
+      "floor_mae_m": 0.088,
+      "elev_mae_m": 0.341,
+      "elev_med_m": 0.139,
+      "within_0_5m_pct": 95.7,
+      "within_1_0m_pct": 95.7
+    }
+  ],
+  "stage3_12_real_cctv_videos": {
+    "v6_12ep_mixed_int8": {
+      "model": "V6-12ep M3_StemAndHeadFP32",
+      "sample_fps": 1.0,
+      "fire_videos": 5,
+      "event_recall_pct": 40.0,
+      "mean_confirm_delay_s": 1.0,
+      "nonfire_videos": 7,
+      "nonfire_total_sec": 567.0,
+      "nonfire_sampled_frames": 567,
+      "raw_l1_fp_frames": 11,
+      "raw_l1_fpr_pct": 1.94,
+      "l4_confirmed_fp_frames": 7,
+      "l4_confirmed_fpr_pct": 1.23,
+      "l4_false_alarm_episodes": 2,
+      "l4_false_alarms_per_hour": 12.7,
+      "fire_clips": [
+        {
+          "video": "fire1.mp4",
+          "is_fire": true,
+          "duration_eval_s": 71.0,
+          "sampled_frames": 71,
+          "raw_pos_frames": 0,
+          "l4_alert_frames": 0,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 0,
+          "first_raw_sec": null,
+          "first_l4_alert_sec": null,
+          "confirm_delay_s": null,
+          "event_detected": false
+        },
+        {
+          "video": "fire2.mp4",
+          "is_fire": true,
+          "duration_eval_s": 120.0,
+          "sampled_frames": 120,
+          "raw_pos_frames": 67,
+          "l4_alert_frames": 69,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 2,
+          "first_raw_sec": 1.0,
+          "first_l4_alert_sec": 2.0,
+          "confirm_delay_s": 1.0,
+          "event_detected": true
+        },
+        {
+          "video": "fire3.mp4",
+          "is_fire": true,
+          "duration_eval_s": 78.0,
+          "sampled_frames": 78,
+          "raw_pos_frames": 3,
+          "l4_alert_frames": 1,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 1,
+          "first_raw_sec": 66.0,
+          "first_l4_alert_sec": 67.0,
+          "confirm_delay_s": 1.0,
+          "event_detected": true
+        },
+        {
+          "video": "fire4.mp4",
+          "is_fire": true,
+          "duration_eval_s": 87.0,
+          "sampled_frames": 87,
+          "raw_pos_frames": 4,
+          "l4_alert_frames": 0,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 0,
+          "first_raw_sec": 46.0,
+          "first_l4_alert_sec": null,
+          "confirm_delay_s": null,
+          "event_detected": false
+        },
+        {
+          "video": "fire and smoke.mp4",
+          "is_fire": true,
+          "duration_eval_s": 59.0,
+          "sampled_frames": 59,
+          "raw_pos_frames": 1,
+          "l4_alert_frames": 0,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 0,
+          "first_raw_sec": 20.0,
+          "first_l4_alert_sec": null,
+          "confirm_delay_s": null,
+          "event_detected": false
+        }
+      ],
+      "nonfire_clips": [
+        {
+          "video": "nofire1.mp4",
+          "is_fire": false,
+          "duration_eval_s": 120.0,
+          "sampled_frames": 120,
+          "raw_pos_frames": 0,
+          "l4_alert_frames": 0,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 0,
+          "first_raw_sec": null,
+          "first_l4_alert_sec": null,
+          "confirm_delay_s": null,
+          "event_detected": false
+        },
+        {
+          "video": "nofire2.mp4",
+          "is_fire": false,
+          "duration_eval_s": 120.0,
+          "sampled_frames": 120,
+          "raw_pos_frames": 5,
+          "l4_alert_frames": 2,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 1,
+          "first_raw_sec": 54.05,
+          "first_l4_alert_sec": 55.06,
+          "confirm_delay_s": 1.01,
+          "event_detected": true
+        },
+        {
+          "video": "newsmoke1.mp4",
+          "is_fire": false,
+          "duration_eval_s": 120.0,
+          "sampled_frames": 120,
+          "raw_pos_frames": 1,
+          "l4_alert_frames": 0,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 0,
+          "first_raw_sec": 111.0,
+          "first_l4_alert_sec": null,
+          "confirm_delay_s": null,
+          "event_detected": false
+        },
+        {
+          "video": "newsmoke2.mp4",
+          "is_fire": false,
+          "duration_eval_s": 120.0,
+          "sampled_frames": 120,
+          "raw_pos_frames": 4,
+          "l4_alert_frames": 5,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 1,
+          "first_raw_sec": 41.0,
+          "first_l4_alert_sec": 42.0,
+          "confirm_delay_s": 1.0,
+          "event_detected": true
+        },
+        {
+          "video": "smoke1.mp4",
+          "is_fire": false,
+          "duration_eval_s": 26.0,
+          "sampled_frames": 26,
+          "raw_pos_frames": 0,
+          "l4_alert_frames": 0,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 0,
+          "first_raw_sec": null,
+          "first_l4_alert_sec": null,
+          "confirm_delay_s": null,
+          "event_detected": false
+        },
+        {
+          "video": "smoke2.mp4",
+          "is_fire": false,
+          "duration_eval_s": 32.0,
+          "sampled_frames": 32,
+          "raw_pos_frames": 1,
+          "l4_alert_frames": 0,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 0,
+          "first_raw_sec": 16.0,
+          "first_l4_alert_sec": null,
+          "confirm_delay_s": null,
+          "event_detected": false
+        },
+        {
+          "video": "smoke5.mp4",
+          "is_fire": false,
+          "duration_eval_s": 29.0,
+          "sampled_frames": 29,
+          "raw_pos_frames": 0,
+          "l4_alert_frames": 0,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 0,
+          "first_raw_sec": null,
+          "first_l4_alert_sec": null,
+          "confirm_delay_s": null,
+          "event_detected": false
+        }
+      ]
+    },
+    "v6_3ep_mixed_int8": {
+      "model": "V6-3ep M3_StemAndHeadFP32",
+      "sample_fps": 1.0,
+      "fire_videos": 5,
+      "event_recall_pct": 80.0,
+      "mean_confirm_delay_s": 21.51,
+      "nonfire_videos": 7,
+      "nonfire_total_sec": 567.0,
+      "nonfire_sampled_frames": 567,
+      "raw_l1_fp_frames": 46,
+      "raw_l1_fpr_pct": 8.11,
+      "l4_confirmed_fp_frames": 42,
+      "l4_confirmed_fpr_pct": 7.41,
+      "l4_false_alarm_episodes": 10,
+      "l4_false_alarms_per_hour": 63.49,
+      "fire_clips": [
+        {
+          "video": "fire1.mp4",
+          "is_fire": true,
+          "duration_eval_s": 71.0,
+          "sampled_frames": 71,
+          "raw_pos_frames": 3,
+          "l4_alert_frames": 1,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 1,
+          "first_raw_sec": 38.0,
+          "first_l4_alert_sec": 39.0,
+          "confirm_delay_s": 1.0,
+          "event_detected": true
+        },
+        {
+          "video": "fire2.mp4",
+          "is_fire": true,
+          "duration_eval_s": 120.0,
+          "sampled_frames": 120,
+          "raw_pos_frames": 66,
+          "l4_alert_frames": 68,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 1,
+          "first_raw_sec": 1.0,
+          "first_l4_alert_sec": 43.04,
+          "confirm_delay_s": 42.04,
+          "event_detected": true
+        },
+        {
+          "video": "fire3.mp4",
+          "is_fire": true,
+          "duration_eval_s": 78.0,
+          "sampled_frames": 78,
+          "raw_pos_frames": 30,
+          "l4_alert_frames": 28,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 3,
+          "first_raw_sec": 10.0,
+          "first_l4_alert_sec": 28.0,
+          "confirm_delay_s": 18.0,
+          "event_detected": true
+        },
+        {
+          "video": "fire4.mp4",
+          "is_fire": true,
+          "duration_eval_s": 87.0,
+          "sampled_frames": 87,
+          "raw_pos_frames": 13,
+          "l4_alert_frames": 6,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 3,
+          "first_raw_sec": 33.0,
+          "first_l4_alert_sec": 58.0,
+          "confirm_delay_s": 25.0,
+          "event_detected": true
+        },
+        {
+          "video": "fire and smoke.mp4",
+          "is_fire": true,
+          "duration_eval_s": 59.0,
+          "sampled_frames": 59,
+          "raw_pos_frames": 4,
+          "l4_alert_frames": 0,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 0,
+          "first_raw_sec": 9.0,
+          "first_l4_alert_sec": null,
+          "confirm_delay_s": null,
+          "event_detected": false
+        }
+      ],
+      "nonfire_clips": [
+        {
+          "video": "nofire1.mp4",
+          "is_fire": false,
+          "duration_eval_s": 120.0,
+          "sampled_frames": 120,
+          "raw_pos_frames": 1,
+          "l4_alert_frames": 0,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 0,
+          "first_raw_sec": 28.0,
+          "first_l4_alert_sec": null,
+          "confirm_delay_s": null,
+          "event_detected": false
+        },
+        {
+          "video": "nofire2.mp4",
+          "is_fire": false,
+          "duration_eval_s": 120.0,
+          "sampled_frames": 120,
+          "raw_pos_frames": 20,
+          "l4_alert_frames": 16,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 5,
+          "first_raw_sec": 24.02,
+          "first_l4_alert_sec": 43.04,
+          "confirm_delay_s": 19.02,
+          "event_detected": true
+        },
+        {
+          "video": "newsmoke1.mp4",
+          "is_fire": false,
+          "duration_eval_s": 120.0,
+          "sampled_frames": 120,
+          "raw_pos_frames": 4,
+          "l4_alert_frames": 2,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 1,
+          "first_raw_sec": 21.0,
+          "first_l4_alert_sec": 42.0,
+          "confirm_delay_s": 21.0,
+          "event_detected": true
+        },
+        {
+          "video": "newsmoke2.mp4",
+          "is_fire": false,
+          "duration_eval_s": 120.0,
+          "sampled_frames": 120,
+          "raw_pos_frames": 9,
+          "l4_alert_frames": 8,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 2,
+          "first_raw_sec": 5.0,
+          "first_l4_alert_sec": 35.0,
+          "confirm_delay_s": 30.0,
+          "event_detected": true
+        },
+        {
+          "video": "smoke1.mp4",
+          "is_fire": false,
+          "duration_eval_s": 26.0,
+          "sampled_frames": 26,
+          "raw_pos_frames": 0,
+          "l4_alert_frames": 0,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 0,
+          "first_raw_sec": null,
+          "first_l4_alert_sec": null,
+          "confirm_delay_s": null,
+          "event_detected": false
+        },
+        {
+          "video": "smoke2.mp4",
+          "is_fire": false,
+          "duration_eval_s": 32.0,
+          "sampled_frames": 32,
+          "raw_pos_frames": 12,
+          "l4_alert_frames": 16,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 2,
+          "first_raw_sec": 3.0,
+          "first_l4_alert_sec": 4.0,
+          "confirm_delay_s": 1.0,
+          "event_detected": true
+        },
+        {
+          "video": "smoke5.mp4",
+          "is_fire": false,
+          "duration_eval_s": 29.0,
+          "sampled_frames": 29,
+          "raw_pos_frames": 0,
+          "l4_alert_frames": 0,
+          "l4_static_rejected_frames": 0,
+          "alert_episodes": 0,
+          "first_raw_sec": null,
+          "first_l4_alert_sec": null,
+          "confirm_delay_s": null,
+          "event_detected": false
+        }
+      ]
+    }
+  },
+  "clean_idle_cpu_ms": {
+    "V6-12ep FP32": 614.7,
+    "V6-12ep Full-INT8": 228.8,
+    "V6-12ep M3_StemAndHeadFP32": 351.1,
+    "V6-3ep Full-INT8": 266.1,
+    "V6-3ep M3_StemAndHeadFP32": 447.9
+  }
+}
