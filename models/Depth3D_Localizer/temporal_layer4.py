@@ -112,6 +112,8 @@ class Layer4Config:
     # Lifecycle
     min_hits: int = 2
     max_miss: int = 5
+    coast_min_hits: int = 4             # Only established tracks (hits >= 4) fire alert=True while coasting
+    max_coast_alert_frames: int = 2     # Cap coasting alert duration (track stays alive up to max_miss for ID continuity)
     provisional_conf: Optional[float] = 0.75
     warm_start_3d: bool = True
     # Anti-static-FP flicker gate
@@ -132,7 +134,7 @@ class Layer4Config:
     jump_confirm_frames: int = 2
     ema_alpha: float = 0.65
     elev_median_window: int = 5
-    plane_rel_sigma: float = 0.0
+    plane_rel_sigma: float = 1.4
     fps: float = 10.0
     # SAM_Experiment p_fire bridge options
     enable_pfire_footprint_clamp: bool = True
@@ -608,12 +610,16 @@ class _FireTrack:
             self.state = TrackState.LOST
             return None
         if self.state == TrackState.CONFIRMED:
-            # Coast briefly through short occlusion while preserving track ID & last stable 3D
+            # Adaptive coasting: only established tracks keep alert=True during short occlusion
+            coast_alert = (
+                self.hits >= self.cfg.coast_min_hits
+                and self.misses <= self.cfg.max_coast_alert_frames
+            )
             return Layer4TrackOutput(
                 track_id=self.track_id,
                 state=self.state,
                 route="coasting",
-                alert=True,
+                alert=coast_alert,
                 detection=self.last_det,
                 location_3d=self.last_loc_3d,
                 xyz_world=self.last_xyz_world,

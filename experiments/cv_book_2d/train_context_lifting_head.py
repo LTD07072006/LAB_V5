@@ -48,7 +48,7 @@ sys.path.insert(0, str(ROOT / "experiments" / "cv_book_2d"))
 from cctv_4layer_pipeline import CameraCalibrationProfile, FireCCTV4LayerPipeline
 from cctv_geometry_3d import (
     CCTVDirectLiftingHead,
-    DEFAULT_LIFTING_WEIGHTS,
+    LEGACY_LIFTING_WEIGHTS,
     extract_lifting_features,
     extract_underbase_surface_context,
 )
@@ -461,7 +461,7 @@ def main():
     corr_ml24 = fit_corrector_from_dets(ml_train_sub, dets_ml_trsub, ridge_lambda=30.0)
 
     head_specs = [
-        ("M1: Legacy 22-D (v3/train only)", "Legacy 22-D\n(1 Room)", DEFAULT_LIFTING_WEIGHTS, 0.0, 0.12),
+        ("M1: Legacy 22-D (v3/train only)", "Legacy 22-D\n(1 Room)", LEGACY_LIFTING_WEIGHTS, 0.0, 0.12),
         ("M2: 22-D Geom-Only (24 Rooms)", "22-D Geom\n(24 Rooms)", OUT_GEOM24_WEIGHTS, 1.4, 0.08),
         ("M3: 32-D Context+SVM (24 Rooms Zero-Shot)", "32-D Ctx+SVM\n(24R ZeroShot)", OUT_ZEROSHOT_WEIGHTS, 1.4, 0.08),
         ("M4: 32-D Context+SVM (Joint 24R + v3)", "32-D Ctx+SVM\n(Joint 24R+v3)", OUT_CTX_WEIGHTS, 1.4, 0.08),

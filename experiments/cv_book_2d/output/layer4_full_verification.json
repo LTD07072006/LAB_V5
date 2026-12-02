@@ -154,11 +154,11 @@
     "fp_neg": 0,
     "total_neg": 52,
     "static_false_vetoes_on_real_fire": 0,
-    "2d_mae_px": 7.96,
-    "3d_all_mae_m": 0.385,
-    "3d_all_med_m": 0.399,
-    "3d_floor_mae_m": 0.367,
-    "3d_elev_mae_m": 0.426
+    "2d_mae_px": 7.92,
+    "3d_all_mae_m": 0.382,
+    "3d_all_med_m": 0.39,
+    "3d_floor_mae_m": 0.362,
+    "3d_elev_mae_m": 0.427
   },
   "test_5_multifire_plus_lamp": {
     "confirmed_fires": 2,
@@ -166,6 +166,6 @@
     "fire_3d_separation_m": 3.74
   },
   "test_6_latency": {
-    "layer3_plus_layer4_ms": 3.112
+    "layer3_plus_layer4_ms": 4.398
   }
 }

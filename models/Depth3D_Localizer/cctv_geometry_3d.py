@@ -24,7 +24,8 @@ from typing import Optional, Sequence, Tuple
 import numpy as np
 
 
-DEFAULT_LIFTING_WEIGHTS = Path(__file__).parent / "weights" / "cctv_lifting_head.npz"
+LEGACY_LIFTING_WEIGHTS = Path(__file__).parent / "weights" / "cctv_lifting_head.npz"
+DEFAULT_LIFTING_WEIGHTS = Path(__file__).parent / "weights" / "cctv_lifting_head_ctx.npz"
 
 
 def floor_normal_from_tilt(pitch_deg: float, roll_deg: float = 0.0) -> np.ndarray:
@@ -631,8 +632,8 @@ class CCTVGroundPlaneLocalizer:
         confirm_frames: int = 2,
         ema_alpha: float = 0.65,
         lifting_head: Optional[CCTVDirectLiftingHead] = None,
-        blend_direct_thresh: float = 0.12,
-        plane_rel_sigma: float = 0.0,
+        blend_direct_thresh: float = 0.08,
+        plane_rel_sigma: float = 1.4,
     ):
         self.height_m = float(height_m)
         self.K = np.asarray(K, dtype=np.float64)

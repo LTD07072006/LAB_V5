@@ -35,7 +35,7 @@ from cctv_4layer_pipeline import CameraCalibrationProfile, FireCCTV4LayerPipelin
 from cctv_geometry_3d import (
     CCTVDirectLiftingHead,
     CCTVGroundPlaneLocalizer,
-    DEFAULT_LIFTING_WEIGHTS,
+    LEGACY_LIFTING_WEIGHTS,
 )
 from pfire_bridge import (
     DEFAULT_PFIRE_CORRECTOR_PATH,
@@ -283,7 +283,7 @@ def main():
     corr_24r = PFireAdaptiveCorrector.fit_ridge(np.asarray(feats), np.asarray(res_n), ridge_lambda=30.0)
     corr_v3 = PFireAdaptiveCorrector.load(DEFAULT_PFIRE_CORRECTOR_PATH)
 
-    head_22 = CCTVDirectLiftingHead(DEFAULT_LIFTING_WEIGHTS)
+    head_22 = CCTVDirectLiftingHead(LEGACY_LIFTING_WEIGHTS)
     head_32 = CCTVDirectLiftingHead(CTX_WEIGHTS)
 
     table = [

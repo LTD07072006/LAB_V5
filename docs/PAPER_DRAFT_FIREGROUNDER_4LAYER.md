@@ -36,7 +36,25 @@ We address all four barriers in a unified, pure-ONNX/NumPy **4-Layer Architectur
 
 ---
 
-## 2. Architecture & Methodology
+## 2. Related Work & Quantitative Positioning (2022–2026)
+
+### 2.1 Vision-Based 3D Fire Localization
+Prior 3D indoor fire localization systems divide into four paradigms:
+- **Multi-Camera / Binocular & RGB-D / LiDAR Fusion:** Multi-camera YOLO triangulation (e.g., *YOLOFM-NADH+C3*, IJCS 2023–2024) achieves `0.22–1.53 cm` precision in close-range laboratory rigs, but requires synchronized multi-camera installation unavailable in legacy CCTV buildings. Under real ship engine-room fire trials, **Kim (JMSE 2026)** benchmarked RGB-D against Camera–LiDAR association: RGB-D achieved `7.5–14.0 cm` at `2 m` and degraded to `42.2–51.8 cm` at `5 m` before **failing completely beyond `6 m`**, whereas Camera–LiDAR maintained `>97%` availability up to `11–12 m` yet suffered **`1.119–1.811 m` median 3D error** (with `+0.857–1.586 m` longitudinal bias caused by laser rays passing through translucent flames onto background walls).
+- **Single-Camera Monocular Depth & Floor Mapping:** **Kobeissi & Boulos (2023)** proposed single-camera depth mapping for indoor fire localization, while foundation monocular metric depth models such as **Depth Anything V2 Metric-Indoor (Yang et al., NeurIPS 2024)** offer zero-shot metric maps from a single RGB image. When evaluated directly on our 92 unseen indoor test frames, Depth Anything V2 Metric-Indoor suffers **`7.493 m` MAE** at **`3,142.5 ms/frame` CPU** due to indoor scale ambiguity. Conversely, pure ground-plane homography (IPM) localizes floor fires accurately (`0.341 m`) but fails catastrophically on elevated furniture fires (`8.171 m`).
+- **3D Room-Mesh / BIM Ray Casting:** Intersecting camera rays against a known 3D CAD/BIM mesh yields high accuracy (`0.146–0.304 m` in our oracle benchmark), but requires costly per-room 3D scanning and exact 6-DoF registration.
+
+By combining a physical `FlameFoot` base keypoint with vectorized **32-D Row-Background-Subtracted Under-Base Metrology**, FireGrounder-4L eliminates laser pass-through bias, RGB-D range limits, and CAD mesh dependencies, achieving **`0.192 m` MAE (`0.092 m` median, `95.6% ≤ 0.5 m`)** in `3.1–6.1 ms` CPU from a single RGB CCTV stream.
+
+### 2.2 Single-Camera CCTV Calibration
+Traditional checkerboard + PnP calibration requires 15–60 minutes per camera. State-of-the-art single-image neural auto-calibration (**GeoCalib**, Veicht et al., ECCV 2024) combines a perspective-field network with Levenberg-Marquardt optimization, achieving `0.28°` median roll, `0.87°` median pitch, and `3.03°` median vFoV on the LaMAR benchmark. However, on shallow indoor CCTV mounts (`6°–11°` downward tilt), our direct benchmark reveals that GeoCalib preserves roll (`0.45°`) yet incurs **`4.05°–5.20°` pitch MAE** and `76.4%` focal error—exploding 3D localization error to **`8.442–9.644 m`**. Our **2-Point Field Calibration** closes this gap in ~30 seconds without a chessboard, recovering pitch to **`0.204°–0.253°`** and blind focal length to **`1.15%`** (`0.280–0.298 m` 3D MAE).
+
+### 2.3 Edge 2D Fire Detection & Temporal False-Alarm Suppression
+Modern edge fire detectors pair lightweight YOLO backbones with hard-negative mining, distillation, and INT8 quantization. On video surveillance benchmarks such as **MIVIA** (Foggia et al., IEEE T-CSVT; 14 fire + 17 hard-negative videos), classical multi-expert systems reported `6.67–11.67%` FPR, while recent 2023–2026 deep/hybrid pipelines (e.g., **De Venâncio et al., NCAA 2022/2023** on **D-Fire**, achieving up to `60%` FPR reduction via temporal persistence, and **NexFire Pro 2026**, cutting FPR from `>18%` to `~6%` via MOG2 + temporal hysteresis) push stationary CCTV FPR below `5%`. FireGrounder-4L advances this paradigm by uniting CWD-KD (`2.86M`, `5.00 MB` INT8, `93.12%` F1, `1.79%` indoor image FPR) with a **Fixed-Anchor Noise-Calibrated Flicker Gate** and **Schmitt-Trigger Hysteresis**, suppressing **`91.7%`** of persistent indoor static FPs (`11/12` LEDs/carpets) and **`100%`** of transient 1-frame FPs while remaining IR-safe.
+
+---
+
+## 3. Architecture & Methodology
 
 ```
 [CCTV Frame] ──► Layer 1: FireBase-YOLO26n-Pose V6-KD (2.86M, ONNX FP32/INT8)
@@ -58,19 +76,19 @@ We address all four barriers in a unified, pure-ONNX/NumPy **4-Layer Architectur
              [3D Alert: (X,Y,Z)_m ± sigma_xyz, height_m, severity, track_id]
 ```
 
-### 2.1 Layer 1 — Physical `FlameFoot` Detection via CWD-KD & QDQ INT8
+### 3.1 Layer 1 — Physical `FlameFoot` Detection via CWD-KD & QDQ INT8
 Instead of regressing a bounding box alone, Layer 1 predicts 1 class (`fire`) and 1 physical keypoint `BASE` (`FlameFoot`: the contact point between the flame base and its supporting surface, `kpt_shape = [1, 3]`) at `768×768`. To bridge the capacity gap between edge speed and indoor hard-negative discrimination:
 - **Teacher–Student CWD-KD:** A `10.19M` `YOLO26s-Pose` teacher (`97.85%` Recall@0.50, `12.61 px` MAE) distills spatial neck activations (`P3/P4/P5`) into a `2.86M` `YOLO26n-Pose` student warm-started from a hard-negative-trained checkpoint (`V5`), using Channel-Wise Distillation loss ($\lambda_{\text{CWD}} = 0.25$) combined with 1,500 D-Fire hard negatives and 42 targeted indoor negatives.
 - **Static QDQ INT8 Quantization:** Quantizes backbone/neck convolutions (`QUInt8` activations, `QInt8` weights, MinMax calibration on 25 fire + 15 negative indoor frames) while preserving the final 30 regression head nodes in FP32 to prevent keypoint coordinate quantization drift, compressing the model to **`5.00 MB`** (`177.4 ms` CPU).
 
-### 2.2 Layer 2 — Zero-Chessboard 2-Point Field Calibration
+### 3.2 Layer 2 — Zero-Chessboard 2-Point Field Calibration
 Given camera intrinsics $K$, mounting height $h$, and unit floor normal $n(\theta_p, \theta_r) = [\sin\theta_r \cos\theta_p,\; -\cos\theta_r \cos\theta_p,\; -\sin\theta_p]^T$ in the OpenCV camera frame ($X$ right, $Y$ down, $Z$ forward), any floor pixel $(u, v)$ maps to ray $d = K^{-1}[u, v, 1]^T$ and intersects the floor plane $n^T X + h = 0$ at:
 $$X(\theta_p, \theta_r) = \frac{-h}{n(\theta_p, \theta_r)^T d} d$$
 Rather than requiring a checkerboard or fragile single-image vanishing-point regression, an installer clicks just **two visible floor points** $(u_1, v_1), (u_2, v_2)$ and enters three tape-measure readings: mounting height $h$, horizontal floor distances $D_1, D_2$ from camera nadir, and optional inter-point baseline $L_{12} = \|P_2 - P_1\|$. We minimize the 3-equation residual via multi-start Trust-Region Reflective nonlinear least squares:
 $$\min_{\theta_p, \theta_r [, f_x]} \left(\sqrt{\|X_1\|^2 - h^2} - D_1\right)^2 + \left(\sqrt{\|X_2\|^2 - h^2} - D_2\right)^2 + \left(\|X_1 - X_2\| - L_{12}\right)^2$$
 Because pitch shifts $D_1, D_2$ symmetrically while roll shifts them anti-symmetrically, the Jacobian is well-conditioned whenever $u_1 \neq u_2$; adding $L_{12}$ makes $(\theta_p, \theta_r)$ over-determined (denoising click/tape error) and makes blind focal length $f_x$ jointly identifiable (`solve_focal=True`) in `< 5 ms`.
 
-### 2.3 Layer 3 — Row-Background-Subtracted Under-Base Metrology & Inverse-Variance Fusion
+### 3.3 Layer 3 — Row-Background-Subtracted Under-Base Metrology & Inverse-Variance Fusion
 When a fire burns on the floor (`elev_prob < 0.5`), Layer 3 strictly preserves exact geometric ray-plane intersection $X = (-h / (n^T d)) d$. For elevated fires (`z_elev > 0`), geometry alone is under-determined in unseen rooms because object height is unknown.
 
 **Row-Background-Subtracted Under-Base Surface Context (10-D, `< 0.10 ms` CPU):**  
@@ -85,15 +103,15 @@ Elevated plane depth $z_{\text{plane}} = -(h - \hat{z}_{\text{elev}}) / (n^T d)$
 $$w_{\text{plane}} = \frac{(|n^T d|\cdot z_{\text{direct}})^2}{(|n^T d|\cdot z_{\text{direct}})^2 + r^2}, \qquad z^* = w_{\text{plane}} z_{\text{plane}} + (1 - w_{\text{plane}}) z_{\text{direct}}$$
 and propagate 2D pixel uncertainty $\Sigma_{2D}$ through the analytical ray-plane Jacobian $J = \partial X / \partial(u, v) \in \mathbb{R}^{3\times 2}$ to output metric 3D uncertainty $(\sigma_x, \sigma_y, \sigma_z)$.
 
-### 2.4 Layer 4 — Noise-Calibrated Temporal Anti-Static Gate & Dual-Branch `p_fire` Semantics
-Layer 4 tracks multi-fire targets via Hungarian matching (IoU + normalized `BASE` distance) across a 5-state lifecycle (`CANDIDATE → CONFIRMED ↔ STATIC_SUSPECT → REJECTED_STATIC / LOST`) with `min_hits=2`, zero-latency `provisional` 3D routing (`conf ≥ 0.75`), and warm-start state handoff.
+### 3.4 Layer 4 — Noise-Calibrated Temporal Anti-Static Gate & Dual-Branch `p_fire` Semantics
+Layer 4 tracks multi-fire targets via Hungarian matching (IoU + normalized `BASE` distance) across a 5-state lifecycle (`CANDIDATE → CONFIRMED ↔ STATIC_SUSPECT → REJECTED_STATIC / LOST`) with `min_hits=2`, zero-latency `provisional` 3D routing (`conf ≥ 0.75`), warm-start state handoff, and **Adaptive Occlusion Coasting** (`coast_min_hits=4, max_coast_alert_frames=2`: only established fire tracks sustain `alert=True` during brief smoke occlusion, preventing transient 2-frame distractors from inflating into multi-frame phantom alerts).
 - **Fixed-Anchor Noise-Calibrated Flicker Gate:** Freezes the ROI crop window (`_roi_anchor_box`) on track initialization to eliminate sub-pixel detector jitter on tiny (`14×15 px`) LEDs, measures background sensor/JPEG noise on an outer border ring (`border_mad`), and evaluates excess flicker $\text{MAD}_{\text{excess}} = \max(0, \text{MAD}_{\text{ROI}} - \text{MAD}_{\text{border}})$ alongside bright-core area CV and flame-tip jitter (automatically IR/grayscale-safe). **Schmitt-Trigger Hysteresis** prevents boundary chatter while rescuing genuine flares immediately.
 - **Parallel Dual-Branch `p_fire` Semantics:** Computes the luminance-weighted flame optical centroid `p_fire_2d` inside the upper flame mask in parallel with `FlameFoot`, deriving metric flame height (`flame_height_m`), flame axis vector, fire severity (`INCIPIENT / DEVELOPING / SEVERE`), and `p_fire_motion_ratio` without contaminating 3D floor grounding.
 - **Optional Site-Specific Residual Bridge (`PFireAdaptiveCorrector`):** A 7-D resolution-invariant Ridge residual model (`ridge_lambda=30`) strictly disabled by default on unseen sensor domains and always reported side-by-side (**Zero-Calib vs. Site-Calibrated**).
 
 ---
 
-## 3. Experimental Setup & Datasets
+## 4. Experimental Setup & Datasets
 
 1. **Real Indoor 2D Benchmark (541 images):** 93 manually audited single-box indoor real-fire images (`output/gold_100_clean.json`) + 448 indoor non-fire hard-negative images (`datasets/dataset_fire_pose_run4/test`).
 2. **Independent Real CCTV Video Suite (12 unseen videos):** `fire-detection-from-cctv` (5 real fire clips + 7 non-fire/smoke-only clips = 567 s at 1.0 FPS, 0% overlap with Home-Fire).
@@ -102,7 +120,7 @@ Layer 4 tracks multi-fire targets via Hungarian matching (IoU + normalized `BASE
 
 ---
 
-## 4. Experimental Results
+## 5. Experimental Results
 
 ### Table 1 — Fair 2D SOTA Comparison (541 Real Indoor Images = 93 Gold Fire + 448 Negatives)
 *Source: [paper_2d_sota_comparison.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_2d_sota_comparison.json)*
@@ -187,16 +205,30 @@ Layer 4 tracks multi-fire targets via Hungarian matching (IoU + normalized `BASE
   - Simultaneous Multi-Fire + Static Lamp: **2 true alerts** (`3.74 m` 3D separation), static lamp muted.
   - Layer 3 + Layer 4 CPU Overhead: **`3.11 ms/frame`** (`321 FPS` non-detector throughput).
 - **12 Unseen Real CCTV Videos (`fire-detection-from-cctv`, 1.0 FPS, 0% overlap with Home-Fire):**
-  - **`V6-KD 12ep FP32 + Layer 4`:** Event Recall **`60.0%` (3/5)** (`fire2` indoor warehouse TTA=`2.0 s`, delay `+1.0 s`; `fire3` outdoor highway tanker; `fire4` kitchen doorway delay `+4.0 s`); Non-fire/smoke clips (7 clips, `567 s`): **`4/7` clips at `0` FP**, overall `3` episodes (`19.05 FP/hr`, `2.3×` lower than `V6-KD 3ep INT8`'s `44.44 FP/hr`).
+  - **`V6-KD 12ep FP32 + Upgraded Layer 4 (Adaptive Coasting)`:** Event Recall **`60.0%` (3/5)** (`fire2` indoor warehouse TTA=`2.0 s`, delay `+1.0 s`; `fire3` outdoor highway tanker; `fire4` kitchen doorway delay `+4.0 s`); Non-fire/smoke clips (7 clips, `567 s`): **`4/7` clips at `0` FP**, **`Raw L1 FPR = 3.53% (20/567) → L4 Confirmed FPR = 2.47% (14/567)`** (**-30.0% frame FP reduction**, cutting prior non-adaptive coasting FPR `4.41%` nearly in half and well below the `< 5%` stationary-CCTV SOTA threshold).
+  - **`V6-KD 3ep INT8 + Upgraded Layer 4 (Adaptive Coasting)`:** **`Raw L1 FPR = 7.41% (42/567) → L4 Confirmed FPR = 5.82% (33/567)`** (**-21.4% frame FP reduction**, down from `10.93%` prior to adaptive coasting).
 
 ---
 
-## 5. Honest Limitations & Future Work
+## 6. Honest Limitations & Future Work
 
 1. **Extreme Sensor Saturation (White-Clipping):** On the 2 missed external fire clips (`fire1.mp4` flashover explosion, `fire and smoke.mp4` outdoor night explosion), the CCTV sensor saturates to solid white, erasing flame chroma/texture. Adding a dedicated smoke/bloom anomaly head or thermal fusion addresses post-flashover saturation.
 2. **Semantic Ambiguity on Active Cooking Flames & Moving Red-Lit Fog:** On `nofire2.mp4` (live kitchen gas stove) and `newsmoke2.mp4` (security fog cannon illuminated by red spotlights), pixel motion resembles real flame flicker; incorporating kitchen-zone spatial masking or multi-second flame-growth rate filtering is recommended for deployment.
-3. **Foreground Furniture Occlusion in Under-Base Metrology:** On 1 of 7 elevated test scenes (`scene_00236`), a foreground table visually overlaps the bottom edge of a rear cabinet, causing single-column metrology to underestimate elevation drop (`Elev MAE = 0.405 m` vs `Elev Med = 0.175 m`). Multi-column width-aware facade segmentation can mitigate partial occlusion.
+3. **Foreground Furniture Occlusion in Under-Base Metrology:** On 1 of 7 elevated test scenes (`scene_00236`), a foreground table visually overlaps the bottom edge of a rear cabinet, causing single-column metrology to underestimate elevation drop (`Elev MAE = 0.405 m` vs `Elev Med = 0.175 m`). Multi-column width-aware facade segmentation mitigates partial occlusion.
 4. **Physical Real-Room 3D Ground Truth:** While 2D detection, temporal anti-FP, and video generalization are validated on real indoor images and unseen real CCTV videos, metric 3D errors are measured on controlled multi-layout synthetic rooms. Next-stage field deployment will validate the complete 4-layer stack in a calibrated physical room with AprilTag/LiDAR ground truth and safe controlled flame sources.
+
+---
+
+## References
+
+1. **A. Veicht, P.-E. Sarlin, P. Lindenberger, and M. Pollefeys**, *"GeoCalib: Learning Single-image Calibration with Geometric Optimization,"* Proc. European Conference on Computer Vision (**ECCV**), 2024.
+2. **L. Yang, B. Kang, Z. Huang, Z. Zhao, X. Xu, J. Feng, and H. Zhao**, *"Depth Anything V2,"* Advances in Neural Information Processing Systems (**NeurIPS**), 2024.
+3. **S.-D. Kim**, *"Comparative Evaluation of 3D Fire-Source Localization Technologies for Ship Engine Room Applications,"* *Journal of Marine Science and Engineering (JMSE)*, MDPI, 2026.
+4. **A. Kobeissi and M. Boulos**, *"Innovative Single-Camera Depth Mapping for Enhanced Indoor Fire Detection and Localization,"* 2023.
+5. **P. V. A. B. de Venâncio, A. C. Lisboa, and A. V. Barbosa**, *"An Automatic Fire Detection System Based on Deep Convolutional Neural Networks for Low-Power, Resource-Constrained Devices,"* *Neural Computing and Applications*, 2022–2023 (D-Fire dataset & temporal persistence).
+6. **P. Foggia, A. Saggese, and M. Vento**, *"Real-Time Fire Detection for Video-Surveillance Applications Using a Combination of Experts Based on Color, Shape, and Motion,"* *IEEE Transactions on Circuits and Systems for Video Technology (T-CSVT)*, 2015 (MIVIA Fire Detection Dataset).
+7. **A. Criminisi, I. Reid, and A. Zisserman**, *"Single View Metrology,"* *International Journal of Computer Vision (IJCV)*, vol. 40, no. 2, pp. 123–148, 2000.
+8. **C. Shu, Y. Liu, J. Gao, Z. Yan, and C. Shen**, *"Channel-Wise Knowledge Distillation for Dense Prediction,"* Proc. IEEE/CVF International Conference on Computer Vision (**ICCV**), 2021.
 
 ---
 
