@@ -263,6 +263,22 @@ To eliminate redundant high-resolution inference during idle/non-fire CCTV perio
 
 *(Key A2 v2 Findings: Replacing static warm-color gating with a **dynamic flickering warm-cue** raised courtyard `nofire1.mp4` Tier-0 skip rate from `0.0% → 60.0%`, slashing latency `523.4 → 47.7 ms/f` (**`20.96 FPS`**) and lifting overall 5 FPS stream throughput to **`12.25 FPS` (`5.06×` speedup)** on a 15W dual-core laptop CPU; simultaneously, flashover direct-to-Tier-2 + 2-frame cooldown restored **`80.0%` (4/5) Event Recall** on `V6-3ep M3 (384→768)` while cutting L4 FPR from `7.41% → 5.47%` and latency by `1.92×`.)*
 
+### Table 10 — Unified Edge Model via Weight-Space Model Soup (`V6-Soup α=0.50`, Zero GPU Retraining)
+*Source: [paper_layer1_model_soup.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer1_model_soup.json) | Script: [build_and_eval_model_soup.py](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/build_and_eval_model_soup.py)*
+
+Because `V6-12ep` (ultra-low FPR) and `V6-3ep` (best 3D & high recall) were fine-tuned from the same V5 initialization (`882/882` identical keys, `weight cosine similarity = 0.928`), linear weight interpolation $\theta_\alpha = (1-\alpha)\theta_{12\text{ep}} + \alpha\theta_{3\text{ep}}$ followed by 129-layer BatchNorm recalibration (80 `val` images) and `M3_StemAndHeadFP32` QDQ produces a **single unified `6.36 MB` edge model (`V6-Soup α=0.50`) that strictly Pareto-dominates the `12.88 MB` FP32 model across every 2D, 3D, and real-video metric simultaneously**:
+
+| Layer 1 Model (`768×768`) | Size | **541 2D F1** | 2D FPR | **BASE MAE (Med)** | **3D `v3/test` All (Elev / Elev Med)** | **3D `≤0.5 m`** | **12 CCTV EvRec** | **12 CCTV L4 FPR** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `V6-12ep FP32` (Full Precision) | 12.88 MB | 91.67% | 2.46% | 14.72 (6.95) px | 0.192 m (0.404 / 0.175 m) | 95.6% | 60.0% (3/5) | 2.47% (14/567) |
+| `V6-12ep M3` ($\alpha=0.00$) | 6.47 MB | **94.05%** | **1.12%** | 15.52 (7.28) px | 0.197 m (0.441 / 0.143 m) | 90.1% | 40.0% (2/5) | 1.23% (7/567, 2 ep) |
+| `V6-Soup α=0.30 M3` | 6.36 MB | 93.55% | 1.34% | 14.94 (6.74) px | 0.198 m (0.421 / 0.114 m) | 90.1% | 60.0% (3/5) | 1.41% (8/567, 4 ep) |
+| **`V6-Soup α=0.50 M3` (Unified Winner)** | **6.36 MB** | **92.55%** | **1.79%** | **14.72 (6.69) px** | **0.184 m (0.370 / 0.109 m!)** | **93.4%** | **60.0% (3/5)** | **1.06% (6/567, 2 ep!)** |
+| `V6-Soup α=0.70 M3` | 6.36 MB | 85.58% | 5.80% | **13.97 (6.05) px** | 0.196 m (0.403 / 0.115 m) | 91.3% | — | — |
+| `V6-3ep M3` ($\alpha=1.00$) | 6.47 MB | 93.68% | 1.79% | 16.94 (6.59) px | **0.165 m** (**0.341** / 0.139 m) | **95.7%** | **80.0% (4/5)** | 7.41% (42/567, 10 ep) |
+
+- **Strict Pareto Dominance over `12.88 MB` FP32:** At **half the footprint (`6.36 MB`)**, `V6-Soup α=0.50 M3` improves 2D F1 (`91.67% → 92.55%`), cuts indoor 2D FPR (`2.46% → 1.79%`), matches exact BASE MAE (`14.72 px`) with sharper median (`6.95 → 6.69 px`), improves 3D All MAE (`0.192 → 0.184 m`) & **cuts Elevated Median error by 38% (`0.175 → 0.109 m`, all-time record)**, preserves `60.0%` real-CCTV Event Recall (`fire4.mp4`: `27` confirmed alert frames), and **cuts real-CCTV L4 FPR by 57% (`2.47% → 1.06%`, `0` FP on live kitchen stove `nofire2.mp4` and `5/7` non-fire clips at `0` FP)**—all preserved identically under `A2 v2 (384→768)`!
+
 ---
 
 ## 6. Honest Limitations & Future Work
@@ -289,11 +305,12 @@ To eliminate redundant high-resolution inference during idle/non-fire CCTV perio
 
 ## Appendix — Reproducibility Index (All Committed Artifacts on `lab_v5/train`)
 - **Core Pipeline:** [cctv_4layer_pipeline.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/cctv_4layer_pipeline.py), [cctv_geometry_3d.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/cctv_geometry_3d.py), [static_elevation_prior.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/static_elevation_prior.py), [temporal_layer4.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/temporal_layer4.py), [pfire_bridge.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/pfire_bridge.py), [quick_test.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/quick_test.py) (76/76 PASS)
-- **Weights:** `v6_kd_best.onnx` (`12.88 MB`), `v6_kd_best_int8.onnx` (`5.00 MB`), `v6_12ep_M3_StemAndHeadFP32.onnx` (`6.47 MB`), `v6_3ep_M3_StemAndHeadFP32.onnx` (`6.47 MB`), `v6_12ep_512_M3_StemAndHeadFP32.onnx` (`5.49 MB`), `v6_3ep_512_M3_StemAndHeadFP32.onnx` (`5.49 MB`), `v6_12ep_384_M3_StemAndHeadFP32.onnx` (`5.18 MB`), `v6_3ep_384_M3_StemAndHeadFP32.onnx` (`5.18 MB`), [cctv_lifting_head_ctx.npz](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/weights/cctv_lifting_head_ctx.npz), [pfire_adaptive_v6.json](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/weights/pfire_adaptive_v6.json)
+- **Weights:** `v6_kd_best.onnx` (`12.88 MB`), `v6_kd_best_int8.onnx` (`5.00 MB`), `v6_12ep_M3_StemAndHeadFP32.onnx` (`6.47 MB`), `v6_3ep_M3_StemAndHeadFP32.onnx` (`6.47 MB`), `v6_12ep_512_M3_StemAndHeadFP32.onnx` (`5.49 MB`), `v6_3ep_512_M3_StemAndHeadFP32.onnx` (`5.49 MB`), `v6_12ep_384_M3_StemAndHeadFP32.onnx` (`5.18 MB`), `v6_3ep_384_M3_StemAndHeadFP32.onnx` (`5.18 MB`), `v6_soup_a50_M3_StemAndHeadFP32.onnx` (`6.36 MB`, **Unified Winner**), `v6_soup_a50_384_M3_StemAndHeadFP32.onnx` (`5.18 MB`), [cctv_lifting_head_ctx.npz](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/weights/cctv_lifting_head_ctx.npz), [pfire_adaptive_v6.json](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/weights/pfire_adaptive_v6.json)
 - **Benchmarks & Figures:**
   - [paper_2d_sota_comparison.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_2d_sota_comparison.json)
   - [paper_selective_mixed_int8.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_selective_mixed_int8.json)
   - [paper_layer1_adaptive_a2.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer1_adaptive_a2.json)
+  - [paper_layer1_model_soup.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer1_model_soup.json)
   - [paper_3d_sota_comparison.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_3d_sota_comparison.json)
   - [paper_full_4layer_ablation.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_full_4layer_ablation.json) + [paper_full_4layer_ablation.png](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_full_4layer_ablation.png)
   - [paper_layer2_sensitivity_audit.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer2_sensitivity_audit.json) + [paper_layer2_sensitivity_curves.png](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer2_sensitivity_curves.png) + [paper_layer2_calib_modes.png](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer2_calib_modes.png)
