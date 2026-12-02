@@ -644,6 +644,7 @@ class Layer4TemporalEngine:
         cfg: Optional[Layer4Config] = None,
         lifting_head: Optional[CCTVDirectLiftingHead] = None,
         pfire_corrector: Optional[PFireAdaptiveCorrector] = None,
+        elevation_prior=None,
         default_K: Optional[np.ndarray] = None,
         default_height_m: float = 2.8,
         default_n_cam: Optional[np.ndarray] = None,
@@ -653,6 +654,7 @@ class Layer4TemporalEngine:
         self.cfg = cfg or Layer4Config()
         self.lifting_head = lifting_head
         self.pfire_corrector = pfire_corrector
+        self.elevation_prior = elevation_prior
         self.default_K = np.asarray(default_K, dtype=np.float64) if default_K is not None else None
         self.default_height_m = float(default_height_m)
         if default_n_cam is not None:
@@ -688,6 +690,7 @@ class Layer4TemporalEngine:
             ema_alpha=self.cfg.ema_alpha,
             lifting_head=self.lifting_head,
             plane_rel_sigma=self.cfg.plane_rel_sigma,
+            elevation_prior=self.elevation_prior,
         )
 
     def step(

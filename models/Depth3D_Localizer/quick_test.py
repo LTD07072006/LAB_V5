@@ -354,6 +354,70 @@ try:
 except Exception as e:
     check(False, f"Test 13 2-Point Field Calibration that bai: {e}")
 
+# --- Test 14: 1-Shot Static Background Elevation Prior (Scale-Drift + Clutter + Runtime) ---
+print("\n[14] Test 1-Shot Static Background Elevation Prior (pure NumPy runtime)")
+try:
+    import time as _t
+    import tempfile as _tf
+    from static_elevation_prior import StaticRoomElevationPrior
+    from cctv_geometry_3d import CCTVGroundPlaneLocalizer, floor_normal_from_tilt
+
+    H_s, W_s = 240, 320
+    K_s = np.array([[320.0, 0.0, 160.0], [0.0, 320.0, 120.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    h_s = 2.8
+    n_s = floor_normal_from_tilt(20.0, 0.0)
+    uu_s, vv_s = np.meshgrid(np.arange(W_s, dtype=np.float64), np.arange(H_s, dtype=np.float64))
+    rx_s = (uu_s - 160.0) / 320.0
+    ry_s = (vv_s - 120.0) / 320.0
+    denom_s = n_s[0] * rx_s + n_s[1] * ry_s + n_s[2]
+    # True room depth: floor plane + two elevated furniture blocks (0.90m desk, 1.50m shelf)
+    z_true = np.where(denom_s < -0.05, -h_s / np.minimum(denom_s, -0.05), 18.0)
+    z_true = np.clip(z_true, 0.5, 18.0)
+    # Block 1: desk top at H=0.90m occupying ~15% of lower frame
+    z_desk = -(h_s - 0.90) / np.minimum(denom_s, -0.05)
+    m_desk = (vv_s >= 130) & (vv_s <= 175) & (uu_s >= 50) & (uu_s <= 135)
+    z_true = np.where(m_desk, z_desk, z_true)
+    # Block 2: cabinet top at H=1.45m occupying ~15% of lower frame
+    z_cab = -(h_s - 1.45) / np.minimum(denom_s, -0.05)
+    m_cab = (vv_s >= 115) & (vv_s <= 160) & (uu_s >= 195) & (uu_s <= 275)
+    z_true = np.where(m_cab, z_cab, z_true)
+
+    # Corrupt with severe DAv2-like affine inverse-depth drift (scale 1.85x, shift -0.04, 1.5% noise)
+    rng_s = np.random.default_rng(7)
+    inv_corrupt = (1.0 / z_true - (-0.04)) / 1.85
+    inv_corrupt = inv_corrupt * (1.0 + rng_s.normal(0.0, 0.015, size=inv_corrupt.shape))
+    raw_corrupt = 1.0 / np.clip(inv_corrupt, 0.01, 5.0)
+
+    prior = StaticRoomElevationPrior.from_raw_depth_map(
+        raw_corrupt, K_s, h_s, n_s, is_disparity=False, backend_name="unit_test"
+    )
+    check(prior.floor_inlier_ratio >= 0.45, f"floor inlier ratio={prior.floor_inlier_ratio:.2f} >= 0.45")
+    q_flr = prior.query(160.0, 210.0)
+    q_dsk = prior.query(92.0, 152.0)
+    q_cab = prior.query(235.0, 138.0)
+    check(not q_flr.is_elevated and q_flr.z_elev_m < 0.08, f"floor H_bg={q_flr.z_elev_m:.3f}m < 0.08m")
+    check(q_dsk.is_elevated and abs(q_dsk.z_elev_m - 0.90) < 0.08, f"desk H_bg={q_dsk.z_elev_m:.3f}m vs 0.90m")
+    check(q_cab.is_elevated and abs(q_cab.z_elev_m - 1.45) < 0.08, f"cabinet H_bg={q_cab.z_elev_m:.3f}m vs 1.45m")
+
+    # Save / Load roundtrip + runtime speed (< 0.5 ms per query)
+    with _tf.TemporaryDirectory() as td:
+        p_npz = prior.save(Path(td) / "room_prior.npz")
+        prior2 = StaticRoomElevationPrior.load(p_npz)
+    t0 = _t.perf_counter()
+    for _ in range(200):
+        _ = prior2.query(92.0, 152.0)
+    dt_ms = (_t.perf_counter() - t0) * 1000.0 / 200.0
+    check(dt_ms < 0.5, f"prior query latency={dt_ms:.4f}ms < 0.5ms")
+
+    # Integrate with CCTVGroundPlaneLocalizer (standalone prior, zero lifting head)
+    loc_p = CCTVGroundPlaneLocalizer(height_m=h_s, K=K_s, n_cam=n_s, elevation_prior=prior2)
+    res_dsk = loc_p.localize(92.0, 152.0, use_temporal_filter=False)
+    z_gt_dsk = float(z_desk[152, 92])
+    check(res_dsk is not None and abs(res_dsk.xyz_cam[2] - z_gt_dsk) < 0.15,
+          f"standalone prior 3D Z={res_dsk.xyz_cam[2]:.3f}m vs GT={z_gt_dsk:.3f}m ({res_dsk.source})")
+except Exception as e:
+    check(False, f"Test 14 StaticRoomElevationPrior that bai: {e}")
+
 # --- Summary ---
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")

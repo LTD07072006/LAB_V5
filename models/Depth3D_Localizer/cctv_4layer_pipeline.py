@@ -24,6 +24,7 @@ from cctv_geometry_3d import (
     floor_normal_from_tilt,
 )
 from pfire_bridge import DEFAULT_PFIRE_CORRECTOR_PATH, DualBranchFireSemantics, PFireAdaptiveCorrector
+from static_elevation_prior import StaticRoomElevationPrior
 from temporal_layer4 import Layer1Detection, Layer4Config, Layer4TemporalEngine, Layer4TrackOutput
 
 
@@ -152,8 +153,10 @@ class FireCCTV4LayerPipeline:
         self,
         onnx_path: Path | str,
         camera: CameraCalibrationProfile,
-        lifting_weights: Path | str = DEFAULT_LIFTING_WEIGHTS,
+        lifting_weights: Optional[Path | str] = DEFAULT_LIFTING_WEIGHTS,
         pfire_corrector_path: Optional[Path | str] = None,
+        elevation_prior_path: Optional[Path | str] = None,
+        elevation_prior: Optional[StaticRoomElevationPrior] = None,
         layer4_cfg: Optional[Layer4Config] = None,
         imgsz: int = 768,
         conf_thr: float = 0.50,
@@ -176,14 +179,50 @@ class FireCCTV4LayerPipeline:
             if pfire_corrector_path is not None and Path(pfire_corrector_path).exists()
             else None
         )
+        if elevation_prior is not None:
+            self.elevation_prior: Optional[StaticRoomElevationPrior] = elevation_prior
+        elif elevation_prior_path is not None and Path(elevation_prior_path).exists():
+            self.elevation_prior = StaticRoomElevationPrior.load(elevation_prior_path)
+        else:
+            self.elevation_prior = None
+
         self.layer4 = Layer4TemporalEngine(
             cfg=layer4_cfg or Layer4Config(),
             lifting_head=self.lifting_head,
             pfire_corrector=self.pfire_corrector,
+            elevation_prior=self.elevation_prior,
             default_K=camera.K,
             default_height_m=camera.height_m,
             default_n_cam=camera.floor_normal(),
         )
+
+    def build_static_elevation_prior(
+        self,
+        bg_bgr: np.ndarray,
+        backend: str = "dav2",
+        save_path: Optional[Path | str] = None,
+        **kwargs,
+    ) -> StaticRoomElevationPrior:
+        """
+        1-shot camera setup: build and attach a StaticRoomElevationPrior from a single empty/background
+        CCTV frame (`backend="dav2"` or `"depthart"`), optionally saving to `.npz` for zero-PyTorch runtime.
+        """
+        if backend == "depthart":
+            prior = StaticRoomElevationPrior.from_background_image_depthart(
+                bg_bgr, self.camera.K, self.camera.height_m, self.camera.floor_normal(), **kwargs
+            )
+        else:
+            prior = StaticRoomElevationPrior.from_background_image_dav2(
+                bg_bgr, self.camera.K, self.camera.height_m, self.camera.floor_normal(), **kwargs
+            )
+        if save_path is not None:
+            prior.save(save_path)
+        self.elevation_prior = prior
+        self.layer4.elevation_prior = prior
+        for t in self.layer4.tracks:
+            if t.localizer is not None:
+                t.localizer.elevation_prior = prior
+        return prior
 
     def reset(self) -> None:
         self.layer4.reset()

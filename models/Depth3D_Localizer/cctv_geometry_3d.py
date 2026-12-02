@@ -634,6 +634,7 @@ class CCTVGroundPlaneLocalizer:
         lifting_head: Optional[CCTVDirectLiftingHead] = None,
         blend_direct_thresh: float = 0.08,
         plane_rel_sigma: float = 1.4,
+        elevation_prior=None,
     ):
         self.height_m = float(height_m)
         self.K = np.asarray(K, dtype=np.float64)
@@ -649,6 +650,7 @@ class CCTVGroundPlaneLocalizer:
         self.lifting_head = lifting_head
         self.blend_direct_thresh = float(blend_direct_thresh)
         self.plane_rel_sigma = float(plane_rel_sigma)
+        self.elevation_prior = elevation_prior
 
         # Temporal track state
         self._stable_xyz: Optional[np.ndarray] = None
@@ -754,32 +756,78 @@ class CCTVGroundPlaneLocalizer:
         elev_margin_m: float = 0.5,
         use_temporal_filter: bool = True,
         frame_bgr: Optional[np.ndarray] = None,
+        elevation_prior=None,
     ) -> Optional[CCTVLocation3D]:
         """
         Localize fire base keypoint (kx, ky) in 3D camera coordinates.
 
         Priority:
-          1. If `lifting_head` is attached and `(box_xyxy, image_size)` are given:
-             - If predicted floor (`elev_prob < elev_thresh`) and floor ray is valid -> Pure Geometry (`floor_geom`).
-             - Else -> intersect plane at `z_elev` (fused with direct depth) or use direct depth near horizon.
-          2. Otherwise -> Pure Geometry `intersect_floor(kx, ky)` for all valid floor rays.
-          3. If `rel_disparity` + `disp_ab` are provided:
-             - With `depth_fallback_only=True` (default): ONLY activates when `xyz is None` (ray missed floor),
-               preserving pure geometric accuracy on all floor fires.
-             - With `depth_fallback_only=False`: overrides if disparity indicates elevation > `elev_margin_m`.
+          1. If `elevation_prior` (`StaticRoomElevationPrior`, 0.01 ms lookup) is attached:
+             - Standalone (no `lifting_head`): floor pixels -> Pure Geometry (`floor_geom`),
+               elevated pixels -> Inverse-Variance fusion of `z_plane(H_bg)` & `Z_bg`.
+             - Hybrid (with `lifting_head`): fuses precomputed static elevation prior with
+               the 32-D Lifting Head weighted by floor-alignment confidence.
+          2. If `lifting_head` is attached and `(box_xyxy, image_size)` are given:
+             - Floor (`elev_prob < elev_thresh`) -> Pure Geometry (`floor_geom`).
+             - Elevated -> Inverse-Variance fusion of `z_plane` & `z_direct`.
+          3. Otherwise -> Pure Geometry `intersect_floor(kx, ky)` for all valid floor rays.
         """
         xyz_floor, sens = self.intersect_floor(kx, ky)
         xyz = xyz_floor
         src = "floor_geom"
         z_elev_out = 0.0
         elev_prob_out = 0.0
+        prior = elevation_prior if elevation_prior is not None else self.elevation_prior
+        prior_q = prior.query(kx, ky) if prior is not None else None
 
-        # Branch 1: 2D-to-3D Direct Lifting Head (pure NumPy, <0.05 ms)
-        if self.lifting_head is not None and box_xyxy is not None and image_size is not None:
+        # Branch 1A: Standalone 1-Shot Static Background Elevation Prior (0.01 ms, zero training!)
+        if prior_q is not None and (self.lifting_head is None or box_xyxy is None or image_size is None):
+            ray = self._ray(kx, ky)
+            denom = float(np.dot(self.n_cam, ray))
+            elev_prob_out = float(prior_q.confidence) if prior_q.is_elevated else 0.0
+            if not prior_q.is_elevated and xyz_floor is not None:
+                xyz = xyz_floor
+                src = "floor_geom"
+                z_elev_out = 0.0
+            else:
+                z_elev_c = float(np.clip(prior_q.z_elev_m, 0.2, max(0.3, self.height_m - 0.15)))
+                z_elev_out = z_elev_c
+                eff_h = self.height_m - z_elev_c
+                z_bg = float(np.clip(prior_q.z_depth_m, 0.5, 35.0))
+                if denom < -self.blend_direct_thresh and eff_h > 0.20:
+                    z_plane = -eff_h / denom
+                    if 0.5 <= z_plane <= 35.0 and abs(z_plane - z_bg) < 5.0:
+                        dz = abs(denom) * z_bg
+                        r = self.plane_rel_sigma
+                        w_plane = (dz * dz) / (dz * dz + r * r) if r > 0.0 else 0.5
+                        xyz = (w_plane * z_plane + (1.0 - w_plane) * z_bg) * ray
+                        src = "elev_static_prior"
+                    else:
+                        xyz = z_bg * ray
+                        src = "elev_static_prior_depth"
+                else:
+                    xyz = z_bg * ray
+                    src = "elev_static_prior_depth"
+                if not np.isfinite(sens):
+                    sens = 0.1
+
+        # Branch 1B: 2D-to-3D Direct Lifting Head (optionally fused with 1-Shot Static Elevation Prior)
+        elif self.lifting_head is not None and box_xyxy is not None and image_size is not None:
             W, H = int(image_size[0]), int(image_size[1])
             elev_prob, z_elev_pred, z_direct = self.lifting_head.predict(
                 kx, ky, box_xyxy, W, H, self.K, self.height_m, self.n_cam, frame_bgr=frame_bgr
             )
+            # If a high-confidence StaticRoomElevationPrior is present, fuse elevation & depth priors
+            if prior_q is not None and prior_q.confidence >= 0.40:
+                w_p = float(np.clip(0.55 * prior_q.confidence, 0.15, 0.55))
+                if prior_q.is_elevated:
+                    elev_prob = float(np.clip((1.0 - w_p) * elev_prob + w_p * 0.90, 0.0, 1.0))
+                    z_elev_pred = (1.0 - w_p) * z_elev_pred + w_p * prior_q.z_elev_m
+                    z_direct = (1.0 - w_p) * z_direct + w_p * prior_q.z_depth_m
+                else:
+                    # Prior strongly agrees this pixel is flat floor -> dampen spurious elevated flips
+                    elev_prob = float(np.clip((1.0 - 0.35 * prior_q.confidence) * elev_prob, 0.0, 1.0))
+
             elev_prob_out = elev_prob
             ray = self._ray(kx, ky)
             denom = float(np.dot(self.n_cam, ray))

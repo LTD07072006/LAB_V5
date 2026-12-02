@@ -1,0 +1,524 @@
+{
+  "baselines_zero_prior": {
+    "production_32d_head_v3": {
+      "n": 91,
+      "all_mae_m": 0.362,
+      "all_med_m": 0.293,
+      "all_p95_m": 1.037,
+      "floor_mae_m": 0.341,
+      "elev_mae_m": 0.41,
+      "elev_med_m": 0.197,
+      "within_0_5m_pct": 82.4,
+      "within_1_0m_pct": 94.5,
+      "runtime_ms": 1.5884
+    },
+    "production_32d_head_xr6": {
+      "n": 231,
+      "all_mae_m": 0.731,
+      "all_med_m": 0.358,
+      "all_p95_m": 2.728,
+      "floor_mae_m": 0.501,
+      "elev_mae_m": 0.897,
+      "elev_med_m": 0.561,
+      "within_0_5m_pct": 64.1,
+      "within_1_0m_pct": 82.7,
+      "runtime_ms": 1.6732
+    }
+  },
+  "exp1_controlled_scale_drift_stress_v3": {
+    "S1_Mild_Drift": {
+      "distortion": {
+        "scale": 1.35,
+        "inv_shift": -0.02,
+        "rel_noise": 0.03
+      },
+      "mean_floor_inlier_ratio": 0.779,
+      "raw_uncalibrated": {
+        "n": 91,
+        "all_mae_m": 0.825,
+        "all_med_m": 0.827,
+        "all_p95_m": 1.677,
+        "floor_mae_m": 0.896,
+        "elev_mae_m": 0.665,
+        "elev_med_m": 0.697,
+        "within_0_5m_pct": 24.2,
+        "within_1_0m_pct": 69.2,
+        "runtime_ms": 0.0336
+      },
+      "standalone_prior_exact": {
+        "n": 91,
+        "all_mae_m": 0.308,
+        "all_med_m": 0.276,
+        "all_p95_m": 0.533,
+        "floor_mae_m": 0.341,
+        "elev_mae_m": 0.235,
+        "elev_med_m": 0.224,
+        "within_0_5m_pct": 86.8,
+        "within_1_0m_pct": 98.9,
+        "runtime_ms": 0.1306
+      },
+      "standalone_prior_2pt_field": {
+        "n": 91,
+        "all_mae_m": 0.363,
+        "all_med_m": 0.299,
+        "all_p95_m": 0.903,
+        "floor_mae_m": 0.371,
+        "elev_mae_m": 0.344,
+        "elev_med_m": 0.263,
+        "within_0_5m_pct": 80.2,
+        "within_1_0m_pct": 94.5,
+        "runtime_ms": 0.0988
+      },
+      "hybrid_prior_plus_head_exact": {
+        "n": 91,
+        "all_mae_m": 0.309,
+        "all_med_m": 0.274,
+        "all_p95_m": 0.623,
+        "floor_mae_m": 0.341,
+        "elev_mae_m": 0.239,
+        "elev_med_m": 0.147,
+        "within_0_5m_pct": 84.6,
+        "within_1_0m_pct": 98.9,
+        "runtime_ms": 2.8308
+      }
+    },
+    "S2_Severe_Drift": {
+      "distortion": {
+        "scale": 1.95,
+        "inv_shift": -0.05,
+        "rel_noise": 0.06
+      },
+      "mean_floor_inlier_ratio": 0.53,
+      "raw_uncalibrated": {
+        "n": 91,
+        "all_mae_m": 2.478,
+        "all_med_m": 2.443,
+        "all_p95_m": 3.798,
+        "floor_mae_m": 2.557,
+        "elev_mae_m": 2.3,
+        "elev_med_m": 2.41,
+        "within_0_5m_pct": 1.1,
+        "within_1_0m_pct": 2.2,
+        "runtime_ms": 0.0332
+      },
+      "standalone_prior_exact": {
+        "n": 91,
+        "all_mae_m": 0.601,
+        "all_med_m": 0.395,
+        "all_p95_m": 1.826,
+        "floor_mae_m": 0.35,
+        "elev_mae_m": 1.166,
+        "elev_med_m": 0.926,
+        "within_0_5m_pct": 58.2,
+        "within_1_0m_pct": 85.7,
+        "runtime_ms": 0.0981
+      },
+      "standalone_prior_2pt_field": {
+        "n": 91,
+        "all_mae_m": 0.645,
+        "all_med_m": 0.439,
+        "all_p95_m": 1.95,
+        "floor_mae_m": 0.393,
+        "elev_mae_m": 1.212,
+        "elev_med_m": 0.943,
+        "within_0_5m_pct": 52.7,
+        "within_1_0m_pct": 82.4,
+        "runtime_ms": 0.1201
+      },
+      "hybrid_prior_plus_head_exact": {
+        "n": 91,
+        "all_mae_m": 0.409,
+        "all_med_m": 0.351,
+        "all_p95_m": 0.996,
+        "floor_mae_m": 0.341,
+        "elev_mae_m": 0.562,
+        "elev_med_m": 0.455,
+        "within_0_5m_pct": 76.9,
+        "within_1_0m_pct": 94.5,
+        "runtime_ms": 1.4551
+      }
+    },
+    "S3_Compressed_FOV": {
+      "distortion": {
+        "scale": 0.45,
+        "inv_shift": 0.08,
+        "rel_noise": 0.08
+      },
+      "mean_floor_inlier_ratio": 0.709,
+      "raw_uncalibrated": {
+        "n": 91,
+        "all_mae_m": 32.249,
+        "all_med_m": 27.68,
+        "all_p95_m": 55.618,
+        "floor_mae_m": 30.858,
+        "elev_mae_m": 35.378,
+        "elev_med_m": 27.125,
+        "within_0_5m_pct": 0.0,
+        "within_1_0m_pct": 0.0,
+        "runtime_ms": 0.3306
+      },
+      "standalone_prior_exact": {
+        "n": 91,
+        "all_mae_m": 0.935,
+        "all_med_m": 0.344,
+        "all_p95_m": 3.34,
+        "floor_mae_m": 0.657,
+        "elev_mae_m": 1.561,
+        "elev_med_m": 0.29,
+        "within_0_5m_pct": 68.1,
+        "within_1_0m_pct": 78.0,
+        "runtime_ms": 0.8648
+      },
+      "standalone_prior_2pt_field": {
+        "n": 91,
+        "all_mae_m": 0.932,
+        "all_med_m": 0.409,
+        "all_p95_m": 3.214,
+        "floor_mae_m": 0.67,
+        "elev_mae_m": 1.522,
+        "elev_med_m": 0.28,
+        "within_0_5m_pct": 62.6,
+        "within_1_0m_pct": 78.0,
+        "runtime_ms": 0.6023
+      },
+      "hybrid_prior_plus_head_exact": {
+        "n": 91,
+        "all_mae_m": 0.533,
+        "all_med_m": 0.345,
+        "all_p95_m": 1.299,
+        "floor_mae_m": 0.341,
+        "elev_mae_m": 0.967,
+        "elev_med_m": 0.761,
+        "within_0_5m_pct": 70.3,
+        "within_1_0m_pct": 85.7,
+        "runtime_ms": 4.5057
+      }
+    }
+  },
+  "exp2_real_depth_backends_1shot": {
+    "dav2_v3_raw_uncalibrated": {
+      "n": 91,
+      "all_mae_m": 7.493,
+      "all_med_m": 6.752,
+      "all_p95_m": 10.101,
+      "floor_mae_m": 7.098,
+      "elev_mae_m": 8.384,
+      "elev_med_m": 7.411,
+      "within_0_5m_pct": 0.0,
+      "within_1_0m_pct": 0.0,
+      "runtime_ms": 0.3543
+    },
+    "dav2_v3_standalone_exact": {
+      "n": 91,
+      "all_mae_m": 5.601,
+      "all_med_m": 5.023,
+      "all_p95_m": 8.226,
+      "floor_mae_m": 5.299,
+      "elev_mae_m": 6.281,
+      "elev_med_m": 5.623,
+      "within_0_5m_pct": 0.0,
+      "within_1_0m_pct": 0.0,
+      "runtime_ms": 1.067
+    },
+    "dav2_v3_standalone_2pt_field": {
+      "n": 91,
+      "all_mae_m": 5.594,
+      "all_med_m": 5.01,
+      "all_p95_m": 8.198,
+      "floor_mae_m": 5.294,
+      "elev_mae_m": 6.269,
+      "elev_med_m": 5.635,
+      "within_0_5m_pct": 0.0,
+      "within_1_0m_pct": 0.0,
+      "runtime_ms": 0.8943
+    },
+    "dav2_v3_hybrid_exact": {
+      "n": 91,
+      "all_mae_m": 1.149,
+      "all_med_m": 0.395,
+      "all_p95_m": 4.181,
+      "floor_mae_m": 0.341,
+      "elev_mae_m": 2.968,
+      "elev_med_m": 2.243,
+      "within_0_5m_pct": 58.2,
+      "within_1_0m_pct": 69.2,
+      "runtime_ms": 9.8433
+    },
+    "dav2_v3_mean_inlier_ratio": 0.467,
+    "dav2_v3_setup_ms_avg": 2200.0,
+    "depthart_mnv4s_v3_standalone_exact": {
+      "n": 91,
+      "all_mae_m": 3.24,
+      "all_med_m": 3.148,
+      "all_p95_m": 7.109,
+      "floor_mae_m": 2.611,
+      "elev_mae_m": 4.657,
+      "elev_med_m": 3.268,
+      "within_0_5m_pct": 20.9,
+      "within_1_0m_pct": 23.1,
+      "runtime_ms": 0.8822
+    },
+    "depthart_mnv4s_v3_hybrid_exact": {
+      "n": 91,
+      "all_mae_m": 0.922,
+      "all_med_m": 0.395,
+      "all_p95_m": 3.549,
+      "floor_mae_m": 0.341,
+      "elev_mae_m": 2.231,
+      "elev_med_m": 1.526,
+      "within_0_5m_pct": 58.2,
+      "within_1_0m_pct": 79.1,
+      "runtime_ms": 6.9878
+    },
+    "depthart_mnv4s_v3_mean_inlier_ratio": 0.629,
+    "depthart_mnv4s_xr6_standalone_exact": {
+      "n": 231,
+      "all_mae_m": 4.006,
+      "all_med_m": 3.748,
+      "all_p95_m": 9.281,
+      "floor_mae_m": 3.978,
+      "elev_mae_m": 4.027,
+      "elev_med_m": 3.661,
+      "within_0_5m_pct": 12.1,
+      "within_1_0m_pct": 13.0,
+      "runtime_ms": 0.4977
+    },
+    "depthart_mnv4s_xr6_hybrid_exact": {
+      "n": 231,
+      "all_mae_m": 1.458,
+      "all_med_m": 0.685,
+      "all_p95_m": 4.828,
+      "floor_mae_m": 0.648,
+      "elev_mae_m": 2.045,
+      "elev_med_m": 1.715,
+      "within_0_5m_pct": 45.0,
+      "within_1_0m_pct": 55.8,
+      "runtime_ms": 12.0222
+    },
+    "depthart_mnv4s_xr6_mean_inlier_ratio": 0.6
+  },
+  "exp3_real_cluttered_cctv_rooms": [
+    {
+      "scene_id": "real_kitchen_nofire2",
+      "title": "Residential Kitchen CCTV (nofire2.mp4, Temporal-Median Empty BG)",
+      "resolution": [
+        640,
+        360
+      ],
+      "mount_h_m": 2.6,
+      "geocalib_pitch_deg": 20.71,
+      "used_pitch_deg": 20.71,
+      "used_roll_deg": -8.0,
+      "setup_dav2_ms": 2470.9,
+      "runtime_query_ms": 0.0212,
+      "speedup_vs_per_frame_dav2": 116635.0,
+      "storage_npz_kb": 397.9,
+      "floor_inlier_ratio": 0.338,
+      "floor_rel_mae": 0.036,
+      "fit_scale_a": 0.9221,
+      "fit_shift_b": -0.0514,
+      "probes": [
+        {
+          "label": "Tiled Floor",
+          "kind": "floor",
+          "uv": [
+            435.2,
+            288.0
+          ],
+          "raw_dav2_z_m": 3.55,
+          "calibrated_z_bg_m": 4.79,
+          "static_elev_h_bg_m": 0.0,
+          "is_elevated": false,
+          "confidence": 0.8
+        },
+        {
+          "label": "Gas Stove / Counter",
+          "kind": "elevated",
+          "uv": [
+            89.6,
+            223.2
+          ],
+          "raw_dav2_z_m": 2.78,
+          "calibrated_z_bg_m": 3.55,
+          "static_elev_h_bg_m": 1.28,
+          "is_elevated": true,
+          "confidence": 0.8
+        },
+        {
+          "label": "Back Countertop",
+          "kind": "elevated",
+          "uv": [
+            288.0,
+            129.6
+          ],
+          "raw_dav2_z_m": 3.99,
+          "calibrated_z_bg_m": 5.57,
+          "static_elev_h_bg_m": 1.09,
+          "is_elevated": true,
+          "confidence": 0.79
+        },
+        {
+          "label": "Fridge / Cabinet",
+          "kind": "elevated",
+          "uv": [
+            582.4,
+            90.0
+          ],
+          "raw_dav2_z_m": 4.01,
+          "calibrated_z_bg_m": 5.6,
+          "static_elev_h_bg_m": 1.07,
+          "is_elevated": true,
+          "confidence": 0.81
+        }
+      ]
+    },
+    {
+      "scene_id": "real_courtyard_nofire1",
+      "title": "Courtyard CCTV w/ Thin-Legged Table (nofire1.mp4)",
+      "resolution": [
+        640,
+        360
+      ],
+      "mount_h_m": 3.0,
+      "geocalib_pitch_deg": 22.8,
+      "used_pitch_deg": 22.8,
+      "used_roll_deg": 8.0,
+      "setup_dav2_ms": 1507.3,
+      "runtime_query_ms": 0.0276,
+      "speedup_vs_per_frame_dav2": 54655.0,
+      "storage_npz_kb": 459.6,
+      "floor_inlier_ratio": 0.525,
+      "floor_rel_mae": 0.0389,
+      "fit_scale_a": 0.9606,
+      "fit_shift_b": -0.0118,
+      "probes": [
+        {
+          "label": "Patterned Tile Floor",
+          "kind": "floor",
+          "uv": [
+            435.2,
+            259.2
+          ],
+          "raw_dav2_z_m": 5.39,
+          "calibrated_z_bg_m": 6.01,
+          "static_elev_h_bg_m": 0.14,
+          "is_elevated": false,
+          "confidence": 0.82
+        },
+        {
+          "label": "Thin-Leg Table Top",
+          "kind": "elevated",
+          "uv": [
+            294.4,
+            237.6
+          ],
+          "raw_dav2_z_m": 4.73,
+          "calibrated_z_bg_m": 5.23,
+          "static_elev_h_bg_m": 0.52,
+          "is_elevated": true,
+          "confidence": 0.81
+        },
+        {
+          "label": "Side Cabinet / Pots",
+          "kind": "elevated",
+          "uv": [
+            179.2,
+            136.8
+          ],
+          "raw_dav2_z_m": 6.63,
+          "calibrated_z_bg_m": 7.5,
+          "static_elev_h_bg_m": 0.34,
+          "is_elevated": true,
+          "confidence": 0.83
+        },
+        {
+          "label": "Brick Pillar / Gate",
+          "kind": "elevated",
+          "uv": [
+            352.0,
+            100.8
+          ],
+          "raw_dav2_z_m": 7.99,
+          "calibrated_z_bg_m": 9.22,
+          "static_elev_h_bg_m": 0.51,
+          "is_elevated": true,
+          "confidence": 0.82
+        }
+      ]
+    },
+    {
+      "scene_id": "real_commercial_kitchen_fire4",
+      "title": "Commercial Kitchen CCTV (fire4.mp4, Pre-Fire Frame)",
+      "resolution": [
+        640,
+        360
+      ],
+      "mount_h_m": 2.8,
+      "geocalib_pitch_deg": 8.96,
+      "used_pitch_deg": 12.0,
+      "used_roll_deg": -8.0,
+      "setup_dav2_ms": 1489.0,
+      "runtime_query_ms": 0.024,
+      "speedup_vs_per_frame_dav2": 62161.0,
+      "storage_npz_kb": 241.2,
+      "floor_inlier_ratio": 0.211,
+      "floor_rel_mae": 0.0366,
+      "fit_scale_a": 0.231,
+      "fit_shift_b": 0.075,
+      "probes": [
+        {
+          "label": "Kitchen Tile Floor",
+          "kind": "floor",
+          "uv": [
+            115.2,
+            316.8
+          ],
+          "raw_dav2_z_m": 4.13,
+          "calibrated_z_bg_m": 7.61,
+          "static_elev_h_bg_m": 0.07,
+          "is_elevated": false,
+          "confidence": 0.51
+        },
+        {
+          "label": "Wok Prep Counter",
+          "kind": "elevated",
+          "uv": [
+            371.2,
+            216.0
+          ],
+          "raw_dav2_z_m": 3.29,
+          "calibrated_z_bg_m": 6.89,
+          "static_elev_h_bg_m": 0.95,
+          "is_elevated": true,
+          "confidence": 0.51
+        },
+        {
+          "label": "Rear Cooking Table",
+          "kind": "elevated",
+          "uv": [
+            352.0,
+            129.6
+          ],
+          "raw_dav2_z_m": 2.99,
+          "calibrated_z_bg_m": 6.56,
+          "static_elev_h_bg_m": 1.85,
+          "is_elevated": true,
+          "confidence": 0.51
+        },
+        {
+          "label": "Upper Wall / Hood",
+          "kind": "elevated",
+          "uv": [
+            358.4,
+            50.4
+          ],
+          "raw_dav2_z_m": 2.78,
+          "calibrated_z_bg_m": 6.33,
+          "static_elev_h_bg_m": 2.59,
+          "is_elevated": true,
+          "confidence": 0.51
+        }
+      ]
+    }
+  ]
+}
