@@ -1,0 +1,226 @@
+[
+  {
+    "step": "A0: Optical Centroid p_fire (Z=0)",
+    "short": "A0: p_fire\n(Z=0)",
+    "v3_test": {
+      "n": 87,
+      "all_mae_m": 6.389,
+      "all_med_m": 2.918,
+      "all_p95_m": 17.693,
+      "floor_mae_m": 2.941,
+      "elev_mae_m": 15.44,
+      "elev_med_m": 16.089,
+      "within_0_5m_pct": 0.0,
+      "within_1_0m_pct": 8.0,
+      "ms_3d": 1.58
+    },
+    "cross_room_6": {
+      "n": 206,
+      "all_mae_m": 10.332,
+      "all_med_m": 6.714,
+      "all_p95_m": 31.083,
+      "floor_mae_m": 2.551,
+      "elev_mae_m": 17.255,
+      "elev_med_m": 15.338,
+      "within_0_5m_pct": 0.0,
+      "within_1_0m_pct": 9.2,
+      "ms_3d": 1.2
+    }
+  },
+  {
+    "step": "A1: + FlameFoot Keypoint (Floor IPM)",
+    "short": "A1: +FlameFoot\n(Floor IPM)",
+    "v3_test": {
+      "n": 87,
+      "all_mae_m": 2.501,
+      "all_med_m": 0.39,
+      "all_p95_m": 9.009,
+      "floor_mae_m": 0.341,
+      "elev_mae_m": 8.171,
+      "elev_med_m": 7.976,
+      "within_0_5m_pct": 60.9,
+      "within_1_0m_pct": 71.3,
+      "ms_3d": 0.26
+    },
+    "cross_room_6": {
+      "n": 227,
+      "all_mae_m": 6.441,
+      "all_med_m": 3.578,
+      "all_p95_m": 22.624,
+      "floor_mae_m": 0.299,
+      "elev_mae_m": 11.024,
+      "elev_med_m": 9.1,
+      "within_0_5m_pct": 40.1,
+      "within_1_0m_pct": 42.7,
+      "ms_3d": 0.24
+    }
+  },
+  {
+    "step": "A2: + Legacy 22-D Lifting (Single-Frame)",
+    "short": "A2: +22-D\nLifting",
+    "v3_test": {
+      "n": 91,
+      "all_mae_m": 0.389,
+      "all_med_m": 0.345,
+      "all_p95_m": 0.873,
+      "floor_mae_m": 0.341,
+      "elev_mae_m": 0.499,
+      "elev_med_m": 0.542,
+      "within_0_5m_pct": 72.5,
+      "within_1_0m_pct": 96.7,
+      "ms_3d": 0.48
+    },
+    "cross_room_6": {
+      "n": 231,
+      "all_mae_m": 1.724,
+      "all_med_m": 0.626,
+      "all_p95_m": 5.2,
+      "floor_mae_m": 0.555,
+      "elev_mae_m": 2.57,
+      "elev_med_m": 2.329,
+      "within_0_5m_pct": 45.5,
+      "within_1_0m_pct": 55.0,
+      "ms_3d": 0.3
+    }
+  },
+  {
+    "step": "A3: + 32-D BgSub Metrology + IV-Fusion",
+    "short": "A3: +32-D\nMetrology",
+    "v3_test": {
+      "n": 91,
+      "all_mae_m": 0.362,
+      "all_med_m": 0.293,
+      "all_p95_m": 1.037,
+      "floor_mae_m": 0.341,
+      "elev_mae_m": 0.41,
+      "elev_med_m": 0.197,
+      "within_0_5m_pct": 82.4,
+      "within_1_0m_pct": 94.5,
+      "ms_3d": 2.77
+    },
+    "cross_room_6": {
+      "n": 231,
+      "all_mae_m": 0.731,
+      "all_med_m": 0.358,
+      "all_p95_m": 2.728,
+      "floor_mae_m": 0.501,
+      "elev_mae_m": 0.897,
+      "elev_med_m": 0.561,
+      "within_0_5m_pct": 64.1,
+      "within_1_0m_pct": 82.7,
+      "ms_3d": 2.37
+    }
+  },
+  {
+    "step": "A4: + Layer 4 Temporal & Safety Guards (Zero-Calib)",
+    "short": "A4: +Layer 4\n(Zero-Calib)",
+    "v3_test": {
+      "n": 91,
+      "all_mae_m": 0.362,
+      "all_med_m": 0.303,
+      "all_p95_m": 1.351,
+      "floor_mae_m": 0.31,
+      "elev_mae_m": 0.481,
+      "elev_med_m": 0.172,
+      "within_0_5m_pct": 85.7,
+      "within_1_0m_pct": 93.4,
+      "ms_3d": 5.81
+    },
+    "cross_room_6": {
+      "n": 231,
+      "all_mae_m": 0.75,
+      "all_med_m": 0.349,
+      "all_p95_m": 2.898,
+      "floor_mae_m": 0.502,
+      "elev_mae_m": 0.929,
+      "elev_med_m": 0.472,
+      "within_0_5m_pct": 67.5,
+      "within_1_0m_pct": 82.3,
+      "ms_3d": 7.52
+    }
+  },
+  {
+    "step": "A5: + Cross-Room p_fire Bridge (24R Ridge)",
+    "short": "A5: +Bridge\n(Cross-Room)",
+    "v3_test": {
+      "n": 91,
+      "all_mae_m": 0.205,
+      "all_med_m": 0.097,
+      "all_p95_m": 0.553,
+      "floor_mae_m": 0.104,
+      "elev_mae_m": 0.432,
+      "elev_med_m": 0.207,
+      "within_0_5m_pct": 92.3,
+      "within_1_0m_pct": 95.6,
+      "ms_3d": 6.79
+    },
+    "cross_room_6": {
+      "n": 231,
+      "all_mae_m": 0.642,
+      "all_med_m": 0.234,
+      "all_p95_m": 2.527,
+      "floor_mae_m": 0.33,
+      "elev_mae_m": 0.868,
+      "elev_med_m": 0.537,
+      "within_0_5m_pct": 67.5,
+      "within_1_0m_pct": 82.7,
+      "ms_3d": 7.39
+    }
+  },
+  {
+    "step": "A6: Full 4-Layer FP32 (+Site p_fire Bridge)",
+    "short": "A6: Full FP32\n(+Site Bridge)",
+    "v3_test": {
+      "n": 91,
+      "all_mae_m": 0.192,
+      "all_med_m": 0.092,
+      "all_p95_m": 0.492,
+      "floor_mae_m": 0.098,
+      "elev_mae_m": 0.405,
+      "elev_med_m": 0.175,
+      "within_0_5m_pct": 95.6,
+      "within_1_0m_pct": 95.6,
+      "ms_3d": 6.72
+    },
+    "cross_room_6": {
+      "n": 231,
+      "all_mae_m": 0.648,
+      "all_med_m": 0.242,
+      "all_p95_m": 2.566,
+      "floor_mae_m": 0.335,
+      "elev_mae_m": 0.875,
+      "elev_med_m": 0.582,
+      "within_0_5m_pct": 66.7,
+      "within_1_0m_pct": 83.1,
+      "ms_3d": 6.8
+    }
+  },
+  {
+    "step": "A7: Full 4-Layer Edge INT8 (5.00 MB)",
+    "short": "A7: Edge INT8\n(5.00 MB)",
+    "v3_test": {
+      "n": 92,
+      "all_mae_m": 0.226,
+      "all_med_m": 0.11,
+      "all_p95_m": 1.06,
+      "floor_mae_m": 0.137,
+      "elev_mae_m": 0.43,
+      "elev_med_m": 0.138,
+      "within_0_5m_pct": 89.1,
+      "within_1_0m_pct": 94.6,
+      "ms_3d": 6.47
+    },
+    "cross_room_6": {
+      "n": 231,
+      "all_mae_m": 0.642,
+      "all_med_m": 0.234,
+      "all_p95_m": 2.527,
+      "floor_mae_m": 0.33,
+      "elev_mae_m": 0.868,
+      "elev_med_m": 0.537,
+      "within_0_5m_pct": 67.5,
+      "within_1_0m_pct": 82.7,
+      "ms_3d": 5.63
+    }
+  }
+]
