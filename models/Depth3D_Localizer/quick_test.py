@@ -321,6 +321,39 @@ try:
 except Exception as e:
     check(False, f"Test 12 Multi-Instance 3D Array that bai: {e}")
 
+# --- Test 13: 2-Point Field Calibration (Zero-Chessboard Layer 2) ---
+print("\n[Test 13] 2-Point Field Calibration (Layer 2)")
+try:
+    from cctv_geometry_3d import calibrate_from_two_floor_points, floor_normal_from_tilt
+
+    K_gt = np.array([[650.0, 0.0, 320.0], [0.0, 650.0, 320.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    h_gt, pitch_gt, roll_gt = 2.85, 11.5, -1.8
+    n_gt = floor_normal_from_tilt(pitch_gt, roll_gt)
+    uv1 = (160.0, 500.0)
+    uv2 = (480.0, 445.0)
+    d1 = np.array([(uv1[0] - 320.0) / 650.0, (uv1[1] - 320.0) / 650.0, 1.0])
+    d2 = np.array([(uv2[0] - 320.0) / 650.0, (uv2[1] - 320.0) / 650.0, 1.0])
+    X1 = (-h_gt / float(np.dot(n_gt, d1))) * d1
+    X2 = (-h_gt / float(np.dot(n_gt, d2))) * d2
+    D1 = float(np.sqrt(np.dot(X1, X1) - h_gt * h_gt))
+    D2 = float(np.sqrt(np.dot(X2, X2) - h_gt * h_gt))
+    L12 = float(np.linalg.norm(X1 - X2))
+
+    # 13a: Known K -> recover pitch & roll
+    _, _, p_hat, r_hat, rms = calibrate_from_two_floor_points(uv1, uv2, K_gt, h_gt, D1, D2, L12, solve_focal=False)
+    check(abs(p_hat - pitch_gt) < 1e-3, f"2-pt calib (known K) pitch err={abs(p_hat - pitch_gt):.5f} < 1e-3 deg")
+    check(abs(r_hat - roll_gt) < 1e-3, f"2-pt calib (known K) roll err={abs(r_hat - roll_gt):.5f} < 1e-3 deg")
+    check(rms < 1e-4, f"2-pt calib (known K) rms={rms:.6f} < 1e-4 m")
+
+    # 13b: Blind K -> recover pitch, roll, AND fx jointly
+    K_wrong = np.array([[520.0, 0.0, 320.0], [0.0, 520.0, 320.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    _, K_hat, p_b, r_b, rms_b = calibrate_from_two_floor_points(uv1, uv2, K_wrong, h_gt, D1, D2, L12, solve_focal=True)
+    check(abs(p_b - pitch_gt) < 1e-2, f"2-pt blind-FOV pitch err={abs(p_b - pitch_gt):.5f} < 1e-2 deg")
+    check(abs(r_b - roll_gt) < 1e-2, f"2-pt blind-FOV roll err={abs(r_b - roll_gt):.5f} < 1e-2 deg")
+    check(abs(K_hat[0, 0] - 650.0) < 0.5, f"2-pt blind-FOV fx={K_hat[0, 0]:.2f} vs 650.0")
+except Exception as e:
+    check(False, f"Test 13 2-Point Field Calibration that bai: {e}")
+
 # --- Summary ---
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")

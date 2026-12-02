@@ -1,0 +1,272 @@
+[
+  {
+    "model": "YOLOv9s (D-Fire)",
+    "domain_protocol": "Cross-Domain Box (D-Fire, Bottom-Center Proxy)",
+    "params_m": 7.29,
+    "size_mb": 15.2,
+    "imgsz": 640,
+    "cpu_ms": 1026.2,
+    "conf_025": {
+      "tp": 44,
+      "fp": 11,
+      "recall_pct": 47.31,
+      "fpr_pct": 2.46,
+      "precision_pct": 80.0,
+      "f1_pct": 59.46,
+      "base_mae_px": 39.3,
+      "base_med_px": 15.25
+    },
+    "conf_050": {
+      "tp": 22,
+      "fp": 2,
+      "recall_pct": 23.66,
+      "fpr_pct": 0.45,
+      "precision_pct": 91.67,
+      "f1_pct": 37.61,
+      "base_mae_px": 35.58,
+      "base_med_px": 20.1
+    }
+  },
+  {
+    "model": "YOLO12s (D-Fire)",
+    "domain_protocol": "Cross-Domain Box (D-Fire, Bottom-Center Proxy)",
+    "params_m": 9.25,
+    "size_mb": 18.91,
+    "imgsz": 640,
+    "cpu_ms": 465.6,
+    "conf_025": {
+      "tp": 46,
+      "fp": 19,
+      "recall_pct": 49.46,
+      "fpr_pct": 4.24,
+      "precision_pct": 70.77,
+      "f1_pct": 58.23,
+      "base_mae_px": 33.15,
+      "base_med_px": 14.02
+    },
+    "conf_050": {
+      "tp": 24,
+      "fp": 0,
+      "recall_pct": 25.81,
+      "fpr_pct": 0.0,
+      "precision_pct": 100.0,
+      "f1_pct": 41.03,
+      "base_mae_px": 41.64,
+      "base_med_px": 22.58
+    }
+  },
+  {
+    "model": "RT-DETR-L (D-Fire)",
+    "domain_protocol": "Cross-Domain Box (D-Fire, Bottom-Center Proxy)",
+    "params_m": 32.81,
+    "size_mb": 66.22,
+    "imgsz": 640,
+    "cpu_ms": 2449.9,
+    "conf_025": {
+      "tp": 67,
+      "fp": 67,
+      "recall_pct": 72.04,
+      "fpr_pct": 14.96,
+      "precision_pct": 50.0,
+      "f1_pct": 59.03,
+      "base_mae_px": 44.39,
+      "base_med_px": 12.76
+    },
+    "conf_050": {
+      "tp": 50,
+      "fp": 11,
+      "recall_pct": 53.76,
+      "fpr_pct": 2.46,
+      "precision_pct": 81.97,
+      "f1_pct": 64.94,
+      "base_mae_px": 39.33,
+      "base_med_px": 14.9
+    }
+  },
+  {
+    "model": "Teacher YOLO26s-Pose (FP32)",
+    "domain_protocol": "Same-Domain Pose Teacher (FlameFoot Kpt)",
+    "params_m": 10.19,
+    "size_mb": 21.0,
+    "imgsz": 768,
+    "cpu_ms": 683.2,
+    "conf_025": {
+      "tp": 93,
+      "fp": 36,
+      "recall_pct": 100.0,
+      "fpr_pct": 8.04,
+      "precision_pct": 72.09,
+      "f1_pct": 83.78,
+      "base_mae_px": 16.23,
+      "base_med_px": 4.86
+    },
+    "conf_050": {
+      "tp": 91,
+      "fp": 20,
+      "recall_pct": 97.85,
+      "fpr_pct": 4.46,
+      "precision_pct": 81.98,
+      "f1_pct": 89.22,
+      "base_mae_px": 12.61,
+      "base_med_px": 4.77
+    }
+  },
+  {
+    "model": "V4 Baseline (YOLO26n-Pose FP32)",
+    "domain_protocol": "Same-Domain Pose (FlameFoot Kpt)",
+    "params_m": 2.86,
+    "size_mb": 12.88,
+    "imgsz": 768,
+    "cpu_ms": 366.0,
+    "conf_025": {
+      "tp": 87,
+      "fp": 41,
+      "recall_pct": 93.55,
+      "fpr_pct": 9.15,
+      "precision_pct": 67.97,
+      "f1_pct": 78.73,
+      "base_mae_px": 15.73,
+      "base_med_px": 8.46
+    },
+    "conf_050": {
+      "tp": 84,
+      "fp": 17,
+      "recall_pct": 90.32,
+      "fpr_pct": 3.79,
+      "precision_pct": 83.17,
+      "f1_pct": 86.6,
+      "base_mae_px": 15.96,
+      "base_med_px": 7.97
+    }
+  },
+  {
+    "model": "V5 Hard-Neg (YOLO26n-Pose FP32)",
+    "domain_protocol": "Same-Domain Pose (FlameFoot Kpt)",
+    "params_m": 2.86,
+    "size_mb": 12.88,
+    "imgsz": 768,
+    "cpu_ms": 463.2,
+    "conf_025": {
+      "tp": 89,
+      "fp": 43,
+      "recall_pct": 95.7,
+      "fpr_pct": 9.6,
+      "precision_pct": 67.42,
+      "f1_pct": 79.11
+    },
+    "conf_050": {
+      "tp": 87,
+      "fp": 17,
+      "recall_pct": 93.55,
+      "fpr_pct": 3.79,
+      "precision_pct": 83.65,
+      "f1_pct": 88.32,
+      "base_mae_px": 14.77,
+      "base_med_px": 6.66
+    }
+  },
+  {
+    "model": "V5 Hard-Neg (YOLO26n-Pose INT8)",
+    "domain_protocol": "Same-Domain Pose (FlameFoot Kpt)",
+    "params_m": 2.86,
+    "size_mb": 5.0,
+    "imgsz": 768,
+    "cpu_ms": 559.1,
+    "conf_025": {
+      "tp": 88,
+      "fp": 24,
+      "recall_pct": 94.62,
+      "fpr_pct": 5.36,
+      "precision_pct": 78.57,
+      "f1_pct": 85.85
+    },
+    "conf_050": {
+      "tp": 85,
+      "fp": 13,
+      "recall_pct": 91.4,
+      "fpr_pct": 2.9,
+      "precision_pct": 86.73,
+      "f1_pct": 89.01,
+      "base_mae_px": 15.34,
+      "base_med_px": 7.0
+    }
+  },
+  {
+    "model": "Ours V6-KD 3ep (YOLO26n-Pose INT8)",
+    "domain_protocol": "Same-Domain Pose (FlameFoot Kpt)",
+    "params_m": 2.86,
+    "size_mb": 5.0,
+    "imgsz": 768,
+    "cpu_ms": 286.8,
+    "conf_025": {
+      "tp": 91,
+      "fp": 21,
+      "recall_pct": 97.85,
+      "fpr_pct": 4.69,
+      "precision_pct": 81.25,
+      "f1_pct": 88.78
+    },
+    "conf_050": {
+      "tp": 88,
+      "fp": 8,
+      "recall_pct": 94.62,
+      "fpr_pct": 1.79,
+      "precision_pct": 91.67,
+      "f1_pct": 93.12,
+      "base_mae_px": 18.36,
+      "base_med_px": 11.18
+    }
+  },
+  {
+    "model": "Ours V6-KD 12ep (YOLO26n-Pose FP32)",
+    "domain_protocol": "Same-Domain Pose (FlameFoot Kpt)",
+    "params_m": 2.86,
+    "size_mb": 12.88,
+    "imgsz": 768,
+    "cpu_ms": 366.0,
+    "conf_025": {
+      "tp": 90,
+      "fp": 32,
+      "recall_pct": 96.77,
+      "fpr_pct": 7.14,
+      "precision_pct": 73.77,
+      "f1_pct": 83.72
+    },
+    "conf_050": {
+      "tp": 88,
+      "fp": 11,
+      "recall_pct": 94.62,
+      "fpr_pct": 2.46,
+      "precision_pct": 88.89,
+      "f1_pct": 91.67,
+      "base_mae_px": 14.72,
+      "base_med_px": 6.95
+    }
+  },
+  {
+    "model": "Ours V6-KD 12ep (YOLO26n-Pose INT8)",
+    "domain_protocol": "Same-Domain Pose (FlameFoot Kpt)",
+    "params_m": 2.86,
+    "size_mb": 5.0,
+    "imgsz": 768,
+    "cpu_ms": 177.4,
+    "conf_025": {
+      "tp": 89,
+      "fp": 30,
+      "recall_pct": 95.7,
+      "fpr_pct": 6.7,
+      "precision_pct": 74.79,
+      "f1_pct": 83.96
+    },
+    "conf_050": {
+      "tp": 87,
+      "fp": 13,
+      "recall_pct": 93.55,
+      "fpr_pct": 2.9,
+      "precision_pct": 87.0,
+      "f1_pct": 90.16,
+      "base_mae_px": 16.09,
+      "base_med_px": 7.73
+    }
+  }
+]

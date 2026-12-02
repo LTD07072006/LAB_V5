@@ -17,7 +17,12 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 
-from cctv_geometry_3d import CCTVDirectLiftingHead, DEFAULT_LIFTING_WEIGHTS, floor_normal_from_tilt
+from cctv_geometry_3d import (
+    CCTVDirectLiftingHead,
+    DEFAULT_LIFTING_WEIGHTS,
+    calibrate_from_two_floor_points,
+    floor_normal_from_tilt,
+)
 from pfire_bridge import DEFAULT_PFIRE_CORRECTOR_PATH, DualBranchFireSemantics, PFireAdaptiveCorrector
 from temporal_layer4 import Layer1Detection, Layer4Config, Layer4TemporalEngine, Layer4TrackOutput
 
@@ -55,6 +60,41 @@ class CameraCalibrationProfile:
         fx = (width / 2.0) / np.tan(np.deg2rad(hfov_deg / 2.0))
         K = np.array([[fx, 0.0, width / 2.0], [0.0, fx, height / 2.0], [0.0, 0.0, 1.0]], dtype=np.float64)
         return cls(K=K, height_m=height_m, pitch_deg=pitch_deg, roll_deg=roll_deg)
+
+    @classmethod
+    def from_two_floor_points(
+        cls,
+        width: int,
+        height: int,
+        height_m: float,
+        uv1: Sequence[float],
+        uv2: Sequence[float],
+        dist1_m: float,
+        dist2_m: float,
+        pair_dist_m: Optional[float] = None,
+        hfov_deg: float = 65.0,
+        K_prior: Optional[np.ndarray] = None,
+        slant_dist: bool = False,
+        solve_focal: bool = False,
+    ) -> "CameraCalibrationProfile":
+        """Zero-chessboard 2-Point Field Calibration constructor for fixed CCTV cameras."""
+        if K_prior is not None:
+            K_init = np.asarray(K_prior, dtype=np.float64)
+        else:
+            fx = (width / 2.0) / np.tan(np.deg2rad(hfov_deg / 2.0))
+            K_init = np.array([[fx, 0.0, width / 2.0], [0.0, fx, height / 2.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+        n_cam, K_out, pitch_deg, roll_deg, _ = calibrate_from_two_floor_points(
+            uv1=uv1,
+            uv2=uv2,
+            K=K_init,
+            height_m=height_m,
+            dist1_m=dist1_m,
+            dist2_m=dist2_m,
+            pair_dist_m=pair_dist_m,
+            slant_dist=slant_dist,
+            solve_focal=solve_focal,
+        )
+        return cls(K=K_out, height_m=float(height_m), pitch_deg=pitch_deg, roll_deg=roll_deg, n_cam=n_cam)
 
     @classmethod
     def from_json(cls, path: Path | str) -> "CameraCalibrationProfile":

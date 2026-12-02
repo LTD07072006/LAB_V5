@@ -385,6 +385,7 @@ class _FireTrack:
         R_world_to_camera: Optional[np.ndarray],
         camera_position: Optional[np.ndarray],
         use_temporal_filter: bool,
+        frame_bgr: Optional[np.ndarray] = None,
     ) -> Tuple[Optional[CCTVLocation3D], Optional[np.ndarray]]:
         if self.localizer is None or image_size is None:
             return None, None
@@ -405,6 +406,7 @@ class _FireTrack:
             box_xyxy=det.box_xyxy,
             image_size=image_size,
             use_temporal_filter=use_temporal_filter,
+            frame_bgr=frame_bgr,
         )
         if res is None:
             return None, None
@@ -525,10 +527,10 @@ class _FireTrack:
 
         # Warm-start 3D filter on exact frame when provisional promotes to confirmed
         if self.cfg.warm_start_3d and confirmed and not was_confirmed and self._provisional_obs is not None:
-            p_det, p_sz, p_K, p_n, p_h, p_R, p_C = self._provisional_obs
+            p_det, p_sz, p_K, p_n, p_h, p_R, p_C, p_bgr = self._provisional_obs
             if self.localizer is not None:
                 self.localizer.reset_track()
-            self._localize_3d(p_det, p_sz, p_K, p_n, p_h, p_R, p_C, use_temporal_filter=True)
+            self._localize_3d(p_det, p_sz, p_K, p_n, p_h, p_R, p_C, use_temporal_filter=True, frame_bgr=p_bgr)
             self._provisional_obs = None
 
         loc_3d, xyz_w = None, None
@@ -536,9 +538,10 @@ class _FireTrack:
             loc_3d, xyz_w = self._localize_3d(
                 det_for_3d, image_size, K, n_cam, height_m, R_world_to_camera, camera_position,
                 use_temporal_filter=confirmed,
+                frame_bgr=frame_bgr,
             )
             if provisional:
-                self._provisional_obs = (det_for_3d, image_size, K, n_cam, height_m, R_world_to_camera, camera_position)
+                self._provisional_obs = (det_for_3d, image_size, K, n_cam, height_m, R_world_to_camera, camera_position, frame_bgr)
         else:
             self._provisional_obs = None
 

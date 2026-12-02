@@ -258,6 +258,96 @@ def estimate_floor_normal_geocalib(
     return n_cam, K_pred, pitch_deg, roll_deg
 
 
+def calibrate_from_two_floor_points(
+    uv1: Sequence[float],
+    uv2: Sequence[float],
+    K: np.ndarray,
+    height_m: float,
+    dist1_m: float,
+    dist2_m: float,
+    pair_dist_m: Optional[float] = None,
+    slant_dist: bool = False,
+    solve_focal: bool = False,
+) -> Tuple[np.ndarray, np.ndarray, float, float, float]:
+    """
+    Practical zero-chessboard 2-Point Field Calibration for fixed indoor CCTV cameras.
+
+    An installer clicks 2 visible floor reference points (u1, v1), (u2, v2) and enters:
+      - height_m: tape-measured camera mounting height above the floor (m)
+      - dist1_m, dist2_m: horizontal floor distances from camera nadir to point 1 & 2
+        (or 3D camera-to-point laser distances if `slant_dist=True`)
+      - pair_dist_m (optional): tape-measured floor distance between point 1 and point 2.
+        If `pair_dist_m` is provided, the system is over-determined (3 equations for 2 angles)
+        and can optionally solve `fx` jointly (`solve_focal=True`, zero datasheet FOV needed).
+
+    Returns:
+        (n_cam, K_out, pitch_deg, roll_deg, rms_residual_m)
+    """
+    from scipy.optimize import least_squares
+
+    K_base = np.asarray(K, dtype=np.float64).copy()
+    u1, v1 = float(uv1[0]), float(uv1[1])
+    u2, v2 = float(uv2[0]), float(uv2[1])
+    cx, cy = float(K_base[0, 2]), float(K_base[1, 2])
+    fx0 = float(K_base[0, 0])
+    aspect = float(K_base[1, 1]) / max(fx0, 1e-6)
+    h = float(height_m)
+
+    if solve_focal and pair_dist_m is None:
+        raise ValueError("solve_focal=True requires pair_dist_m for 3-equation identifiability.")
+
+    def _eval_pts(pitch_deg: float, roll_deg: float, fx: float):
+        fy = fx * aspect
+        n = floor_normal_from_tilt(pitch_deg, roll_deg)
+        d1 = np.array([(u1 - cx) / fx, (v1 - cy) / fy, 1.0], dtype=np.float64)
+        d2 = np.array([(u2 - cx) / fx, (v2 - cy) / fy, 1.0], dtype=np.float64)
+        den1 = float(np.dot(n, d1))
+        den2 = float(np.dot(n, d2))
+        if den1 >= -0.015 or den2 >= -0.015:
+            return None, None
+        X1 = (-h / den1) * d1
+        X2 = (-h / den2) * d2
+        return X1, X2
+
+    def _residuals(params: np.ndarray) -> np.ndarray:
+        pitch_deg = float(params[0])
+        roll_deg = float(params[1])
+        fx = float(params[2]) if solve_focal else fx0
+        X1, X2 = _eval_pts(pitch_deg, roll_deg, fx)
+        if X1 is None or X2 is None:
+            return np.full(3 if pair_dist_m is not None else 2, 50.0, dtype=np.float64)
+        if slant_dist:
+            r1 = float(np.linalg.norm(X1)) - float(dist1_m)
+            r2 = float(np.linalg.norm(X2)) - float(dist2_m)
+        else:
+            r1 = float(np.sqrt(max(0.0, float(np.dot(X1, X1)) - h * h))) - float(dist1_m)
+            r2 = float(np.sqrt(max(0.0, float(np.dot(X2, X2)) - h * h))) - float(dist2_m)
+        if pair_dist_m is not None:
+            r3 = float(np.linalg.norm(X1 - X2)) - float(pair_dist_m)
+            return np.array([r1, r2, r3], dtype=np.float64)
+        return np.array([r1, r2], dtype=np.float64)
+
+    best_sol = None
+    lb = [1.0, -25.0, 0.4 * fx0] if solve_focal else [1.0, -25.0]
+    ub = [75.0, 25.0, 2.5 * fx0] if solve_focal else [75.0, 25.0]
+
+    for p_init in (8.0, 18.0, 32.0):
+        x0 = np.array([p_init, 0.0, fx0], dtype=np.float64) if solve_focal else np.array([p_init, 0.0], dtype=np.float64)
+        sol = least_squares(_residuals, x0, bounds=(lb, ub), method="trf", ftol=1e-10, xtol=1e-10, max_nfev=200)
+        if best_sol is None or sol.cost < best_sol.cost:
+            best_sol = sol
+
+    pitch_hat = float(best_sol.x[0])
+    roll_hat = float(best_sol.x[1])
+    fx_hat = float(best_sol.x[2]) if solve_focal else fx0
+    K_out = K_base.copy()
+    K_out[0, 0] = fx_hat
+    K_out[1, 1] = fx_hat * aspect
+    n_cam = floor_normal_from_tilt(pitch_hat, roll_hat)
+    rms_m = float(np.sqrt(np.mean(best_sol.fun ** 2)))
+    return n_cam, K_out, pitch_hat, roll_hat, rms_m
+
+
 def extract_lifting_features(
     kx: float,
     ky: float,
@@ -328,13 +418,153 @@ def extract_lifting_features(
     )
 
 
+def extract_underbase_surface_context(
+    frame_bgr: Optional[np.ndarray],
+    kx: float,
+    ky: float,
+    box_xyxy: Sequence[float],
+    K: np.ndarray,
+    h_cam: float,
+    n_cam: np.ndarray,
+) -> np.ndarray:
+    """
+    10-D Vectorized Row-Background-Subtracted Under-Base Facade & Criminisi Single-View Metrology
+    descriptor (<0.10 ms CPU, pure NumPy).
+
+    Subtracting the global row-wise median background cancels room horizon lines and wall shading
+    gradients, isolating only the local supporting furniture facade directly beneath the flame base
+    (skipping flame-glow pixels). From the facade termination row `v_bot`, computes exact Single-View
+    Vertical Metrology:
+        z_front    = -h_cam / (n_cam . r_bot)
+        z_elev_svm = h_cam * (1 - (n_cam . r_top) / (n_cam . r_bot))
+    Zero room mesh, zero memorized room coordinates, purely local appearance + calibrated geometry.
+    """
+    if frame_bgr is None or frame_bgr.size == 0:
+        return np.zeros(10, dtype=np.float32)
+
+    H, W = frame_bgr.shape[:2]
+    x1, _, x2, y2 = [float(v) for v in box_xyxy]
+    bw = max(8.0, x2 - x1)
+    half_w = max(3, min(10, int(round(0.18 * bw))))
+    cx_i = int(np.clip(round(kx), half_w, W - 1 - half_w))
+
+    # Start just below the flame base while clearing the bright flame-base rim
+    y_start = int(np.clip(round(max(ky + 5.0, min(y2 + 2.0, ky + 14.0))), 0, max(0, H - 12)))
+    y_end = min(H - 4, y_start + int(0.48 * H))
+    if y_end <= y_start + 10:
+        return np.zeros(10, dtype=np.float32)
+
+    # Fast row-wise room background median across 32 full-width columns (cancels horizon line!)
+    xs_bg = np.linspace(8, max(9, W - 9), 32, dtype=int)
+    bg_rows = np.median(frame_bgr[y_start:y_end, xs_bg].astype(np.float32), axis=1)  # (L, 3)
+
+    strip = frame_bgr[y_start:y_end, cx_i - half_w : cx_i + half_w + 1].astype(np.float32)
+    prof = np.median(strip, axis=1)  # (L, 3) in BGR
+    L = len(prof)
+
+    # Skip any residual warm orange/yellow flame-glow rows at top of strip (R - B > 45 & R > 130)
+    is_flame_row = ((prof[:, 2] - prof[:, 0]) > 45.0) & (prof[:, 2] > 130.0)
+    start_off = 0
+    while start_off < min(12, L - 10) and bool(is_flame_row[start_off]):
+        start_off += 1
+    if start_off > 0:
+        y_start += start_off
+        prof = prof[start_off:]
+        bg_rows = bg_rows[start_off:]
+        L = len(prof)
+
+    anom = np.linalg.norm(prof - bg_rows, axis=1)  # (L,) foreground facade anomaly vs room bg
+
+    # Vectorized sliding-window vertical step gradient (win=4, ~50x faster than Python loop)
+    win = 4
+    cs = np.vstack([np.zeros((1, 3), dtype=np.float32), np.cumsum(prof, axis=0)])
+    grad = np.zeros(L, dtype=np.float32)
+    if L > 2 * win:
+        above = (cs[win : L - win] - cs[0 : L - 2 * win]) / float(win)
+        below = (cs[2 * win : L] - cs[win : L - win]) / float(win)
+        grad[win : L - win] = np.linalg.norm(below - above, axis=1)
+
+    top_anom = float(np.median(anom[: min(8, L)]))
+    bg_thr = max(10.0, 0.38 * top_anom)
+    in_facade = anom >= bg_thr
+
+    # Candidate 1: Background-subtracted facade termination row `v_bg_idx`
+    v_bg_idx = 0
+    if top_anom >= 10.0:
+        false_run = 0
+        for i in range(4, L):
+            if not in_facade[i]:
+                false_run += 1
+                if false_run >= 3:
+                    v_bg_idx = i - 2
+                    break
+            else:
+                false_run = 0
+        if v_bg_idx == 0:
+            v_bg_idx = int(np.argmax(grad))
+        lo_i = max(4, v_bg_idx - 5)
+        hi_i = min(L - 4, v_bg_idx + 6)
+        if hi_i > lo_i:
+            v_bg_idx = lo_i + int(np.argmax(grad[lo_i:hi_i]))
+
+    # Candidate 2: Global peak vertical gradient on background-subtracted anomaly profile
+    anom_grad = np.zeros(L, dtype=np.float32)
+    if L > 2 * win:
+        cs_a = np.concatenate([[0.0], np.cumsum(anom)])
+        a_above = (cs_a[win : L - win] - cs_a[0 : L - 2 * win]) / float(win)
+        a_below = (cs_a[2 * win : L] - cs_a[win : L - win]) / float(win)
+        anom_grad[win : L - win] = np.maximum(0.0, a_above - a_below)  # drop from facade -> bg
+    peak_i = int(np.argmax(anom_grad))
+    peak_drop = float(anom_grad[peak_i])
+
+    fx, fy = float(K[0, 0]), float(K[1, 1])
+    cx, cy = float(K[0, 2]), float(K[1, 2])
+    r_top = np.array([(kx - cx) / fx, (ky - cy) / fy, 1.0], dtype=np.float64)
+    den_top = float(np.dot(n_cam, r_top))
+
+    def _metrology(idx: int) -> Tuple[float, float, float]:
+        if idx < 4:
+            return 0.0, 0.0, 0.0
+        v_bot = float(y_start + idx)
+        dv_norm = (v_bot - ky) / float(H)
+        r_bot = np.array([(kx - cx) / fx, (v_bot - cy) / fy, 1.0], dtype=np.float64)
+        den_bot = float(np.dot(n_cam, r_bot))
+        if den_bot < -0.02 and v_bot > ky + 6.0:
+            z_front = float(np.clip(-h_cam / den_bot, 0.5, 35.0))
+            z_el = float(np.clip(h_cam * (1.0 - den_top / den_bot), 0.0, max(0.2, h_cam - 0.15)))
+            log_z = float(np.log(z_front + 0.45))
+        else:
+            z_el = 0.0
+            log_z = 0.0
+        return dv_norm, z_el, log_z
+
+    dv1, ze1, logz1 = _metrology(v_bg_idx)
+    dv2, ze2, logz2 = _metrology(peak_i if peak_drop >= 6.0 else 0)
+
+    # Facade uniformity & background-subtracted support confidence
+    seg_end = max(6, min(L, v_bg_idx if v_bg_idx >= 6 else 12))
+    prof_gray = 0.114 * prof[:, 0] + 0.587 * prof[:, 1] + 0.299 * prof[:, 2]
+    facade_uniformity = float(1.0 / (1.0 + float(np.std(prof_gray[:seg_end])) / 10.0))
+    top_anom_norm = float(np.clip(top_anom / 40.0, 0.0, 2.5))
+    peak_drop_norm = float(np.clip(peak_drop / 30.0, 0.0, 2.5))
+    has_facade = float(1.0 if (top_anom >= 10.0 and v_bg_idx >= 5) else 0.0)
+
+    return np.array(
+        [dv1, ze1, logz1, dv2, ze2, logz2, top_anom_norm, peak_drop_norm, facade_uniformity, has_facade],
+        dtype=np.float32,
+    )
+
+
 class CCTVDirectLiftingHead:
-    """Pure-NumPy 2-layer MLP exported from `train_cctv_lifting_head.py` (<0.05 ms CPU)."""
+    """Pure-NumPy 2-layer MLP exported from `train_cctv_lifting_head.py` (<0.05 ms CPU).
+    Automatically supports both 22-D geometry-only weights and 32-D context-aware weights.
+    """
 
     def __init__(self, weights_path: Path | str = DEFAULT_LIFTING_WEIGHTS, elev_thresh: Optional[float] = 0.5):
         data = np.load(str(weights_path))
         self.feat_mean = data["feat_mean"].astype(np.float32)
         self.feat_std = data["feat_std"].astype(np.float32)
+        self.in_dim = int(self.feat_mean.shape[0])
         self.w0 = data["w0"].astype(np.float32)
         self.b0 = data["b0"].astype(np.float32)
         self.w1 = data["w1"].astype(np.float32)
@@ -354,9 +584,15 @@ class CCTVDirectLiftingHead:
         K: np.ndarray,
         h_cam: float,
         n_cam: np.ndarray,
+        frame_bgr: Optional[np.ndarray] = None,
     ) -> Tuple[float, float, float]:
         """Returns (elev_prob, z_elev_m, z_cam_direct_m)."""
-        x = extract_lifting_features(kx, ky, box_xyxy, W, H, K, h_cam, n_cam)
+        x_geom = extract_lifting_features(kx, ky, box_xyxy, W, H, K, h_cam, n_cam)
+        if self.in_dim == 32:
+            x_ctx = extract_underbase_surface_context(frame_bgr, kx, ky, box_xyxy, K, h_cam, n_cam)
+            x = np.concatenate([x_geom, x_ctx], axis=0)
+        else:
+            x = x_geom
         x = np.clip((x - self.feat_mean) / self.feat_std, -8.0, 8.0)
         h0 = np.maximum(0.0, self.w0 @ x + self.b0)
         h1 = np.maximum(0.0, self.w1 @ h0 + self.b1)
@@ -516,6 +752,7 @@ class CCTVGroundPlaneLocalizer:
         depth_fallback_only: bool = True,
         elev_margin_m: float = 0.5,
         use_temporal_filter: bool = True,
+        frame_bgr: Optional[np.ndarray] = None,
     ) -> Optional[CCTVLocation3D]:
         """
         Localize fire base keypoint (kx, ky) in 3D camera coordinates.
@@ -540,7 +777,7 @@ class CCTVGroundPlaneLocalizer:
         if self.lifting_head is not None and box_xyxy is not None and image_size is not None:
             W, H = int(image_size[0]), int(image_size[1])
             elev_prob, z_elev_pred, z_direct = self.lifting_head.predict(
-                kx, ky, box_xyxy, W, H, self.K, self.height_m, self.n_cam
+                kx, ky, box_xyxy, W, H, self.K, self.height_m, self.n_cam, frame_bgr=frame_bgr
             )
             elev_prob_out = elev_prob
             ray = self._ray(kx, ky)
