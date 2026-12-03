@@ -719,6 +719,186 @@ try:
 except Exception as e:
     check(False, f"Test 19 Full Anisotropic 3D Information/Kalman Filter that bai: {e}")
 
+# --- Test 20: Monocular Ray-Plane Theory (Theorems 1 & 2) & Conformalized Anisotropic 3D Ellipsoids (Theorem 3) ---
+print("\n[20] Test Monocular Ray-Plane Theory (Theorems 1 & 2) & Conformalized Anisotropic 3D Ellipsoids (Theorem 3)")
+try:
+    import tempfile as _tempfile20
+    import time as _time20
+
+    from cctv_geometry_3d import floor_normal_from_tilt
+    from monocular_fire_theory import (
+        analyze_elevation_identifiability,
+        compute_crlb_3d,
+        compute_ray_plane_jacobians,
+        run_monte_carlo_theory_validation,
+        verify_jacobians_finite_diff,
+    )
+    from conformal_3d_ellipsoid import (
+        AdaptiveConformal3DController,
+        MondrianConformal3DCalibrator,
+        SplitConformal3DCalibrator,
+        mahalanobis_score,
+    )
+
+    rng20 = np.random.default_rng(20250320)
+    K20 = np.array(
+        [[720.0, 0.0, 320.0], [0.0, 720.0, 240.0], [0.0, 0.0, 1.0]],
+        dtype=np.float64,
+    )
+    tilt20, roll20, h20 = 18.0, 2.5, 2.8
+    n20 = floor_normal_from_tilt(tilt20, roll20)
+    uv20 = (365.0, 430.0)
+
+    fd20 = verify_jacobians_finite_diff(
+        uv20[0], uv20[1], K20, tilt20, roll20, h20
+    )
+    check(
+        fd20["rel_err_J_pix"] < 1e-6
+        and fd20["rel_err_J_alpha"] < 1e-6
+        and fd20["rel_err_J_h"] < 1e-6,
+        f"Theorem 1 analytical Jacobians match central finite differences "
+        f"(pix={fd20['rel_err_J_pix']:.2e}, alpha={fd20['rel_err_J_alpha']:.2e}, h={fd20['rel_err_J_h']:.2e})",
+    )
+
+    a20 = compute_ray_plane_jacobians(
+        uv20[0], uv20[1], K20, n20, h20, roll_deg=roll20
+    )
+    crlb20 = compute_crlb_3d(
+        a20,
+        np.diag([1.25 ** 2, 1.25 ** 2]),
+        sigma_pitch_rad=np.deg2rad(0.15),
+        sigma_h_m=0.025,
+    )
+    shares20 = (
+        crlb20["pix_share_pct"]
+        + crlb20["pitch_share_pct"]
+        + crlb20["height_share_pct"]
+    )
+    check(
+        abs(a20.anisotropy_ratio_exact - a20.anisotropy_ratio_asymptotic)
+        / a20.anisotropy_ratio_asymptotic
+        < 0.15
+        and np.allclose(crlb20["cov_total"], crlb20["cov_total"].T, atol=1e-12)
+        and float(np.min(np.linalg.eigvalsh(crlb20["cov_total"]))) >= -1e-12
+        and abs(shares20 - 100.0) <= 1e-6,
+        f"Theorem 1 anisotropy/CRLB valid (ratio={a20.anisotropy_ratio_exact:.3f}, "
+        f"PSD min eig={np.min(np.linalg.eigvalsh(crlb20['cov_total'])):.2e}, shares={shares20:.9f}%)",
+    )
+
+    mc20 = run_monte_carlo_theory_validation(
+        K20, height_m=h20, tilt_deg=tilt20, pixel_sigma_px=1.0,
+        n_trials=1500, seed=20250320
+    )
+    linear_rows20 = [
+        row for row in mc20["sweep"] if row["grazing_angle_deg"] >= 10.0
+    ]
+    max_mc_diff20 = max(row["relative_difference_pct"] for row in linear_rows20)
+    check(
+        max_mc_diff20 < 5.0,
+        f"non-linear Monte Carlo agrees with Theorem 1 in linear regime "
+        f"(max relative RMSE error={max_mc_diff20:.2f}%)",
+    )
+
+    elev20 = analyze_elevation_identifiability(
+        uv20[0], uv20[1], K20, n20, h20, true_z_elev_m=0.75,
+        sigma_z_elev_m=0.10
+    )
+    check(
+        abs(elev20.overshoot_m - elev20.theoretical_overshoot_r) < 1e-10
+        and abs(elev20.overshoot_m - elev20.theoretical_overshoot_sin) < 1e-10
+        and elev20.strict_gain_condition_met,
+        f"Theorem 2 overshoot identity and strict gain hold "
+        f"(overshoot={elev20.overshoot_m:.9f}m)",
+    )
+
+    df20, n_cal20, n_test20 = 3.0, 400, 1000
+    scale20 = np.array([1.0, 1.0, 6.0], dtype=np.float64)
+    cov20 = np.diag(scale20 ** 2)
+    def student_t20(n):
+        z = rng20.normal(size=(n, 3))
+        chi = rng20.chisquare(df20, size=n)
+        return z * scale20 / np.sqrt(chi[:, None] / df20)
+
+    errors_cal20 = student_t20(n_cal20)
+    errors_test20 = student_t20(n_test20)
+    covs_cal20 = np.repeat(cov20[None, :, :], n_cal20, axis=0)
+    covs_test20 = np.repeat(cov20[None, :, :], n_test20, axis=0)
+    cal20 = SplitConformal3DCalibrator(reg_sigma_m=0.10).fit(
+        errors_cal20, covs_cal20
+    )
+    eval20 = cal20.evaluate(errors_test20, covs_test20, alpha=0.05)
+    check(
+        eval20["coverage_pct"] >= 93.0
+        and eval20["coverage_pct"] > eval20["parametric_coverage_pct"],
+        f"Theorem 3 Student-t coverage is valid and beats Gaussian "
+        f"(conformal={eval20['coverage_pct']:.2f}%, Gaussian={eval20['parametric_coverage_pct']:.2f}%)",
+    )
+
+    check(
+        eval20["volume_reduction_ratio"] > 2.5,
+        f"anisotropic conformal ellipsoid is smaller than isotropic ball "
+        f"(reduction ratio={eval20['volume_reduction_ratio']:.3f})",
+    )
+
+    center20 = np.array([0.2, -0.1, 4.0], dtype=np.float64)
+    ell20 = cal20.predict_ellipsoid(center20, cov20, alpha=0.05)
+    xyz_gt20 = center20 + errors_test20[0]
+    score20 = mahalanobis_score(
+        xyz_gt20 - center20, cov20, reg_sigma=0.10
+    )
+    check(
+        ell20.contains(xyz_gt20) == (score20 <= ell20.q_radius),
+        "ellipsoid.contains agrees with Mahalanobis score threshold "
+        f"(score={score20:.6f}, q={ell20.q_radius:.6f})",
+    )
+
+    floor20 = rng20.normal(0.0, 0.8, size=(40, 3))
+    elevated20 = rng20.normal(0.0, 2.0, size=(40, 3))
+    errors_m20 = np.vstack([floor20, elevated20])
+    covs_m20 = np.repeat(np.eye(3)[None, :, :], 80, axis=0)
+    groups20 = np.array(["floor"] * 40 + ["elevated"] * 40)
+    mond20 = MondrianConformal3DCalibrator(
+        reg_sigma_m=0.10, min_group_size=8
+    ).fit(errors_m20, covs_m20, groups20)
+    q_floor20 = mond20.group_q["floor"][0.05]
+    q_elev20 = mond20.group_q["elevated"][0.05]
+    with _tempfile20.TemporaryDirectory() as td20:
+        p20 = Path(td20) / "mondrian.json"
+        mond20.save_json(p20)
+        mond_back20 = MondrianConformal3DCalibrator.load_json(p20)
+    check(
+        q_elev20 > q_floor20
+        and abs(mond_back20.group_q["floor"][0.05] - q_floor20) < 1e-12
+        and abs(mond_back20.group_q["elevated"][0.05] - q_elev20) < 1e-12,
+        f"Mondrian strata separate and JSON round-trip preserves quantiles "
+        f"(floor={q_floor20:.6f}, elevated={q_elev20:.6f})",
+    )
+
+    aci20 = AdaptiveConformal3DController(
+        np.linspace(0.5, 2.0, 100), target_alpha=0.05, gamma=0.05
+    )
+    q_init20 = aci20.current_q()
+    for _ in range(10):
+        last20 = aci20.step(10.0)
+    check(
+        last20["alpha_next"] < aci20.target_alpha
+        and aci20.current_q() >= q_init20,
+        f"Online ACI lowers alpha and widens q under persistent shift "
+        f"(alpha_next={last20['alpha_next']:.4f}, q={q_init20:.3f}->{aci20.current_q():.3f})",
+    )
+
+    t0_20 = _time20.perf_counter()
+    for _ in range(500):
+        _ = mahalanobis_score(errors_test20[0], cov20, reg_sigma=0.10)
+        _ = cal20.predict_ellipsoid(center20, cov20, alpha=0.05)
+    mean_us20 = (_time20.perf_counter() - t0_20) * 1.0e6 / 500.0
+    check(
+        mean_us20 < 250.0,
+        f"CPU Mahalanobis + ellipsoid query latency={mean_us20:.1f}us/query (<250us)",
+    )
+except Exception as e:
+    check(False, f"Test 20 Monocular Theory and Conformal 3D that bai: {e}")
+
 # --- Summary ---
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")
