@@ -1,0 +1,77 @@
+{
+  "protocol": "Frozen V4; AEGG-FD image-processing center as train-only correction feature; train CV selects ridge alpha; validation scored once.",
+  "test_split_used": false,
+  "method": "gray_gaussian_max",
+  "train_examples": 240,
+  "ridge_alpha_selected_by_5fold_train_cv": 100.0,
+  "train_cv_mae_candidates_px": {
+    "0.001": 21.553406699660034,
+    "0.01": 21.550276272324826,
+    "0.1": 21.522051644208698,
+    "1.0": 21.36908065766336,
+    "10.0": 20.43641362370263,
+    "100.0": 15.657332658302765
+  },
+  "validation_examples": 871,
+  "v4": {
+    "n": 871,
+    "mae_px": 27.649355905162125,
+    "median_px": 6.93467295663263,
+    "p90_px": 50.60966199043594,
+    "pck5_count": 343,
+    "pck25_count": 721,
+    "pck50_count": 783
+  },
+  "aegg_fd_center_direct": {
+    "n": 871,
+    "mae_px": 102.3468810423754,
+    "median_px": 58.83080622592209,
+    "p90_px": 239.8844088330543,
+    "pck5_count": 9,
+    "pck25_count": 192,
+    "pck50_count": 380
+  },
+  "v4_plus_aegg_fd_train_only_fusion": {
+    "n": 871,
+    "mae_px": 33.13692444465135,
+    "median_px": 14.259749536835603,
+    "p90_px": 56.29045636082542,
+    "pck5_count": 182,
+    "pck25_count": 632,
+    "pck50_count": 769
+  },
+  "x_axis_only": {
+    "alpha": 100.0,
+    "train_cv_mae_abs_x_px": 14.970168269680512,
+    "metrics": {
+      "n": 871,
+      "mae_px": 32.61192085741913,
+      "median_px": 13.185215101097288,
+      "p90_px": 58.55036056017924,
+      "pck5_count": 201,
+      "pck25_count": 638,
+      "pck50_count": 769
+    },
+    "x_mae_px": 28.321124807370566
+  },
+  "y_axis_only": {
+    "alpha": 100.0,
+    "train_cv_mae_abs_y_px": 3.0680095026181573,
+    "metrics": {
+      "n": 871,
+      "mae_px": 28.389646389468204,
+      "median_px": 7.960861697034085,
+      "p90_px": 50.21255975557967,
+      "pck5_count": 303,
+      "pck25_count": 717,
+      "pck50_count": 783
+    },
+    "y_mae_px": 10.965280931791607
+  },
+  "paired_fusion": {
+    "improved": 276,
+    "worsened": 595,
+    "mean_delta_fused_minus_v4_px": 5.487568539489226
+  },
+  "note": "AEGG-FD paper locates flame centre, while this project labels flame_foot. This is a transfer/fusion experiment, not a same-target reproduction; V4 remains unchanged."
+}

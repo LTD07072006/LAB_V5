@@ -1,0 +1,25 @@
+{
+  "paper": "https://www.mdpi.com/2076-3417/14/3/989",
+  "paper_reported": {
+    "dataset_images": 7149,
+    "fire_images": 4248,
+    "fire_like_images": 2901,
+    "split": "random 80/20",
+    "training_epochs": 150,
+    "mAP50_percent": 84.7,
+    "fps": 60.2,
+    "parameters_m": 5.24,
+    "gflops": 6.2
+  },
+  "data_availability": "The paper states data are available from the corresponding author on request.",
+  "limits": [
+    "different dataset",
+    "different localization target (flame centre vs flame_foot)",
+    "article does not specify exact image-processing kernel sizes",
+    "author code not used"
+  ],
+  "results": {
+    "val": "val_summary.json",
+    "test": "test_summary.json"
+  }
+}

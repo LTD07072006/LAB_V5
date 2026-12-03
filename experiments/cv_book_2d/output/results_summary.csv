@@ -1,0 +1,4 @@
+model,family,params_M,gflops,cpu_latency_ms,cpu_fps,val_macro_f1,test_acc,test_macro_f1,test_top3_acc,occ25_acc,occ25_drop_pp
+EfficientNetV2-S,CNN (Mục 7.2.1),22.17,5.88,333.01,3.0,80.83,81.5,81.49,97.0,79.5,2.0
+MaxViT-Tiny,Transformer/Hybrid (Mục 7.2.2.3),30.41,11.1,1132.38,0.88,87.82,80.5,80.39,99.0,78.5,2.0
+MambaOut-Tiny,Post-Transformer (Mục 7.2.4),24.26,8.93,246.79,4.05,86.0,83.5,83.47,100.0,80.5,3.0

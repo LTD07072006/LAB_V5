@@ -57,37 +57,37 @@ def main():
     # Training configuration
     train_args = {
         # Image & Batch
-        "imgsz": 768,           # ⬆️ Increased from 640 for better keypoint accuracy
+        "imgsz": 768,           # Resolution standard for small keypoints
         "batch": 16,
-        "epochs": 150,
-        "patience": 30,
+        "epochs": 60,           # Standard 60 epochs (matches baseline/v3)
+        "patience": 20,
         "save_period": 10,
         "device": 0,            # GPU
 
-        # Data augmentation - STRONGER for Hard Negatives
-        "hsv_h": 0.02,          # ⬆️ Hue: 0.015 → 0.02 (+33%)
-        "hsv_s": 0.8,           # ⬆️ Saturation: 0.7 → 0.8
-        "hsv_v": 0.5,           # ⬆️ Value: 0.4 → 0.5
-        "degrees": 15.0,        # ⬆️ Rotation: 10 → 15 degrees
-        "translate": 0.15,
-        "scale": 0.6,
+        # Data augmentation
+        "hsv_h": 0.015,
+        "hsv_s": 0.7,
+        "hsv_v": 0.4,
+        "degrees": 10.0,
+        "translate": 0.1,
+        "scale": 0.5,
         "shear": 0.0,
         "flipud": 0.0,          # Fire never flips vertically
         "fliplr": 0.5,
         "mosaic": 1.0,
-        "mixup": 0.1,
+        "mixup": 0.0,
 
         # Optimizer
         "optimizer": "AdamW",
-        "lr0": 0.001,
+        "lr0": 0.002,
         "lrf": 0.01,
         "momentum": 0.937,
         "weight_decay": 0.0005,
 
-        # Loss weights
+        # Loss weights (calibrated for flame base)
         "box": 7.5,
         "cls": 0.5,
-        "kobj": 2.0,            # ⬆️ Increased from 1.0 - emphasize keypoint objectness
+        "kobj": 1.0,
         "pose": 12.0,
 
         # Validation

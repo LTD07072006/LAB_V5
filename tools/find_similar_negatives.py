@@ -53,17 +53,23 @@ def cosine_similarity(hist1: np.ndarray, hist2: np.ndarray) -> float:
 
 def has_fire_label(image_path: Path) -> bool:
     """Check if image has fire labels (non-empty label file)."""
-    # Find corresponding label file
-    label_path = image_path.parent.parent / "labels" / image_path.parent.name / f"{image_path.stem}.txt"
+    # Try various standard YOLO label folder layouts:
+    # Case 1: <root>/<split>/images/<name>.jpg -> <root>/<split>/labels/<name>.txt
+    # Case 2: <root>/images/<split>/<name>.jpg -> <root>/labels/<split>/<name>.txt
+    # Case 3: datasets/dataset_fire_pose/labels/<split>/<name>.txt
+    candidates = [
+        image_path.parent.parent / "labels" / f"{image_path.stem}.txt",
+        image_path.parent.parent / "labels" / image_path.parent.name / f"{image_path.stem}.txt",
+        image_path.parents[3] / "dataset_fire_pose" / "labels" / image_path.parent.parent.name / f"{image_path.stem}.txt" if len(image_path.parents) > 3 else None,
+    ]
 
-    if not label_path.exists():
-        return False
+    for label_path in candidates:
+        if label_path and label_path.exists():
+            with open(label_path, 'r', encoding='utf-8', errors='ignore') as f:
+                lines = [line.strip() for line in f if line.strip()]
+            return len(lines) > 0
 
-    # Check if label file has content (fire annotations)
-    with open(label_path, 'r') as f:
-        lines = [line.strip() for line in f if line.strip()]
-
-    return len(lines) > 0
+    return False
 
 
 def main():

@@ -1,0 +1,178 @@
+{
+  "split": "val",
+  "labelled_positive_images": 894,
+  "protocol": "Use the same V4 predicted box for V4's keypoint and both image-processing points.",
+  "box_iou50_images": 819,
+  "methods": {
+    "v4": {
+      "labelled_images": 894,
+      "returned_points": 871,
+      "coverage": 0.9742729306487695,
+      "mae_px_on_returned": 27.649355905162125,
+      "median_px_on_returned": 6.93467295663263,
+      "p90_px_on_returned": 50.60966199043594,
+      "pck5": {
+        "correct": 343,
+        "total_labelled": 894,
+        "fraction": 0.383668903803132
+      },
+      "pck25": {
+        "correct": 721,
+        "total_labelled": 894,
+        "fraction": 0.8064876957494407
+      },
+      "pck50": {
+        "correct": 783,
+        "total_labelled": 894,
+        "fraction": 0.8758389261744967
+      },
+      "on_v4_box_iou50": {
+        "labelled_images": 819,
+        "returned_points": 819,
+        "mae_px_on_returned": 22.449968584013785,
+        "median_px_on_returned": 6.588971573362401,
+        "pck5": {
+          "correct": 331,
+          "total_good_boxes": 819
+        },
+        "pck25": {
+          "correct": 693,
+          "total_good_boxes": 819
+        },
+        "pck50": {
+          "correct": 750,
+          "total_good_boxes": 819
+        }
+      }
+    },
+    "aegg_fd_open3": {
+      "labelled_images": 894,
+      "returned_points": 871,
+      "coverage": 0.9742729306487695,
+      "mae_px_on_returned": 101.57152750343815,
+      "median_px_on_returned": 60.016742997320364,
+      "p90_px_on_returned": 241.76021178018522,
+      "pck5": {
+        "correct": 8,
+        "total_labelled": 894,
+        "fraction": 0.008948545861297539
+      },
+      "pck25": {
+        "correct": 197,
+        "total_labelled": 894,
+        "fraction": 0.2203579418344519
+      },
+      "pck50": {
+        "correct": 390,
+        "total_labelled": 894,
+        "fraction": 0.436241610738255
+      },
+      "on_v4_box_iou50": {
+        "labelled_images": 819,
+        "returned_points": 819,
+        "mae_px_on_returned": 98.97318457035189,
+        "median_px_on_returned": 59.53978031626248,
+        "pck5": {
+          "correct": 8,
+          "total_good_boxes": 819
+        },
+        "pck25": {
+          "correct": 186,
+          "total_good_boxes": 819
+        },
+        "pck50": {
+          "correct": 367,
+          "total_good_boxes": 819
+        }
+      }
+    },
+    "gray_gaussian_max": {
+      "labelled_images": 894,
+      "returned_points": 871,
+      "coverage": 0.9742729306487695,
+      "mae_px_on_returned": 102.3468810423754,
+      "median_px_on_returned": 58.83080622592209,
+      "p90_px_on_returned": 239.8844088330543,
+      "pck5": {
+        "correct": 9,
+        "total_labelled": 894,
+        "fraction": 0.010067114093959731
+      },
+      "pck25": {
+        "correct": 192,
+        "total_labelled": 894,
+        "fraction": 0.21476510067114093
+      },
+      "pck50": {
+        "correct": 380,
+        "total_labelled": 894,
+        "fraction": 0.4250559284116331
+      },
+      "on_v4_box_iou50": {
+        "labelled_images": 819,
+        "returned_points": 819,
+        "mae_px_on_returned": 99.80401493623752,
+        "median_px_on_returned": 58.83080622592209,
+        "pck5": {
+          "correct": 9,
+          "total_good_boxes": 819
+        },
+        "pck25": {
+          "correct": 181,
+          "total_good_boxes": 819
+        },
+        "pck50": {
+          "correct": 358,
+          "total_good_boxes": 819
+        }
+      }
+    }
+  },
+  "mean_signed_offset_px": {
+    "v4": {
+      "dx": 8.89185487651053,
+      "dy": 1.3496913550023333
+    },
+    "aegg_fd_open3": {
+      "dx": 1.4701246291618808,
+      "dy": -77.83746422732493
+    },
+    "gray_gaussian_max": {
+      "dx": 1.8202968450057389,
+      "dy": -78.00393954305397
+    }
+  },
+  "paired_vs_v4": {
+    "aegg_fd_open3": {
+      "common_returned_points": 871,
+      "mae_delta_v4_minus_method_px": -73.92217159827602,
+      "pck5_delta_count_method_minus_v4": -335,
+      "pck25_delta_count_method_minus_v4": -524,
+      "pck50_delta_count_method_minus_v4": -393
+    },
+    "gray_gaussian_max": {
+      "common_returned_points": 871,
+      "mae_delta_v4_minus_method_px": -74.69752513721329,
+      "pck5_delta_count_method_minus_v4": -334,
+      "pck25_delta_count_method_minus_v4": -529,
+      "pck50_delta_count_method_minus_v4": -403
+    }
+  },
+  "implementation": {
+    "source": "https://www.mdpi.com/2076-3417/14/3/989",
+    "steps": [
+      "crop fixed V4 box",
+      "BGR to grayscale",
+      "Gaussian blur 5x5",
+      "3x3 morphological opening",
+      "brightest pixel location"
+    ],
+    "paper_unspecified_parameters": [
+      "Gaussian kernel size",
+      "morphology kernel shape and size",
+      "exact brightest-region centroid rule"
+    ],
+    "interpretation": "A transparent paper-inspired reimplementation, not the authors' released code or an exact reproduction.",
+    "target_warning": "The paper localizes flame centre. Scores here use flame_foot labels, so this evaluates transfer from centre to foot, not same-target benchmark parity."
+  }
+}

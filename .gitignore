@@ -39,3 +39,31 @@ outputs/
 
 # SAM labeling cache
 *stream_cache.jsonl
+
+# Raw datasets, external clones, virtualenvs & scratch dirs
+datasets/home-fire-dataset/
+DDAF_Reproduction/
+.venv*/
+.workbuddy-ai/
+tmp/
+runs/
+_nb_dump.txt
+kernel.errors.txt
+
+# Heavy local caches & Kaggle push/output bundles (>50MB)
+experiments/cv_book_2d/output/.cache_*
+experiments/cv_book_2d/kaggle_*_out/
+experiments/cv_book_2d/kaggle_*_push/
+experiments/cv_book_2d/kaggle_*_dataset/
+experiments/cv_book_2d/kaggle_v6_teacher_ds/
+kaggle_outputs/
+kaggle_push/
+kaggle_*_assets*/
+kaggle_heatmap_*/
+kaggle_oof_*/
+kaggle_run_results/
+kaggle_*_kernel/
+kaggle_hrnet_*/
+kaggle_swin_*/
+kaggle_selector_*/
+models/FireBase_YOLO26/training_runs/firebase_yolo26n_trained/
