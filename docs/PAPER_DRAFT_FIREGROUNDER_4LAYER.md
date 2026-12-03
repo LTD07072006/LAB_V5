@@ -294,6 +294,22 @@ Reusing the **exact same single empty-room reference image `I_bg`** captured onc
 | 12 Unseen Real CCTV Videos (`V6-Soup α=0.50` & `V6-3ep`, real pre-fire `I_bg`) | **0/238 real fire dets vetoed** | **100.0% safety**; confirms remaining video FPs are dynamic foreground (`newsmoke2`, `nofire2`) |
 | Fail-Safe Audit (100 px Camera Bump & Day-RGB → Night-IR Switch) | **10/10 & 10/10 (100%) auto-pass** | Automatically disengages veto if camera is bumped or switches to IR |
 
+### Table 12 — Closed-Loop 2D→3D Uncertainty Propagation (`v6_dsnt_refiner` $\Sigma_{2D} \to J \Sigma_{2D} J^\top$)
+*Sources: [dsnt_uncertainty.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/dsnt_uncertainty.py), [paper_dsnt_uncertainty_3d.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_dsnt_uncertainty_3d.json) | Figure: [paper_dsnt_uncertainty_3d.png](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_dsnt_uncertainty_3d.png)*
+
+Reusing the existing lightweight `v6_dsnt_refiner.onnx` (`1.4 MB`) sidecar strictly on detected fire ROIs, we extract the exact spatial second-moment covariance $\Sigma_{2D} = s_{\text{cal}}^2 \operatorname{Cov}_P(u,v) + \lambda_{\text{dis}}\mathbf{d}\mathbf{d}^\top + \sigma_{\min}^2 I_2$ from its `32×32` normalized probability heatmap, propagate it analytically through the Layer 3 camera-plane Jacobian ($\Sigma_{3D} = J \Sigma_{2D} J^\top$), and close the loop into both Layer 3 Inverse-Variance Fusion and Layer 4 precision-weighted temporal filtering:
+
+| Uncertainty & Robustness Audit (`V6-Soup α=0.50 M3` + `v6_dsnt_refiner.onnx`) | Open-Loop Constant $\Sigma_{2D}$ (`3, 2 px`) | **Closed-Loop DSNT $\Sigma_{2D} \to J \Sigma_{2D} J^\top$** | Improvement |
+|---|---:|---:|---:|
+| **Real Gold-93:** Spearman $\rho(\sigma_{2D}, \|\text{err}_{2D}\|)$ | `0.043` *(conf-only)* | **`0.519`** *($p = 2.67 \times 10^{-7}$)* | **`12.1×`** stronger correlation |
+| **Real Gold-93:** 2D Gaussian NLL *(lower is better)* | `51.75` | **`7.29`** | **`7.1×`** lower NLL |
+| **Real Gold-93:** 2D 95% Coverage ($\chi^2_2 \le 5.991$, ideal `95%`) | `50.6%` *(overconfident)* | **`93.1%`** *(calibrated!)* | `+42.5%` toward ideal |
+| **Real Gold-93:** Selective Risk–Coverage MAE (`100% → 60% / 50%`) | `14.72 → 15.13 px` *(conf)* | **`14.72 → 8.42 / 6.95 px`** | **`-42.8% / -52.8%`** MAE cut |
+| **Clean `v3/test`:** 3D All MAE & Spearman $\rho(\sigma_{3D}, \|\text{err}_{3D}\|)$ | `0.184 m` / `ρ = 0.238` | **`0.182 m`** / **`ρ = 0.303`** (`Cov95 = 95.6%`) | **`+27.3%`** 3D rank corr |
+| **Transient Smoke/Blur Stress:** Smoke-Frame 3D MAE | `0.244 m` | **`0.218 m`** | **`-10.7%`** |
+| **Transient Smoke/Blur Stress:** Max 3D Trajectory Spike | `0.191 m` | **`0.124 m`** | **`-35.1%`** spike cut |
+| **Transient Smoke/Blur Stress:** Sequence 3D Jitter | `0.131 m` | **`0.086 m`** | **`-34.4%`** jitter cut |
+
 ---
 
 ## 6. Honest Limitations & Future Work
@@ -319,14 +335,15 @@ Reusing the **exact same single empty-room reference image `I_bg`** captured onc
 ---
 
 ## Appendix — Reproducibility Index (All Committed Artifacts on `lab_v5/train`)
-- **Core Pipeline:** [cctv_4layer_pipeline.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/cctv_4layer_pipeline.py), [cctv_geometry_3d.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/cctv_geometry_3d.py), [static_elevation_prior.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/static_elevation_prior.py), [static_bg_foreground_gate.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/static_bg_foreground_gate.py), [temporal_layer4.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/temporal_layer4.py), [pfire_bridge.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/pfire_bridge.py), [quick_test.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/quick_test.py) (81/81 PASS)
-- **Weights:** `v6_kd_best.onnx` (`12.88 MB`), `v6_kd_best_int8.onnx` (`5.00 MB`), `v6_12ep_M3_StemAndHeadFP32.onnx` (`6.47 MB`), `v6_3ep_M3_StemAndHeadFP32.onnx` (`6.47 MB`), `v6_12ep_512_M3_StemAndHeadFP32.onnx` (`5.49 MB`), `v6_3ep_512_M3_StemAndHeadFP32.onnx` (`5.49 MB`), `v6_12ep_384_M3_StemAndHeadFP32.onnx` (`5.18 MB`), `v6_3ep_384_M3_StemAndHeadFP32.onnx` (`5.18 MB`), `v6_soup_a50_M3_StemAndHeadFP32.onnx` (`6.36 MB`, **Unified Winner**), `v6_soup_a50_384_M3_StemAndHeadFP32.onnx` (`5.18 MB`), [cctv_lifting_head_ctx.npz](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/weights/cctv_lifting_head_ctx.npz), [pfire_adaptive_v6.json](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/weights/pfire_adaptive_v6.json)
+- **Core Pipeline:** [cctv_4layer_pipeline.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/cctv_4layer_pipeline.py), [cctv_geometry_3d.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/cctv_geometry_3d.py), [static_elevation_prior.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/static_elevation_prior.py), [static_bg_foreground_gate.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/static_bg_foreground_gate.py), [dsnt_uncertainty.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/dsnt_uncertainty.py), [temporal_layer4.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/temporal_layer4.py), [pfire_bridge.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/pfire_bridge.py), [quick_test.py](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/quick_test.py) (86/86 PASS)
+- **Weights:** `v6_kd_best.onnx` (`12.88 MB`), `v6_kd_best_int8.onnx` (`5.00 MB`), `v6_12ep_M3_StemAndHeadFP32.onnx` (`6.47 MB`), `v6_3ep_M3_StemAndHeadFP32.onnx` (`6.47 MB`), `v6_12ep_512_M3_StemAndHeadFP32.onnx` (`5.49 MB`), `v6_3ep_512_M3_StemAndHeadFP32.onnx` (`5.49 MB`), `v6_12ep_384_M3_StemAndHeadFP32.onnx` (`5.18 MB`), `v6_3ep_384_M3_StemAndHeadFP32.onnx` (`5.18 MB`), `v6_soup_a50_M3_StemAndHeadFP32.onnx` (`6.36 MB`, **Unified Winner**), `v6_soup_a50_384_M3_StemAndHeadFP32.onnx` (`5.18 MB`), `v6_dsnt_refiner.onnx` (`1.41 MB`), [cctv_lifting_head_ctx.npz](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/weights/cctv_lifting_head_ctx.npz), [pfire_adaptive_v6.json](file:///d:/LAB/FireGrounder-V3/models/Depth3D_Localizer/weights/pfire_adaptive_v6.json)
 - **Benchmarks & Figures:**
   - [paper_2d_sota_comparison.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_2d_sota_comparison.json)
   - [paper_selective_mixed_int8.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_selective_mixed_int8.json)
   - [paper_layer1_adaptive_a2.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer1_adaptive_a2.json)
   - [paper_layer1_model_soup.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer1_model_soup.json)
   - [paper_static_bg_fg_gate.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_static_bg_fg_gate.json)
+  - [paper_dsnt_uncertainty_3d.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_dsnt_uncertainty_3d.json) + [paper_dsnt_uncertainty_3d.png](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_dsnt_uncertainty_3d.png)
   - [paper_3d_sota_comparison.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_3d_sota_comparison.json)
   - [paper_full_4layer_ablation.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_full_4layer_ablation.json) + [paper_full_4layer_ablation.png](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_full_4layer_ablation.png)
   - [paper_layer2_sensitivity_audit.json](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer2_sensitivity_audit.json) + [paper_layer2_sensitivity_curves.png](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer2_sensitivity_curves.png) + [paper_layer2_calib_modes.png](file:///d:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_layer2_calib_modes.png)

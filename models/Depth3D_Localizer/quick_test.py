@@ -524,6 +524,57 @@ try:
 except Exception as e:
     check(False, f"Test 16 StaticBackgroundForegroundGate that bai: {e}")
 
+# --- Test 17: Closed-Loop DSNT Sigma_2D -> Analytical 3D Jacobian & Precision-Weighted Temporal ---
+print("\n[17] Test Closed-Loop DSNT Sigma_2D -> J Sigma_2D J^T & Uncertainty-Weighted Layer 4")
+try:
+    from dsnt_uncertainty import DEFAULT_DSNT_ONNX, DSNTUncertaintyEstimator, compute_heatmap_covariance_px
+    from pfire_bridge import propagate_pfire_covariance_3d
+    from cctv_geometry_3d import CCTVGroundPlaneLocalizer, floor_normal_from_tilt
+
+    # 1) Exact heatmap moment check: tight peak vs vertically blurred smoky heatmap
+    yy, xx = np.meshgrid(np.arange(32, dtype=np.float64), np.arange(32, dtype=np.float64), indexing="ij")
+    h_tight = np.exp(-((xx - 16.0) ** 2 + (yy - 20.0) ** 2) / (2.0 * 1.2 ** 2))
+    h_tight /= h_tight.sum()
+    h_smoke = np.exp(-((xx - 16.0) ** 2 / (2.0 * 2.0 ** 2) + (yy - 20.0) ** 2 / (2.0 * 7.5 ** 2)))
+    h_smoke /= h_smoke.sum()
+    bounds_t = (100, 100, 228, 228)
+    _, _, cov_tight, ent_t, _ = compute_heatmap_covariance_px(h_tight, bounds_t, 166.0, 182.0)
+    _, _, cov_smoke, ent_s, _ = compute_heatmap_covariance_px(h_smoke, bounds_t, 166.0, 182.0)
+    sv_t, sv_s = float(np.sqrt(cov_tight[1, 1])), float(np.sqrt(cov_smoke[1, 1]))
+    check(sv_s > 3.0 * sv_t and ent_s > ent_t, f"smoke sigma_v={sv_s:.2f}px > 3x tight={sv_t:.2f}px (ent {ent_s:.2f}>{ent_t:.2f})")
+
+    # 2) Anisotropic 3D Jacobian propagation: vertical sigma_v amplifies Z much more than horizontal sigma_u
+    K_u = np.array([[600.0, 0.0, 320.0], [0.0, 600.0, 320.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    n_u = floor_normal_from_tilt(12.0, 0.0)
+    c3_u, s3_u = propagate_pfire_covariance_3d(320.0, 400.0, K_u, n_u, 2.8, cov_2d_px=np.diag([100.0, 1.0]))
+    c3_v, s3_v = propagate_pfire_covariance_3d(320.0, 400.0, K_u, n_u, 2.8, cov_2d_px=np.diag([1.0, 100.0]))
+    check(s3_v[2] > 5.0 * s3_u[2], f"vertical pixel var amplifies sigma_Z={s3_v[2]:.3f}m > 5x horiz={s3_u[2]:.3f}m")
+    eig_min = float(np.min(np.linalg.eigvalsh(c3_v)))
+    check(eig_min >= -1e-9, f"Sigma_3D is symmetric PSD (min eig={eig_min:.2e})")
+
+    # 3) Closed-loop uncertainty-weighted temporal EMA resists smoky outlier frame!
+    loc_fixed = CCTVGroundPlaneLocalizer(height_m=2.8, K=K_u, n_cam=n_u, jump_gate_m=None, ema_alpha=0.65)
+    loc_unc = CCTVGroundPlaneLocalizer(height_m=2.8, K=K_u, n_cam=n_u, jump_gate_m=None, ema_alpha=0.65)
+    r0_f = loc_fixed.localize(320.0, 420.0, use_temporal_filter=True)
+    r0_u = loc_unc.localize(320.0, 420.0, use_temporal_filter=True, cov_2d_px=cov_tight)
+    # Next frame: sudden smoke shifts detected ky upward by 12px AND spikes cov_smoke!
+    r1_f = loc_fixed.localize(320.0, 408.0, use_temporal_filter=True)
+    r1_u = loc_unc.localize(320.0, 408.0, use_temporal_filter=True, cov_2d_px=cov_smoke)
+    drift_f = float(np.linalg.norm(r1_f.xyz_cam - r0_f.xyz_cam))
+    drift_u = float(np.linalg.norm(r1_u.xyz_cam - r0_u.xyz_cam))
+    check(drift_u < 0.55 * drift_f, f"uncertainty-weighted EMA cuts smoke spike drift: {drift_u:.3f}m < 0.55*{drift_f:.3f}m")
+
+    # 4) Real ONNX DSNTUncertaintyEstimator smoke test (if v6_dsnt_refiner.onnx present)
+    if DEFAULT_DSNT_ONNX.exists():
+        est = DSNTUncertaintyEstimator(DEFAULT_DSNT_ONNX)
+        dummy_fire = np.full((360, 640, 3), 40, dtype=np.uint8)
+        dummy_fire[150:230, 280:340] = (30, 150, 250)
+        ures = est.estimate(dummy_fire, [280.0, 150.0, 340.0, 230.0], 310.0, 220.0)
+        check(ures is not None and ures.cov_2d_px.shape == (2, 2) and ures.sigma_v_px >= 1.5,
+              f"real DSNT ONNX returns valid Sigma_2D (su={ures.sigma_u_px:.2f}px, sv={ures.sigma_v_px:.2f}px)")
+except Exception as e:
+    check(False, f"Test 17 Closed-Loop DSNT Uncertainty that bai: {e}")
+
 # --- Summary ---
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")

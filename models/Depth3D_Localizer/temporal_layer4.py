@@ -69,6 +69,7 @@ class Layer1Detection:
     kx: float
     ky: float
     kpt_vis: float = 1.0
+    cov_2d_px: Optional[np.ndarray] = None
 
 
 @dataclass
@@ -401,7 +402,7 @@ class _FireTrack:
             n = np.asarray(n_cam, dtype=np.float64)
             self.localizer.n_cam = n / np.linalg.norm(n)
 
-        # Step 1: Run Layer 3 localization
+        # Step 1: Run Layer 3 localization (with closed-loop Sigma_2D if provided by DSNT!)
         res = self.localizer.localize(
             det.kx,
             det.ky,
@@ -409,6 +410,7 @@ class _FireTrack:
             image_size=image_size,
             use_temporal_filter=use_temporal_filter,
             frame_bgr=frame_bgr,
+            cov_2d_px=det.cov_2d_px,
         )
         if res is None:
             return None, None
@@ -466,7 +468,8 @@ class _FireTrack:
             gd = self.pfire_2d_guard.update(det.kx, det.ky, frame_bgr=frame_bgr)
             if gd.replaced:
                 det_for_3d = Layer1Detection(
-                    box_xyxy=list(det.box_xyxy), conf=det.conf, kx=gd.kx, ky=gd.ky, kpt_vis=det.kpt_vis
+                    box_xyxy=list(det.box_xyxy), conf=det.conf, kx=gd.kx, ky=gd.ky, kpt_vis=det.kpt_vis,
+                    cov_2d_px=det.cov_2d_px,
                 )
 
         if frame_bgr is not None:
@@ -645,6 +648,7 @@ class Layer4TemporalEngine:
         lifting_head: Optional[CCTVDirectLiftingHead] = None,
         pfire_corrector: Optional[PFireAdaptiveCorrector] = None,
         elevation_prior=None,
+        dsnt_estimator=None,
         default_K: Optional[np.ndarray] = None,
         default_height_m: float = 2.8,
         default_n_cam: Optional[np.ndarray] = None,
@@ -655,6 +659,7 @@ class Layer4TemporalEngine:
         self.lifting_head = lifting_head
         self.pfire_corrector = pfire_corrector
         self.elevation_prior = elevation_prior
+        self.dsnt_estimator = dsnt_estimator
         self.default_K = np.asarray(default_K, dtype=np.float64) if default_K is not None else None
         self.default_height_m = float(default_height_m)
         if default_n_cam is not None:
@@ -724,8 +729,17 @@ class Layer4TemporalEngine:
                 kx, ky, _ = self.pfire_corrector.correct(kx, ky, d.box_xyxy, image_size)
             elif self.cfg.enable_pfire_footprint_clamp:
                 kx, ky, _ = clamp_pfire_to_footprint(kx, ky, d.box_xyxy, bottom_ratio=self.cfg.pfire_bottom_ratio)
+            cov_2d = d.cov_2d_px
+            if cov_2d is None and self.dsnt_estimator is not None and frame_bgr is not None:
+                u_res = self.dsnt_estimator.estimate(frame_bgr, d.box_xyxy, kx, ky)
+                if u_res is not None:
+                    cov_2d = u_res.cov_2d_px
+                    if u_res.refinement_applied:
+                        kx, ky = u_res.refined_xy
             conditioned_dets.append(
-                Layer1Detection(box_xyxy=list(d.box_xyxy), conf=d.conf, kx=kx, ky=ky, kpt_vis=d.kpt_vis)
+                Layer1Detection(
+                    box_xyxy=list(d.box_xyxy), conf=d.conf, kx=kx, ky=ky, kpt_vis=d.kpt_vis, cov_2d_px=cov_2d
+                )
             )
         detections = conditioned_dets
 

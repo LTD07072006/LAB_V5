@@ -281,10 +281,14 @@ def propagate_pfire_covariance_3d(
     eff_height_m: float,
     sigma_u_px: float = 3.0,
     sigma_v_px: float = 2.0,
+    cov_2d_px: Optional[np.ndarray] = None,
 ) -> Optional[Tuple[np.ndarray, Tuple[float, float, float]]]:
     """
-    Analytical 3x2 Jacobian propagation of 2D `p_fire` covariance into 3D camera-frame
-    covariance ellipsoid Sigma_3D = J @ diag(sigma_u^2, sigma_v^2) @ J.T.
+    Analytical 3x2 Jacobian propagation of 2D `FlameFoot` covariance into 3D camera-frame
+    covariance ellipsoid:
+        Sigma_3D = J @ Sigma_2D @ J.T
+    Supports BOTH a full 2x2 anisotropic matrix `cov_2d_px` (e.g. from DSNTUncertaintyEstimator)
+    and the fallback diagonal `diag(sigma_u_px^2, sigma_v_px^2)`.
     Returns (cov_3x3, (sigma_x_m, sigma_y_m, sigma_z_m)).
     """
     fx, fy = float(K[0, 0]), float(K[1, 1])
@@ -305,7 +309,10 @@ def propagate_pfire_covariance_3d(
     dP_dv = z * dr_dv + dz_dv * ray
 
     J = np.stack([dP_du, dP_dv], axis=1)  # (3, 2)
-    cov_2d = np.diag([float(sigma_u_px) ** 2, float(sigma_v_px) ** 2])
+    if cov_2d_px is not None:
+        cov_2d = np.asarray(cov_2d_px, dtype=np.float64).reshape(2, 2)
+    else:
+        cov_2d = np.diag([float(sigma_u_px) ** 2, float(sigma_v_px) ** 2])
     cov_3d = J @ cov_2d @ J.T
     sigmas = tuple(float(np.sqrt(max(cov_3d[i, i], 1e-9))) for i in range(3))
     return cov_3d, sigmas

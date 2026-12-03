@@ -613,6 +613,8 @@ class CCTVLocation3D:
     z_elev_m: float = 0.0
     elev_prob: float = 0.0
     sigma_xyz_m: Optional[Tuple[float, float, float]] = None
+    cov_3d_m: Optional[np.ndarray] = None
+    cov_2d_px: Optional[np.ndarray] = None
 
 
 class CCTVGroundPlaneLocalizer:
@@ -757,6 +759,7 @@ class CCTVGroundPlaneLocalizer:
         use_temporal_filter: bool = True,
         frame_bgr: Optional[np.ndarray] = None,
         elevation_prior=None,
+        cov_2d_px: Optional[np.ndarray] = None,
     ) -> Optional[CCTVLocation3D]:
         """
         Localize fire base keypoint (kx, ky) in 3D camera coordinates.
@@ -845,11 +848,24 @@ class CCTVGroundPlaneLocalizer:
                     z_plane = -eff_h / denom
                     if 0.5 <= z_plane <= 30.0 and abs(z_plane - z_direct) < 4.0:
                         # Analytical Inverse-Variance Fusion:
-                        # sigma_plane = sigma_h / |denom|, sigma_direct = sigma_rel * z_direct
-                        # => w_plane = (|denom| * z_direct)^2 / ((|denom| * z_direct)^2 + r^2)
+                        #   sigma_plane^2 = (sigma_h / |denom|)^2 + sigma_{Z,pix}^2  (from DSNT Sigma_2D if given!)
+                        #   sigma_direct^2 = (sigma_rel * z_direct)^2
                         dz = abs(denom) * z_direct
                         r = self.plane_rel_sigma
-                        w_plane = (dz * dz) / (dz * dz + r * r) if r > 0.0 else 0.5
+                        var_plane_rel = (r * r) / max(dz * dz, 1e-6) if r > 0.0 else 1.0
+                        if cov_2d_px is not None:
+                            try:
+                                from pfire_bridge import propagate_pfire_covariance_3d
+                                c_pl = propagate_pfire_covariance_3d(
+                                    kx, ky, self.K, self.n_cam, eff_h, cov_2d_px=cov_2d_px
+                                )
+                                if c_pl is not None:
+                                    # Add pixel-induced depth variance scaled relative to direct-depth variance
+                                    sigma_direct_m = max(0.20, 0.14 * z_direct)
+                                    var_plane_rel += float(c_pl[0][2, 2]) / (sigma_direct_m * sigma_direct_m)
+                            except Exception:
+                                pass
+                        w_plane = 1.0 / (1.0 + var_plane_rel) if r > 0.0 else 0.5
                         z_use = w_plane * z_plane + (1.0 - w_plane) * z_direct
                         xyz = z_use * ray
                         src = "elev_plane_fused"
@@ -887,19 +903,26 @@ class CCTVGroundPlaneLocalizer:
         if xyz is None:
             return None
 
-        if use_temporal_filter:
-            xyz, src = self._apply_temporal(xyz, sens, src)
-
-        # Analytical 3x2 Jacobian covariance propagation (from SAM_Experiment p_fire bridge)
+        # Analytical 3x2 Jacobian covariance propagation: Sigma_3D = J @ Sigma_2D @ J.T
         sigma_xyz = None
+        cov_3d = None
+        sigma_3d_norm = None
         try:
             from pfire_bridge import propagate_pfire_covariance_3d
             eff_h = max(0.25, self.height_m - z_elev_out)
-            cov_res = propagate_pfire_covariance_3d(kx, ky, self.K, self.n_cam, eff_h)
+            cov_res = propagate_pfire_covariance_3d(
+                kx, ky, self.K, self.n_cam, eff_h, cov_2d_px=cov_2d_px
+            )
             if cov_res is not None:
-                sigma_xyz = cov_res[1]
+                cov_3d, sigma_xyz = cov_res
+                if cov_2d_px is not None:
+                    sigma_3d_norm = float(np.sqrt(max(float(np.trace(cov_3d)), 1e-9)))
         except Exception:
             sigma_xyz = None
+            cov_3d = None
+
+        if use_temporal_filter:
+            xyz, src = self._apply_temporal(xyz, sens, src, sigma_3d_norm=sigma_3d_norm)
 
         return CCTVLocation3D(
             xyz_cam=xyz,
@@ -909,9 +932,17 @@ class CCTVGroundPlaneLocalizer:
             z_elev_m=z_elev_out,
             elev_prob=elev_prob_out,
             sigma_xyz_m=sigma_xyz,
+            cov_3d_m=cov_3d,
+            cov_2d_px=np.asarray(cov_2d_px, dtype=np.float64).reshape(2, 2) if cov_2d_px is not None else None,
         )
 
-    def _apply_temporal(self, xyz: np.ndarray, sens: float, src: str) -> Tuple[np.ndarray, str]:
+    def _apply_temporal(
+        self,
+        xyz: np.ndarray,
+        sens: float,
+        src: str,
+        sigma_3d_norm: Optional[float] = None,
+    ) -> Tuple[np.ndarray, str]:
         if self._stable_xyz is None:
             self._stable_xyz = xyz.copy()
             self._pending_xyz = None
@@ -934,7 +965,13 @@ class CCTVGroundPlaneLocalizer:
 
         self._pending_xyz = None
         self._pending_count = 0
-        w = self.ema_alpha / (1.0 + max(0.0, sens - 0.05) * 4.0)
-        w = float(np.clip(w, 0.15, self.ema_alpha))
+        if sigma_3d_norm is not None:
+            # Closed-loop precision-weighted EMA driven by propagated 3D uncertainty sigma_3D (m):
+            # crisp frames (sigma_3D <= 0.15m) update at ema_alpha; smoky/blurred frames drop to ~0.08!
+            w = self.ema_alpha / (1.0 + max(0.0, sigma_3d_norm - 0.15) * 4.5)
+            w = float(np.clip(w, 0.08, self.ema_alpha))
+        else:
+            w = self.ema_alpha / (1.0 + max(0.0, sens - 0.05) * 4.0)
+            w = float(np.clip(w, 0.15, self.ema_alpha))
         self._stable_xyz = (1.0 - w) * self._stable_xyz + w * xyz
         return self._stable_xyz.copy(), src

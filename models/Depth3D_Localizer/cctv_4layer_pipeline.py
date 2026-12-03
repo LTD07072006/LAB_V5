@@ -23,6 +23,7 @@ from cctv_geometry_3d import (
     calibrate_from_two_floor_points,
     floor_normal_from_tilt,
 )
+from dsnt_uncertainty import DEFAULT_DSNT_ONNX, DSNTUncertaintyEstimator
 from pfire_bridge import DEFAULT_PFIRE_CORRECTOR_PATH, DualBranchFireSemantics, PFireAdaptiveCorrector
 from static_bg_foreground_gate import ForegroundGateConfig, StaticBackgroundForegroundGate
 from static_elevation_prior import StaticRoomElevationPrior
@@ -269,6 +270,8 @@ class FireCCTV4LayerPipeline:
         elevation_prior: Optional[StaticRoomElevationPrior] = None,
         foreground_gate_path: Optional[Path | str] = None,
         foreground_gate: Optional[StaticBackgroundForegroundGate] = None,
+        dsnt_onnx_path: Optional[Path | str] = None,
+        dsnt_estimator: Optional[DSNTUncertaintyEstimator] = None,
         layer4_cfg: Optional[Layer4Config] = None,
         fast_onnx_path: Optional[Path | str] = None,
         fast_imgsz: int = 512,
@@ -321,11 +324,19 @@ class FireCCTV4LayerPipeline:
         else:
             self.foreground_gate = None
 
+        if dsnt_estimator is not None:
+            self.dsnt_estimator: Optional[DSNTUncertaintyEstimator] = dsnt_estimator
+        elif dsnt_onnx_path is not None and Path(dsnt_onnx_path).exists():
+            self.dsnt_estimator = DSNTUncertaintyEstimator(dsnt_onnx_path)
+        else:
+            self.dsnt_estimator = None
+
         self.layer4 = Layer4TemporalEngine(
             cfg=layer4_cfg or Layer4Config(),
             lifting_head=self.lifting_head,
             pfire_corrector=self.pfire_corrector,
             elevation_prior=self.elevation_prior,
+            dsnt_estimator=self.dsnt_estimator,
             default_K=camera.K,
             default_height_m=camera.height_m,
             default_n_cam=camera.floor_normal(),
