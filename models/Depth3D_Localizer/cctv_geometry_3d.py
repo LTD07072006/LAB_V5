@@ -18,6 +18,12 @@ Supports:
 from __future__ import annotations
 
 from dataclasses import dataclass
+
+from anisotropic_3d_filter import (
+    Anisotropic3DInformationFilter,
+    AnisotropicFilterConfig,
+    build_full_rank_measurement_cov,
+)
 from pathlib import Path
 from typing import Optional, Sequence, Tuple
 
@@ -615,6 +621,9 @@ class CCTVLocation3D:
     sigma_xyz_m: Optional[Tuple[float, float, float]] = None
     cov_3d_m: Optional[np.ndarray] = None
     cov_2d_px: Optional[np.ndarray] = None
+    mahal_dist: Optional[float] = None
+    k_lateral: Optional[float] = None
+    k_depth: Optional[float] = None
 
 
 class CCTVGroundPlaneLocalizer:
@@ -637,6 +646,8 @@ class CCTVGroundPlaneLocalizer:
         blend_direct_thresh: float = 0.08,
         plane_rel_sigma: float = 1.4,
         elevation_prior=None,
+        temporal_mode: str = "scalar_ema",
+        aniso_filter_cfg: Optional[AnisotropicFilterConfig] = None,
     ):
         self.height_m = float(height_m)
         self.K = np.asarray(K, dtype=np.float64)
@@ -653,6 +664,15 @@ class CCTVGroundPlaneLocalizer:
         self.blend_direct_thresh = float(blend_direct_thresh)
         self.plane_rel_sigma = float(plane_rel_sigma)
         self.elevation_prior = elevation_prior
+        self.temporal_mode = str(temporal_mode)
+        self._aniso_filter: Optional[Anisotropic3DInformationFilter] = None
+        if self.temporal_mode in ("anisotropic_info", "isotropic_kalman"):
+            cfg_use = aniso_filter_cfg
+            if cfg_use is None:
+                cfg_use = AnisotropicFilterConfig(
+                    isotropic_r_ablation=(self.temporal_mode == "isotropic_kalman")
+                )
+            self._aniso_filter = Anisotropic3DInformationFilter(cfg_use)
 
         # Temporal track state
         self._stable_xyz: Optional[np.ndarray] = None
@@ -663,6 +683,8 @@ class CCTVGroundPlaneLocalizer:
         self._stable_xyz = None
         self._pending_xyz = None
         self._pending_count = 0
+        if self._aniso_filter is not None:
+            self._aniso_filter.reset()
 
     def _ray(self, u: float, v: float) -> np.ndarray:
         fx, fy = float(self.K[0, 0]), float(self.K[1, 1])
@@ -921,7 +943,34 @@ class CCTVGroundPlaneLocalizer:
             sigma_xyz = None
             cov_3d = None
 
-        if use_temporal_filter:
+        mahal_dist = None
+        k_lat = None
+        k_dep = None
+        if use_temporal_filter and self._aniso_filter is not None:
+            R_meas = build_full_rank_measurement_cov(
+                cov_3d,
+                self.n_cam,
+                xyz,
+                is_elevated=(z_elev_out > 0.05),
+                cfg=self._aniso_filter.cfg,
+            )
+            aniso_out = self._aniso_filter.update(
+                xyz,
+                R_meas,
+                self.n_cam,
+                src=src,
+                jump_gate_m=self.jump_gate_m,
+                confirm_frames=self.confirm_frames,
+            )
+            xyz = np.asarray(aniso_out.xyz, dtype=np.float64)
+            src = aniso_out.source
+            cov_3d = aniso_out.cov_3d
+            sigma_xyz = aniso_out.sigma_xyz
+            sigma_3d_norm = float(np.sqrt(max(float(np.trace(cov_3d)), 1e-9)))
+            mahal_dist = aniso_out.mahal_dist
+            k_lat = aniso_out.k_lateral
+            k_dep = aniso_out.k_depth
+        elif use_temporal_filter:
             xyz, src = self._apply_temporal(xyz, sens, src, sigma_3d_norm=sigma_3d_norm)
 
         return CCTVLocation3D(
@@ -934,6 +983,9 @@ class CCTVGroundPlaneLocalizer:
             sigma_xyz_m=sigma_xyz,
             cov_3d_m=cov_3d,
             cov_2d_px=np.asarray(cov_2d_px, dtype=np.float64).reshape(2, 2) if cov_2d_px is not None else None,
+            mahal_dist=mahal_dist,
+            k_lateral=k_lat,
+            k_depth=k_dep,
         )
 
     def _apply_temporal(

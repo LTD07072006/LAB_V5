@@ -615,6 +615,110 @@ try:
 except Exception as e:
     check(False, f"Test 18 Stage-2 Context ROI Verifier that bai: {e}")
 
+# --- Test 19: Full Anisotropic 3D Information/Kalman Filter (J Sigma_2D J^T) ---
+print("\n[19] Test Full Anisotropic 3D Information/Kalman Filter (J Sigma_2D J^T)")
+try:
+    import time as _time
+    from anisotropic_3d_filter import (
+        Anisotropic3DInformationFilter,
+        AnisotropicFilterConfig,
+        build_full_rank_measurement_cov,
+        ensure_spd,
+    )
+    from cctv_geometry_3d import CCTVGroundPlaneLocalizer, floor_normal_from_tilt
+    from pfire_bridge import propagate_pfire_covariance_3d
+
+    # 1) Rank-2 J Sigma_2D J^T is lifted to a symmetric, strictly SPD covariance
+    n_cam = floor_normal_from_tilt(18.0, 0.0)
+    xyz_ref = np.array([0.35, -0.20, 3.10], dtype=np.float64)
+    J = np.array([[0.020, 0.004], [0.003, 0.015], [0.010, -0.006]], dtype=np.float64)
+    sigma_2d = np.diag([2.0 ** 2, 16.0 ** 2])
+    rank2_cov = J @ sigma_2d @ J.T
+    for elevated in (False, True):
+        cfg = AnisotropicFilterConfig()
+        R = build_full_rank_measurement_cov(rank2_cov, n_cam, xyz_ref, is_elevated=elevated, cfg=cfg)
+        eig = np.linalg.eigvalsh(R)
+        check(
+            R.shape == (3, 3)
+            and np.allclose(R, R.T, atol=1e-12)
+            and float(eig.min()) > 0.0
+            and int(np.linalg.matrix_rank(R, tol=1e-12)) == 3,
+            f"full-rank measurement cov is symmetric SPD (elevated={elevated}, min_eig={eig.min():.3e}, rank=3)",
+        )
+        iso_cfg = AnisotropicFilterConfig(isotropic_r_ablation=True)
+        R_iso = build_full_rank_measurement_cov(rank2_cov, n_cam, xyz_ref, is_elevated=elevated, cfg=iso_cfg)
+        check(
+            np.allclose(np.trace(R_iso), np.trace(R), rtol=1e-10, atol=1e-12)
+            and np.allclose(R_iso - np.diag(np.diag(R_iso)), 0.0, atol=1e-12),
+            f"isotropic-r ablation preserves trace and zeros off-diagonals (elevated={elevated})",
+        )
+
+    # 2) Directional decoupling under simultaneous lateral spread (+25px) + vertical smoke blur (-12px, sigma_v=16px)
+    K = np.array([[600.0, 0.0, 320.0], [0.0, 600.0, 320.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    cov_crisp = np.diag([2.0 ** 2, 2.0 ** 2])
+    cov_smoke = np.diag([2.0 ** 2, 16.0 ** 2])
+    aniso = CCTVGroundPlaneLocalizer(2.8, K, pitch_deg=18.0, jump_gate_m=None, temporal_mode="anisotropic_info")
+    scalar = CCTVGroundPlaneLocalizer(2.8, K, pitch_deg=18.0, jump_gate_m=None, temporal_mode="scalar_ema")
+    r0_a = aniso.localize(320.0, 420.0, cov_2d_px=cov_crisp)
+    r0_s = scalar.localize(320.0, 420.0, cov_2d_px=cov_crisp)
+    r1_aniso = aniso.localize(345.0, 408.0, cov_2d_px=cov_smoke)
+    r1_scalar = scalar.localize(345.0, 408.0, cov_2d_px=cov_smoke)
+    r_lat_gt = aniso.localize(345.0, 420.0, cov_2d_px=cov_crisp, use_temporal_filter=False)
+    lateral_err_aniso = abs(float(r1_aniso.xyz_cam[0]) - float(r_lat_gt.xyz_cam[0]))
+    lateral_err_scalar = abs(float(r1_scalar.xyz_cam[0]) - float(r_lat_gt.xyz_cam[0]))
+    depth_spike_aniso = abs(float(r1_aniso.xyz_cam[2]) - float(r0_a.xyz_cam[2]))
+    check(
+        r1_aniso.k_lateral is not None
+        and r1_aniso.k_depth is not None
+        and r1_aniso.k_lateral > 2.5 * r1_aniso.k_depth,
+        f"directional gain decoupling k_lat={r1_aniso.k_lateral:.4f} > 2.5*k_depth={r1_aniso.k_depth:.4f}",
+    )
+    check(
+        lateral_err_aniso < lateral_err_scalar,
+        f"anisotropic lateral X error smaller (aniso={lateral_err_aniso:.4f}m < scalar={lateral_err_scalar:.4f}m)",
+    )
+    check(
+        depth_spike_aniso < 0.45,
+        f"anisotropic depth spike remains suppressed (dZ={depth_spike_aniso:.4f}m < 0.45m)",
+    )
+
+    # 3) Moderate in-gate outlier activates Mahalanobis Huber inflation & preserves symmetric PSD covariance
+    cfg = AnisotropicFilterConfig()
+    filt = Anisotropic3DInformationFilter(cfg)
+    z0 = np.array([0.0, 0.0, 3.0])
+    R0 = np.diag([0.01 ** 2, 0.01 ** 2, 0.01 ** 2])
+    filt.update(z0, R0, n_cam)
+    out = filt.update(np.array([0.50, 0.0, 3.0]), R0, n_cam, jump_gate_m=0.85)
+    eig_out = np.linalg.eigvalsh(out.cov_3d)
+    check(
+        out.huber_scale > 1.0
+        and np.allclose(out.cov_3d, out.cov_3d.T, atol=1e-12)
+        and float(eig_out.min()) >= -1e-12,
+        f"Mahalanobis Huber inflation preserves symmetric PSD cov (scale={out.huber_scale:.3f}, min_eig={eig_out.min():.3e})",
+    )
+
+    # 4) Hard outlier holds on frame 1 and accepts after confirm_frames=2 consecutive frames
+    gated = Anisotropic3DInformationFilter(cfg)
+    gated.update(z0, R0, n_cam)
+    z_far = np.array([2.0, 0.0, 3.0])
+    hold = gated.update(z_far, R0, n_cam, jump_gate_m=0.85, confirm_frames=2)
+    confirm = gated.update(z_far, R0, n_cam, jump_gate_m=0.85, confirm_frames=2)
+    check(
+        hold.source == "gated_hold" and confirm.source != "gated_hold",
+        f"hard gate holds frame 1 and resets on frame 2 (sources={hold.source},{confirm.source})",
+    )
+
+    # 5) Warmed-up CPU update latency < 500 us
+    bench = Anisotropic3DInformationFilter(cfg)
+    bench.update(z0, R0, n_cam)
+    t0 = _time.perf_counter()
+    for _ in range(100):
+        bench.update(z0 + np.array([0.001, 0.0, 0.0]), R0, n_cam)
+    mean_us = (_time.perf_counter() - t0) * 1.0e6 / 100.0
+    check(mean_us < 500.0, f"anisotropic filter CPU update latency={mean_us:.1f}us (<500us)")
+except Exception as e:
+    check(False, f"Test 19 Full Anisotropic 3D Information/Kalman Filter that bai: {e}")
+
 # --- Summary ---
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")

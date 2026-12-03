@@ -137,6 +137,8 @@ class Layer4Config:
     elev_median_window: int = 5
     plane_rel_sigma: float = 1.4
     fps: float = 10.0
+    temporal_3d_mode: str = "scalar_ema"
+    aniso_filter_cfg: Optional[object] = None
     # SAM_Experiment p_fire bridge options
     enable_pfire_footprint_clamp: bool = True
     pfire_bottom_ratio: float = 0.35
@@ -696,6 +698,8 @@ class Layer4TemporalEngine:
             lifting_head=self.lifting_head,
             plane_rel_sigma=self.cfg.plane_rel_sigma,
             elevation_prior=self.elevation_prior,
+            temporal_mode=self.cfg.temporal_3d_mode,
+            aniso_filter_cfg=self.cfg.aniso_filter_cfg,
         )
 
     def step(
