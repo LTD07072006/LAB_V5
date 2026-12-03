@@ -1,0 +1,19 @@
+{
+  "model": "MobileNetV3-Small 4-Channel (RGB + M_box) Stage-2 Context ROI Verifier",
+  "crop_size": 160,
+  "ctx_scale": 2.5,
+  "params_m": 1.0,
+  "onnx_path": "d:\\LAB\\FireGrounder-V3\\models\\Depth3D_Localizer\\weights\\stage2_roi_verifier_mnv3s.onnx",
+  "size_mb": 4.01,
+  "cpu_ms_per_roi": 3.34,
+  "train_crops": 2200,
+  "val_crops": 700,
+  "train_time_sec": 786.9,
+  "best_val_metrics": {
+    "auc": 0.9958,
+    "best_thr": 0.425,
+    "val_f1_pct": 97.88,
+    "val_recall_pct": 99.14,
+    "val_fpr_pct": 3.43
+  }
+}

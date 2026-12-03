@@ -575,6 +575,46 @@ try:
 except Exception as e:
     check(False, f"Test 17 Closed-Loop DSNT Uncertainty that bai: {e}")
 
+# --- Test 18: Stage-2 Context ROI Verifier (4-Ch MobileNetV3-Small on 2.5x Context) ---
+print("\n[18] Test Stage-2 Context ROI Verifier (4-Ch RGB + M_box @ 160x160)")
+try:
+    import time as _time
+    from stage2_roi_verifier import (
+        DEFAULT_STAGE2_VERIFIER_ONNX,
+        Stage2ContextROIVerifier,
+        Stage2VerifierConfig,
+        extract_context_crop_4ch,
+    )
+    from temporal_layer4 import Layer1Detection
+
+    # 1) 4-channel tensor geometry & M_box alignment test (including border clipping!)
+    img_t = np.full((360, 640, 3), 100, dtype=np.uint8)
+    x4_mid = extract_context_crop_4ch(img_t, [280.0, 140.0, 340.0, 210.0], crop_size=160, ctx_scale=2.5)
+    check(x4_mid is not None and x4_mid.shape == (1, 4, 160, 160) and x4_mid.dtype == np.float32,
+          f"4ch tensor shape={None if x4_mid is None else x4_mid.shape} float32")
+    m_area = float(x4_mid[0, 3].mean())
+    check(0.08 <= m_area <= 0.25, f"M_box occupies expected 2.5x context fraction ({m_area:.3f})")
+
+    x4_edge = extract_context_crop_4ch(img_t, [0.0, 0.0, 35.0, 40.0], crop_size=160, ctx_scale=2.5)
+    check(x4_edge is not None and x4_edge.shape == (1, 4, 160, 160) and float(x4_edge[0, 3].max()) == 1.0,
+          "border-padded corner bbox produces valid 4ch tensor with M_box=1.0")
+
+    # 2) Real ONNX inference + latency + filter_detections test (if weights exported)
+    if DEFAULT_STAGE2_VERIFIER_ONNX.exists():
+        ver = Stage2ContextROIVerifier(DEFAULT_STAGE2_VERIFIER_ONNX, cfg=Stage2VerifierConfig(ver_thr=0.50))
+        _ = ver.score_roi(img_t, [280.0, 140.0, 340.0, 210.0])  # warmup
+        t0 = _time.perf_counter()
+        p_neg = ver.score_roi(img_t, [280.0, 140.0, 340.0, 210.0])
+        lat_ms = (_time.perf_counter() - t0) * 1000.0
+        check(0.0 <= p_neg <= 1.0 and lat_ms < 40.0,
+              f"Stage-2 ONNX valid prob={p_neg:.3f}, CPU latency={lat_ms:.2f}ms (<40ms)")
+        d_list = [Layer1Detection(box_xyxy=[280.0, 140.0, 340.0, 210.0], conf=0.35, kx=310.0, ky=205.0, kpt_vis=0.9)]
+        kept, decs = ver.filter_detections(img_t, d_list)
+        check(len(decs) == 1 and ver.stats["checked"] == 1,
+              f"filter_detections ran cleanly (kept={len(kept)}, reason={decs[0].reason})")
+except Exception as e:
+    check(False, f"Test 18 Stage-2 Context ROI Verifier that bai: {e}")
+
 # --- Summary ---
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")

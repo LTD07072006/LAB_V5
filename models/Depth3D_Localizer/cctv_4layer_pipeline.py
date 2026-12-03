@@ -25,6 +25,11 @@ from cctv_geometry_3d import (
 )
 from dsnt_uncertainty import DEFAULT_DSNT_ONNX, DSNTUncertaintyEstimator
 from pfire_bridge import DEFAULT_PFIRE_CORRECTOR_PATH, DualBranchFireSemantics, PFireAdaptiveCorrector
+from stage2_roi_verifier import (
+    DEFAULT_STAGE2_VERIFIER_ONNX,
+    Stage2ContextROIVerifier,
+    Stage2VerifierConfig,
+)
 from static_bg_foreground_gate import ForegroundGateConfig, StaticBackgroundForegroundGate
 from static_elevation_prior import StaticRoomElevationPrior
 from temporal_layer4 import Layer1Detection, Layer4Config, Layer4TemporalEngine, Layer4TrackOutput, TrackState
@@ -270,6 +275,9 @@ class FireCCTV4LayerPipeline:
         elevation_prior: Optional[StaticRoomElevationPrior] = None,
         foreground_gate_path: Optional[Path | str] = None,
         foreground_gate: Optional[StaticBackgroundForegroundGate] = None,
+        roi_verifier_path: Optional[Path | str] = None,
+        roi_verifier: Optional[Stage2ContextROIVerifier] = None,
+        roi_verifier_cfg: Optional[Stage2VerifierConfig] = None,
         dsnt_onnx_path: Optional[Path | str] = None,
         dsnt_estimator: Optional[DSNTUncertaintyEstimator] = None,
         layer4_cfg: Optional[Layer4Config] = None,
@@ -323,6 +331,13 @@ class FireCCTV4LayerPipeline:
             self.foreground_gate = StaticBackgroundForegroundGate.load(foreground_gate_path)
         else:
             self.foreground_gate = None
+
+        if roi_verifier is not None:
+            self.roi_verifier: Optional[Stage2ContextROIVerifier] = roi_verifier
+        elif roi_verifier_path is not None and Path(roi_verifier_path).exists():
+            self.roi_verifier = Stage2ContextROIVerifier(roi_verifier_path, cfg=roi_verifier_cfg)
+        else:
+            self.roi_verifier = None
 
         if dsnt_estimator is not None:
             self.dsnt_estimator: Optional[DSNTUncertaintyEstimator] = dsnt_estimator
@@ -393,6 +408,8 @@ class FireCCTV4LayerPipeline:
             self.adaptive_gate.reset()
         if self.foreground_gate is not None:
             self.foreground_gate.reset_stats()
+        if self.roi_verifier is not None:
+            self.roi_verifier.reset_stats()
 
     def _run_session(
         self,
@@ -524,6 +541,8 @@ class FireCCTV4LayerPipeline:
         dets = self.detect_layer1_adaptive(img_bgr, has_active_track=has_active)
         if self.foreground_gate is not None and dets:
             dets, _ = self.foreground_gate.filter_detections(img_bgr, dets)
+        if self.roi_verifier is not None and dets:
+            dets, _ = self.roi_verifier.filter_detections(img_bgr, dets)
         return self.layer4.step(
             detections=dets,
             frame_bgr=img_bgr,

@@ -56,6 +56,7 @@ from cctv_4layer_pipeline import (
     FireCCTV4LayerPipeline,
 )
 from dsnt_uncertainty import DEFAULT_DSNT_ONNX, DSNTUncertaintyEstimator
+from stage2_roi_verifier import DEFAULT_STAGE2_VERIFIER_ONNX, Stage2ContextROIVerifier
 from temporal_layer4 import Layer4Config, Layer4TrackOutput, TrackState
 
 M3_DIR = REPO_ROOT / "experiments" / "cv_book_2d" / "output" / "mixed_int8_models"
@@ -368,6 +369,12 @@ def render_sidebar(
     else:
         kv("I_bg Gate:", "OFF", (130, 130, 130))
 
+    if pipe.roi_verifier is not None:
+        vst = pipe.roi_verifier.stats
+        kv("Stage2 ROI:", f"ON (rej {vst['rejected']}/{vst['checked']})", (160, 240, 200))
+    else:
+        kv("Stage2 ROI:", "OFF", (130, 130, 130))
+
     kv("DSNT Cov:", "ON (Sigma_2D -> 3D)" if pipe.dsnt_estimator is not None else "OFF",
        (130, 235, 255) if pipe.dsnt_estimator is not None else (130, 130, 130))
     kv("Static H_bg:", f"ON ({pipe.elevation_prior.backend_name[:14]})" if pipe.elevation_prior is not None else "OFF (32-D Head)",
@@ -446,6 +453,7 @@ def main():
     ap.add_argument("--interactive-2pt", action="store_true", help="Click 2 floor points for live 2-Point Field Calib")
     ap.add_argument("--no-adaptive", action="store_true", help="Disable A2 v2 3-tier cascade (Always-On 768)")
     ap.add_argument("--no-bg-gate", action="store_true", help="Disable 1-shot I_bg Frame-1 Foreground Gate")
+    ap.add_argument("--roi-verifier", action="store_true", help="Enable Stage-2 MobileNetV3-Small 2.5x Context ROI Verifier")
     ap.add_argument("--no-dsnt", action="store_true", help="Disable Closed-Loop DSNT Sigma_2D uncertainty sidecar")
     ap.add_argument("--static-prior", action="store_true", help="Build 1-shot StaticRoomElevationPrior on frame 0")
     ap.add_argument("--static-backend", type=str, default="dav2", choices=["dav2", "depthart"])
@@ -506,6 +514,8 @@ def main():
         escalate_cooldown_frames=2,
     )
     dsnt_est = None if (args.no_dsnt or not DEFAULT_DSNT_ONNX.exists()) else DSNTUncertaintyEstimator(DEFAULT_DSNT_ONNX)
+    roi_ver = Stage2ContextROIVerifier(DEFAULT_STAGE2_VERIFIER_ONNX) if (args.roi_verifier and DEFAULT_STAGE2_VERIFIER_ONNX.exists()) else None
+    eff_conf = min(args.conf, 0.28) if roi_ver is not None else args.conf
 
     print(f"[FireGrounder-4L] Profile: {prof['label']} | Source: {args.source} ({orig_w}x{orig_h} @ {src_fps:.1f} FPS)")
     pipe = FireCCTV4LayerPipeline(
@@ -514,9 +524,10 @@ def main():
         fast_onnx_path=None if args.no_adaptive else prof["onnx_384"],
         fast_imgsz=384,
         adaptive_cfg=a2_cfg,
+        roi_verifier=roi_ver,
         dsnt_estimator=dsnt_est,
         layer4_cfg=l4_cfg,
-        conf_thr=args.conf,
+        conf_thr=eff_conf,
         num_threads=4,
     )
 
