@@ -121,6 +121,23 @@ So với mốc tuần trước (`19/11`: detector `V4 640` 2D chưa chưng cất
 
 ---
 
+### 2.5. Đối chiếu chuyên sâu với các Công trình Mới nhất 2025–2026
+
+Để tránh chỉ so sánh với các mốc cũ (2015–2024), bảng dưới tổng hợp vị trí của **FireGrounder-4L** trước **8 công trình tiêu biểu nhất vừa công bố trong giai đoạn 2025–10/2026** (chú ý phân biệt rõ: *số liệu báo cáo trong bài gốc trên tập riêng của tác giả* vs *benchmark trực tiếp trên cùng phần cứng của chúng ta*):
+
+| Tầng | Công trình mới (2025–2026) | Thời gian & Hội nghị / Tạp chí | Hướng tiếp cận & Chỉ số công bố | Hạn chế còn mở so với bài toán CCTV 3D thực tế | **Cách FireGrounder-4L giải quyết (12/2026)** |
+|---|---|---|---|---|---|
+| **Tầng 1** | **YOLOF-MLD** (Wu et al.) | **10/2026** · arXiv:2610.39408 [18] | Chưng cất đa tầng (MLD) trực tiếp trên **YOLO26n** + cổ SiSo cho CPU (Raspberry Pi 5): `-35,7%` params, `+62,3%` FPS trên D-Fire/AFS | Chỉ xuất **2D bbox** (không có gốc lửa `FlameFoot`), chưa có bộ kiểm chứng ngữ cảnh Stage-2 và không định vị 3D | Giữ trọn `YOLO26n-Pose` có **keypoint `FlameFoot`** + `M3` Mixed-INT8 (`6,36 MB`) + Model Soup + Stage-2 4-ch (`F1 95,03%`, `FPR 0,45%`) |
+| **Tầng 1** | **CDU-YOLO** | **09/2026** · MDPI *Fire* [19] | YOLOv8n + `DySample` + `UniRepLKNet` + lớp nhiễu `"others"` cho nhà cao tầng: `94,9%` mAP@0.5, `55 FPS` RTX 3080 / `92 FPS` Jetson Orin NX | Phụ thuộc **GPU/Jetson TensorRT**, chỉ dừng ở 2D box, không có định vị 3D mét | Chạy **100% CPU `15W`** (`12,25–20,96 FPS` qua A2 v2), đạt `95,03%` F1 trên indoor thực & xuất tọa độ 3D mét |
+| **Tầng 1** | **YOLO-FireAD** (Duan et al.) | **05–08/2025** · **ICIC 2025** [20] | Khối AIR (Attention-guided Inverted Residual) + Dual-Pool bảo toàn lửa nhỏ | Chỉ 2D đơn khung hình, chưa có lọc thời gian, chưa chống báo giả Frame-1 hay 3D | Kết hợp `I_bg` Frame-1 Gate (`0,00%` static FP) + Stage-2 Verifier + Layer 4 Flicker |
+| **Tầng 2** | **AnyCalib** (Tirado-Garín & Civera) | **10/2025** · **ICCV 2025** [21] | Hiệu chuẩn **nội tham ($K$, méo ống kính)** bất chấp mô hình camera từ 1 ảnh qua hồi quy tia trên đa tạp | **Chỉ giải nội tham**, không hồi phục **góc chúc (pitch) & độ cao $h$ so với mặt sàn** — nút cổ chai nhạy gấp `5–8×` | **2-Point Field Calibration** giải đồng thời `(pitch, roll, fx)` với pitch **`0,20–0,25°`**, focal **`1,15%`** → **`0,280–0,298 m` 3D** trong 30 giây |
+| **Tầng 3** | **Depth Pro** (Bochkovskii, Koltun et al., Apple) | **04/2025** · **ICLR 2025 Highlight** [22] | Zero-shot metric depth + tiêu cự siêu nét (`~0,3s` trên GPU cho 2,25 MP) | Backbone ViT rất nặng (`~950M`), **không chạy được theo từng frame trên CPU biên**; vẫn dễ nhiễu trên ngọn lửa phát sáng bán trong suốt | Triết lý **Install-Once `H_bg` Prior**: gọi depth foundation **đúng 1 lần lúc lắp** rồi truy vấn **`0,021–0,028 ms`** CPU + `32-D BgSub Metrology` (`0,165–0,184 m`) |
+| **Tầng 3** | **UniDepthV2** (Piccinelli et al., ETH Zürich) & **MoGe** (Wang et al., MSRA) | **2025** · arXiv 2025 [23] & **CVPR 2025 Oral** [24] | Dự đoán point-map 3D / độ sâu mét tổng quát + bất định (`UniDepthV2`) | Đòi hỏi GPU để chạy thực thời; `MoGe` chỉ bất biến affine (cần neo tỷ lệ mét ngoài); nhạy với vùng lửa bão hòa trắng | Neo trực tiếp mặt sàn vật lý $(h, \mathbf{n}_{\text{cam}})$ + **DSNT $\Sigma_{2D} \to J \Sigma_{2D} J^\top$** cho bất định 3D hiệu chuẩn (`Cov95 = 95,6%`) chạy `< 3 ms` CPU |
+| **Tầng 3** | **RGB-D vs Camera–LiDAR 3D Fire** (Kim) | **10/2026** · MDPI *JMSE* [11] | So sánh thực nghiệm định vị nguồn cháy 3D buồng máy tàu biển: RGB-D `7,5–51,8 cm` (`2–5 m`), Camera–LiDAR sẵn sàng `>97%` tới `12 m` | RGB-D **hỏng hoàn toàn `>6 m`**; LiDAR sai số trung vị **`1,119–1,811 m`** (lệch `+0,86–1,59 m` do tia laser xuyên qua lửa), chi phí cảm biến cao | **Chỉ 1 camera CCTV RGB sẵn có**, không lỗi xuyên lửa, đạt **`0,165–0,184 m`** (`v3`) và **`0,642 m`** (6 phòng lạ hoàn toàn) |
+| **Tầng 4** | **NexFire Pro** | **2026** · MDPI *Fire* [25] | Pipeline 5 bước (`YOLO11s` + CLAHE + **MOG2** + vẽ tay ROI loại trừ + hysteresis): **`F1 = 0,70` (`mAP@0.5 = 0,65`)** trên tập tách nguồn, `10–20 FPS` desktop | Cần **vẽ tay vùng ROI loại trừ** theo từng camera, F1 còn khiêm tốn (`0,70`), không có định vị 3D hay bất định | **Tự động hoàn toàn** qua `I_bg` Gate (`100%` chặn FP tĩnh Frame-1 dưới ±25% sáng, không vẽ tay ROI), `F1 = 95,03%`, L4 FPR **`0,18–0,88%`**, kèm đầy đủ 3D + Radar |
+
+---
+
 ## 3. Chốt Cấu hình Tốt nhất Hiện tại & Giới hạn Trung thực
 
 ### Cấu hình Production Mặc định đề xuất (FireGrounder-4L v1.0)
@@ -156,6 +173,14 @@ So với mốc tuần trước (`19/11`: detector `V4 640` 2D chưa chưng cất
 15. **[15] P. Foggia, A. Saggese, and M. Vento**, *"Real-Time Fire Detection for Video-Surveillance Applications Using a Combination of Experts Based on Color, Shape, and Motion,"* IEEE Transactions on Circuits and Systems for Video Technology (**T-CSVT**), vol. 25, no. 9, pp. 1545–1556, Sept. 2015 (MIVIA Fire Detection Dataset).
 16. **[16] P. V. A. B. de Venâncio, A. C. Lisboa, and A. V. Barbosa**, *"An Automatic Fire Detection System Based on Deep Convolutional Neural Networks for Low-Power, Resource-Constrained Devices,"* Neural Computing and Applications (**NCAA**), 2022 (D-Fire Dataset).
 17. **[17] P. V. A. B. de Venâncio, R. J. Campos, T. M. Rezende, A. C. Lisboa, and A. V. Barbosa**, *"A Hybrid Method for Fire Detection Based on Spatial and Temporal Patterns,"* Neural Computing and Applications (**NCAA**), 2023 (Temporal Persistence Technique).
+18. **[18] X. Wu, L. Zheng, Z. Liu, and Y. Zheng**, *"YOLOF-MLD: A Multi-Level Distillation Framework for Efficient Object Detection,"* arXiv preprint arXiv:2610.39408, Oct. 2026 (YOLO26n CPU edge fire distillation on D-Fire/AFS).
+19. **[19] CDU-YOLO Authors**, *"CDU-YOLO: A Scene-Aware Real-Time Smoke and Flame Detection Framework for High-Rise Building Fire Safety,"* MDPI *Fire*, Sept. 2026.
+20. **[20] Z. Duan et al.**, *"YOLO-FireAD: Efficient Fire Detection via Attention-Guided Inverted Residual Learning and Dual-Pooling Feature Preservation,"* Proc. International Conference on Intelligent Computing (**ICIC**), 2025 (arXiv:2505.20884, May 2025).
+21. **[21] J. Tirado-Garín and J. Civera**, *"AnyCalib: On-Manifold Learning for Model-Agnostic Single-View Camera Calibration,"* Proc. IEEE/CVF International Conference on Computer Vision (**ICCV**), Oct. 2025.
+22. **[22] A. Bochkovskii, A. Delaunoy, H. Germain, M. Santos, Y. Zhou, S. R. Richter, and V. Koltun**, *"Depth Pro: Sharp Monocular Metric Depth in Less Than a Second,"* Proc. International Conference on Learning Representations (**ICLR**, Highlight), 2025.
+23. **[23] L. Piccinelli, C. Sakaridis, Y.-H. Yang, M. Segu, S. Li, W. Abbeloos, and L. Van Gool**, *"UniDepthV2: Universal Monocular Metric Depth Estimation Made Simpler,"* arXiv preprint, 2025.
+24. **[24] R. Wang, S. Xu, C. Dai, J. Xiang, Y. Deng, X. Tong, and J. Yang**, *"MoGe: Unlocking Accurate Monocular Geometry Estimation for Open-Domain Images with Optimal Training Supervision,"* Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (**CVPR**, Oral), June 2025.
+25. **[25] NexFire Pro Authors**, *"NexFire Pro: A Failure-Mode-Driven Multi-Stage Real-Time Fire and Smoke Surveillance Pipeline,"* MDPI *Fire*, 2026.
 
 ---
 
