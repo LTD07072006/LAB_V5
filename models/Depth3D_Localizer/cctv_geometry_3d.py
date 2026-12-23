@@ -17,6 +17,7 @@ Supports:
 
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass
 
 from anisotropic_3d_filter import (
@@ -25,13 +26,40 @@ from anisotropic_3d_filter import (
     build_full_rank_measurement_cov,
 )
 from pathlib import Path
-from typing import Optional, Sequence, Tuple
+from typing import Any, Optional, Sequence, Tuple, Union
 
 import numpy as np
 
 
+LEG_EPS_DIST = 1e-12
 LEGACY_LIFTING_WEIGHTS = Path(__file__).parent / "weights" / "cctv_lifting_head.npz"
 DEFAULT_LIFTING_WEIGHTS = Path(__file__).parent / "weights" / "cctv_lifting_head_ctx.npz"
+DEFAULT_LIFTING_HETERO_2S_WEIGHTS = (
+    Path(__file__).parent / "weights" / "cctv_lifting_head_ctx_hetero_2stage.npz"
+)
+
+
+def _has_distortion(dist_coeffs: Optional[Sequence[float]]) -> bool:
+    if dist_coeffs is None:
+        return False
+    arr = np.asarray(dist_coeffs, dtype=np.float64).reshape(-1)
+    return bool(arr.size > 0 and np.any(np.abs(arr) > LEG_EPS_DIST))
+
+
+def _undistort_pixel(
+    u: float,
+    v: float,
+    K: np.ndarray,
+    dist_coeffs: Sequence[float],
+) -> Tuple[float, float]:
+    """Map a single raw pixel (u, v) to undistorted pinhole coordinates under K."""
+    import cv2
+
+    pts = np.array([[[float(u), float(v)]]], dtype=np.float64)
+    dist = np.asarray(dist_coeffs, dtype=np.float64).reshape(-1)
+    crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_COUNT, 40, 1e-12)
+    out = cv2.undistortPoints(pts, np.asarray(K, dtype=np.float64), dist, None, np.asarray(K, dtype=np.float64), criteria=crit)
+    return float(out[0, 0, 0]), float(out[0, 0, 1])
 
 
 def floor_normal_from_tilt(pitch_deg: float, roll_deg: float = 0.0) -> np.ndarray:
@@ -275,7 +303,14 @@ def calibrate_from_two_floor_points(
     pair_dist_m: Optional[float] = None,
     slant_dist: bool = False,
     solve_focal: bool = False,
-) -> Tuple[np.ndarray, np.ndarray, float, float, float]:
+    dist_coeffs: Optional[Sequence[float]] = None,
+    return_cov: bool = False,
+    sigma_tape_m: float = 0.03,
+    sigma_height_m: float = 0.03,
+) -> Union[
+    Tuple[np.ndarray, np.ndarray, float, float, float],
+    Tuple[np.ndarray, np.ndarray, float, float, float, np.ndarray],
+]:
     """
     Practical zero-chessboard 2-Point Field Calibration for fixed indoor CCTV cameras.
 
@@ -286,15 +321,21 @@ def calibrate_from_two_floor_points(
       - pair_dist_m (optional): tape-measured floor distance between point 1 and point 2.
         If `pair_dist_m` is provided, the system is over-determined (3 equations for 2 angles)
         and can optionally solve `fx` jointly (`solve_focal=True`, zero datasheet FOV needed).
+      - return_cov: if True, also return a (3, 3) SPD calibration covariance matrix in
+        `(pitch_rad, roll_rad, height_m)` units.
 
     Returns:
-        (n_cam, K_out, pitch_deg, roll_deg, rms_residual_m)
+        `(n_cam, K_out, pitch_deg, roll_deg, rms_residual_m)` when `return_cov=False`,
+        or `(n_cam, K_out, pitch_deg, roll_deg, rms_residual_m, calib_cov)` when `return_cov=True`.
     """
     from scipy.optimize import least_squares
 
     K_base = np.asarray(K, dtype=np.float64).copy()
     u1, v1 = float(uv1[0]), float(uv1[1])
     u2, v2 = float(uv2[0]), float(uv2[1])
+    if _has_distortion(dist_coeffs):
+        u1, v1 = _undistort_pixel(u1, v1, K_base, dist_coeffs)
+        u2, v2 = _undistort_pixel(u2, v2, K_base, dist_coeffs)
     cx, cy = float(K_base[0, 2]), float(K_base[1, 2])
     fx0 = float(K_base[0, 0])
     aspect = float(K_base[1, 1]) / max(fx0, 1e-6)
@@ -352,7 +393,34 @@ def calibrate_from_two_floor_points(
     K_out[1, 1] = fx_hat * aspect
     n_cam = floor_normal_from_tilt(pitch_hat, roll_hat)
     rms_m = float(np.sqrt(np.mean(best_sol.fun ** 2)))
-    return n_cam, K_out, pitch_hat, roll_hat, rms_m
+    if not return_cov:
+        return n_cam, K_out, pitch_hat, roll_hat, rms_m
+
+    max_var_rad = float(np.radians(5.0)) ** 2
+    min_var_rad = 1e-10
+    var_h = max(float(sigma_height_m) ** 2, 1e-10)
+    # Solver optimizes (pitch_deg, roll_deg[, fx]); scale Jacobian columns to radians: dr/drad = dr/ddeg * (180/pi).
+    if (
+        best_sol.jac is not None
+        and best_sol.jac.shape[1] >= 2
+        and np.all(np.isfinite(best_sol.jac[:, :2]))
+    ):
+        J_rad = np.asarray(best_sol.jac[:, :2], dtype=np.float64) * (180.0 / np.pi)
+        res_var = max(rms_m ** 2, float(sigma_tape_m) ** 2)
+        H_rad = J_rad.T @ J_rad + 1e-6 * np.eye(2, dtype=np.float64)
+        cov_pr = res_var * np.linalg.inv(H_rad)
+        cov_pr = 0.5 * (cov_pr + cov_pr.T)
+        eigvals, eigvecs = np.linalg.eigh(cov_pr)
+        eigvals = np.clip(eigvals, min_var_rad, max_var_rad)
+        cov_pr = (eigvecs * eigvals) @ eigvecs.T
+        cov_pr = 0.5 * (cov_pr + cov_pr.T)
+    else:
+        cov_pr = np.diag([max_var_rad, max_var_rad])
+
+    calib_cov = np.zeros((3, 3), dtype=np.float64)
+    calib_cov[:2, :2] = cov_pr
+    calib_cov[2, 2] = var_h
+    return n_cam, K_out, pitch_hat, roll_hat, rms_m, calib_cov
 
 
 def extract_lifting_features(
@@ -432,7 +500,7 @@ def extract_underbase_surface_context(
     box_xyxy: Sequence[float],
     K: np.ndarray,
     h_cam: float,
-    n_cam: np.ndarray,
+    n_cam: Optional[np.ndarray] = None,
 ) -> np.ndarray:
     """
     10-D Vectorized Row-Background-Subtracted Under-Base Facade & Criminisi Single-View Metrology
@@ -446,7 +514,7 @@ def extract_underbase_surface_context(
         z_elev_svm = h_cam * (1 - (n_cam . r_top) / (n_cam . r_bot))
     Zero room mesh, zero memorized room coordinates, purely local appearance + calibrated geometry.
     """
-    if frame_bgr is None or frame_bgr.size == 0:
+    if frame_bgr is None or frame_bgr.size == 0 or n_cam is None:
         return np.zeros(10, dtype=np.float32)
 
     H, W = frame_bgr.shape[:2]
@@ -465,12 +533,25 @@ def extract_underbase_surface_context(
     xs_bg = np.linspace(8, max(9, W - 9), 32, dtype=int)
     bg_rows = np.median(frame_bgr[y_start:y_end, xs_bg].astype(np.float32), axis=1)  # (L, 3)
 
-    strip = frame_bgr[y_start:y_end, cx_i - half_w : cx_i + half_w + 1].astype(np.float32)
+    if n_cam is not None and abs(float(n_cam[0])) > 0.017:
+        roll_rad = float(np.arctan2(float(n_cam[0]), -float(n_cam[1])))
+        tan_r = float(np.tan(roll_rad))
+        ys = np.arange(y_start, y_end, dtype=np.float64)
+        cxs = np.clip(np.rint(kx + (ys - ky) * tan_r).astype(np.int64), half_w, W - 1 - half_w)
+        offsets = np.arange(-half_w, half_w + 1, dtype=np.int64)
+        strip = frame_bgr[ys.astype(np.int64)[:, None], cxs[:, None] + offsets[None, :]].astype(np.float32)
+    else:
+        strip = frame_bgr[y_start:y_end, cx_i - half_w : cx_i + half_w + 1].astype(np.float32)
     prof = np.median(strip, axis=1)  # (L, 3) in BGR
     L = len(prof)
 
-    # Skip any residual warm orange/yellow flame-glow rows at top of strip (R - B > 45 & R > 130)
-    is_flame_row = ((prof[:, 2] - prof[:, 0]) > 45.0) & (prof[:, 2] > 130.0)
+    # Skip any residual flame-glow rows at top of strip (RGB warm glow or IR bright luma excess)
+    strip_chroma = float(np.mean(np.abs(prof[:, 2] - prof[:, 1]) + np.abs(prof[:, 1] - prof[:, 0])))
+    if strip_chroma < 8.0:
+        bg_luma = bg_rows[:, 1] if bg_rows is not None else float(np.median(prof[L // 2 :, 1]))
+        is_flame_row = (prof[:, 1] > 185.0) & ((prof[:, 1] - bg_luma) > 45.0)
+    else:
+        is_flame_row = ((prof[:, 2] - prof[:, 0]) > 45.0) & (prof[:, 2] > 130.0)
     start_off = 0
     while start_off < min(12, L - 10) and bool(is_flame_row[start_off]):
         start_off += 1
@@ -578,8 +659,62 @@ class CCTVDirectLiftingHead:
         self.b1 = data["b1"].astype(np.float32)
         self.w2 = data["w2"].astype(np.float32)
         self.b2 = data["b2"].astype(np.float32)
+        self.out_dim = int(self.w2.shape[0])
+        self.is_heteroscedastic = bool(self.out_dim >= 5)
+        self.temp_ze = float(np.asarray(data["temp_ze"]).reshape(-1)[0]) if "temp_ze" in data else 1.0
+        self.temp_lz = float(np.asarray(data["temp_lz"]).reshape(-1)[0]) if "temp_lz" in data else 1.0
+        if "log_var_ze_bounds" in data:
+            b_ze = np.asarray(data["log_var_ze_bounds"], dtype=np.float64).reshape(-1)
+            self.log_var_ze_bounds = (float(b_ze[0]), float(b_ze[1]))
+        else:
+            self.log_var_ze_bounds = (-6.0, 0.5)
+        if "log_var_lz_bounds" in data:
+            b_lz = np.asarray(data["log_var_lz_bounds"], dtype=np.float64).reshape(-1)
+            self.log_var_lz_bounds = (float(b_lz[0]), float(b_lz[1]))
+        else:
+            self.log_var_lz_bounds = (-6.5, 0.0)
         saved_t = float(data["elev_thresh"][0]) if "elev_thresh" in data else 0.5
         self.elev_thresh = float(saved_t if elev_thresh is None else elev_thresh)
+
+    def _build_features_norm(
+        self,
+        kx: float,
+        ky: float,
+        box_xyxy: Sequence[float],
+        W: int,
+        H: int,
+        K: np.ndarray,
+        h_cam: float,
+        n_cam: np.ndarray,
+        frame_bgr: Optional[np.ndarray] = None,
+    ) -> np.ndarray:
+        x_geom = extract_lifting_features(kx, ky, box_xyxy, W, H, K, h_cam, n_cam)
+        if self.in_dim == 32:
+            x_ctx = extract_underbase_surface_context(frame_bgr, kx, ky, box_xyxy, K, h_cam, n_cam)
+            x = np.concatenate([x_geom, x_ctx], axis=0)
+        else:
+            x = x_geom
+        return np.clip((x - self.feat_mean) / self.feat_std, -8.0, 8.0)
+
+    def _forward_from_norm(self, x_n: np.ndarray) -> np.ndarray:
+        h0 = np.maximum(0.0, self.w0 @ x_n + self.b0)
+        h1 = np.maximum(0.0, self.w1 @ h0 + self.b1)
+        return self.w2 @ h1 + self.b2
+
+    def _forward_raw(
+        self,
+        kx: float,
+        ky: float,
+        box_xyxy: Sequence[float],
+        W: int,
+        H: int,
+        K: np.ndarray,
+        h_cam: float,
+        n_cam: np.ndarray,
+        frame_bgr: Optional[np.ndarray] = None,
+    ) -> np.ndarray:
+        x_n = self._build_features_norm(kx, ky, box_xyxy, W, H, K, h_cam, n_cam, frame_bgr=frame_bgr)
+        return self._forward_from_norm(x_n)
 
     def predict(
         self,
@@ -594,20 +729,39 @@ class CCTVDirectLiftingHead:
         frame_bgr: Optional[np.ndarray] = None,
     ) -> Tuple[float, float, float]:
         """Returns (elev_prob, z_elev_m, z_cam_direct_m)."""
-        x_geom = extract_lifting_features(kx, ky, box_xyxy, W, H, K, h_cam, n_cam)
-        if self.in_dim == 32:
-            x_ctx = extract_underbase_surface_context(frame_bgr, kx, ky, box_xyxy, K, h_cam, n_cam)
-            x = np.concatenate([x_geom, x_ctx], axis=0)
-        else:
-            x = x_geom
-        x = np.clip((x - self.feat_mean) / self.feat_std, -8.0, 8.0)
-        h0 = np.maximum(0.0, self.w0 @ x + self.b0)
-        h1 = np.maximum(0.0, self.w1 @ h0 + self.b1)
-        out = self.w2 @ h1 + self.b2
+        elev_prob, z_elev_m, z_direct_m, _, _ = self.predict_with_uncertainty(
+            kx, ky, box_xyxy, W, H, K, h_cam, n_cam, frame_bgr=frame_bgr
+        )
+        return elev_prob, z_elev_m, z_direct_m
+
+    def predict_with_uncertainty(
+        self,
+        kx: float,
+        ky: float,
+        box_xyxy: Sequence[float],
+        W: int,
+        H: int,
+        K: np.ndarray,
+        h_cam: float,
+        n_cam: np.ndarray,
+        frame_bgr: Optional[np.ndarray] = None,
+    ) -> Tuple[float, float, float, Optional[float], Optional[float]]:
+        """Returns (elev_prob, z_elev_m, z_direct_m, sigma_z_elev_m, sigma_z_direct_m).
+        For legacy 3-output weights (out_dim < 5), the two sigma entries are (None, None).
+        """
+        x_n = self._build_features_norm(kx, ky, box_xyxy, W, H, K, h_cam, n_cam, frame_bgr=frame_bgr)
+        out = self._forward_from_norm(x_n)
         elev_prob = float(1.0 / (1.0 + np.exp(-float(np.clip(out[0], -30.0, 30.0)))))
         z_elev_m = float(out[1])
         z_direct_m = float(np.clip(np.exp(float(np.clip(out[2], -2.0, 4.0))), 0.5, 35.0))
-        return elev_prob, z_elev_m, z_direct_m
+        if not self.is_heteroscedastic:
+            return elev_prob, z_elev_m, z_direct_m, None, None
+        ze_lo, ze_hi = self.log_var_ze_bounds
+        lz_lo, lz_hi = self.log_var_lz_bounds
+        sigma_z_elev_m = float(np.exp(0.5 * np.clip(out[3], ze_lo, ze_hi)))
+        sigma_log_z = float(np.exp(0.5 * np.clip(out[4], lz_lo, lz_hi)))
+        sigma_z_direct_m = float(z_direct_m * sigma_log_z)
+        return elev_prob, z_elev_m, z_direct_m, sigma_z_elev_m, sigma_z_direct_m
 
 
 @dataclass
@@ -624,6 +778,10 @@ class CCTVLocation3D:
     mahal_dist: Optional[float] = None
     k_lateral: Optional[float] = None
     k_depth: Optional[float] = None
+    conformal_ellipsoid: Optional[object] = None
+    sigma_z_elev_m: Optional[float] = None
+    sigma_z_direct_m: Optional[float] = None
+    plane_posterior: Optional[object] = None
 
 
 class CCTVGroundPlaneLocalizer:
@@ -646,8 +804,18 @@ class CCTVGroundPlaneLocalizer:
         blend_direct_thresh: float = 0.08,
         plane_rel_sigma: float = 1.4,
         elevation_prior=None,
-        temporal_mode: str = "scalar_ema",
+        temporal_mode: str = "anisotropic_info",
         aniso_filter_cfg: Optional[AnisotropicFilterConfig] = None,
+        fps: float = 10.0,
+        dist_coeffs: Optional[Sequence[float]] = None,
+        conformal_calibrator=None,
+        conformal_alpha: float = 0.05,
+        use_plane_mixture: bool = True,
+        use_heteroscedastic_fusion: bool = True,
+        calib_cov: Optional[np.ndarray] = None,
+        use_fullstack_cov: bool = True,
+        elev_median_window: int = 0,
+        use_joint_surface_mop: bool = True,
     ):
         self.height_m = float(height_m)
         self.K = np.asarray(K, dtype=np.float64)
@@ -665,6 +833,26 @@ class CCTVGroundPlaneLocalizer:
         self.plane_rel_sigma = float(plane_rel_sigma)
         self.elevation_prior = elevation_prior
         self.temporal_mode = str(temporal_mode)
+        self.fps = float(fps)
+        self.dist_coeffs = (
+            np.asarray(dist_coeffs, dtype=np.float64).reshape(-1)
+            if dist_coeffs is not None
+            else None
+        )
+        self.conformal_calibrator = conformal_calibrator
+        self.conformal_alpha = float(conformal_alpha)
+        self.use_plane_mixture = bool(use_plane_mixture)
+        self.use_heteroscedastic_fusion = bool(use_heteroscedastic_fusion)
+        self.use_joint_surface_mop = bool(use_joint_surface_mop)
+        self.calib_cov = (
+            np.asarray(calib_cov, dtype=np.float64).reshape(3, 3)
+            if calib_cov is not None
+            else None
+        )
+        self.use_fullstack_cov = bool(use_fullstack_cov)
+        self.elev_median_window = int(elev_median_window)
+        self._elev_prob_hist: deque = deque(maxlen=max(1, int(elev_median_window)))
+        self._z_elev_hist: deque = deque(maxlen=max(1, int(elev_median_window)))
         self._aniso_filter: Optional[Anisotropic3DInformationFilter] = None
         if self.temporal_mode in ("anisotropic_info", "isotropic_kalman"):
             cfg_use = aniso_filter_cfg
@@ -683,10 +871,14 @@ class CCTVGroundPlaneLocalizer:
         self._stable_xyz = None
         self._pending_xyz = None
         self._pending_count = 0
+        self._elev_prob_hist.clear()
+        self._z_elev_hist.clear()
         if self._aniso_filter is not None:
             self._aniso_filter.reset()
 
     def _ray(self, u: float, v: float) -> np.ndarray:
+        if _has_distortion(self.dist_coeffs):
+            u, v = _undistort_pixel(u, v, self.K, self.dist_coeffs)
         fx, fy = float(self.K[0, 0]), float(self.K[1, 1])
         cx, cy = float(self.K[0, 2]), float(self.K[1, 2])
         return np.array([(u - cx) / fx, (v - cy) / fy, 1.0], dtype=np.float64)
@@ -782,6 +974,7 @@ class CCTVGroundPlaneLocalizer:
         frame_bgr: Optional[np.ndarray] = None,
         elevation_prior=None,
         cov_2d_px: Optional[np.ndarray] = None,
+        dt_sec: Optional[float] = None,
     ) -> Optional[CCTVLocation3D]:
         """
         Localize fire base keypoint (kx, ky) in 3D camera coordinates.
@@ -797,11 +990,19 @@ class CCTVGroundPlaneLocalizer:
              - Elevated -> Inverse-Variance fusion of `z_plane` & `z_direct`.
           3. Otherwise -> Pure Geometry `intersect_floor(kx, ky)` for all valid floor rays.
         """
+        kx_geom, ky_geom = (
+            _undistort_pixel(kx, ky, self.K, self.dist_coeffs)
+            if _has_distortion(self.dist_coeffs)
+            else (kx, ky)
+        )
         xyz_floor, sens = self.intersect_floor(kx, ky)
         xyz = xyz_floor
         src = "floor_geom"
         z_elev_out = 0.0
         elev_prob_out = 0.0
+        sigma_z_elev_out: Optional[float] = None
+        sigma_z_direct_out: Optional[float] = None
+        plane_post_out: Optional[object] = None
         prior = elevation_prior if elevation_prior is not None else self.elevation_prior
         prior_q = prior.query(kx, ky) if prior is not None else None
 
@@ -839,19 +1040,82 @@ class CCTVGroundPlaneLocalizer:
         # Branch 1B: 2D-to-3D Direct Lifting Head (optionally fused with 1-Shot Static Elevation Prior)
         elif self.lifting_head is not None and box_xyxy is not None and image_size is not None:
             W, H = int(image_size[0]), int(image_size[1])
-            elev_prob, z_elev_pred, z_direct = self.lifting_head.predict(
-                kx, ky, box_xyxy, W, H, self.K, self.height_m, self.n_cam, frame_bgr=frame_bgr
+            elev_prob, z_elev_pred, z_direct, sigma_z_elev_m, sigma_z_direct_m = (
+                self.lifting_head.predict_with_uncertainty(
+                    kx, ky, box_xyxy, W, H, self.K, self.height_m, self.n_cam, frame_bgr=frame_bgr
+                )
             )
-            # If a high-confidence StaticRoomElevationPrior is present, fuse elevation & depth priors
-            if prior_q is not None and prior_q.confidence >= 0.40:
-                w_p = float(np.clip(0.55 * prior_q.confidence, 0.15, 0.55))
-                if prior_q.is_elevated:
-                    elev_prob = float(np.clip((1.0 - w_p) * elev_prob + w_p * 0.90, 0.0, 1.0))
-                    z_elev_pred = (1.0 - w_p) * z_elev_pred + w_p * prior_q.z_elev_m
-                    z_direct = (1.0 - w_p) * z_direct + w_p * prior_q.z_depth_m
-                else:
-                    # Prior strongly agrees this pixel is flat floor -> dampen spurious elevated flips
-                    elev_prob = float(np.clip((1.0 - 0.35 * prior_q.confidence) * elev_prob, 0.0, 1.0))
+            sigma_z_elev_eff = sigma_z_elev_m if sigma_z_elev_m is not None else 0.12
+            sigma_z_elev_out = sigma_z_elev_m
+            sigma_z_direct_out = sigma_z_direct_m
+
+            # Fuse with StaticRoomElevationPrior (Bayesian Mixture of Planes or legacy linear blend)
+            if prior is not None and prior_q is not None:
+                if self.use_plane_mixture and hasattr(prior, "infer_elevation_posterior"):
+                    post = None
+                    used_joint_mop = False
+                    if self.use_joint_surface_mop and hasattr(prior, "infer_joint_surface_posterior"):
+                        sig_z_in = sigma_z_elev_m if sigma_z_elev_m is not None else 0.12
+                        post = prior.infer_joint_surface_posterior(
+                            elev_prob, z_elev_pred, sig_z_in, prior_q=prior_q
+                        )
+                        if post is not None and post.p_elev_post is not None:
+                            elev_prob = float(post.p_elev_post)
+                            used_joint_mop = True
+                        if prior_q.confidence >= 0.25 and post is not None:
+                            z_elev_pred = post.z_mean_m
+                            sigma_z_elev_eff = post.sigma_m
+                            sigma_z_elev_out = post.sigma_m
+                            plane_post_out = post
+                    elif prior_q.confidence >= 0.25:
+                        sig_z_in = sigma_z_elev_m if sigma_z_elev_m is not None else 0.12
+                        post = prior.infer_elevation_posterior(z_elev_pred, sig_z_in, prior_q=prior_q)
+                        z_elev_pred = post.z_mean_m
+                        sigma_z_elev_eff = post.sigma_m
+                        sigma_z_elev_out = post.sigma_m
+                        plane_post_out = post
+                    # Do NOT blindly blend noisy prior_q.z_depth_m; gate on high confidence & consistency
+                    if prior_q.is_elevated and prior_q.confidence >= 0.70:
+                        sig_zd_gate = max(
+                            sigma_z_direct_m if sigma_z_direct_m is not None else (0.14 * z_direct),
+                            0.5,
+                        )
+                        if abs(prior_q.z_depth_m - z_direct) <= 2.5 * sig_zd_gate:
+                            w_p = float(np.clip(0.40 * prior_q.confidence, 0.15, 0.40))
+                            z_direct = (1.0 - w_p) * z_direct + w_p * prior_q.z_depth_m
+                    # Gate elev_prob adjustment on confidence >= 0.55 and inlier agreement (legacy path)
+                    if not used_joint_mop and prior_q.confidence >= 0.55 and (post is None or post.outlier_weight <= 0.85):
+                        w_p = float(np.clip(0.55 * prior_q.confidence, 0.15, 0.55))
+                        if prior_q.is_elevated:
+                            thr_el = float(self.lifting_head.elev_thresh)
+                            boosted = float(np.clip((1.0 - w_p) * elev_prob + w_p * 0.90, 0.0, 1.0))
+                            if elev_prob < thr_el and not (
+                                elev_prob >= 0.5 * thr_el and prior_q.confidence >= 0.70
+                            ):
+                                cap = max(elev_prob, thr_el - 0.02)
+                                if cap >= thr_el:
+                                    cap = elev_prob
+                                boosted = min(boosted, cap)
+                            elev_prob = boosted
+                        else:
+                            elev_prob = float(np.clip((1.0 - 0.35 * prior_q.confidence) * elev_prob, 0.0, 1.0))
+                elif prior_q.confidence >= 0.40:
+                    w_p = float(np.clip(0.55 * prior_q.confidence, 0.15, 0.55))
+                    if prior_q.is_elevated:
+                        elev_prob = float(np.clip((1.0 - w_p) * elev_prob + w_p * 0.90, 0.0, 1.0))
+                        z_elev_pred = (1.0 - w_p) * z_elev_pred + w_p * prior_q.z_elev_m
+                        z_direct = (1.0 - w_p) * z_direct + w_p * prior_q.z_depth_m
+                    else:
+                        # Prior strongly agrees this pixel is flat floor -> dampen spurious elevated flips
+                        elev_prob = float(np.clip((1.0 - 0.35 * prior_q.confidence) * elev_prob, 0.0, 1.0))
+
+            # Median-lock BEFORE floor-vs-elevated branch, ray-plane XYZ, cov_3d, and temporal filter
+            if use_temporal_filter and self.elev_median_window >= 3:
+                self._elev_prob_hist.append(float(elev_prob))
+                self._z_elev_hist.append(float(z_elev_pred))
+                if len(self._elev_prob_hist) >= 3:
+                    elev_prob = float(np.median(self._elev_prob_hist))
+                    z_elev_pred = float(np.median(self._z_elev_hist))
 
             elev_prob_out = elev_prob
             ray = self._ray(kx, ky)
@@ -871,23 +1135,41 @@ class CCTVGroundPlaneLocalizer:
                     if 0.5 <= z_plane <= 30.0 and abs(z_plane - z_direct) < 4.0:
                         # Analytical Inverse-Variance Fusion:
                         #   sigma_plane^2 = (sigma_h / |denom|)^2 + sigma_{Z,pix}^2  (from DSNT Sigma_2D if given!)
-                        #   sigma_direct^2 = (sigma_rel * z_direct)^2
-                        dz = abs(denom) * z_direct
-                        r = self.plane_rel_sigma
-                        var_plane_rel = (r * r) / max(dz * dz, 1e-6) if r > 0.0 else 1.0
-                        if cov_2d_px is not None:
-                            try:
-                                from pfire_bridge import propagate_pfire_covariance_3d
-                                c_pl = propagate_pfire_covariance_3d(
-                                    kx, ky, self.K, self.n_cam, eff_h, cov_2d_px=cov_2d_px
-                                )
-                                if c_pl is not None:
-                                    # Add pixel-induced depth variance scaled relative to direct-depth variance
-                                    sigma_direct_m = max(0.20, 0.14 * z_direct)
-                                    var_plane_rel += float(c_pl[0][2, 2]) / (sigma_direct_m * sigma_direct_m)
-                            except Exception:
-                                pass
-                        w_plane = 1.0 / (1.0 + var_plane_rel) if r > 0.0 else 0.5
+                        #   sigma_direct^2 = (sigma_rel * z_direct)^2  (or predicted sigma_z_direct_m^2)
+                        if self.use_heteroscedastic_fusion and (
+                            sigma_z_elev_m is not None and sigma_z_direct_m is not None
+                        ):
+                            var_z_pix = 0.0
+                            if cov_2d_px is not None:
+                                try:
+                                    from pfire_bridge import propagate_pfire_covariance_3d
+                                    c_pl = propagate_pfire_covariance_3d(
+                                        kx_geom, ky_geom, self.K, self.n_cam, eff_h, cov_2d_px=cov_2d_px
+                                    )
+                                    if c_pl is not None:
+                                        var_z_pix = float(c_pl[0][2, 2])
+                                except Exception:
+                                    pass
+                            var_plane = (sigma_z_elev_eff / max(abs(denom), 1e-4)) ** 2 + var_z_pix
+                            var_direct = max(sigma_z_direct_m, 0.08) ** 2
+                            w_plane = var_direct / max(var_plane + var_direct, 1e-12)
+                        else:
+                            dz = abs(denom) * z_direct
+                            r = self.plane_rel_sigma
+                            var_plane_rel = (r * r) / max(dz * dz, 1e-6) if r > 0.0 else 1.0
+                            if cov_2d_px is not None:
+                                try:
+                                    from pfire_bridge import propagate_pfire_covariance_3d
+                                    c_pl = propagate_pfire_covariance_3d(
+                                        kx_geom, ky_geom, self.K, self.n_cam, eff_h, cov_2d_px=cov_2d_px
+                                    )
+                                    if c_pl is not None:
+                                        # Add pixel-induced depth variance scaled relative to direct-depth variance
+                                        sigma_direct_m = max(0.20, 0.14 * z_direct)
+                                        var_plane_rel += float(c_pl[0][2, 2]) / (sigma_direct_m * sigma_direct_m)
+                                except Exception:
+                                    pass
+                            w_plane = 1.0 / (1.0 + var_plane_rel) if r > 0.0 else 0.5
                         z_use = w_plane * z_plane + (1.0 - w_plane) * z_direct
                         xyz = z_use * ray
                         src = "elev_plane_fused"
@@ -929,20 +1211,31 @@ class CCTVGroundPlaneLocalizer:
         sigma_xyz = None
         cov_3d = None
         sigma_3d_norm = None
+        cov_calib_3d = None
         try:
             from pfire_bridge import propagate_pfire_covariance_3d
             eff_h = max(0.25, self.height_m - z_elev_out)
             cov_res = propagate_pfire_covariance_3d(
-                kx, ky, self.K, self.n_cam, eff_h, cov_2d_px=cov_2d_px
+                kx_geom, ky_geom, self.K, self.n_cam, eff_h, cov_2d_px=cov_2d_px
             )
             if cov_res is not None:
                 cov_3d, sigma_xyz = cov_res
                 if cov_2d_px is not None:
                     sigma_3d_norm = float(np.sqrt(max(float(np.trace(cov_3d)), 1e-9)))
+            if self.calib_cov is not None:
+                from pfire_bridge import compute_calib_jacobian_3d
+
+                J_calib = compute_calib_jacobian_3d(
+                    kx_geom, ky_geom, self.K, self.n_cam, eff_h
+                )
+                if J_calib is not None:
+                    cov_calib_3d = J_calib @ self.calib_cov @ J_calib.T
         except Exception:
             sigma_xyz = None
             cov_3d = None
+            cov_calib_3d = None
 
+        is_elevated = z_elev_out > 0.05
         mahal_dist = None
         k_lat = None
         k_dep = None
@@ -951,8 +1244,12 @@ class CCTVGroundPlaneLocalizer:
                 cov_3d,
                 self.n_cam,
                 xyz,
-                is_elevated=(z_elev_out > 0.05),
+                is_elevated=is_elevated,
                 cfg=self._aniso_filter.cfg,
+                sigma_z_elev_m=sigma_z_elev_out,
+                sigma_z_direct_m=sigma_z_direct_out,
+                cov_calib_3d=cov_calib_3d,
+                elev_source=src,
             )
             aniso_out = self._aniso_filter.update(
                 xyz,
@@ -972,6 +1269,48 @@ class CCTVGroundPlaneLocalizer:
             k_dep = aniso_out.k_depth
         elif use_temporal_filter:
             xyz, src = self._apply_temporal(xyz, sens, src, sigma_3d_norm=sigma_3d_norm)
+        elif (
+            cov_3d is not None
+            and self.use_fullstack_cov
+            and (
+                cov_calib_3d is not None
+                or (
+                    is_elevated
+                    and (sigma_z_elev_out is not None or sigma_z_direct_out is not None)
+                )
+            )
+        ):
+            cov_3d = build_full_rank_measurement_cov(
+                cov_3d,
+                self.n_cam,
+                xyz,
+                is_elevated=is_elevated,
+                cfg=self._aniso_filter.cfg if self._aniso_filter is not None else None,
+                sigma_z_elev_m=sigma_z_elev_out,
+                sigma_z_direct_m=sigma_z_direct_out,
+                cov_calib_3d=cov_calib_3d,
+                elev_source=src,
+            )
+            diag = np.maximum(np.diag(cov_3d), 0.0)
+            sigma_xyz = (
+                float(np.sqrt(diag[0])),
+                float(np.sqrt(diag[1])),
+                float(np.sqrt(diag[2])),
+            )
+            sigma_3d_norm = float(np.sqrt(max(float(np.trace(cov_3d)), 1e-9)))
+
+        conformal_ell = None
+        if self.conformal_calibrator is not None and cov_3d is not None:
+            alpha_eff = self.conformal_alpha
+            stratum = "elevated" if (z_elev_out > 0.0 or "elev" in src) else "floor"
+            if hasattr(self.conformal_calibrator, "group_q"):
+                conformal_ell = self.conformal_calibrator.predict_ellipsoid(
+                    xyz, cov_3d, group=stratum, alpha=alpha_eff
+                )
+            elif hasattr(self.conformal_calibrator, "predict_ellipsoid"):
+                conformal_ell = self.conformal_calibrator.predict_ellipsoid(
+                    xyz, cov_3d, alpha=alpha_eff
+                )
 
         return CCTVLocation3D(
             xyz_cam=xyz,
@@ -986,6 +1325,10 @@ class CCTVGroundPlaneLocalizer:
             mahal_dist=mahal_dist,
             k_lateral=k_lat,
             k_depth=k_dep,
+            conformal_ellipsoid=conformal_ell,
+            sigma_z_elev_m=sigma_z_elev_out,
+            sigma_z_direct_m=sigma_z_direct_out,
+            plane_posterior=plane_post_out,
         )
 
     def _apply_temporal(

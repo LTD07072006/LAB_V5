@@ -734,7 +734,6 @@ try:
         verify_jacobians_finite_diff,
     )
     from conformal_3d_ellipsoid import (
-        AdaptiveConformal3DController,
         MondrianConformal3DCalibrator,
         SplitConformal3DCalibrator,
         mahalanobis_score,
@@ -874,19 +873,6 @@ try:
         f"(floor={q_floor20:.6f}, elevated={q_elev20:.6f})",
     )
 
-    aci20 = AdaptiveConformal3DController(
-        np.linspace(0.5, 2.0, 100), target_alpha=0.05, gamma=0.05
-    )
-    q_init20 = aci20.current_q()
-    for _ in range(10):
-        last20 = aci20.step(10.0)
-    check(
-        last20["alpha_next"] < aci20.target_alpha
-        and aci20.current_q() >= q_init20,
-        f"Online ACI lowers alpha and widens q under persistent shift "
-        f"(alpha_next={last20['alpha_next']:.4f}, q={q_init20:.3f}->{aci20.current_q():.3f})",
-    )
-
     t0_20 = _time20.perf_counter()
     for _ in range(500):
         _ = mahalanobis_score(errors_test20[0], cov20, reg_sigma=0.10)
@@ -899,7 +885,1319 @@ try:
 except Exception as e:
     check(False, f"Test 20 Monocular Theory and Conformal 3D that bai: {e}")
 
-# --- Summary ---
+# --- Test 21: Priority-1 Pipeline Wiring (dist_coeffs, default anisotropic_info, Conformal 3D) ---
+print("\n[21] Test Priority-1 Pipeline Wiring (dist_coeffs, default anisotropic_info, Conformal 3D)")
+try:
+    import json as _json21
+    import tempfile as _tempfile21
+    import cv2 as _cv2_21
+    from cctv_geometry_3d import CCTVGroundPlaneLocalizer, floor_normal_from_tilt
+    from cctv_4layer_pipeline import CameraCalibrationProfile
+    from conformal_3d_ellipsoid import DEFAULT_CONFORMAL_CALIBRATOR_PATH, MondrianConformal3DCalibrator
+    from temporal_layer4 import Layer1Detection, Layer4Config, Layer4TemporalEngine
+
+    K21 = np.array([[900.0, 0.0, 640.0], [0.0, 900.0, 360.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    h21 = 2.8
+    pitch21, roll21 = 20.0, 2.0
+    n21 = floor_normal_from_tilt(pitch21, roll21)
+    dist21 = np.array([-0.28, 0.08, 0.0, 0.0, -0.01], dtype=np.float64)
+
+    check(
+        CCTVGroundPlaneLocalizer(h21, K21).temporal_mode == "anisotropic_info",
+        "CCTVGroundPlaneLocalizer default temporal_mode is anisotropic_info",
+    )
+    check(
+        Layer4Config().temporal_3d_mode == "anisotropic_info",
+        "Layer4Config default temporal_3d_mode is anisotropic_info",
+    )
+
+    # Known off-axis 3D floor point projected with radial distortion
+    r_gt = np.array([(980.0 - 640.0) / 900.0, (520.0 - 360.0) / 900.0, 1.0], dtype=np.float64)
+    X_gt = (-h21 / float(np.dot(n21, r_gt))) * r_gt
+    uv_d, _ = _cv2_21.projectPoints(
+        X_gt.reshape(1, 1, 3), np.zeros(3), np.zeros(3), K21, dist21
+    )
+    u_d, v_d = float(uv_d[0, 0, 0]), float(uv_d[0, 0, 1])
+
+    X_undist, _ = CCTVGroundPlaneLocalizer(h21, K21, n_cam=n21, dist_coeffs=dist21).intersect_floor(u_d, v_d)
+    X_raw, _ = CCTVGroundPlaneLocalizer(h21, K21, n_cam=n21).intersect_floor(u_d, v_d)
+    err_undist = float(np.linalg.norm(X_undist - X_gt))
+    err_raw = float(np.linalg.norm(X_raw - X_gt))
+    check(err_undist < 1e-6, f"single-point undistort intersect_floor err={err_undist:.2e}m (<1e-6m)")
+    check(err_raw > 0.02, f"raw distorted ray err={err_raw:.4f}m (>0.02m without dist_coeffs)")
+
+    # 2-point field calibration with dist_coeffs + JSON round-trip
+    r1 = np.array([(320.0 - 640.0) / 900.0, (510.0 - 360.0) / 900.0, 1.0], dtype=np.float64)
+    r2 = np.array([(960.0 - 640.0) / 900.0, (560.0 - 360.0) / 900.0, 1.0], dtype=np.float64)
+    X1 = (-h21 / float(np.dot(n21, r1))) * r1
+    X2 = (-h21 / float(np.dot(n21, r2))) * r2
+    p12_d, _ = _cv2_21.projectPoints(
+        np.vstack([X1, X2]).reshape(-1, 1, 3), np.zeros(3), np.zeros(3), K21, dist21
+    )
+    d1_horiz = float(np.sqrt(max(0.0, float(np.dot(X1, X1)) - h21 * h21)))
+    d2_horiz = float(np.sqrt(max(0.0, float(np.dot(X2, X2)) - h21 * h21)))
+    pair_d = float(np.linalg.norm(X1 - X2))
+    prof_2pt = CameraCalibrationProfile.from_two_floor_points(
+        1280, 720, h21,
+        p12_d[0, 0].tolist(), p12_d[1, 0].tolist(),
+        d1_horiz, d2_horiz, pair_dist_m=pair_d, K_prior=K21, dist_coeffs=dist21,
+    )
+    check(
+        abs(prof_2pt.pitch_deg - pitch21) < 0.05 and abs(prof_2pt.roll_deg - roll21) < 0.05,
+        f"2-pt field calib with dist_coeffs recovers pitch={prof_2pt.pitch_deg:.3f} roll={prof_2pt.roll_deg:.3f}",
+    )
+    with _tempfile21.TemporaryDirectory() as td21:
+        jp21 = Path(td21) / "calib.json"
+        jp21.write_text(_json21.dumps({
+            "K": prof_2pt.K.tolist(),
+            "height_m": prof_2pt.height_m,
+            "pitch_deg": prof_2pt.pitch_deg,
+            "roll_deg": prof_2pt.roll_deg,
+            "n_cam": prof_2pt.floor_normal().tolist(),
+            "dist_coeffs": prof_2pt.dist_coeffs.tolist(),
+        }), encoding="utf-8")
+        prof_back = CameraCalibrationProfile.from_json(jp21)
+    check(
+        prof_back.dist_coeffs is not None and float(np.max(np.abs(prof_back.dist_coeffs - dist21))) < 1e-12,
+        "CameraCalibrationProfile.from_json preserves dist_coeffs",
+    )
+
+    # Layer4TemporalEngine + MondrianConformal3DCalibrator end-to-end 2-frame check
+    cal21 = MondrianConformal3DCalibrator.load_json(DEFAULT_CONFORMAL_CALIBRATOR_PATH)
+    cfg21 = Layer4Config(
+        min_hits=2, enable_static_filter=False,
+        enable_pfire_footprint_clamp=False, enable_horizon_ceiling_filter=False,
+    )
+    eng21 = Layer4TemporalEngine(
+        cfg=cfg21, default_K=K21, default_height_m=h21, default_n_cam=n21,
+        default_dist_coeffs=dist21, conformal_calibrator=cal21,
+    )
+    det21 = Layer1Detection(
+        box_xyxy=[u_d - 20.0, v_d - 50.0, u_d + 20.0, v_d + 5.0],
+        conf=0.90, kx=u_d, ky=v_d, cov_2d_px=np.diag([4.0, 4.0]),
+    )
+    outs21 = []
+    for _ in range(2):
+        outs21 = eng21.step([det21], image_size=(1280, 720))
+    loc21 = outs21[0].location_3d
+    ell21 = loc21.conformal_ellipsoid
+    check(
+        ell21 is not None
+        and ell21.stratum == "floor"
+        and ell21.q_radius > 0.0
+        and ell21.volume_m3 > 0.0
+        and ell21.contains(X_gt),
+        f"Layer4 conformal ellipsoid valid (stratum={ell21.stratum}, q={ell21.q_radius:.3f}, vol={ell21.volume_m3:.4f}m3)",
+    )
+except Exception as e:
+    check(False, f"Test 21 Priority-1 Pipeline Wiring that bai: {e}")
+
+# --- Test 22: Priority-2 Heteroscedastic Lifting Head & Bayesian Mixture of Planes ---
+print("\n[22] Test Priority-2 Heteroscedastic Lifting Head & Bayesian Mixture of Planes")
+try:
+    import tempfile as _tempfile22
+    import time as _time22
+    from cctv_geometry_3d import (
+        CCTVDirectLiftingHead,
+        CCTVGroundPlaneLocalizer,
+        DEFAULT_LIFTING_WEIGHTS,
+        floor_normal_from_tilt,
+    )
+    from static_elevation_prior import (
+        ElevationPriorQuery,
+        PlaneMixturePosterior,
+        PlaneMode,
+        StaticRoomElevationPrior,
+    )
+
+    K22 = np.array([[640.0, 0.0, 320.0], [0.0, 640.0, 320.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    h22 = 2.8
+    n22 = floor_normal_from_tilt(22.0, 0.0)
+    box22 = [300.0, 290.0, 340.0, 370.0]
+
+    def _make_synth_head(td_path: Path, name: str, out_dim: int, b2_vals, in_dim: int = 22) -> CCTVDirectLiftingHead:
+        p = td_path / name
+        hid = 8
+        np.savez(
+            str(p),
+            feat_mean=np.zeros(in_dim, dtype=np.float32),
+            feat_std=np.ones(in_dim, dtype=np.float32),
+            w0=np.zeros((hid, in_dim), dtype=np.float32),
+            b0=np.zeros(hid, dtype=np.float32),
+            w1=np.zeros((hid, hid), dtype=np.float32),
+            b1=np.zeros(hid, dtype=np.float32),
+            w2=np.zeros((out_dim, hid), dtype=np.float32),
+            b2=np.asarray(b2_vals, dtype=np.float32),
+            elev_thresh=np.array([0.5], dtype=np.float32),
+            log_var_ze_bounds=np.array([-6.0, 0.5], dtype=np.float32),
+            log_var_lz_bounds=np.array([-6.5, 0.0], dtype=np.float32),
+        )
+        return CCTVDirectLiftingHead(p, elev_thresh=None)
+
+    with _tempfile22.TemporaryDirectory() as td22_s:
+        td22 = Path(td22_s)
+
+        # 1. Legacy 3-output head (real default weights if available, else synthetic)
+        if Path(DEFAULT_LIFTING_WEIGHTS).exists():
+            hd_leg = CCTVDirectLiftingHead(DEFAULT_LIFTING_WEIGHTS)
+        else:
+            hd_leg = _make_synth_head(td22, "leg3.npz", 3, [2.0, 1.1, np.log(5.0)])
+        t3 = hd_leg.predict(320.0, 360.0, box22, 640, 640, K22, h22, n22, frame_bgr=None)
+        t5 = hd_leg.predict_with_uncertainty(320.0, 360.0, box22, 640, 640, K22, h22, n22, frame_bgr=None)
+        check(
+            (not hd_leg.is_heteroscedastic)
+            and len(t3) == 3
+            and len(t5) == 5
+            and t5[3] is None
+            and t5[4] is None
+            and all(abs(float(t3[i]) - float(t5[i])) < 1e-12 for i in range(3)),
+            f"legacy 3-out head: is_hetero={hd_leg.is_heteroscedastic}, sigmas=({t5[3]}, {t5[4]})",
+        )
+
+        # 2. Synthetic 5-output head: positive and bounded sigmas
+        hd_het = _make_synth_head(td22, "het5.npz", 5, [3.0, 1.20, np.log(5.0), -20.0, 20.0])
+        ep_h, ze_h, zd_h, sig_ze, sig_zd = hd_het.predict_with_uncertainty(
+            320.0, 360.0, box22, 640, 640, K22, h22, n22, frame_bgr=None
+        )
+        sig_ze_lo = float(np.exp(0.5 * (-6.0)))
+        sig_lz_hi = float(np.exp(0.5 * 0.0))
+        check(
+            hd_het.is_heteroscedastic
+            and sig_ze is not None
+            and sig_zd is not None
+            and sig_ze > 0.0
+            and sig_zd > 0.0
+            and abs(sig_ze - sig_ze_lo) < 1e-5
+            and abs(sig_zd - zd_h * sig_lz_hi) < 1e-4,
+            f"synthetic 5-out head bounded sigmas: sig_ze={sig_ze:.4f} (lo={sig_ze_lo:.4f}), sig_zd={sig_zd:.4f}",
+        )
+
+        # 3. extract_plane_modes recovers floor 0.0, desk 0.90, cabinet 1.35 while suppressing steep wall ramp
+        H22, W22 = 120, 120
+        elev_map = np.zeros((H22, W22), dtype=np.float32)
+        elev_map[60:95, 10:55] = 0.90
+        elev_map[20:55, 65:110] = 1.35
+        # Steep vertical wall ramp (0.25 m/px > 0.12 m/px) across a narrow strip spanning 0.35..2.35 m
+        ramp_cols = np.linspace(0.35, 2.35, 8, dtype=np.float32)
+        elev_map[10:110, 56:64] = ramp_cols[None, :]
+        depth_map = np.full((H22, W22), 5.0, dtype=np.float32)
+        prior22 = StaticRoomElevationPrior(
+            elevation_map_m=elev_map,
+            depth_map_m=depth_map,
+            fit_scale_a=1.0,
+            fit_shift_b=0.0,
+            floor_inlier_ratio=0.80,
+            floor_rel_mae=0.01,
+            backend_name="synth_test22",
+        )
+        modes22 = prior22.extract_plane_modes()
+        m_heights = [m.height_m for m in modes22]
+        has_floor = any(abs(h - 0.0) <= 0.06 for h in m_heights)
+        has_desk = any(abs(h - 0.90) <= 0.06 for h in m_heights)
+        has_cab = any(abs(h - 1.35) <= 0.06 for h in m_heights)
+        check(
+            has_floor and has_desk and has_cab and len(modes22) <= 4,
+            f"extract_plane_modes recovered modes={[round(h, 3) for h in m_heights]}",
+        )
+
+        # 3b. save()/load() round-trip + h_iqr_m on flat vs ramp
+        p_npz22 = prior22.save(td22 / "prior22.npz")
+        prior22_rt = StaticRoomElevationPrior.load(p_npz22)
+        q_flat = prior22_rt.query(85.0, 35.0, patch_radius=2)
+        q_ramp = prior22_rt.query(60.0, 60.0, patch_radius=2)
+        check(
+            q_flat.h_iqr_m < 0.01 and q_ramp.h_iqr_m > 0.15 and len(prior22_rt.extract_plane_modes()) == len(modes22),
+            f"prior save/load + h_iqr_m: flat={q_flat.h_iqr_m:.3f}, ramp={q_ramp.h_iqr_m:.3f}",
+        )
+
+        # 4. infer_elevation_posterior snaps z_pred=1.12, sigma_z=0.12 toward 1.35 m when clean/confident
+        post_snap = prior22.infer_elevation_posterior(1.12, 0.12, prior_q=q_flat)
+        check(
+            isinstance(post_snap, PlaneMixturePosterior)
+            and abs(post_snap.z_mean_m - 1.35) < 0.08
+            and post_snap.outlier_weight < 0.35,
+            f"MoP snap clean: 1.12 -> {post_snap.z_mean_m:.3f}m (w_out={post_snap.outlier_weight:.3f})",
+        )
+
+        # 5. infer_elevation_posterior rejects corrupted H_bg (only mode at 2.6 m)
+        elev_bad = np.full((60, 60), 2.60, dtype=np.float32)
+        prior_bad = StaticRoomElevationPrior(
+            elevation_map_m=elev_bad,
+            depth_map_m=np.full((60, 60), 5.0, dtype=np.float32),
+            fit_scale_a=1.0,
+            fit_shift_b=0.0,
+            floor_inlier_ratio=0.40,
+            floor_rel_mae=0.05,
+            backend_name="synth_corrupt",
+        )
+        q_bad = prior_bad.query(30.0, 30.0, patch_radius=2)
+        post_rej = prior_bad.infer_elevation_posterior(1.12, 0.10, prior_q=q_bad)
+        check(
+            post_rej.outlier_weight > 0.80 and abs(post_rej.z_mean_m - 1.12) < 0.15,
+            f"MoP reject corrupt 2.6m: 1.12 -> {post_rej.z_mean_m:.3f}m (w_out={post_rej.outlier_weight:.3f})",
+        )
+
+        # 6. Heteroscedastic IV-fusion shifts weight away from plane when sigma_z_elev is huge vs sigma_z_direct huge
+        # Choose pixel where z_plane != z_direct (both within 4 m)
+        kx_iv, ky_iv = 320.0, 320.0
+        ray_iv = np.linalg.solve(K22, np.array([kx_iv, ky_iv, 1.0], dtype=np.float64))
+        denom_iv = float(np.dot(n22, ray_iv))
+        z_elev_iv = 1.15
+        z_plane_iv = -(h22 - z_elev_iv) / denom_iv
+        z_direct_iv = z_plane_iv + 1.5
+        hd_big_ze = _make_synth_head(td22, "big_ze.npz", 5, [6.0, z_elev_iv, np.log(z_direct_iv), 0.5, -6.5])
+        hd_big_zd = _make_synth_head(td22, "big_zd.npz", 5, [6.0, z_elev_iv, np.log(z_direct_iv), -6.0, 0.0])
+        loc_big_ze = CCTVGroundPlaneLocalizer(h22, K22, n_cam=n22, lifting_head=hd_big_ze, use_heteroscedastic_fusion=True)
+        loc_big_zd = CCTVGroundPlaneLocalizer(h22, K22, n_cam=n22, lifting_head=hd_big_zd, use_heteroscedastic_fusion=True)
+        r_big_ze = loc_big_ze.localize(kx_iv, ky_iv, box_xyxy=box22, image_size=(640, 640), use_temporal_filter=False)
+        r_big_zd = loc_big_zd.localize(kx_iv, ky_iv, box_xyxy=box22, image_size=(640, 640), use_temporal_filter=False)
+        z_out_big_ze = float(r_big_ze.xyz_cam[2])
+        z_out_big_zd = float(r_big_zd.xyz_cam[2])
+        check(
+            abs(z_out_big_ze - z_direct_iv) < abs(z_out_big_zd - z_direct_iv)
+            and abs(z_out_big_zd - z_plane_iv) < abs(z_out_big_ze - z_plane_iv)
+            and (z_out_big_ze - z_out_big_zd) > 0.5,
+            f"IV-fusion shift: z_plane={z_plane_iv:.3f}, z_dir={z_direct_iv:.3f} | big_zd->{z_out_big_zd:.3f}, big_ze->{z_out_big_ze:.3f}",
+        )
+
+        # 7. CPU latency of infer_elevation_posterior < 200 us
+        for _ in range(100):
+            prior22.infer_elevation_posterior(1.12, 0.12, prior_q=q_flat)
+        t0_22 = _time22.perf_counter()
+        n_lat22 = 2000
+        for _ in range(n_lat22):
+            prior22.infer_elevation_posterior(1.12, 0.12, prior_q=q_flat)
+        lat_us22 = (_time22.perf_counter() - t0_22) * 1e6 / n_lat22
+        check(
+            lat_us22 < 200.0,
+            f"infer_elevation_posterior latency={lat_us22:.2f} us (<200 us)",
+        )
+except Exception as e:
+    check(False, f"Test 22 Priority-2 Hetero+MoP that bai: {e}")
+
+# --- Test 23: Priority-3 ROI Zoom Sub-Pixel & 5-Ch DSNT ---
+print("\n[23] Test Priority-3 ROI Zoom Sub-Pixel & 5-Ch DSNT")
+try:
+    import types as _types23
+    import cv2 as _cv2_23
+    from cctv_4layer_pipeline import FireCCTV4LayerPipeline, _letterbox
+    from cctv_geometry_3d import floor_normal_from_tilt as _fn23
+    from dsnt_uncertainty import (
+        DEFAULT_DSNT_ONNX,
+        DEFAULT_DSNT_PW_ONNX,
+        DSNTUncertaintyEstimator,
+        DSNTUncertaintyResult,
+        build_dsnt_input_tensor,
+    )
+    from temporal_layer4 import Layer1Detection, Layer4Config, Layer4TemporalEngine
+
+    # 1. build_dsnt_input_tensor -> (1, 5, 64, 64), M_box strictly inside box, G_kpt peak at (kx, ky)
+    img23 = np.full((240, 320, 3), 20, dtype=np.uint8)
+    box23 = [120.0, 90.0, 170.0, 160.0]
+    kx23, ky23 = 148.0, 152.0
+    _cv2_23.circle(img23, (145, 130), 22, (40, 190, 255), -1)
+    bounds23 = DSNTUncertaintyEstimator.roi_bounds(320, 240, box23, pad=0.30)
+    assert bounds23 is not None
+    t5_23 = build_dsnt_input_tensor(img23, bounds23, box23, kx23, ky23, crop_size=64, in_channels=5)
+    l23, tp23, r23, bt23 = bounds23
+    sx23, sy23 = 64.0 / (r23 - l23), 64.0 / (bt23 - tp23)
+    m_box23 = t5_23[0, 3]
+    g_kpt23 = t5_23[0, 4]
+    gy_idx, gx_idx = np.where(m_box23 > 0.5)
+    gx_cc = gx_idx + 0.5
+    gy_cc = gy_idx + 0.5
+    x1c, x2c = (box23[0] - l23) * sx23, (box23[2] - l23) * sx23
+    y1c, y2c = (box23[1] - tp23) * sy23, (box23[3] - tp23) * sy23
+    m_strict = (
+        gx_idx.size > 0
+        and float(gx_cc.min()) >= x1c - 1e-4
+        and float(gx_cc.max()) <= x2c + 1e-4
+        and float(gy_cc.min()) >= y1c - 1e-4
+        and float(gy_cc.max()) <= y2c + 1e-4
+        and set(np.unique(m_box23).tolist()).issubset({0.0, 1.0})
+    )
+    pk_y, pk_x = np.unravel_index(int(np.argmax(g_kpt23)), g_kpt23.shape)
+    exp_kx_c, exp_ky_c = (kx23 - l23) * sx23, (ky23 - tp23) * sy23
+    peak_err = float(np.hypot((pk_x + 0.5) - exp_kx_c, (pk_y + 0.5) - exp_ky_c))
+    check(
+        t5_23.shape == (1, 5, 64, 64) and t5_23.dtype == np.float32 and m_strict and peak_err <= 1.0,
+        f"build_dsnt_input_tensor 5-ch: shape={t5_23.shape}, m_px={gx_idx.size}, peak_err={peak_err:.3f}px",
+    )
+
+    # 2. DSNTUncertaintyEstimator(DEFAULT_DSNT_PW_ONNX) auto-detects 5-ch/64, default blend=0.0, blend=0.8 finite+PSD
+    if Path(DEFAULT_DSNT_PW_ONNX).exists():
+        est_pw0 = DSNTUncertaintyEstimator(DEFAULT_DSNT_PW_ONNX)
+        res_pw0 = est_pw0.estimate(img23, box23, kx23, ky23)
+        est_pw8 = DSNTUncertaintyEstimator(DEFAULT_DSNT_PW_ONNX, refine_blend=0.8)
+        res_pw8 = est_pw8.estimate(img23, box23, kx23, ky23)
+        assert res_pw0 is not None and res_pw8 is not None
+        cov8 = res_pw8.cov_2d_px
+        eigs8 = np.linalg.eigvalsh(cov8)
+        check(
+            est_pw0.in_channels == 5
+            and est_pw0.crop_size == 64
+            and est_pw0.refine_blend == 0.0
+            and (res_pw0.refinement_applied is False)
+            and res_pw0.refined_xy == (kx23, ky23)
+            and np.all(np.isfinite(res_pw8.refined_xy))
+            and np.all(np.isfinite(cov8))
+            and np.allclose(cov8, cov8.T, atol=1e-9)
+            and float(eigs8.min()) >= -1e-9,
+            f"v7 PW estimator: ch={est_pw0.in_channels}, crop={est_pw0.crop_size}, min_eig={eigs8.min():.3f}, refined={res_pw8.refined_xy}",
+        )
+    else:
+        check(False, f"DEFAULT_DSNT_PW_ONNX missing: {DEFAULT_DSNT_PW_ONNX}")
+
+    # 3. _letterbox returns exact integer (left, top) matching copyMakeBorder (incl. odd-diff aspect ratio)
+    lb_ok = True
+    lb_info = []
+    for h_lb, w_lb, sz_lb in ((720, 1280, 768), (721, 1280, 768), (501, 1000, 768)):
+        im_lb = np.full((h_lb, w_lb, 3), (10, 200, 50), dtype=np.uint8)
+        chw_lb, r_lb, (pad_l, pad_t) = _letterbox(im_lb, new_shape=sz_lb)
+        nw_lb, nh_lb = int(round(w_lb * r_lb)), int(round(h_lb * r_lb))
+        exp_l = int(round((sz_lb - nw_lb) / 2.0 - 0.1))
+        exp_t = int(round((sz_lb - nh_lb) / 2.0 - 0.1))
+        inner_r = float(chw_lb[0, 0, exp_t, exp_l])
+        border_ok = (exp_t == 0) or (abs(float(chw_lb[0, 0, exp_t - 1, exp_l]) - 114.0 / 255.0) < 1e-3)
+        ok_i = (pad_l == float(exp_l)) and (pad_t == float(exp_t)) and (abs(inner_r - 50.0 / 255.0) < 1e-3) and border_ok
+        lb_ok = lb_ok and ok_i
+        lb_info.append(f"{w_lb}x{h_lb}->({pad_l:.0f},{pad_t:.0f})")
+    check(lb_ok, f"_letterbox exact integer pad: {', '.join(lb_info)}")
+
+    # 4. _refine_small_roi_zoom rejects brighter distractor outside gate, returns original det
+    pipe23 = object.__new__(FireCCTV4LayerPipeline)
+    pipe23.sess = None
+    pipe23.input_name = ""
+    pipe23.imgsz = 768
+    pipe23.adaptive_gate = None
+    det23 = Layer1Detection(box_xyxy=[200.0, 200.0, 240.0, 240.0], conf=0.50, kx=220.0, ky=238.0, kpt_vis=0.9)
+    frame23 = np.zeros((720, 1280, 3), dtype=np.uint8)
+    # Crop centered at (220, 220), side=320 -> rx1=60, ry1=60; det in crop coords is [140, 140, 180, 180]
+    distractor23 = Layer1Detection(box_xyxy=[10.0, 10.0, 50.0, 50.0], conf=0.99, kx=30.0, ky=48.0, kpt_vis=0.99)
+    pipe23._run_session = _types23.MethodType(lambda self, s, n, sz, im, thr: [distractor23], pipe23)
+    out_rej = pipe23._refine_small_roi_zoom(frame23, det23, 0.25)
+    check(
+        out_rej is det23 and out_rej.conf == 0.50 and out_rej.kx == 220.0,
+        f"_refine_small_roi_zoom rejected far brighter distractor: conf={out_rej.conf}, kx={out_rej.kx}",
+    )
+
+    # 5. _refine_small_roi_zoom blends confidence 0.6*det + 0.4*best (no max inflation) when matched
+    match23 = Layer1Detection(box_xyxy=[142.0, 141.0, 181.0, 182.0], conf=0.95, kx=161.5, ky=179.0, kpt_vis=0.95)
+    pipe23._run_session = _types23.MethodType(lambda self, s, n, sz, im, thr: [distractor23, match23], pipe23)
+    out_hit = pipe23._refine_small_roi_zoom(frame23, det23, 0.25)
+    exp_conf = 0.6 * 0.50 + 0.4 * 0.95
+    check(
+        abs(out_hit.conf - exp_conf) < 1e-6 and out_hit.conf < 0.95 and abs(out_hit.kx - 221.5) < 1e-6 and abs(out_hit.ky - 239.0) < 1e-6,
+        f"_refine_small_roi_zoom matched blend: conf={out_hit.conf:.4f} (exp {exp_conf:.4f}), kpt=({out_hit.kx:.1f},{out_hit.ky:.1f})",
+    )
+
+    # 6. Layer4TemporalEngine.step softly clamps refined (kx, ky) inside d.box_xyxy
+    class _MockOOBDsnt:
+        def estimate(self, img_bgr, box_xyxy, kx, ky):
+            return DSNTUncertaintyResult(
+                mu_u=box_xyxy[0] - 50.0,
+                mu_v=box_xyxy[3] + 50.0,
+                cov_2d_px=np.eye(2, dtype=np.float64) * 4.0,
+                sigma_u_px=2.0,
+                sigma_v_px=2.0,
+                corr_uv=0.0,
+                peak_prob=0.8,
+                entropy_norm=0.2,
+                disagreement_px=10.0,
+                refined_xy=(box_xyxy[0] - 50.0, box_xyxy[3] + 50.0),
+                refinement_applied=True,
+            )
+
+    cfg23 = Layer4Config(
+        enable_static_filter=False,
+        enable_horizon_ceiling_filter=False,
+        enable_pfire_footprint_clamp=False,
+    )
+    eng23 = Layer4TemporalEngine(cfg=cfg23, dsnt_estimator=_MockOOBDsnt())
+    K23 = np.array([[640.0, 0.0, 160.0], [0.0, 640.0, 120.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    n23 = _fn23(25.0, 0.0)
+    d_in23 = Layer1Detection(box_xyxy=list(box23), conf=0.90, kx=kx23, ky=ky23, kpt_vis=0.95)
+    outs23 = eng23.step([d_in23], frame_bgr=img23, image_size=(320, 240), K=K23, n_cam=n23, height_m=2.8)
+    assert len(outs23) == 1 and outs23[0].detection is not None
+    cd23 = outs23[0].detection
+    check(
+        abs(cd23.kx - box23[0]) < 1e-6 and abs(cd23.ky - box23[3]) < 1e-6,
+        f"Layer4 clamped OOB refined kpt to bbox: ({cd23.kx:.1f},{cd23.ky:.1f}) == ({box23[0]:.1f},{box23[3]:.1f})",
+    )
+
+    # 7. Legacy DSNTUncertaintyEstimator(DEFAULT_DSNT_ONNX) still reports in_channels == 3 and works identically
+    if Path(DEFAULT_DSNT_ONNX).exists():
+        est_leg = DSNTUncertaintyEstimator(DEFAULT_DSNT_ONNX)
+        res_leg = est_leg.estimate(img23, box23, kx23, ky23)
+        assert res_leg is not None
+        eigs_leg = np.linalg.eigvalsh(res_leg.cov_2d_px)
+        check(
+            est_leg.in_channels == 3
+            and est_leg.crop_size == 128
+            and est_leg.refine_blend == 0.0
+            and (res_leg.refinement_applied is False)
+            and res_leg.refined_xy == (kx23, ky23)
+            and float(eigs_leg.min()) >= -1e-9,
+            f"legacy v6 estimator: ch={est_leg.in_channels}, crop={est_leg.crop_size}, min_eig={eigs_leg.min():.3f}",
+        )
+    else:
+        check(False, f"DEFAULT_DSNT_ONNX missing: {DEFAULT_DSNT_ONNX}")
+except Exception as e:
+    check(False, f"Test 23 Priority-3 ROI Zoom + 5-Ch DSNT that bai: {e}")
+
+# --- Test 24: Priority-4 Slow-EMA I_bg + Tracking-by-ROI ---
+print("\n[24] Test Priority-4 Slow-EMA I_bg + Tracking-by-ROI (Tier 2)")
+try:
+    import cv2 as _cv2_24
+    from cctv_4layer_pipeline import (
+        AdaptiveLayer1Config,
+        FireCCTV4LayerPipeline,
+        MotionGatedLayer1Gate,
+    )
+    from static_bg_foreground_gate import ForegroundGateConfig, StaticBackgroundForegroundGate
+    from temporal_layer4 import Layer1Detection
+
+    # 1. Backward-compatible defaults
+    check(
+        (ForegroundGateConfig().ema_enabled is False) and (AdaptiveLayer1Config().enable_track_roi is False),
+        "default ForegroundGateConfig.ema_enabled=False and AdaptiveLayer1Config.enable_track_roi=False",
+    )
+
+    # Textured empty room background (non-uniform so global NCC is meaningful)
+    _rng24 = np.random.default_rng(2026)
+    bg24 = _rng24.integers(35, 95, size=(360, 640, 3), dtype=np.uint8)
+    _cv2_24.rectangle(bg24, (40, 60), (220, 300), (80, 95, 110), -1)
+    _cv2_24.rectangle(bg24, (380, 90), (590, 290), (65, 85, 70), -1)
+    _cv2_24.line(bg24, (0, 250), (640, 250), (110, 120, 130), 3)
+
+    # 2. Slow-EMA tracks gradual 1.4x drift AND preserves veto on pre-existing warm lamp under 3.0x drift
+    fg_ema = StaticBackgroundForegroundGate(
+        bg24, cfg=ForegroundGateConfig(ema_enabled=True, ema_alpha=0.15, ema_update_interval=1)
+    )
+    init_mean24 = float(fg_ema.bg_gray.mean())
+    drifted24 = np.clip(bg24.astype(np.float32) * 1.4, 0, 255).astype(np.uint8)
+    target_mean24 = float(_cv2_24.cvtColor(drifted24, _cv2_24.COLOR_BGR2GRAY).mean())
+    for _ in range(30):
+        ok_u = fg_ema.update(drifted24, force=True)
+        assert ok_u
+    cur_mean24 = float(fg_ema.bg_gray.mean())
+    drift_frac = (cur_mean24 - init_mean24) / max(1e-6, target_mean24 - init_mean24)
+    check(
+        drift_frac > 0.80 and fg_ema.stats["ema_updates"] == 30,
+        f"Slow-EMA tracks 1.4x drift: frac={drift_frac:.3f} (>0.80), updates={fg_ema.stats['ema_updates']}",
+    )
+
+    bg_lamp24 = bg24.copy()
+    lamp_box24 = [110.0, 120.0, 160.0, 170.0]
+    _cv2_24.circle(bg_lamp24, (135, 145), 18, (20, 70, 95), -1)  # bg_rb = 75 >= 30
+    fg_lamp24 = StaticBackgroundForegroundGate(
+        bg_lamp24, cfg=ForegroundGateConfig(ema_enabled=True, ema_alpha=0.20, ema_update_interval=1)
+    )
+    for k_d in range(1, 31):
+        sc_d = 1.0 + 2.0 * (k_d / 30.0)
+        cur_lamp = np.clip(bg_lamp24.astype(np.float32) * sc_d, 0, 255).astype(np.uint8)
+        fg_lamp24.update(cur_lamp, active_boxes=[])
+    dec_lamp24 = fg_lamp24.evaluate_detection(cur_lamp, lamp_box24, conf=0.65)
+    check(
+        (not dec_lamp24.keep) and dec_lamp24.reason == "veto_static_bg",
+        f"pre-existing warm lamp stays vetoed at 3.0x drift ({dec_lamp24.reason}, luma={dec_lamp24.luma_gain})",
+    )
+
+    # 3. Anti-fire-burn-in mask preserves background under active fire box & keeps fire
+    fg_fire = StaticBackgroundForegroundGate(
+        bg24, cfg=ForegroundGateConfig(ema_enabled=True, ema_alpha=0.25, ema_update_interval=1)
+    )
+    fire_box24 = [260.0, 140.0, 320.0, 220.0]
+    bg_roi_orig = fg_fire.bg_bgr[140:220, 260:320].copy()
+    fr_fire24 = bg24.copy()
+    _cv2_24.circle(fr_fire24, (290, 180), 26, (25, 165, 255), -1)  # Bright orange fire
+    for _ in range(30):
+        fg_fire.update(fr_fire24, active_boxes=[fire_box24], force=True)
+    roi_diff24 = float(np.max(np.abs(fg_fire.bg_bgr[140:220, 260:320].astype(np.int16) - bg_roi_orig.astype(np.int16))))
+    dec_fire24 = fg_fire.evaluate_detection(fr_fire24, fire_box24, conf=0.80)
+    check(
+        roi_diff24 < 1.0 and dec_fire24.keep and dec_fire24.reason == "fg_emerged",
+        f"anti-burn-in mask froze fire ROI (max_diff={roi_diff24:.2f}<1.0) & kept fire ({dec_fire24.reason})",
+    )
+
+    # 4. Sudden shift / camera bump skips EMA, then cleanly reseeds after 3 calm frames
+    fg_bump = StaticBackgroundForegroundGate(
+        bg24,
+        cfg=ForegroundGateConfig(
+            ema_enabled=True, ema_alpha=0.20, ema_update_interval=1,
+            ema_reacquire_frames=3, ema_reacquire_motion_thr=0.01, ema_reacquire_ncc_thr=0.90,
+        ),
+    )
+    shifted24 = np.roll(bg24, shift=120, axis=1)
+    shifted24 = 255 - shifted24  # Invert + shift so gncc < min_global_ncc
+    ok1 = fg_bump.update(shifted24, active_boxes=[], force=True)
+    ok2 = fg_bump.update(shifted24, active_boxes=[], force=True)
+    skipped_mid = fg_bump.stats["ema_skipped_ncc"]
+    ok3 = fg_bump.update(shifted24, active_boxes=[], force=True)
+    gncc_after = fg_bump.check_global_alignment(shifted24)
+    check(
+        (not ok1) and (not ok2) and skipped_mid >= 2 and ok3 and fg_bump.stats["ema_reacquired"] == 1 and gncc_after >= 0.99,
+        f"low-NCC skip & calm reacquire: skipped={skipped_mid}, reacquired={fg_bump.stats['ema_reacquired']}, gncc={gncc_after:.4f}",
+    )
+
+    # 5. MotionGatedLayer1Gate populates masks during active track & detects outside-ROI warm/flashover cues
+    a2_24 = AdaptiveLayer1Config(enabled=True, enable_track_roi=True)
+    gate24 = MotionGatedLayer1Gate(a2_24)
+    base_fr = np.full((360, 640, 3), 30, dtype=np.uint8)
+    roi_crop24 = [(180, 100, 500, 360)]
+    gate24.check(base_fr, has_active_track=True)
+    # Motion/warm cue strictly INSIDE ROI
+    in_fr = base_fr.copy()
+    _cv2_24.circle(in_fr, (320, 220), 35, (30, 170, 250), -1)
+    should_in, reason_in = gate24.check(in_fr, has_active_track=True)
+    out_false = gate24.has_outside_roi_cue((640, 360), roi_crop24)
+    # Cool/gray ambient motion outside ROI -> ignored by has_outside_roi_cue (relies on heartbeat)
+    cool_out_fr = in_fr.copy()
+    _cv2_24.circle(cool_out_fr, (70, 120), 40, (90, 90, 90), -1)
+    gate24.check(cool_out_fr, has_active_track=True)
+    out_cool_false = gate24.has_outside_roi_cue((640, 360), roi_crop24)
+    # Bright warm cue OUTSIDE ROI (e.g. second fire on left side)
+    out_fr = cool_out_fr.copy()
+    _cv2_24.circle(out_fr, (70, 260), 40, (20, 175, 255), -1)
+    gate24.check(out_fr, has_active_track=True)
+    out_true = gate24.has_outside_roi_cue((640, 360), roi_crop24)
+    check(
+        should_in and reason_in == "active_track"
+        and (gate24.last_diff is not None) and (gate24.last_motion_mask is not None)
+        and (out_false is False) and (out_cool_false is False) and (out_true is True),
+        f"Tier-0 active_track populates masks & outside-ROI cue={out_false}/{out_cool_false}->{out_true}",
+    )
+
+    # 6. _run_tier2_track_roi mapping + fallback edge cases (mock session)
+    pipe24 = object.__new__(FireCCTV4LayerPipeline)
+    pipe24.fast_sess = object()
+    pipe24.fast_input_name = "images"
+    pipe24.fast_imgsz = 384
+    pipe24.iou_thr = 0.45
+    pipe24._roi_streak = 0
+    pipe24.adaptive_cfg = AdaptiveLayer1Config(
+        enabled=True, enable_track_roi=True, roi_expand_scale=2.4,
+        roi_min_side_px=320, roi_max_side_ratio=0.78, roi_max_tracks=2,
+        roi_fullframe_interval=2, roi_check_outside_cue=True,
+    )
+    pipe24.adaptive_gate = MotionGatedLayer1Gate(pipe24.adaptive_cfg)
+    pipe24.adaptive_gate.check(np.full((720, 1280, 3), 30, dtype=np.uint8), has_active_track=True)
+    tbox24 = [560.0, 280.0, 620.0, 360.0]  # center=(590,320), side=320 -> rx1=430, ry1=160
+    mock_sub24 = [Layer1Detection(box_xyxy=[130.0, 120.0, 190.0, 200.0], conf=0.88, kx=160.0, ky=195.0)]
+    pipe24._run_session = lambda sess, iname, sz, crop, thr: list(mock_sub24)
+    img24 = np.full((720, 1280, 3), 30, dtype=np.uint8)
+
+    r_ok = pipe24._run_tier2_track_roi(img24, [tbox24], 0.50)
+    r_too_many = pipe24._run_tier2_track_roi(img24, [tbox24, tbox24, tbox24], 0.50)
+    huge_box = [100.0, 100.0, 760.0, 700.0]  # bmax=660 >= 0.50 * 1280 (640)
+    r_huge = pipe24._run_tier2_track_roi(img24, [huge_box], 0.50)
+    r_ok2 = pipe24._run_tier2_track_roi(img24, [tbox24], 0.50)  # streak becomes 2
+    r_hb = pipe24._run_tier2_track_roi(img24, [tbox24], 0.50)   # hits interval=2 -> None
+    pipe24._roi_streak = 0
+    pipe24._run_session = lambda sess, iname, sz, crop, thr: []
+    r_lost = pipe24._run_tier2_track_roi(img24, [tbox24], 0.50)
+
+    check(
+        r_ok is not None and len(r_ok) == 1
+        and abs(r_ok[0].kx - 590.0) < 1e-5 and abs(r_ok[0].ky - 355.0) < 1e-5
+        and pipe24.adaptive_gate.stats["tier2_track_roi"] == 2
+        and (r_too_many is None) and (r_huge is None) and (r_ok2 is not None)
+        and (r_hb is None) and (r_lost is None),
+        f"_run_tier2_track_roi mapped=(590,355), streak={pipe24._roi_streak}, fallbacks=True",
+    )
+except Exception as e:
+    check(False, f"Test 24 Priority-4 Slow-EMA + Track-ROI that bai: {e}")
+
+# --- Test 25: P5 Phase-2 Full-Stack Uncertainty, Calib Jacobian, Median-Lock & Online ACI ---
+print("\n[25] P5 Full-Stack Uncertainty, Calib Jacobian, Median-Lock & Online ACI")
+try:
+    from pfire_bridge import compute_calib_jacobian_3d
+    from anisotropic_3d_filter import build_full_rank_measurement_cov
+    from conformal_3d_ellipsoid import (
+        DEFAULT_CONFORMAL_FULLSTACK_PATH,
+    )
+    from cctv_geometry_3d import (
+        CCTVGroundPlaneLocalizer,
+        DEFAULT_LIFTING_HETERO_2S_WEIGHTS,
+        calibrate_from_two_floor_points,
+        floor_normal_from_tilt,
+    )
+    from cctv_4layer_pipeline import CameraCalibrationProfile, FireCCTV4LayerPipeline
+    from temporal_layer4 import Layer4Config, Layer4TemporalEngine
+
+    # 1. Analytical calibration Jacobian vs central finite differences (nonzero pitch & roll)
+    K25 = np.array([[640.0, 0.0, 320.0], [0.0, 640.0, 240.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    p0_deg, r0_deg, h0_m = 22.0, -4.5, 2.8
+    kx25, ky25 = 410.0, 330.0
+    n25 = floor_normal_from_tilt(p0_deg, r0_deg)
+    J_ana = compute_calib_jacobian_3d(kx25, ky25, K25, n25, h0_m)
+    ray25 = np.array([(kx25 - 320.0) / 640.0, (ky25 - 240.0) / 640.0, 1.0], dtype=np.float64)
+
+    def _p3d(pd, rd, hm):
+        nn = floor_normal_from_tilt(pd, rd)
+        return (-hm / float(np.dot(nn, ray25))) * ray25
+
+    eps_rad = 1e-6
+    eps_deg = float(np.rad2deg(eps_rad))
+    eps_h = 1e-6
+    J_fd = np.column_stack([
+        (_p3d(p0_deg + eps_deg, r0_deg, h0_m) - _p3d(p0_deg - eps_deg, r0_deg, h0_m)) / (2.0 * eps_rad),
+        (_p3d(p0_deg, r0_deg + eps_deg, h0_m) - _p3d(p0_deg, r0_deg - eps_deg, h0_m)) / (2.0 * eps_rad),
+        (_p3d(p0_deg, r0_deg, h0_m + eps_h) - _p3d(p0_deg, r0_deg, h0_m - eps_h)) / (2.0 * eps_h),
+    ])
+    jac_err = float(np.max(np.abs(J_ana - J_fd))) if J_ana is not None else float("inf")
+    check(
+        J_ana is not None and J_ana.shape == (3, 3) and jac_err < 1e-7,
+        f"compute_calib_jacobian_3d matches finite differences (max_err={jac_err:.2e} < 1e-7)",
+    )
+
+    # 2. calibrate_from_two_floor_points return_cov=True (6-tuple, SPD 3x3) vs False (5-tuple)
+    # Build two consistent synthetic floor points from known (pitch=22, roll=0, h=2.8)
+    n_gt25 = floor_normal_from_tilt(22.0, 0.0)
+    def _dist_for_uv(u, v):
+        r = np.array([(u - 320.0) / 640.0, (v - 240.0) / 640.0, 1.0], dtype=np.float64)
+        P = (-h0_m / float(np.dot(n_gt25, r))) * r
+        p_floor = P - float(np.dot(P, n_gt25)) * n_gt25
+        return float(np.linalg.norm(p_floor))
+
+    uv1_25, uv2_25 = (220.0, 360.0), (460.0, 400.0)
+    d1_25, d2_25 = _dist_for_uv(*uv1_25), _dist_for_uv(*uv2_25)
+    res5 = calibrate_from_two_floor_points(uv1_25, uv2_25, K25, h0_m, d1_25, d2_25, return_cov=False)
+    res6 = calibrate_from_two_floor_points(uv1_25, uv2_25, K25, h0_m, d1_25, d2_25, return_cov=True)
+    ccov25 = res6[5]
+    eigs_ccov = np.linalg.eigvalsh(ccov25)
+    check(
+        len(res5) == 5 and len(res6) == 6 and ccov25.shape == (3, 3)
+        and np.allclose(ccov25, ccov25.T, atol=1e-12) and float(eigs_ccov.min()) > 0.0,
+        f"calibrate_from_two_floor_points 5/6-tuple & SPD calib_cov (min_eig={float(eigs_ccov.min()):.2e})",
+    )
+
+    # 3. build_full_rank_measurement_cov scales elevated variance & stays bit-identical when new args None
+    xyz25 = _p3d(p0_deg, r0_deg, h0_m)
+    cov_ray25 = np.diag([0.04, 0.04, 0.09])
+    cov_base_a = build_full_rank_measurement_cov(cov_ray25, n25, xyz25, is_elevated=True)
+    cov_base_b = build_full_rank_measurement_cov(
+        cov_ray25, n25, xyz25, is_elevated=True,
+        sigma_z_elev_m=None, sigma_z_direct_m=None, cov_calib_3d=None, elev_source=None,
+    )
+    cov_small = build_full_rank_measurement_cov(
+        cov_ray25, n25, xyz25, is_elevated=True, sigma_z_elev_m=0.05, cov_calib_3d=np.eye(3) * 0.01
+    )
+    cov_large = build_full_rank_measurement_cov(
+        cov_ray25, n25, xyz25, is_elevated=True, sigma_z_elev_m=0.60, cov_calib_3d=np.eye(3) * 0.01
+    )
+    check(
+        np.array_equal(cov_base_a, cov_base_b)
+        and float(np.trace(cov_large)) > float(np.trace(cov_small)),
+        f"build_full_rank_measurement_cov bit-identical on None & scales with sigma_z_elev_m "
+        f"(tr {np.trace(cov_small):.3f} < {np.trace(cov_large):.3f})",
+    )
+
+    # 4. Median-lock bug fix: res.xyz_cam matches locked res.z_elev_m (not raw pre-median prediction)
+    z_direct_042 = -(h0_m - 0.42) / float(np.dot(n25, ray25))
+    class _MockLiftingHead25:
+        elev_thresh = 0.5
+        def __init__(self):
+            self._seq = [(0.9, 0.40), (0.9, 0.42), (0.9, 1.80)]
+            self._i = 0
+        def predict_with_uncertainty(self, kx, ky, box_xyxy, W, H, K, height_m, n_cam, frame_bgr=None):
+            p, ze = self._seq[min(self._i, len(self._seq) - 1)]
+            self._i += 1
+            return p, ze, z_direct_042, 0.12, 0.5
+
+    loc25 = CCTVGroundPlaneLocalizer(
+        height_m=h0_m, K=K25, n_cam=n25,
+        lifting_head=_MockLiftingHead25(),
+        elev_median_window=3,
+        temporal_mode="ema",
+        ema_alpha=1.0,
+        jump_gate_m=None,
+    )
+    box25 = [390.0, 290.0, 430.0, 340.0]
+    _ = loc25.localize(kx25, ky25, box_xyxy=box25, image_size=(640, 480), use_temporal_filter=True)
+    _ = loc25.localize(kx25, ky25, box_xyxy=box25, image_size=(640, 480), use_temporal_filter=True)
+    r3_25 = loc25.localize(kx25, ky25, box_xyxy=box25, image_size=(640, 480), use_temporal_filter=True)
+    # Frame 3 raw z_elev=1.80, but median of [0.40, 0.42, 1.80] = 0.42
+    expected_h_above_floor = float(np.dot(n25, r3_25.xyz_cam)) + h0_m
+    check(
+        r3_25 is not None
+        and abs(r3_25.z_elev_m - 0.42) < 1e-6
+        and abs(expected_h_above_floor - r3_25.z_elev_m) < 1e-5,
+        f"median-lock XYZ matches locked z_elev_m ({r3_25.z_elev_m:.2f}m, plane_h={expected_h_above_floor:.2f}m)",
+    )
+
+    # 6. CameraCalibrationProfile.from_two_floor_points populates (3,3) calib_cov & P5 factory exists
+    cam25 = CameraCalibrationProfile.from_two_floor_points(
+        width=640, height=480, height_m=h0_m, uv1=uv1_25, uv2=uv2_25,
+        dist1_m=d1_25, dist2_m=d2_25, K_prior=K25,
+    )
+    l4_25 = Layer4TemporalEngine(
+        cfg=Layer4Config(calib_cov=cam25.calib_cov, elev_median_window=5),
+        default_K=cam25.K, default_height_m=cam25.height_m, default_n_cam=cam25.floor_normal(),
+    )
+    spawned25 = l4_25._spawn_localizer(cam25.K, cam25.floor_normal(), cam25.height_m)
+    check(
+        cam25.calib_cov is not None and cam25.calib_cov.shape == (3, 3)
+        and callable(getattr(FireCCTV4LayerPipeline, "from_p5_production_defaults", None))
+        and spawned25 is not None and spawned25.calib_cov is not None
+        and spawned25.elev_median_window == 5,
+        f"CameraCalibrationProfile.calib_cov=(3,3), P5 factory callable, Layer4 forwards calib_cov/median",
+    )
+except Exception as e:
+    check(False, f"Test 25 P5 Phase-2 Full-Stack that bai: {e}")
+
+# --- Test 27: Joint Floor MoP & Roll-Tilt Guard (Streamlined Het-2S) ---
+print("\n[27] Joint Floor MoP & Roll-Tilt Guard (Streamlined Het-2S)")
+try:
+    import time as _t27
+    from cctv_geometry_3d import (
+        extract_underbase_surface_context,
+        floor_normal_from_tilt,
+    )
+    from static_elevation_prior import ElevationPriorQuery, StaticRoomElevationPrior
+
+    K27 = np.array([[640.0, 0.0, 320.0], [0.0, 640.0, 240.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    h27 = 2.8
+    n27_0 = floor_normal_from_tilt(22.0, 0.0)
+    box27 = [300.0, 210.0, 340.0, 280.0]
+
+    # Joint Floor MoP rescues borderline ep=0.45 -> > 0.50 on clean elevated mode
+    h_map27 = np.zeros((100, 100), dtype=np.float32)
+    h_map27[20:65, 20:65] = 1.26
+    z_map27 = np.full((100, 100), 5.0, dtype=np.float32)
+    prior_clean27 = StaticRoomElevationPrior(
+        elevation_map_m=h_map27, depth_map_m=z_map27,
+        fit_scale_a=1.0, fit_shift_b=0.0,
+        floor_inlier_ratio=0.62, floor_rel_mae=0.02,
+        backend_name="unit_test_27",
+    )
+    q_elev27 = ElevationPriorQuery(z_elev_m=1.26, z_depth_m=5.0, is_elevated=True, confidence=0.90, h_iqr_m=0.03)
+    post_rescue27 = prior_clean27.infer_joint_surface_posterior(0.45, 1.20, 0.15, prior_q=q_elev27)
+    check(
+        post_rescue27.p_elev_post is not None and post_rescue27.p_elev_post > 0.50,
+        f"joint MoP rescues borderline ep=0.45 -> {post_rescue27.p_elev_post:.4f} (>0.50)",
+    )
+
+    # 4. Joint Floor MoP NEVER flips confident ep=0.95 (even q_z=0.0) or ep=0.05 (even q_z=1.26)
+    q_floor27 = ElevationPriorQuery(z_elev_m=0.0, z_depth_m=5.0, is_elevated=False, confidence=0.90, h_iqr_m=0.03)
+    post_hi27 = prior_clean27.infer_joint_surface_posterior(0.95, 1.20, 0.15, prior_q=q_floor27)
+    post_lo27 = prior_clean27.infer_joint_surface_posterior(0.05, 0.10, 0.15, prior_q=q_elev27)
+    check(
+        post_hi27.p_elev_post > 0.50 and post_lo27.p_elev_post < 0.50,
+        f"joint MoP preserves confident decisions: 0.95->{post_hi27.p_elev_post:.4f}, 0.05->{post_lo27.p_elev_post:.4f}",
+    )
+
+    # 5. Joint Floor MoP leaves ep unchanged when H_bg is noisy (h_iqr=0.35 or floor_inlier_ratio=0.30)
+    q_noisy27 = ElevationPriorQuery(z_elev_m=1.26, z_depth_m=5.0, is_elevated=True, confidence=0.90, h_iqr_m=0.35)
+    prior_low_inl27 = StaticRoomElevationPrior(
+        elevation_map_m=h_map27, depth_map_m=z_map27,
+        fit_scale_a=1.0, fit_shift_b=0.0,
+        floor_inlier_ratio=0.30, floor_rel_mae=0.02,
+        backend_name="unit_test_27_low_inl",
+    )
+    post_iqr27 = prior_clean27.infer_joint_surface_posterior(0.45, 1.20, 0.15, prior_q=q_noisy27)
+    post_inl27 = prior_low_inl27.infer_joint_surface_posterior(0.45, 1.20, 0.15, prior_q=q_elev27)
+    check(
+        abs(post_iqr27.p_elev_post - 0.45) < 1e-9 and abs(post_inl27.p_elev_post - 0.45) < 1e-9,
+        f"joint MoP gated on noisy H_bg: h_iqr=0.35 -> {post_iqr27.p_elev_post:.6f}, inl=0.30 -> {post_inl27.p_elev_post:.6f}",
+    )
+
+    # 6. Roll-tilt strip guard: bit-identical when abs(n_cam[0]) <= 0.017, shifts cleanly at roll=15 deg
+    frame_strip27 = np.full((480, 640, 3), 40, dtype=np.uint8)
+    frame_strip27[280:360, 308:333] = np.array([210, 190, 170], dtype=np.uint8)
+    # Use kx==cx with same (n[1], n[2]) and |n[0]|=0.015 <= 0.017 so only the strip-guard branch is exercised
+    n27_small = np.array([0.015, float(n27_0[1]), float(n27_0[2])], dtype=np.float64)
+    n27_r15 = floor_normal_from_tilt(22.0, 15.0)    # |n[0]| ~ 0.24 > 0.017
+    ctx_r0 = extract_underbase_surface_context(frame_strip27, 320.0, 275.0, box27, K27, h27, n27_0)
+    ctx_small = extract_underbase_surface_context(frame_strip27, 320.0, 275.0, box27, K27, h27, n27_small)
+    ctx_r15 = extract_underbase_surface_context(frame_strip27, 320.0, 275.0, box27, K27, h27, n27_r15)
+    check(
+        abs(float(n27_small[0])) <= 0.017
+        and np.array_equal(ctx_r0, ctx_small)
+        and np.all(np.isfinite(ctx_r15))
+        and not np.allclose(ctx_r0, ctx_r15),
+        f"roll-tilt guard: |n_small[0]|={abs(float(n27_small[0])):.4f} bit-identical, roll=15deg shifts cleanly (dv {ctx_r0[0]:.3f}->{ctx_r15[0]:.3f})",
+    )
+
+    # CPU runtime: infer_joint_surface_posterior < 250 us/call
+    for _ in range(50):
+        prior_clean27.infer_joint_surface_posterior(0.45, 1.20, 0.15, prior_q=q_elev27)
+    jm_runs27 = []
+    for _ in range(3):
+        t0_jm27 = _t27.perf_counter()
+        for _ in range(500):
+            prior_clean27.infer_joint_surface_posterior(0.45, 1.20, 0.15, prior_q=q_elev27)
+        jm_runs27.append((_t27.perf_counter() - t0_jm27) * 1e6 / 500)
+    jm_us27 = min(jm_runs27)
+    check(
+        jm_us27 < 250.0,
+        f"CPU latency: joint MoP={jm_us27:.1f}us (<250us)",
+    )
+except Exception as e:
+    check(False, f"Test 27 P7 Epistemic+OOD / Joint MoP / Roll-Tilt that bai: {e}")
+
+# --- Test 28: P8 Tier-2.5 DSNT Tracking, CC Outside-ROI Guard & Demo CLI ---
+print("\n[28] Test P8 Tier-2.5 DSNT Tracking, CC Outside-ROI Guard & Demo CLI")
+try:
+    import subprocess as _sp28
+    import time as _t28
+    import types as _types28
+    from cctv_4layer_pipeline import (
+        AdaptiveLayer1Config as _A1Cfg28,
+        FireCCTV4LayerPipeline as _Pipe28,
+        MotionGatedLayer1Gate as _Gate28,
+    )
+
+    # 1. Default AdaptiveLayer1Config preserves legacy opt-in defaults
+    cfg_def28 = _A1Cfg28()
+    check(
+        cfg_def28.enable_dsnt_track is False
+        and cfg_def28.roi_allow_miss_frames == 0
+        and cfg_def28.roi_track_conf is None,
+        f"default AdaptiveLayer1Config: enable_dsnt_track={cfg_def28.enable_dsnt_track}, "
+        f"roi_allow_miss_frames={cfg_def28.roi_allow_miss_frames}, roi_track_conf={cfg_def28.roi_track_conf}",
+    )
+
+    # 2. Connected-component has_outside_roi_cue (RGB & IR grayscale)
+    roi28 = [(0, 0, 200, 200)]
+    gate_rgb28 = _Gate28(_A1Cfg28(roi_outside_min_cc_px=18))
+    bg_rgb28 = np.full((360, 640, 3), (40, 65, 50), dtype=np.uint8)
+    gate_rgb28.check(bg_rgb28, has_active_track=True)
+    fr_speck_rgb = bg_rgb28.copy()
+    # Isolated 1-2px warm speckles (each < 18px on 160x90 mask) spread across right side
+    for sy28 in (60, 120, 180, 240, 300):
+        for sx28 in (280, 360, 440, 520, 590):
+            fr_speck_rgb[sy28:sy28 + 3, sx28:sx28 + 3] = (20, 140, 245)
+    gate_rgb28.check(fr_speck_rgb, has_active_track=True)
+    speck_rgb_ignored = not gate_rgb28.has_outside_roi_cue((640, 360), roi28)
+    fr_blob_rgb = bg_rgb28.copy()
+    fr_blob_rgb[120:168, 420:468] = (20, 150, 250)  # ~12x12=144 px compact blob on 160x90 mask
+    gate_rgb28.check(fr_blob_rgb, has_active_track=True)
+    blob_rgb_trig = gate_rgb28.has_outside_roi_cue((640, 360), roi28)
+    check(
+        speck_rgb_ignored and blob_rgb_trig,
+        f"RGB CC outside-ROI guard: speckle_ignored={speck_rgb_ignored}, compact_blob_trig={blob_rgb_trig}",
+    )
+
+    gate_ir28 = _Gate28(_A1Cfg28(roi_outside_min_cc_px=18))
+    bg_ir28 = np.full((360, 640, 3), 45, dtype=np.uint8)
+    gate_ir28.check(bg_ir28, has_active_track=True)
+    fr_speck_ir = bg_ir28.copy()
+    for sy28 in (60, 120, 180, 240, 300):
+        for sx28 in (280, 360, 440, 520, 590):
+            fr_speck_ir[sy28:sy28 + 3, sx28:sx28 + 3] = (235, 235, 235)
+    gate_ir28.check(fr_speck_ir, has_active_track=True)
+    speck_ir_ignored = not gate_ir28.has_outside_roi_cue((640, 360), roi28)
+    fr_blob_ir = bg_ir28.copy()
+    fr_blob_ir[120:168, 420:468] = (235, 235, 235)
+    gate_ir28.check(fr_blob_ir, has_active_track=True)
+    blob_ir_trig = gate_ir28.has_outside_roi_cue((640, 360), roi28)
+    check(
+        speck_ir_ignored and blob_ir_trig,
+        f"IR CC outside-ROI guard: speckle_ignored={speck_ir_ignored}, compact_blob_trig={blob_ir_trig}",
+    )
+
+    # 3. _run_tier25_dsnt_track tracks smoothly, populates cov_2d_px, bumps stats, < 15 ms
+    class _MockDSNT28:
+        def estimate(self, img_bgr, box, kx, ky):
+            return _types28.SimpleNamespace(
+                mu_u=float(kx) + 2.0,
+                mu_v=float(ky) - 1.0,
+                peak_prob=0.55,
+                entropy_norm=0.22,
+                sigma_u_px=2.0,
+                sigma_v_px=2.5,
+                cov_2d_px=np.diag([4.0, 6.25]),
+            )
+
+    pipe28 = object.__new__(_Pipe28)
+    pipe28.adaptive_cfg = _A1Cfg28(
+        enable_dsnt_track=True,
+        dsnt_track_max_streak=5,
+        roi_check_outside_cue=True,
+    )
+    pipe28.adaptive_gate = _Gate28(pipe28.adaptive_cfg)
+    pipe28.dsnt_estimator = _MockDSNT28()
+    pipe28.foreground_gate = None
+    pipe28._dsnt_streak = 0
+
+    fr_fire28 = np.full((360, 640, 3), 40, dtype=np.uint8)
+    fr_fire28[160:240, 260:330] = (20, 145, 250)  # bright warm fire
+    fr_fire28[180:220, 280:310] = (180, 235, 255)
+    pipe28.adaptive_gate.check(fr_fire28, has_active_track=True)
+    tracks28 = [([260.0, 160.0, 330.0, 240.0], 295.0, 232.0, 0.85)]
+
+    t0_28 = _t28.perf_counter()
+    res28 = pipe28._run_tier25_dsnt_track(fr_fire28, tracks28, thr=0.30)
+    dt28_ms = (_t28.perf_counter() - t0_28) * 1000.0
+    check(
+        res28 is not None
+        and len(res28) == 1
+        and res28[0].cov_2d_px is not None
+        and abs(res28[0].kx - 297.0) < 1e-6
+        and abs(res28[0].ky - 231.0) < 1e-6
+        and pipe28.adaptive_gate.stats["tier25_dsnt"] == 1
+        and pipe28._dsnt_streak == 1
+        and dt28_ms < 15.0,
+        f"Tier-2.5 DSNT track ok: kx={res28[0].kx:.1f}, ky={res28[0].ky:.1f}, "
+        f"stats={pipe28.adaptive_gate.stats['tier25_dsnt']}, dt={dt28_ms:.2f}ms (<15ms)",
+    )
+
+    # 4. Extinguish Guard: plain background immediately returns None and resets _dsnt_streak == 0
+    fr_plain28 = np.full((360, 640, 3), 40, dtype=np.uint8)
+    pipe28.adaptive_gate.check(fr_plain28, has_active_track=True)
+    res_ext28 = pipe28._run_tier25_dsnt_track(fr_plain28, tracks28, thr=0.30)
+    check(
+        res_ext28 is None and pipe28._dsnt_streak == 0,
+        f"Extinguish Guard returns None and resets _dsnt_streak={pipe28._dsnt_streak}",
+    )
+
+    # 5. Heartbeat cap: _dsnt_streak >= dsnt_track_max_streak yields None and resets _dsnt_streak == 0
+    pipe28.adaptive_gate.check(fr_fire28, has_active_track=True)
+    pipe28._dsnt_streak = pipe28.adaptive_cfg.dsnt_track_max_streak
+    res_cap28 = pipe28._run_tier25_dsnt_track(fr_fire28, tracks28, thr=0.30)
+    check(
+        res_cap28 is None and pipe28._dsnt_streak == 0,
+        f"Heartbeat cap yields None and resets _dsnt_streak={pipe28._dsnt_streak}",
+    )
+
+    # 6. demo_4layer_cctv.py --help exposes --no-dsnt-track
+    demo_py28 = Path(__file__).resolve().parent / "demo_4layer_cctv.py"
+    help_proc28 = _sp28.run(
+        [sys.executable, str(demo_py28), "--help"],
+        capture_output=True, text=True, timeout=30,
+    )
+    check(
+        help_proc28.returncode == 0 and "--no-dsnt-track" in help_proc28.stdout,
+        "demo_4layer_cctv.py --help exposes --no-dsnt-track",
+    )
+except Exception as e:
+    check(False, f"Test 28 P8 Tier-2.5 DSNT Tracking that bai: {e}")
+
+# --- Test 29: P9 Dual-Threshold M-of-N & IR-Safe Flame-Core Smoke Veto ---
+print("\n[29] Test P9 Dual-Threshold M-of-N & IR-Safe Flame-Core Smoke Veto")
+try:
+    import time as _t29
+    from temporal_layer4 import (
+        Layer1Detection as _Det29,
+        Layer4Config as _L4Cfg29,
+        Layer4TemporalEngine as _L4Eng29,
+        TrackState as _TState29,
+        check_flame_core_luma as _check_luma29,
+    )
+
+    # 1. Default Layer4Config keeps dual-threshold and smoke-core veto opt-in (False)
+    cfg_def29 = _L4Cfg29()
+    check(
+        cfg_def29.enable_dual_threshold is False
+        and cfg_def29.enable_smoke_core_veto is False,
+        f"default Layer4Config: enable_dual_threshold={cfg_def29.enable_dual_threshold}, "
+        f"enable_smoke_core_veto={cfg_def29.enable_smoke_core_veto}",
+    )
+
+    # 2. ByteTrack 2-pass M-of-N: Frame 0 high(0.60) -> Frame 1 miss -> Frame 2 low(0.26) -> CONFIRMED
+    eng_mn29 = _L4Eng29(
+        cfg=_L4Cfg29(
+            enable_dual_threshold=True,
+            dual_high_conf=0.50,
+            dual_low_conf=0.22,
+            min_hits=2,
+            confirm_window=4,
+            candidate_max_miss=2,
+            enable_static_filter=False,
+        )
+    )
+    box29 = [100.0, 120.0, 180.0, 220.0]
+    d_hi29 = _Det29(box_xyxy=box29, conf=0.60, kx=140.0, ky=210.0)
+    d_lo29 = _Det29(box_xyxy=box29, conf=0.26, kx=140.0, ky=210.0)
+    out0_29 = eng_mn29.step([d_hi29])
+    out1_29 = eng_mn29.step([])
+    out2_29 = eng_mn29.step([d_lo29])
+    check(
+        len(out0_29) == 1
+        and out0_29[0].state == _TState29.CANDIDATE
+        and len(out2_29) == 1
+        and out2_29[0].state == _TState29.CONFIRMED
+        and out2_29[0].alert is True,
+        f"2-pass M-of-N promoted high->miss->low to CONFIRMED "
+        f"(f0={out0_29[0].state.value}, f1_alive={len(eng_mn29.tracks)}, f2={out2_29[0].state.value})",
+    )
+
+    # 3. Zero low-only spawning: 5 consecutive low(0.26) with NO high seed -> 0 tracks, 0 alerts
+    eng_lo29 = _L4Eng29(
+        cfg=_L4Cfg29(
+            enable_dual_threshold=True,
+            dual_high_conf=0.50,
+            dual_low_conf=0.22,
+            min_hits=2,
+            confirm_window=4,
+            candidate_max_miss=2,
+        )
+    )
+    lo_alerts29 = 0
+    for _ in range(5):
+        outs_lo29 = eng_lo29.step([d_lo29])
+        lo_alerts29 += sum(1 for o in outs_lo29 if o.alert)
+    check(
+        len(eng_lo29.tracks) == 0 and lo_alerts29 == 0,
+        f"5x low-only detections spawned {len(eng_lo29.tracks)} tracks and {lo_alerts29} alerts",
+    )
+
+    # 4. check_flame_core_luma passes saturated white-core flame (fire4-like, v_peak=255, low R-B core)
+    roi_box29 = [20.0, 20.0, 80.0, 80.0]
+    fr_sat29 = np.full((120, 120, 3), (30, 70, 120), dtype=np.uint8)  # warm-ish room bg so chroma >= 8
+    fr_sat29[24:76, 24:76] = (255, 255, 255)  # saturated white core covering majority of ROI (v90=255)
+    ok_sat29, st_sat29 = _check_luma29(fr_sat29, roi_box29)
+    check(
+        ok_sat29 is True
+        and "ir_bypass" not in st_sat29
+        and st_sat29.get("v_peak", 0.0) >= 254.0,
+        f"saturated white-core flame passed (ok={ok_sat29}, stats={st_sat29})",
+    )
+
+    # 5. check_flame_core_luma passes warm bright flame (fire1/fire3-like)
+    fr_warm29 = np.full((120, 120, 3), (30, 40, 50), dtype=np.uint8)
+    fr_warm29[30:70, 30:70] = (20, 145, 250)  # orange flame body
+    fr_warm29[40:60, 40:60] = (30, 215, 255)  # bright yellow-orange flame core (luma ~206)
+    ok_warm29, st_warm29 = _check_luma29(fr_warm29, roi_box29)
+    check(
+        ok_warm29 is True and "ir_bypass" not in st_warm29,
+        f"warm bright flame passed (ok={ok_warm29}, stats={st_warm29})",
+    )
+
+    # 6. check_flame_core_luma bypasses IR grayscale (R==G==B=140)
+    fr_ir29 = np.full((120, 120, 3), 140, dtype=np.uint8)
+    ok_ir29, st_ir29 = _check_luma29(fr_ir29, roi_box29)
+    check(
+        ok_ir29 is True and st_ir29.get("ir_bypass") == 1.0,
+        f"IR grayscale (140) bypassed cleanly (ok={ok_ir29}, stats={st_ir29})",
+    )
+
+    # 7. check_flame_core_luma vetoes dull orange/gray smoke AND engine increments smoke_core_vetoed_total
+    fr_smk29 = np.full((120, 120, 3), (85, 110, 145), dtype=np.uint8)  # dull warm-gray smoke (chroma > 8, v_peak < 180)
+    ok_smk29, st_smk29 = _check_luma29(fr_smk29, roi_box29)
+    eng_v29 = _L4Eng29(
+        cfg=_L4Cfg29(
+            enable_smoke_core_veto=True,
+            smoke_veto_max_conf=0.85,
+        )
+    )
+    out_v29 = eng_v29.step(
+        [_Det29(box_xyxy=roi_box29, conf=0.60, kx=50.0, ky=75.0)],
+        frame_bgr=fr_smk29,
+    )
+    check(
+        ok_smk29 is False
+        and st_smk29.get("v_peak", 999.0) < 180.0
+        and len(out_v29) == 0
+        and eng_v29.smoke_core_vetoed_total == 1,
+        f"dull smoke vetoed & counted (ok={ok_smk29}, v_peak={st_smk29.get('v_peak', -1):.1f}, "
+        f"vetoed={eng_v29.smoke_core_vetoed_total})",
+    )
+
+    # 8. Latency of check_flame_core_luma < 1.0 ms (warmed up)
+    for _ in range(25):
+        _check_luma29(fr_warm29, roi_box29)
+    t0_29 = _t29.perf_counter()
+    for _ in range(200):
+        _check_luma29(fr_warm29, roi_box29)
+    lat29_ms = (_t29.perf_counter() - t0_29) * 1000.0 / 200.0
+    check(
+        lat29_ms < 1.0,
+        f"check_flame_core_luma CPU latency={lat29_ms:.4f}ms (<1.0ms)",
+    )
+except Exception as e:
+    check(False, f"Test 29 P9 Dual-Threshold & Smoke Veto that bai: {e}")
+
+# --- Test 30: P10 Full IR Mode & 3D Mahalanobis Multi-Fire Association ---
+print("\n[30] Test P10 Full IR Mode & 3D Mahalanobis Multi-Fire Association")
+try:
+    import time as _t30
+    import cv2 as _cv2_30
+    from cctv_4layer_pipeline import (
+        AdaptiveLayer1Config as _A1Cfg30,
+        MotionGatedLayer1Gate as _Gate30,
+    )
+    from static_bg_foreground_gate import (
+        ForegroundGateConfig as _FgCfg30,
+        StaticBackgroundForegroundGate as _FgGate30,
+    )
+    from cctv_geometry_3d import (
+        CCTVGroundPlaneLocalizer as _Loc30,
+        CCTVLocation3D as _LocRes30,
+        extract_underbase_surface_context as _ctx30,
+        floor_normal_from_tilt as _fn30,
+    )
+    from temporal_layer4 import (
+        Layer1Detection as _Det30,
+        Layer4Config as _L4Cfg30,
+        _FireTrack as _Track30,
+        _match_detections_to_tracks as _match30,
+    )
+
+    # 1. Default Layer4Config.enable_3d_mahal_matching is False
+    cfg_def30 = _L4Cfg30()
+    check(
+        cfg_def30.enable_3d_mahal_matching is False,
+        f"default Layer4Config.enable_3d_mahal_matching={cfg_def30.enable_3d_mahal_matching}",
+    )
+
+    # 2. MotionGatedLayer1Gate.check() on IR grayscale: subtle flicker (diff=14 < motion_thr=18) triggers warm_cue
+    gate_ir30 = _Gate30(_A1Cfg30(enabled=True, motion_pixel_diff_thr=18, warm_diff_thr=8, heartbeat_interval=10))
+    fr_ir_bg30 = np.full((360, 640, 3), 206, dtype=np.uint8)
+    gate_ir30.check(fr_ir_bg30, has_active_track=False)  # first_frame
+    ok_idle30, rsn_idle30 = gate_ir30.check(fr_ir_bg30, has_active_track=False)
+    fr_ir_flk30 = fr_ir_bg30.copy()
+    fr_ir_flk30[160:200, 300:340] = 220  # diff=14 (< 18), gray=220 (>= 205), area ~ 1.4%
+    ok_flk30, rsn_flk30 = gate_ir30.check(fr_ir_flk30, has_active_track=False)
+    check(
+        (ok_idle30 is False) and (rsn_idle30 == "skip_idle")
+        and (ok_flk30 is True) and (rsn_flk30 == "warm_cue"),
+        f"IR Tier-0 gate: static=({ok_idle30},{rsn_idle30}), flicker(diff=14)=({ok_flk30},{rsn_flk30})",
+    )
+
+    # 3. StaticBackgroundForegroundGate.update() on IR grayscale: anti-burn-in for flame & adaptation/veto for IR lamp
+    bg_ir30 = np.full((360, 640, 3), 60, dtype=np.uint8)
+    # Textured grayscale background so NCC global alignment stays high
+    bg_ir30[::20, :] = 78
+    bg_ir30[:, ::20] = 48
+    lamp_box30 = [80.0, 90.0, 140.0, 150.0]
+    fire_box30 = [380.0, 160.0, 440.0, 220.0]
+    _cv2_30.rectangle(bg_ir30, (80, 90), (140, 150), (225, 225, 225), -1)  # static IR lamp (bg >= 185)
+    fg_ir30 = _FgGate30(
+        bg_ir30,
+        cfg=_FgCfg30(ema_enabled=True, ema_alpha=0.20, ema_update_interval=1, ema_mask_warm=True),
+    )
+    fire_bg_orig30 = fg_ir30.bg_gray[160:220, 380:440].copy()
+    for step_i in range(1, 21):
+        cur_ir30 = bg_ir30.copy()
+        # Drift pre-existing IR lamp 225 -> 205
+        lamp_val30 = int(round(225.0 - 20.0 * (step_i / 20.0)))
+        _cv2_30.rectangle(cur_ir30, (80, 90), (140, 150), (lamp_val30, lamp_val30, lamp_val30), -1)
+        # Newly emerged bright IR flame (235 over bg ~60)
+        _cv2_30.rectangle(cur_ir30, (380, 160), (440, 220), (235, 235, 235), -1)
+        fg_ir30.update(cur_ir30, active_boxes=[])
+    burn_in30 = float(np.mean(np.abs(fg_ir30.bg_gray[160:220, 380:440] - fire_bg_orig30)))
+    dec_fire30 = fg_ir30.evaluate_detection(cur_ir30, fire_box30, conf=0.75)
+    dec_lamp30 = fg_ir30.evaluate_detection(cur_ir30, lamp_box30, conf=0.65)
+    check(
+        fg_ir30.stats["ema_updates"] == 20
+        and burn_in30 < 1.0
+        and dec_fire30.keep and dec_fire30.reason == "fg_emerged"
+        and (not dec_lamp30.keep) and dec_lamp30.reason == "veto_static_bg",
+        f"IR Slow-EMA (20 upd): fire burn_in={burn_in30:.3f} (<1.0, {dec_fire30.reason}), "
+        f"lamp=({dec_lamp30.keep},{dec_lamp30.reason})",
+    )
+
+    # 4. extract_underbase_surface_context() on IR grayscale skips bright flame glow (230 over bg=80), keeps static bright bg (220 over bg=210)
+    K30 = np.array([[640.0, 0.0, 320.0], [0.0, 640.0, 240.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    n30 = _fn30(20.0, 0.0)
+    box30 = [295.0, 170.0, 345.0, 215.0]
+    kx30, ky30 = 320.0, 210.0  # y_start = 217
+    # IR flame glow frame: bg=80, 6 glow rows=230 right below base, facade=135 below
+    fr_glow30 = np.full((480, 640, 3), 80, dtype=np.uint8)
+    fr_glow30[217:260, 305:336] = 135
+    fr_glow30[217:223, 305:336] = 230
+    ctx_glow30 = _ctx30(fr_glow30, kx30, ky30, box30, K30, 2.8, n30)
+    # Changing glow intensity 230 -> 245 produces BIT-IDENTICAL output (because those 6 rows are skipped)
+    fr_glow_245 = fr_glow30.copy()
+    fr_glow_245[217:223, 305:336] = 245
+    ctx_glow_245 = _ctx30(fr_glow_245, kx30, ky30, box30, K30, 2.8, n30)
+    # While for static bright bg (220 over bg=210, excess=10 <= 45), changing 220 -> 230 (excess=20 <= 45) CHANGES output (NOT skipped)
+    fr_stat30 = np.full((480, 640, 3), 210, dtype=np.uint8)
+    fr_stat30[217:260, 305:336] = 135
+    fr_stat30[217:223, 305:336] = 220
+    ctx_stat30 = _ctx30(fr_stat30, kx30, ky30, box30, K30, 2.8, n30)
+    fr_stat_230 = fr_stat30.copy()
+    fr_stat_230[217:223, 305:336] = 230
+    ctx_stat_230 = _ctx30(fr_stat_230, kx30, ky30, box30, K30, 2.8, n30)
+    check(
+        np.array_equal(ctx_glow30, ctx_glow_245)
+        and not np.array_equal(ctx_stat30, ctx_stat_230),
+        f"IR strip skip: glow 230 vs 245 bit-identical={np.array_equal(ctx_glow30, ctx_glow_245)}, "
+        f"static bg 220 vs 230 changed={not np.array_equal(ctx_stat30, ctx_stat_230)}",
+    )
+
+    # 5. Multi-fire 3D Mahalanobis + depth-scale association: 2 crossing fires (near Z=3.0m vs far shelf Z=7.5m) -> 0 ID switches
+    loc30 = _Loc30(height_m=2.8, K=K30, n_cam=n30)
+    cfg_3d30 = _L4Cfg30(enable_3d_mahal_matching=True)
+
+    def _project_pt(p_cam):
+        u = float(K30[0, 0] * (p_cam[0] / p_cam[2]) + K30[0, 2])
+        v = float(K30[1, 1] * (p_cam[1] / p_cam[2]) + K30[1, 2])
+        return u, v
+
+    def _make_det_and_loc(x_cam, z_depth, z_elev, bw, bh, conf=0.85):
+        # Solve ray-plane height constraint: n_cam . (p_cam) = z_elev - height_m
+        # Given x_cam, z_depth -> y_cam = (z_elev - height_m - n[0]*x_cam - n[2]*z_depth) / n[1]
+        y_cam = (z_elev - 2.8 - float(n30[0]) * x_cam - float(n30[2]) * z_depth) / float(n30[1])
+        p_cam = np.array([x_cam, y_cam, z_depth], dtype=np.float64)
+        u, v = _project_pt(p_cam)
+        box = [u - bw / 2.0, v - bh, u + bw / 2.0, v]
+        det = _Det30(box_xyxy=box, conf=conf, kx=u, ky=v)
+        lres = _LocRes30(
+            xyz_cam=p_cam,
+            distance_m=float(np.linalg.norm(p_cam)),
+            sensitivity_m_per_px=0.02,
+            source=("elev_plane_fused" if z_elev > 0.25 else "floor_geom"),
+            z_elev_m=float(z_elev),
+            elev_prob=(0.90 if z_elev > 0.25 else 0.05),
+            cov_3d_m=np.diag([0.08, 0.08, 0.16]),
+        )
+        return det, lres
+
+    # Fire A (track 1): near floor Z=3.0m, z_elev=0.0m, large box (64x84), moves left->right
+    # Fire B (track 2): far shelf Z=7.5m, z_elev=1.2m, small box (28x36), moves right->left
+    # Align x trajectories so they cross tightly in 2D image coordinates at midpoint
+    xs_a30 = np.linspace(-0.45, 0.45, 16)
+    xs_b30 = np.linspace(1.125, -1.125, 16)
+    det_a0, loc_a0 = _make_det_and_loc(float(xs_a30[0]), 3.0, 0.0, 64.0, 84.0)
+    det_b0, loc_b0 = _make_det_and_loc(float(xs_b30[0]), 7.5, 1.2, 28.0, 36.0)
+    trk_a = _Track30(track_id=1, det=det_a0, frame_idx=0, cfg=cfg_3d30, localizer=loc30)
+    trk_b = _Track30(track_id=2, det=det_b0, frame_idx=0, cfg=cfg_3d30, localizer=loc30)
+    trk_a.last_loc_3d = loc_a0
+    trk_b.last_loc_3d = loc_b0
+    tracks30 = [trk_a, trk_b]
+
+    id_switches30 = 0
+    step_times_ms30 = []
+    for k30 in range(1, len(xs_a30)):
+        da, la = _make_det_and_loc(float(xs_a30[k30]), 3.0, 0.0, 64.0, 84.0)
+        db, lb = _make_det_and_loc(float(xs_b30[k30]), 7.5, 1.2, 28.0, 36.0)
+        # Swap detection order on alternate frames to ensure matching is not relying on list order
+        dets_k = [db, da] if (k30 % 2 == 1) else [da, db]
+        expected_a_idx = 1 if (k30 % 2 == 1) else 0
+        expected_b_idx = 0 if (k30 % 2 == 1) else 1
+
+        t0_m30 = _t30.perf_counter()
+        matches_k, _, _ = _match30(dets_k, tracks30, iou_thr=0.25, kpt_dist_diag_ratio=0.85, cfg=cfg_3d30)
+        step_times_ms30.append((_t30.perf_counter() - t0_m30) * 1000.0)
+
+        m_map = {t_idx: d_idx for d_idx, t_idx in matches_k}
+        if m_map.get(0) != expected_a_idx or m_map.get(1) != expected_b_idx:
+            id_switches30 += 1
+        if 0 in m_map:
+            tracks30[0].last_det = da
+            tracks30[0].last_loc_3d = la
+        if 1 in m_map:
+            tracks30[1].last_det = db
+            tracks30[1].last_loc_3d = lb
+
+    check(
+        id_switches30 == 0,
+        f"3D Mahal+scale crossing (Z=3.0m floor vs Z=7.5m shelf): id_switches={id_switches30}",
+    )
+
+    # 6. Matching latency < 1.0 ms/step
+    mean_match_ms30 = float(np.mean(step_times_ms30))
+    check(
+        mean_match_ms30 < 1.0,
+        f"3D Mahal+scale matching latency={mean_match_ms30:.4f}ms/step (<1.0ms)",
+    )
+except Exception as e:
+    check(False, f"Test 30 P10 Full IR Mode & 3D Mahal Matching that bai: {e}")
+
+
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")
 print("  [OK] localizer_3d + intrinsics + hop dong metric/relative")

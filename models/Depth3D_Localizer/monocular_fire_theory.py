@@ -25,6 +25,7 @@ class RayPlaneJacobianAnalysis:
     anisotropy_ratio_exact: float
     anisotropy_ratio_asymptotic: float
     principal_axis_std_ratio: float
+    J_roll: Optional[np.ndarray] = None
 
 
 @dataclass
@@ -105,7 +106,7 @@ def compute_ray_plane_jacobians(
 
     p = np.deg2rad(pitch_deg)
     q = np.deg2rad(roll)
-    dn = np.array(
+    dn_dp = np.array(
         [
             -np.sin(q) * np.sin(p),
             np.cos(q) * np.sin(p),
@@ -113,7 +114,16 @@ def compute_ray_plane_jacobians(
         ],
         dtype=np.float64,
     )
-    J_alpha = (h / (d * d)) * float(dn @ r) * r
+    dn_dr = np.array(
+        [
+            np.cos(q) * np.cos(p),
+            np.sin(q) * np.cos(p),
+            0.0,
+        ],
+        dtype=np.float64,
+    )
+    J_alpha = (h / (d * d)) * float(dn_dp @ r) * r
+    J_roll = (h / (d * d)) * float(dn_dr @ r) * r
     J_h = -r / d
 
     rhat = r / np.linalg.norm(r)
@@ -143,6 +153,7 @@ def compute_ray_plane_jacobians(
         anisotropy_ratio_exact=float(col_norms[1] / col_norms[0]),
         anisotropy_ratio_asymptotic=float(1.0 / sin_theta),
         principal_axis_std_ratio=ratio,
+        J_roll=J_roll,
     )
 
 
@@ -191,25 +202,30 @@ def verify_jacobians_finite_diff(
     n = floor_normal_from_tilt(tilt_deg, roll_deg)
     a = compute_ray_plane_jacobians(kx, ky, K, n, h_eff_m, roll_deg)
 
-    def f(u, v, p, h):
-        nn = floor_normal_from_tilt(np.rad2deg(p), roll_deg)
+    def f(u, v, p, h, r=roll_deg):
+        nn = floor_normal_from_tilt(np.rad2deg(p), np.rad2deg(r))
         return _intersect(u, v, K, nn, h)
 
+    r0 = np.deg2rad(roll_deg)
     du = (
-        f(kx + eps_px, ky, np.deg2rad(tilt_deg), h_eff_m)
-        - f(kx - eps_px, ky, np.deg2rad(tilt_deg), h_eff_m)
+        f(kx + eps_px, ky, np.deg2rad(tilt_deg), h_eff_m, r0)
+        - f(kx - eps_px, ky, np.deg2rad(tilt_deg), h_eff_m, r0)
     ) / (2 * eps_px)
     dv = (
-        f(kx, ky + eps_px, np.deg2rad(tilt_deg), h_eff_m)
-        - f(kx, ky - eps_px, np.deg2rad(tilt_deg), h_eff_m)
+        f(kx, ky + eps_px, np.deg2rad(tilt_deg), h_eff_m, r0)
+        - f(kx, ky - eps_px, np.deg2rad(tilt_deg), h_eff_m, r0)
     ) / (2 * eps_px)
     da = (
-        f(kx, ky, np.deg2rad(tilt_deg) + eps_rad, h_eff_m)
-        - f(kx, ky, np.deg2rad(tilt_deg) - eps_rad, h_eff_m)
+        f(kx, ky, np.deg2rad(tilt_deg) + eps_rad, h_eff_m, r0)
+        - f(kx, ky, np.deg2rad(tilt_deg) - eps_rad, h_eff_m, r0)
+    ) / (2 * eps_rad)
+    dr = (
+        f(kx, ky, np.deg2rad(tilt_deg), h_eff_m, r0 + eps_rad)
+        - f(kx, ky, np.deg2rad(tilt_deg), h_eff_m, r0 - eps_rad)
     ) / (2 * eps_rad)
     dh = (
-        f(kx, ky, np.deg2rad(tilt_deg), h_eff_m + eps_h)
-        - f(kx, ky, np.deg2rad(tilt_deg), h_eff_m - eps_h)
+        f(kx, ky, np.deg2rad(tilt_deg), h_eff_m + eps_h, r0)
+        - f(kx, ky, np.deg2rad(tilt_deg), h_eff_m - eps_h, r0)
     ) / (2 * eps_h)
 
     def err(x, y):
@@ -220,6 +236,7 @@ def verify_jacobians_finite_diff(
             err(du, a.J_pix[:, 0]), err(dv, a.J_pix[:, 1])
         ),
         "rel_err_J_alpha": err(da, a.J_alpha),
+        "rel_err_J_roll": err(dr, a.J_roll),
         "rel_err_J_h": err(dh, a.J_h),
     }
 

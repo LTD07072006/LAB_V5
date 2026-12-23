@@ -55,8 +55,11 @@ from cctv_4layer_pipeline import (
     CameraCalibrationProfile,
     FireCCTV4LayerPipeline,
 )
-from dsnt_uncertainty import DEFAULT_DSNT_ONNX, DSNTUncertaintyEstimator
+from cctv_geometry_3d import DEFAULT_LIFTING_HETERO_2S_WEIGHTS, DEFAULT_LIFTING_WEIGHTS
+from conformal_3d_ellipsoid import DEFAULT_CONFORMAL_CALIBRATOR_PATH, DEFAULT_CONFORMAL_FULLSTACK_PATH
+from dsnt_uncertainty import DEFAULT_DSNT_ONNX, DEFAULT_DSNT_PW_ONNX, DSNTUncertaintyEstimator
 from stage2_roi_verifier import DEFAULT_STAGE2_VERIFIER_ONNX, Stage2ContextROIVerifier
+from static_bg_foreground_gate import ForegroundGateConfig
 from temporal_layer4 import Layer4Config, Layer4TrackOutput, TrackState
 
 M3_DIR = REPO_ROOT / "experiments" / "cv_book_2d" / "output" / "mixed_int8_models"
@@ -264,8 +267,12 @@ def render_sidebar(
 
     any_alert = any(o.alert for o in outputs)
     # 1. Top Alert Status Banner
-    banner_col = (38, 38, 210) if any_alert else (35, 130, 65)
-    banner_txt = "FIRE ALERT - 3D LOCKED" if any_alert else "SAFE - 4L MONITORING"
+    if any_alert:
+        banner_col = (38, 38, 210)
+        banner_txt = "FIRE ALERT - 3D LOCKED"
+    else:
+        banner_col = (35, 130, 65)
+        banner_txt = "SAFE - 4L MONITORING"
     cv2.rectangle(panel, (12, 12), (width - 12, 54), banner_col, -1)
     cv2.putText(panel, banner_txt, (24, 40), font, 0.62, (255, 255, 255), 2, cv2.LINE_AA)
 
@@ -276,7 +283,12 @@ def render_sidebar(
     rad_w = rad_r - rad_l
     rad_bot = rad_top + rad_h
     rad_img = np.full((rad_h, rad_w, 3), (14, 17, 22), dtype=np.uint8)
-    cv2.putText(rad_img, "3D FLOOR RADAR (Top-Down X-Z, metres)", (8, 17),
+    rad_title = (
+        "3D FLOOR RADAR (CP 95% X-Z, metres)"
+        if getattr(pipe, "conformal_calibrator", None) is not None
+        else "3D FLOOR RADAR (Top-Down X-Z, metres)"
+    )
+    cv2.putText(rad_img, rad_title, (8, 17),
                 font, 0.40, (165, 200, 220), 1, cv2.LINE_AA)
 
     cx_rad = rad_w // 2
@@ -318,7 +330,14 @@ def render_sidebar(
             pts_tr = np.array([to_rad(tx, tz) for tx, tz in tr], dtype=np.int32)
             cv2.polylines(rad_img, [pts_tr], False, (90, 140, 255), 1, cv2.LINE_AA)
 
-        if loc.cov_3d_m is not None:
+        ell = getattr(loc, "conformal_ellipsoid", None)
+        if ell is not None:
+            cov_xz = np.array([
+                [ell.cov_3d_m[0, 0] * scale_x * scale_x, -ell.cov_3d_m[0, 2] * scale_x * scale_z],
+                [-ell.cov_3d_m[2, 0] * scale_x * scale_z, ell.cov_3d_m[2, 2] * scale_z * scale_z],
+            ], dtype=np.float64)
+            draw_cov_ellipse_2d(rad_img, pt, cov_xz, (255, 190, 60), n_std=float(ell.q_radius), thickness=1)
+        elif loc.cov_3d_m is not None:
             cov_xz = np.array([
                 [loc.cov_3d_m[0, 0] * scale_x * scale_x, -loc.cov_3d_m[0, 2] * scale_x * scale_z],
                 [-loc.cov_3d_m[2, 0] * scale_x * scale_z, loc.cov_3d_m[2, 2] * scale_z * scale_z],
@@ -349,7 +368,13 @@ def render_sidebar(
     kv("Model L1:", profile_label[:24], (140, 230, 255))
     kv("Speed:", f"{fps_ema:5.1f} FPS ({last_ms:5.1f} ms)", (110, 245, 140))
 
-    tier_cols = {"TIER-0 SKIP": (90, 235, 120), "TIER-1 384": (255, 215, 90), "TIER-2 768": (80, 140, 255)}
+    tier_cols = {
+        "TIER-0 SKIP": (90, 235, 120),
+        "TIER-1 384": (255, 215, 90),
+        "TIER-2.5 DSNT": (80, 255, 180),
+        "TIER-2 ROI": (120, 210, 255),
+        "TIER-2 768": (80, 140, 255),
+    }
     kv("Active Tier:", last_tier, tier_cols.get(last_tier, (220, 220, 220)))
     kv("Camera L2:", f"h={cam.height_m:.2f}m  pitch={cam.pitch_deg:.1f}deg")
 
@@ -359,13 +384,16 @@ def render_sidebar(
         tot = max(1, st["total_frames"])
         p0 = st["tier0_skip"] / tot * 100.0
         p1 = st["tier1_fast_only"] / tot * 100.0
+        pd = st.get("tier25_dsnt", 0) / tot * 100.0
+        pr = st.get("tier2_track_roi", 0) / tot * 100.0
         p2 = st["tier2_highres"] / tot * 100.0
-        kv("A2 Split:", f"T0:{p0:4.1f}% T1:{p1:4.1f}% T2:{p2:4.1f}%")
+        kv("A2 Split:", f"T0:{p0:.0f}% T1:{p1:.0f}% D:{pd:.0f}% R:{pr:.0f}% T2:{p2:.0f}%")
 
     # I_bg Foreground Gate & DSNT status
     if pipe.foreground_gate is not None:
         fst = pipe.foreground_gate.stats
-        kv("I_bg Gate:", f"ON (vetoed {fst['vetoed_static_bg']}/{fst['checked']})", (130, 235, 175))
+        ema_tag = f" EMA:{fst.get('ema_updates', 0)}" if pipe.foreground_gate.cfg.ema_enabled else ""
+        kv("I_bg Gate:", f"ON ({fst['vetoed_static_bg']}/{fst['checked']}{ema_tag})", (130, 235, 175))
     else:
         kv("I_bg Gate:", "OFF", (130, 130, 130))
 
@@ -377,8 +405,13 @@ def render_sidebar(
 
     kv("DSNT Cov:", "ON (Sigma_2D -> 3D)" if pipe.dsnt_estimator is not None else "OFF",
        (130, 235, 255) if pipe.dsnt_estimator is not None else (130, 130, 130))
-    kv("Static H_bg:", f"ON ({pipe.elevation_prior.backend_name[:14]})" if pipe.elevation_prior is not None else "OFF (32-D Head)",
-       (255, 200, 120) if pipe.elevation_prior is not None else (180, 190, 200))
+    if pipe.elevation_prior is not None:
+        hbg_val = f"ON ({pipe.elevation_prior.backend_name[:14]})"
+        hbg_col = (255, 200, 120)
+    else:
+        hbg_val = "OFF (32-D Head)"
+        hbg_col = (180, 190, 200)
+    kv("Static H_bg:", hbg_val, hbg_col)
 
     n_al = sum(o.alert for o in outputs)
     n_st = sum(o.state in (TrackState.STATIC_SUSPECT, TrackState.REJECTED_STATIC) for o in outputs)
@@ -452,9 +485,14 @@ def main():
     ap.add_argument("--calib-json", type=str, default=None, help="Optional Layer 2 CameraCalibrationProfile JSON")
     ap.add_argument("--interactive-2pt", action="store_true", help="Click 2 floor points for live 2-Point Field Calib")
     ap.add_argument("--no-adaptive", action="store_true", help="Disable A2 v2 3-tier cascade (Always-On 768)")
+    ap.add_argument("--no-track-roi", action="store_true", help="Disable Tier-2 Tracking-by-ROI 384px speedup")
+    ap.add_argument("--no-dsnt-track", action="store_true", help="Disable Tier-2.5 DSNT inter-frame tracking")
     ap.add_argument("--no-bg-gate", action="store_true", help="Disable 1-shot I_bg Frame-1 Foreground Gate")
+    ap.add_argument("--bg-ema", action="store_true", help="Enable 24/7 Slow-EMA adaptation for I_bg Foreground Gate")
     ap.add_argument("--roi-verifier", action="store_true", help="Enable Stage-2 MobileNetV3-Small 2.5x Context ROI Verifier")
     ap.add_argument("--no-dsnt", action="store_true", help="Disable Closed-Loop DSNT Sigma_2D uncertainty sidecar")
+    ap.add_argument("--no-conformal", action="store_true", help="Disable Mondrian Conformal 3D ellipsoid calibration")
+    ap.add_argument("--conformal-json", type=str, default=None, help="Optional MondrianConformal3DCalibrator JSON path")
     ap.add_argument("--static-prior", action="store_true", help="Build 1-shot StaticRoomElevationPrior on frame 0")
     ap.add_argument("--static-backend", type=str, default="dav2", choices=["dav2", "depthart"])
     ap.add_argument("--start-sec", type=float, default=0.0, help="Start timestamp in seconds (video files only)")
@@ -506,14 +544,36 @@ def main():
         enable_static_filter=True,
         fps=eff_fps,
         enable_horizon_ceiling_filter=(args.calib_json is not None or args.interactive_2pt),
+        calib_cov=cam.calib_cov,
     )
     a2_cfg = None if args.no_adaptive else AdaptiveLayer1Config(
         enabled=True,
         heartbeat_interval=max(5, int(round(eff_fps * 1.5))),
         fast_conf_thr=0.15,
         escalate_cooldown_frames=2,
+        enable_track_roi=(not args.no_track_roi),
+        roi_allow_miss_frames=1,
+        roi_track_conf=0.30,
+        enable_dsnt_track=(not args.no_dsnt_track),
     )
-    dsnt_est = None if (args.no_dsnt or not DEFAULT_DSNT_ONNX.exists()) else DSNTUncertaintyEstimator(DEFAULT_DSNT_ONNX)
+    if args.no_dsnt:
+        dsnt_est = None
+    elif DEFAULT_DSNT_PW_ONNX.exists():
+        dsnt_est = DSNTUncertaintyEstimator(DEFAULT_DSNT_PW_ONNX, refine_blend=1.0)
+    elif DEFAULT_DSNT_ONNX.exists():
+        dsnt_est = DSNTUncertaintyEstimator(DEFAULT_DSNT_ONNX)
+    else:
+        dsnt_est = None
+    lifting_w = (
+        DEFAULT_LIFTING_HETERO_2S_WEIGHTS
+        if DEFAULT_LIFTING_HETERO_2S_WEIGHTS.exists()
+        else DEFAULT_LIFTING_WEIGHTS
+    )
+    cp_default = (
+        DEFAULT_CONFORMAL_FULLSTACK_PATH
+        if DEFAULT_CONFORMAL_FULLSTACK_PATH.exists()
+        else DEFAULT_CONFORMAL_CALIBRATOR_PATH
+    )
     roi_ver = Stage2ContextROIVerifier(DEFAULT_STAGE2_VERIFIER_ONNX) if (args.roi_verifier and DEFAULT_STAGE2_VERIFIER_ONNX.exists()) else None
     eff_conf = min(args.conf, 0.28) if roi_ver is not None else args.conf
 
@@ -521,6 +581,7 @@ def main():
     pipe = FireCCTV4LayerPipeline(
         onnx_path=prof["onnx_768"],
         camera=cam,
+        lifting_weights=lifting_w,
         fast_onnx_path=None if args.no_adaptive else prof["onnx_384"],
         fast_imgsz=384,
         adaptive_cfg=a2_cfg,
@@ -529,6 +590,9 @@ def main():
         layer4_cfg=l4_cfg,
         conf_thr=eff_conf,
         num_threads=4,
+        conformal_calibrator_path=(
+            None if args.no_conformal else (args.conformal_json or cp_default)
+        ),
     )
 
     # 1-Shot Setup on Frame 0 (or clean early pre-fire frame for video)
@@ -542,11 +606,17 @@ def main():
             bg_init = fr_bg
         cap.set(cv2.CAP_PROP_POS_FRAMES, pos_now)
 
+    fg_cfg = ForegroundGateConfig(ema_enabled=args.bg_ema)
     if args.static_prior:
         print(f"[1-Shot Setup] Building StaticRoomElevationPrior ({args.static_backend}) + I_bg Gate...")
-        pipe.build_static_elevation_prior(bg_init, backend=args.static_backend, attach_foreground_gate=(not args.no_bg_gate))
+        pipe.build_static_elevation_prior(
+            bg_init,
+            backend=args.static_backend,
+            attach_foreground_gate=(not args.no_bg_gate),
+            foreground_gate_cfg=fg_cfg,
+        )
     elif not args.no_bg_gate:
-        pipe.set_static_background_reference(bg_init)
+        pipe.set_static_background_reference(bg_init, cfg=fg_cfg)
 
     writer = None
     if args.output:
@@ -572,7 +642,8 @@ def main():
     K_disp[1, 1] *= sy
     K_disp[1, 2] *= sy
     cam_disp = CameraCalibrationProfile(
-        K=K_disp, height_m=cam.height_m, pitch_deg=cam.pitch_deg, roll_deg=cam.roll_deg, n_cam=cam.floor_normal()
+        K=K_disp, height_m=cam.height_m, pitch_deg=cam.pitch_deg, roll_deg=cam.roll_deg,
+        n_cam=cam.floor_normal(), dist_coeffs=cam.dist_coeffs,
     )
 
     t_start_all = time.perf_counter()
@@ -590,6 +661,8 @@ def main():
 
         prev_t0 = pipe.adaptive_gate.stats["tier0_skip"] if pipe.adaptive_gate else 0
         prev_t1 = pipe.adaptive_gate.stats["tier1_fast_only"] if pipe.adaptive_gate else 0
+        prev_t25 = pipe.adaptive_gate.stats.get("tier25_dsnt", 0) if pipe.adaptive_gate else 0
+        prev_t2r = pipe.adaptive_gate.stats.get("tier2_track_roi", 0) if pipe.adaptive_gate else 0
         t0 = time.perf_counter()
         outputs = pipe.process_frame(frame)
         dt_ms = (time.perf_counter() - t0) * 1000.0
@@ -600,6 +673,10 @@ def main():
                 last_tier = "TIER-0 SKIP"
             elif pipe.adaptive_gate.stats["tier1_fast_only"] > prev_t1:
                 last_tier = "TIER-1 384"
+            elif pipe.adaptive_gate.stats.get("tier25_dsnt", 0) > prev_t25:
+                last_tier = "TIER-2.5 DSNT"
+            elif pipe.adaptive_gate.stats.get("tier2_track_roi", 0) > prev_t2r:
+                last_tier = "TIER-2 ROI"
             else:
                 last_tier = "TIER-2 768"
         else:
@@ -644,7 +721,7 @@ def main():
             if key == ord("q"):
                 break
             elif key == ord("b"):
-                pipe.set_static_background_reference(frame)
+                pipe.set_static_background_reference(frame, cfg=fg_cfg)
                 print("[Demo] Updated 1-shot static background I_bg from current frame.")
             elif key == ord("r"):
                 pipe.reset()

@@ -1,10 +1,12 @@
 from dataclasses import dataclass
+import math
 from typing import Optional, Tuple
 
 import numpy as np
 
 
 _EYE3 = np.eye(3, dtype=np.float64)
+_EYE6 = np.eye(6, dtype=np.float64)
 
 
 @dataclass
@@ -119,6 +121,10 @@ def build_full_rank_measurement_cov(
     xyz_cam: np.ndarray,
     is_elevated: bool = False,
     cfg: Optional[AnisotropicFilterConfig] = None,
+    sigma_z_elev_m: Optional[float] = None,
+    sigma_z_direct_m: Optional[float] = None,
+    cov_calib_3d: Optional[np.ndarray] = None,
+    elev_source: Optional[str] = None,
 ) -> np.ndarray:
     if cfg is None:
         cfg = AnisotropicFilterConfig()
@@ -132,22 +138,58 @@ def build_full_rank_measurement_cov(
 
     xyz = np.asarray(xyz_cam, dtype=np.float64).reshape(3)
     nn = np.outer(n, n)
-    sigma_n = float(cfg.sigma_n_elev_m if is_elevated else cfg.sigma_n_floor_m)
 
     if cov_ray_3d is None:
         R = (0.12 ** 2) * _EYE3
     else:
         R = np.asarray(cov_ray_3d, dtype=np.float64).reshape(3, 3).copy()
 
-    R = R + (sigma_n ** 2) * nn
+    if cov_calib_3d is not None:
+        C = np.asarray(cov_calib_3d, dtype=np.float64).reshape(3, 3)
+        R = R + 0.5 * (C + C.T)
 
-    if is_elevated:
-        radius = float(np.linalg.norm(xyz))
-        if radius > 1e-12:
-            r_hat = xyz / radius
-            R = R + (float(cfg.sigma_ray_elev_rel) * radius) ** 2 * np.outer(
-                r_hat, r_hat
+    if is_elevated and (
+        sigma_z_elev_m is not None or sigma_z_direct_m is not None
+    ):
+        sigma_n = (
+            float(np.clip(sigma_z_elev_m, 0.03, 0.80))
+            if sigma_z_elev_m is not None
+            else float(cfg.sigma_n_elev_m)
+        )
+        r_norm = float(np.linalg.norm(xyz))
+        r_hat = xyz / max(r_norm, 1e-6)
+        cos_g = max(abs(float(np.dot(n, r_hat))), 0.08)
+        sigma_r_plane = float(np.clip(sigma_n / cos_g, 0.03, 2.5))
+        if sigma_z_direct_m is not None and sigma_z_direct_m > 0:
+            sigma_r_direct = float(
+                np.clip(
+                    sigma_z_direct_m * (r_norm / max(abs(float(xyz[2])), 1e-3)),
+                    0.03,
+                    2.5,
+                )
             )
+            if elev_source == "elev_direct_depth":
+                sigma_r_elev = sigma_r_direct
+            else:
+                sigma_r_elev = float(
+                    1.0
+                    / np.sqrt(
+                        1.0 / (sigma_r_plane ** 2) + 1.0 / (sigma_r_direct ** 2)
+                    )
+                )
+        else:
+            sigma_r_elev = sigma_r_plane
+        R = R + (sigma_n ** 2) * nn + (sigma_r_elev ** 2) * np.outer(r_hat, r_hat)
+    else:
+        sigma_n = float(cfg.sigma_n_elev_m if is_elevated else cfg.sigma_n_floor_m)
+        R = R + (sigma_n ** 2) * nn
+        if is_elevated:
+            radius = float(np.linalg.norm(xyz))
+            if radius > 1e-12:
+                r_hat = xyz / radius
+                R = R + (float(cfg.sigma_ray_elev_rel) * radius) ** 2 * np.outer(
+                    r_hat, r_hat
+                )
 
     if cfg.isotropic_r_ablation:
         R = (float(np.trace(R)) / 3.0) * _EYE3

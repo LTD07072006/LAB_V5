@@ -176,6 +176,7 @@ def calibrate(
         width=int(width), height=int(height),
         source="chessboard",
         reprojection_error=float(rms),
+        dist_coeffs=[float(v) for v in np.asarray(dist, dtype=np.float64).reshape(-1)],
     )
     return intrinsics, rvecs, tvecs, dist
 

@@ -19,20 +19,36 @@ import onnxruntime as ort
 
 from cctv_geometry_3d import (
     CCTVDirectLiftingHead,
+    DEFAULT_LIFTING_HETERO_2S_WEIGHTS,
     DEFAULT_LIFTING_WEIGHTS,
     calibrate_from_two_floor_points,
     floor_normal_from_tilt,
 )
-from dsnt_uncertainty import DEFAULT_DSNT_ONNX, DSNTUncertaintyEstimator
+from conformal_3d_ellipsoid import (
+    DEFAULT_CONFORMAL_CALIBRATOR_PATH,
+    DEFAULT_CONFORMAL_FULLSTACK_PATH,
+    MondrianConformal3DCalibrator,
+)
+from dsnt_uncertainty import DEFAULT_DSNT_ONNX, DEFAULT_DSNT_PW_ONNX, DSNTUncertaintyEstimator
 from pfire_bridge import DEFAULT_PFIRE_CORRECTOR_PATH, DualBranchFireSemantics, PFireAdaptiveCorrector
 from stage2_roi_verifier import (
     DEFAULT_STAGE2_VERIFIER_ONNX,
     Stage2ContextROIVerifier,
     Stage2VerifierConfig,
 )
-from static_bg_foreground_gate import ForegroundGateConfig, StaticBackgroundForegroundGate
+from static_bg_foreground_gate import (
+    ForegroundGateConfig,
+    StaticBackgroundForegroundGate,
+)
 from static_elevation_prior import StaticRoomElevationPrior
-from temporal_layer4 import Layer1Detection, Layer4Config, Layer4TemporalEngine, Layer4TrackOutput, TrackState
+from temporal_layer4 import (
+    Layer1Detection,
+    Layer4Config,
+    Layer4TemporalEngine,
+    Layer4TrackOutput,
+    TrackState,
+    bbox_iou as _box_iou,
+)
 
 
 @dataclass
@@ -45,6 +61,8 @@ class CameraCalibrationProfile:
     n_cam: Optional[np.ndarray] = None
     R_world_to_camera: Optional[np.ndarray] = None
     camera_position: Optional[np.ndarray] = None
+    dist_coeffs: Optional[np.ndarray] = None
+    calib_cov: Optional[np.ndarray] = None
 
     def floor_normal(self) -> np.ndarray:
         if self.n_cam is not None:
@@ -64,10 +82,14 @@ class CameraCalibrationProfile:
         height_m: float,
         pitch_deg: float,
         roll_deg: float = 0.0,
+        dist_coeffs: Optional[Sequence[float]] = None,
+        calib_cov: Optional[np.ndarray] = None,
     ) -> "CameraCalibrationProfile":
         fx = (width / 2.0) / np.tan(np.deg2rad(hfov_deg / 2.0))
         K = np.array([[fx, 0.0, width / 2.0], [0.0, fx, height / 2.0], [0.0, 0.0, 1.0]], dtype=np.float64)
-        return cls(K=K, height_m=height_m, pitch_deg=pitch_deg, roll_deg=roll_deg)
+        dist = np.asarray(dist_coeffs, dtype=np.float64).reshape(-1) if dist_coeffs is not None else None
+        ccov = np.asarray(calib_cov, dtype=np.float64).reshape(3, 3) if calib_cov is not None else None
+        return cls(K=K, height_m=height_m, pitch_deg=pitch_deg, roll_deg=roll_deg, dist_coeffs=dist, calib_cov=ccov)
 
     @classmethod
     def from_two_floor_points(
@@ -84,6 +106,9 @@ class CameraCalibrationProfile:
         K_prior: Optional[np.ndarray] = None,
         slant_dist: bool = False,
         solve_focal: bool = False,
+        dist_coeffs: Optional[Sequence[float]] = None,
+        sigma_tape_m: float = 0.03,
+        sigma_height_m: float = 0.03,
     ) -> "CameraCalibrationProfile":
         """Zero-chessboard 2-Point Field Calibration constructor for fixed CCTV cameras."""
         if K_prior is not None:
@@ -91,7 +116,7 @@ class CameraCalibrationProfile:
         else:
             fx = (width / 2.0) / np.tan(np.deg2rad(hfov_deg / 2.0))
             K_init = np.array([[fx, 0.0, width / 2.0], [0.0, fx, height / 2.0], [0.0, 0.0, 1.0]], dtype=np.float64)
-        n_cam, K_out, pitch_deg, roll_deg, _ = calibrate_from_two_floor_points(
+        n_cam, K_out, pitch_deg, roll_deg, _, calib_cov = calibrate_from_two_floor_points(
             uv1=uv1,
             uv2=uv2,
             K=K_init,
@@ -101,12 +126,26 @@ class CameraCalibrationProfile:
             pair_dist_m=pair_dist_m,
             slant_dist=slant_dist,
             solve_focal=solve_focal,
+            dist_coeffs=dist_coeffs,
+            return_cov=True,
+            sigma_tape_m=sigma_tape_m,
+            sigma_height_m=sigma_height_m,
         )
-        return cls(K=K_out, height_m=float(height_m), pitch_deg=pitch_deg, roll_deg=roll_deg, n_cam=n_cam)
+        dist = np.asarray(dist_coeffs, dtype=np.float64).reshape(-1) if dist_coeffs is not None else None
+        return cls(
+            K=K_out,
+            height_m=float(height_m),
+            pitch_deg=pitch_deg,
+            roll_deg=roll_deg,
+            n_cam=n_cam,
+            dist_coeffs=dist,
+            calib_cov=calib_cov,
+        )
 
     @classmethod
     def from_json(cls, path: Path | str) -> "CameraCalibrationProfile":
         d = json.loads(Path(path).read_text(encoding="utf-8"))
+        raw_dist = d.get("dist_coeffs", d.get("dist"))
         return cls(
             K=np.asarray(d["K"], dtype=np.float64),
             height_m=float(d["height_m"]),
@@ -115,6 +154,8 @@ class CameraCalibrationProfile:
             n_cam=np.asarray(d["n_cam"], dtype=np.float64) if d.get("n_cam") is not None else None,
             R_world_to_camera=np.asarray(d["R_world_to_camera"], dtype=np.float64) if d.get("R_world_to_camera") is not None else None,
             camera_position=np.asarray(d["camera_position"], dtype=np.float64) if d.get("camera_position") is not None else None,
+            dist_coeffs=np.asarray(raw_dist, dtype=np.float64).reshape(-1) if raw_dist is not None else None,
+            calib_cov=np.asarray(d["calib_cov"], dtype=np.float64).reshape(3, 3) if d.get("calib_cov") is not None else None,
         )
 
 
@@ -129,7 +170,29 @@ def _letterbox(img_bgr: np.ndarray, new_shape: int = 768) -> Tuple[np.ndarray, f
     padded = cv2.copyMakeBorder(resized, top, bottom, left, right, cv2.BORDER_CONSTANT, value=(114, 114, 114))
     rgb = cv2.cvtColor(padded, cv2.COLOR_BGR2RGB)
     chw = (rgb.astype(np.float32) / 255.0).transpose(2, 0, 1)[None, ...]
-    return chw, r, (dw, dh)
+    return chw, r, (float(left), float(top))
+
+
+def _floor_ray_sensitivity(
+    K: np.ndarray, height_m: float, n_cam: np.ndarray, u: float, v: float
+) -> Tuple[float, float]:
+    """Return (sensitivity_m_per_px, denom) for floor-plane ray intersection at pixel (u, v)."""
+    fx, fy = float(K[0, 0]), float(K[1, 1])
+    cx, cy = float(K[0, 2]), float(K[1, 2])
+    ray = np.array([(float(u) - cx) / fx, (float(v) - cy) / fy, 1.0], dtype=np.float64)
+    denom = float(np.dot(n_cam, ray))
+    h = float(height_m)
+    if denom >= -0.05 or h <= 0.1:
+        return float("inf"), denom
+    z = -h / denom
+    dray_du = np.array([1.0 / fx, 0.0, 0.0], dtype=np.float64)
+    dray_dv = np.array([0.0, 1.0 / fy, 0.0], dtype=np.float64)
+    dz_du = (h / (denom * denom)) * float(np.dot(n_cam, dray_du))
+    dz_dv = (h / (denom * denom)) * float(np.dot(n_cam, dray_dv))
+    dP_du = dz_du * ray + z * dray_du
+    dP_dv = dz_dv * ray + z * dray_dv
+    sens = float(np.sqrt(np.dot(dP_du, dP_du) + np.dot(dP_dv, dP_dv)))
+    return sens, denom
 
 
 def _nms(boxes: np.ndarray, scores: np.ndarray, iou_thr: float = 0.45) -> List[int]:
@@ -175,6 +238,30 @@ class AdaptiveLayer1Config:
     escalate_cooldown_frames: int = 2     # Keep Tier 2 warm for N frames after a Tier-1 candidate hit
     enable_small_roi_zoom: bool = False
     small_box_px: float = 72.0
+    sens_trigger_m_per_px: Optional[float] = None
+    # Tier-2 Tracking-by-ROI acceleration (runs fast_sess 384px on 2.4x track crops)
+    enable_track_roi: bool = False
+    roi_expand_scale: float = 2.4
+    roi_min_side_px: int = 320
+    roi_max_side_ratio: float = 0.78
+    roi_max_tracks: int = 2
+    roi_fullframe_interval: int = 8
+    roi_check_outside_cue: bool = True
+    # Tier-2 Track-ROI bottleneck fixes
+    roi_allow_miss_frames: int = 0
+    roi_track_conf: Optional[float] = None
+    roi_outside_min_cc_px: int = 18        # Connected-component min area on 160x90 mask; <=1 falls back to legacy mean
+    roi_outside_warm_diff_thr: float = 20.0
+    # Tier-2.5 Ultra-Fast DSNT Inter-Frame Tracking (zero YOLO calls)
+    enable_dsnt_track: bool = False
+    dsnt_track_min_hits: int = 3
+    dsnt_track_max_streak: int = 5
+    dsnt_track_max_tracks: int = 2
+    dsnt_track_max_entropy: float = 0.72
+    dsnt_track_max_sigma_ratio: float = 0.35
+    dsnt_track_max_shift_ratio: float = 0.45
+    dsnt_track_min_peak: float = 0.04
+    dsnt_extinguish_min_frac: float = 0.015
 
 
 class MotionGatedLayer1Gate:
@@ -185,12 +272,18 @@ class MotionGatedLayer1Gate:
         self._prev_gray: Optional[np.ndarray] = None
         self.frame_count: int = 0
         self.cooldown_left: int = 0
+        self.last_small: Optional[np.ndarray] = None
+        self.last_gray: Optional[np.ndarray] = None
+        self.last_diff: Optional[np.ndarray] = None
+        self.last_motion_mask: Optional[np.ndarray] = None
         self.stats = {
             "total_frames": 0,
             "tier0_skip": 0,
             "tier1_fast_only": 0,
             "tier2_highres": 0,
             "tier2_roi_zoom": 0,
+            "tier2_track_roi": 0,
+            "tier25_dsnt": 0,
             "reasons": {},
         }
 
@@ -198,12 +291,18 @@ class MotionGatedLayer1Gate:
         self._prev_gray = None
         self.frame_count = 0
         self.cooldown_left = 0
+        self.last_small = None
+        self.last_gray = None
+        self.last_diff = None
+        self.last_motion_mask = None
         self.stats = {
             "total_frames": 0,
             "tier0_skip": 0,
             "tier1_fast_only": 0,
             "tier2_highres": 0,
             "tier2_roi_zoom": 0,
+            "tier2_track_roi": 0,
+            "tier25_dsnt": 0,
             "reasons": {},
         }
 
@@ -219,19 +318,27 @@ class MotionGatedLayer1Gate:
 
         prev = self._prev_gray
         self._prev_gray = gray
+        self.last_small = small
+        self.last_gray = gray
+        if prev is not None:
+            diff = cv2.absdiff(gray, prev)
+            self.last_diff = diff
+            self.last_motion_mask = (diff >= self.cfg.motion_pixel_diff_thr).astype(np.uint8) * 255
+        else:
+            diff = None
+            self.last_diff = None
+            self.last_motion_mask = None
 
         if has_active_track:
             self._bump_reason("active_track")
             return True, "active_track"
-        if prev is None:
+        if prev is None or diff is None:
             self._bump_reason("first_frame")
             return True, "first_frame"
         if self.cooldown_left > 0:
             self.cooldown_left -= 1
             self._bump_reason("cooldown_tier2")
             return True, "cooldown_tier2"
-
-        diff = cv2.absdiff(gray, prev)
 
         # 1) Sudden flashover / white-clipped brightness burst -> escalate directly to Tier 2!
         white_burst = float(((gray >= 242) & (diff >= 25)).mean())
@@ -253,13 +360,67 @@ class MotionGatedLayer1Gate:
         b_ch = small[..., 0].astype(np.int16)
         g_ch = small[..., 1].astype(np.int16)
         r_ch = small[..., 2].astype(np.int16)
-        warm_dynamic = (r_ch >= 185) & ((r_ch - b_ch) >= 40) & (r_ch >= (g_ch - 10)) & (diff >= self.cfg.warm_diff_thr)
+        chroma = float(np.mean(np.abs(r_ch - g_ch) + np.abs(g_ch - b_ch)))
+        if chroma < 8.0:
+            warm_dynamic = (gray >= 205.0) & (diff >= self.cfg.warm_diff_thr)
+        else:
+            warm_dynamic = (r_ch >= 185) & ((r_ch - b_ch) >= 40) & (r_ch >= (g_ch - 10)) & (diff >= self.cfg.warm_diff_thr)
         if float(warm_dynamic.mean()) >= self.cfg.warm_cue_area_thr:
             self._bump_reason("warm_cue")
             return True, "warm_cue"
 
         self._bump_reason("skip_idle")
         return False, "skip_idle"
+
+    def has_outside_roi_cue(
+        self,
+        frame_wh: Tuple[int, int],
+        roi_crops: Sequence[Tuple[int, int, int, int]],
+    ) -> bool:
+        """Detect flashover or dynamic warm-flame cues outside tracked ROI crops (2nd-fire safety)."""
+        if self.last_small is None or self.last_gray is None or self.last_diff is None:
+            return False
+        sh, sw = self.last_small.shape[:2]
+        fw, fh = max(1, int(frame_wh[0])), max(1, int(frame_wh[1]))
+        outside = np.ones((sh, sw), dtype=bool)
+        for rx1, ry1, rx2, ry2 in roi_crops:
+            sx1 = max(0, int(np.floor(float(rx1) * sw / fw)))
+            sy1 = max(0, int(np.floor(float(ry1) * sh / fh)))
+            sx2 = min(sw, int(np.ceil(float(rx2) * sw / fw)))
+            sy2 = min(sh, int(np.ceil(float(ry2) * sh / fh)))
+            if sx2 > sx1 and sy2 > sy1:
+                outside[sy1:sy2, sx1:sx2] = False
+        if not np.any(outside):
+            return False
+
+        b_ch = self.last_small[..., 0].astype(np.int16)
+        g_ch = self.last_small[..., 1].astype(np.int16)
+        r_ch = self.last_small[..., 2].astype(np.int16)
+        is_ir = float(np.mean(np.abs(r_ch - g_ch) + np.abs(g_ch - b_ch))) < 8.0
+        flash_map = (self.last_gray >= 245) & (self.last_diff >= 35)
+        warm_diff_thr = float(self.cfg.roi_outside_warm_diff_thr)
+        if is_ir:
+            cue_map = ((self.last_gray >= 215) & (self.last_diff >= warm_diff_thr)) | flash_map
+        else:
+            warm_dynamic = (r_ch >= 165) & ((r_ch - b_ch) >= 35) & (self.last_diff >= warm_diff_thr)
+            cue_map = warm_dynamic | flash_map
+
+        min_cc = int(self.cfg.roi_outside_min_cc_px)
+        if min_cc <= 1:
+            if float(np.mean(flash_map[outside])) >= self.cfg.flashover_white_thr:
+                return True
+            if float(np.mean(cue_map[outside])) >= self.cfg.warm_cue_area_thr:
+                return True
+            return False
+
+        masked = (outside & cue_map).astype(np.uint8)
+        if not np.any(masked):
+            return False
+        num_labels, _, stats, _ = cv2.connectedComponentsWithStats(masked, connectivity=8)
+        for lbl in range(1, num_labels):
+            if int(stats[lbl, cv2.CC_STAT_AREA]) >= min_cc:
+                return True
+        return False
 
 
 class FireCCTV4LayerPipeline:
@@ -288,6 +449,8 @@ class FireCCTV4LayerPipeline:
         conf_thr: float = 0.50,
         iou_thr: float = 0.45,
         num_threads: int = 4,
+        conformal_calibrator_path: Optional[Path | str] = DEFAULT_CONFORMAL_CALIBRATOR_PATH,
+        conformal_calibrator=None,
     ):
         opts = ort.SessionOptions()
         opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
@@ -311,6 +474,8 @@ class FireCCTV4LayerPipeline:
 
         self.adaptive_cfg = adaptive_cfg
         self.adaptive_gate = MotionGatedLayer1Gate(adaptive_cfg) if (adaptive_cfg is not None and adaptive_cfg.enabled) else None
+        self._roi_streak: int = 0
+        self._dsnt_streak: int = 0
 
         self.lifting_head = CCTVDirectLiftingHead(lifting_weights) if lifting_weights is not None else None
         self.pfire_corrector = (
@@ -343,8 +508,21 @@ class FireCCTV4LayerPipeline:
             self.dsnt_estimator: Optional[DSNTUncertaintyEstimator] = dsnt_estimator
         elif dsnt_onnx_path is not None and Path(dsnt_onnx_path).exists():
             self.dsnt_estimator = DSNTUncertaintyEstimator(dsnt_onnx_path)
+        elif (
+            adaptive_cfg is not None
+            and adaptive_cfg.enable_dsnt_track
+            and DEFAULT_DSNT_PW_ONNX.exists()
+        ):
+            self.dsnt_estimator = DSNTUncertaintyEstimator(DEFAULT_DSNT_PW_ONNX)
         else:
             self.dsnt_estimator = None
+
+        if conformal_calibrator is not None:
+            self.conformal_calibrator = conformal_calibrator
+        elif conformal_calibrator_path is not None and Path(conformal_calibrator_path).exists():
+            self.conformal_calibrator = MondrianConformal3DCalibrator.load_json(conformal_calibrator_path)
+        else:
+            self.conformal_calibrator = None
 
         self.layer4 = Layer4TemporalEngine(
             cfg=layer4_cfg or Layer4Config(),
@@ -355,7 +533,74 @@ class FireCCTV4LayerPipeline:
             default_K=camera.K,
             default_height_m=camera.height_m,
             default_n_cam=camera.floor_normal(),
+            default_dist_coeffs=camera.dist_coeffs,
+            conformal_calibrator=self.conformal_calibrator,
+            calib_cov=camera.calib_cov,
         )
+
+    @classmethod
+    def from_p5_production_defaults(
+        cls,
+        onnx_path: Path | str,
+        camera: CameraCalibrationProfile,
+        enable_p9_smoke_recall: bool = False,
+        **kwargs,
+    ) -> "FireCCTV4LayerPipeline":
+        """Construct pipeline pre-wired with P5 production weights & online ACI defaults."""
+        if "lifting_weights" not in kwargs:
+            kwargs["lifting_weights"] = (
+                DEFAULT_LIFTING_HETERO_2S_WEIGHTS
+                if DEFAULT_LIFTING_HETERO_2S_WEIGHTS.exists()
+                else DEFAULT_LIFTING_WEIGHTS
+            )
+        if "conformal_calibrator_path" not in kwargs and "conformal_calibrator" not in kwargs:
+            kwargs["conformal_calibrator_path"] = (
+                DEFAULT_CONFORMAL_FULLSTACK_PATH
+                if DEFAULT_CONFORMAL_FULLSTACK_PATH.exists()
+                else DEFAULT_CONFORMAL_CALIBRATOR_PATH
+            )
+        if "dsnt_estimator" not in kwargs and "dsnt_onnx_path" not in kwargs:
+            if DEFAULT_DSNT_PW_ONNX.exists():
+                kwargs["dsnt_estimator"] = DSNTUncertaintyEstimator(
+                    DEFAULT_DSNT_PW_ONNX, refine_blend=1.0
+                )
+            elif DEFAULT_DSNT_ONNX.exists():
+                kwargs["dsnt_onnx_path"] = DEFAULT_DSNT_ONNX
+        if enable_p9_smoke_recall:
+            if "layer4_cfg" not in kwargs:
+                kwargs["layer4_cfg"] = Layer4Config(
+                    calib_cov=camera.calib_cov,
+                    enable_dual_threshold=True,
+                    dual_high_conf=0.50,
+                    dual_low_conf=0.22,
+                    confirm_window=4,
+                    candidate_max_miss=2,
+                    enable_smoke_core_veto=True,
+                )
+            if "roi_verifier" not in kwargs and "roi_verifier_path" not in kwargs:
+                if DEFAULT_STAGE2_VERIFIER_ONNX.exists():
+                    kwargs["roi_verifier"] = Stage2ContextROIVerifier(
+                        DEFAULT_STAGE2_VERIFIER_ONNX,
+                        cfg=Stage2VerifierConfig(
+                            mode="soft_rescue",
+                            high_conf_thr=0.50,
+                            high_conf_ver_floor=0.25,
+                            ver_thr=0.425,
+                        ),
+                    )
+        elif "layer4_cfg" not in kwargs:
+            kwargs["layer4_cfg"] = Layer4Config(
+                calib_cov=camera.calib_cov,
+            )
+        if "adaptive_cfg" not in kwargs:
+            kwargs["adaptive_cfg"] = AdaptiveLayer1Config(
+                enabled=True,
+                enable_track_roi=True,
+                roi_allow_miss_frames=1,
+                roi_track_conf=0.30,
+                enable_dsnt_track=True,
+            )
+        return cls(onnx_path=onnx_path, camera=camera, **kwargs)
 
     def set_static_background_reference(
         self,
@@ -376,6 +621,7 @@ class FireCCTV4LayerPipeline:
         backend: str = "dav2",
         save_path: Optional[Path | str] = None,
         attach_foreground_gate: bool = True,
+        foreground_gate_cfg: Optional[ForegroundGateConfig] = None,
         **kwargs,
     ) -> StaticRoomElevationPrior:
         """
@@ -399,11 +645,13 @@ class FireCCTV4LayerPipeline:
             if t.localizer is not None:
                 t.localizer.elevation_prior = prior
         if attach_foreground_gate:
-            self.foreground_gate = StaticBackgroundForegroundGate(bg_bgr=bg_bgr)
+            self.set_static_background_reference(bg_bgr, cfg=foreground_gate_cfg)
         return prior
 
     def reset(self) -> None:
         self.layer4.reset()
+        self._roi_streak = 0
+        self._dsnt_streak = 0
         if self.adaptive_gate is not None:
             self.adaptive_gate.reset()
         if self.foreground_gate is not None:
@@ -460,8 +708,9 @@ class FireCCTV4LayerPipeline:
         """2x localized crop refinement for tiny distant fires (mapped cleanly back to full-frame coords)."""
         H, W = img_bgr.shape[:2]
         x1, y1, x2, y2 = det.box_xyxy
+        bw, bh = max(1.0, float(x2 - x1)), max(1.0, float(y2 - y1))
         cx, cy = 0.5 * (x1 + x2), 0.5 * (y1 + y2)
-        side = min(max(W, H) * 0.5, max(320.0, 5.0 * max(x2 - x1, y2 - y1)))
+        side = min(max(W, H) * 0.5, max(320.0, 5.0 * max(bw, bh)))
         rx1 = int(max(0, round(cx - 0.5 * side)))
         ry1 = int(max(0, round(cy - 0.5 * side)))
         rx2 = int(min(W, round(cx + 0.5 * side)))
@@ -472,24 +721,270 @@ class FireCCTV4LayerPipeline:
         sub = self._run_session(self.sess, self.input_name, self.imgsz, crop, thr)
         if not sub:
             return det
-        best = max(sub, key=lambda d: d.conf)
+        max_center_dist = 0.75 * max(bw, bh)
+        valid = []
+        for cand in sub:
+            cand_box = [
+                cand.box_xyxy[0] + rx1,
+                cand.box_xyxy[1] + ry1,
+                cand.box_xyxy[2] + rx1,
+                cand.box_xyxy[3] + ry1,
+            ]
+            ccx = 0.5 * (cand_box[0] + cand_box[2])
+            ccy = 0.5 * (cand_box[1] + cand_box[3])
+            cdist = float(np.hypot(ccx - cx, ccy - cy))
+            if _box_iou(det.box_xyxy, cand_box) >= 0.20 or cdist <= max_center_dist:
+                valid.append((cand, cand_box))
+        if not valid:
+            return det
+        best, best_box = max(valid, key=lambda item: item[0].conf)
         if self.adaptive_gate is not None:
             self.adaptive_gate.stats["tier2_roi_zoom"] += 1
         return Layer1Detection(
-            box_xyxy=[best.box_xyxy[0] + rx1, best.box_xyxy[1] + ry1, best.box_xyxy[2] + rx1, best.box_xyxy[3] + ry1],
-            conf=max(det.conf, best.conf),
-            kx=best.kx + rx1,
-            ky=best.ky + ry1,
+            box_xyxy=best_box,
+            conf=float(0.6 * det.conf + 0.4 * best.conf),
+            kx=float(best.kx + rx1),
+            ky=float(best.ky + ry1),
             kpt_vis=best.kpt_vis,
         )
+
+    def _run_tier2_track_roi(
+        self,
+        img_bgr: np.ndarray,
+        track_boxes: Sequence[Sequence[float]],
+        thr: float,
+    ) -> Optional[List[Layer1Detection]]:
+        """Run Tier-2 verification on localized 3.2x track ROI crops using `fast_sess` (384px)."""
+        cfg = self.adaptive_cfg
+        if (
+            self.fast_sess is None
+            or cfg is None
+            or not cfg.enable_track_roi
+            or not (1 <= len(track_boxes) <= int(cfg.roi_max_tracks))
+            or self._roi_streak >= int(cfg.roi_fullframe_interval)
+        ):
+            return None
+
+        H, W = img_bgr.shape[:2]
+        crops: List[Tuple[Sequence[float], Tuple[int, int, int, int], float, float, float]] = []
+        max_dim = float(max(W, H))
+        for tbox in track_boxes:
+            x1, y1, x2, y2 = [float(v) for v in tbox]
+            bw, bh = max(1.0, x2 - x1), max(1.0, y2 - y1)
+            bmax = max(bw, bh)
+            if bmax >= 0.50 * max_dim:
+                return None
+            cx, cy = 0.5 * (x1 + x2), 0.5 * (y1 + y2)
+            side = min(
+                float(cfg.roi_max_side_ratio) * max_dim,
+                max(float(cfg.roi_min_side_px), float(cfg.roi_expand_scale) * bmax),
+            )
+            rx1 = int(max(0, round(cx - 0.5 * side)))
+            ry1 = int(max(0, round(cy - 0.5 * side)))
+            rx2 = int(min(W, round(cx + 0.5 * side)))
+            ry2 = int(min(H, round(cy + 0.5 * side)))
+            if (rx2 - rx1) < 64 or (ry2 - ry1) < 64:
+                return None
+            crops.append((tbox, (rx1, ry1, rx2, ry2), cx, cy, bmax))
+
+        if cfg.roi_check_outside_cue and self.adaptive_gate is not None:
+            if self.adaptive_gate.has_outside_roi_cue((W, H), [c[1] for c in crops]):
+                return None
+
+        eff_thr = float(cfg.roi_track_conf) if cfg.roi_track_conf is not None else float(thr)
+        merged: List[Layer1Detection] = []
+        for tbox, (rx1, ry1, rx2, ry2), cx, cy, bmax in crops:
+            sub = self._run_session(self.fast_sess, self.fast_input_name, self.fast_imgsz, img_bgr[ry1:ry2, rx1:rx2], eff_thr)
+            if not sub:
+                return None
+            matched_track = False
+            max_cdist = 0.90 * bmax
+            for d in sub:
+                md = Layer1Detection(
+                    box_xyxy=[
+                        d.box_xyxy[0] + rx1,
+                        d.box_xyxy[1] + ry1,
+                        d.box_xyxy[2] + rx1,
+                        d.box_xyxy[3] + ry1,
+                    ],
+                    conf=d.conf,
+                    kx=d.kx + rx1,
+                    ky=d.ky + ry1,
+                    kpt_vis=d.kpt_vis,
+                )
+                mcx = 0.5 * (md.box_xyxy[0] + md.box_xyxy[2])
+                mcy = 0.5 * (md.box_xyxy[1] + md.box_xyxy[3])
+                if _box_iou(tbox, md.box_xyxy) >= 0.15 or float(np.hypot(mcx - cx, mcy - cy)) <= max_cdist:
+                    matched_track = True
+                merged.append(md)
+            if not matched_track:
+                return None
+
+        if len(merged) > 1:
+            boxes_np = np.array([d.box_xyxy for d in merged], dtype=np.float64)
+            scores_np = np.array([d.conf for d in merged], dtype=np.float64)
+            keep = _nms(boxes_np, scores_np, iou_thr=self.iou_thr)
+            merged = [merged[i] for i in keep]
+
+        self._roi_streak += 1
+        if self.adaptive_gate is not None:
+            self.adaptive_gate.stats["tier2_track_roi"] += 1
+            self.adaptive_gate._bump_reason("tier2_track_roi")
+        return merged
+
+    def _run_tier25_dsnt_track(
+        self,
+        img_bgr: np.ndarray,
+        dsnt_tracks: Sequence[Tuple[Sequence[float], float, float, float]],
+        thr: float,
+    ) -> Optional[List[Layer1Detection]]:
+        """Tier-2.5 ultra-fast DSNT inter-frame tracking (zero YOLO calls, <4 ms/frame)."""
+        cfg = self.adaptive_cfg
+        if (
+            self.dsnt_estimator is None
+            or cfg is None
+            or not cfg.enable_dsnt_track
+            or not (1 <= len(dsnt_tracks) <= int(cfg.dsnt_track_max_tracks))
+        ):
+            return None
+        if self._dsnt_streak >= int(cfg.dsnt_track_max_streak):
+            self._dsnt_streak = 0
+            return None
+
+        H, W = img_bgr.shape[:2]
+        max_dim = float(max(W, H))
+
+        if cfg.roi_check_outside_cue and self.adaptive_gate is not None:
+            guard_crops: List[Tuple[int, int, int, int]] = []
+            for prev_box, _, _, _ in dsnt_tracks:
+                x1, y1, x2, y2 = [float(v) for v in prev_box]
+                bw, bh = max(1.0, x2 - x1), max(1.0, y2 - y1)
+                bmax = max(bw, bh)
+                cx, cy = 0.5 * (x1 + x2), 0.5 * (y1 + y2)
+                side = min(
+                    float(cfg.roi_max_side_ratio) * max_dim,
+                    max(float(cfg.roi_min_side_px), float(cfg.roi_expand_scale) * bmax),
+                )
+                rx1 = int(max(0, round(cx - 0.5 * side)))
+                ry1 = int(max(0, round(cy - 0.5 * side)))
+                rx2 = int(min(W, round(cx + 0.5 * side)))
+                ry2 = int(min(H, round(cy + 0.5 * side)))
+                guard_crops.append((rx1, ry1, rx2, ry2))
+            if self.adaptive_gate.has_outside_roi_cue((W, H), guard_crops):
+                self._dsnt_streak = 0
+                return None
+
+        fg_ready = False
+        gncc: Optional[float] = None
+        if self.foreground_gate is not None and self.foreground_gate.cfg.enabled:
+            gncc = self.foreground_gate.check_global_alignment(img_bgr)
+            fg_ready = gncc >= self.foreground_gate.cfg.min_global_ncc
+
+        tracked: List[Layer1Detection] = []
+        for prev_box, kx_prev, ky_prev, prev_conf in dsnt_tracks:
+            x1, y1, x2, y2 = [float(v) for v in prev_box]
+            bw, bh = max(1.0, x2 - x1), max(1.0, y2 - y1)
+            bmax = max(bw, bh)
+
+            # 1) Extinguish Guard (<0.3 ms)
+            mx, my = 0.10 * bw, 0.10 * bh
+            ex1 = int(max(0, np.floor(x1 - mx)))
+            ey1 = int(max(0, np.floor(y1 - my)))
+            ex2 = int(min(W, np.ceil(x2 + mx)))
+            ey2 = int(min(H, np.ceil(y2 + my)))
+            if (ex2 - ex1) < 4 or (ey2 - ey1) < 4:
+                self._dsnt_streak = 0
+                return None
+            ecrop = img_bgr[ey1:ey2, ex1:ex2]
+            eb = ecrop[..., 0].astype(np.int16)
+            eg = ecrop[..., 1].astype(np.int16)
+            er = ecrop[..., 2].astype(np.int16)
+            egray = cv2.cvtColor(ecrop, cv2.COLOR_BGR2GRAY)
+            chroma = float(np.mean(np.abs(er - eg) + np.abs(eg - eb)))
+            if chroma >= 8.0:
+                fire_px = ((er >= 175) & ((er - eb) >= 35)) | (egray >= 225)
+            else:
+                ox1 = int(max(0, np.floor(x1 - 0.50 * bw)))
+                oy1 = int(max(0, np.floor(y1 - 0.50 * bh)))
+                ox2 = int(min(W, np.ceil(x2 + 0.50 * bw)))
+                oy2 = int(min(H, np.ceil(y2 + 0.50 * bh)))
+                ogray = cv2.cvtColor(img_bgr[oy1:oy2, ox1:ox2], cv2.COLOR_BGR2GRAY)
+                ring = np.ones(ogray.shape, dtype=bool)
+                ring[(ey1 - oy1):(ey2 - oy1), (ex1 - ox1):(ex2 - ox1)] = False
+                ring_p90 = (
+                    float(np.percentile(ogray[ring], 90))
+                    if np.any(ring)
+                    else float(np.percentile(ogray, 90))
+                )
+                ir_thr = max(190.0, ring_p90 + 25.0)
+                fire_px = egray >= ir_thr
+            fire_cnt = int(np.count_nonzero(fire_px))
+            fire_frac = float(fire_cnt) / max(1.0, float(fire_px.size))
+            if fire_cnt < 4 or fire_frac < float(cfg.dsnt_extinguish_min_frac):
+                self._dsnt_streak = 0
+                return None
+
+            if fg_ready and self.foreground_gate is not None:
+                dec = self.foreground_gate.evaluate_detection(
+                    img_bgr, prev_box, conf=float(prev_conf), global_ncc=gncc
+                )
+                if (not dec.keep) and dec.reason == "veto_static_bg":
+                    self._dsnt_streak = 0
+                    return None
+
+            # 2) DSNT Estimate (~1-4 ms, reads mu_u/mu_v directly independent of refine_blend)
+            u_res = self.dsnt_estimator.estimate(img_bgr, prev_box, float(kx_prev), float(ky_prev))
+            if u_res is None:
+                self._dsnt_streak = 0
+                return None
+            mu_u, mu_v = float(u_res.mu_u), float(u_res.mu_v)
+
+            # 3) Quality Gate
+            denom_b = max(bmax, 32.0)
+            shift_px = float(np.hypot(mu_u - float(kx_prev), mu_v - float(ky_prev)))
+            if (
+                float(u_res.peak_prob) < float(cfg.dsnt_track_min_peak)
+                or float(u_res.entropy_norm) > float(cfg.dsnt_track_max_entropy)
+                or max(float(u_res.sigma_u_px), float(u_res.sigma_v_px))
+                > float(cfg.dsnt_track_max_sigma_ratio) * denom_b
+                or shift_px > float(cfg.dsnt_track_max_shift_ratio) * denom_b
+            ):
+                self._dsnt_streak = 0
+                return None
+
+            # 4) Smooth Box & Zero-Duplicate DSNT (cov_2d_px pre-populated)
+            dx = mu_u - float(kx_prev)
+            dy = mu_v - float(ky_prev)
+            nx1 = float(np.clip(x1 + dx, 0.0, max(0.0, W - bw)))
+            ny1 = float(np.clip(y1 + dy, 0.0, max(0.0, H - bh)))
+            nx2 = float(min(float(W), nx1 + bw))
+            ny2 = float(min(float(H), ny1 + bh))
+            tracked.append(
+                Layer1Detection(
+                    box_xyxy=[nx1, ny1, nx2, ny2],
+                    conf=float(max(float(thr), 0.96 * float(prev_conf))),
+                    kx=float(np.clip(mu_u, 0.0, max(0.0, W - 1.0))),
+                    ky=float(np.clip(mu_v, 0.0, max(0.0, H - 1.0))),
+                    kpt_vis=1.0,
+                    cov_2d_px=u_res.cov_2d_px,
+                )
+            )
+
+        self._dsnt_streak += 1
+        if self.adaptive_gate is not None:
+            self.adaptive_gate.stats["tier25_dsnt"] += 1
+            self.adaptive_gate._bump_reason("tier25_dsnt")
+        return tracked
 
     def detect_layer1_adaptive(
         self,
         img_bgr: np.ndarray,
         has_active_track: bool = False,
         conf_thr: Optional[float] = None,
+        roi_track_boxes: Optional[List[Sequence[float]]] = None,
+        dsnt_tracks: Optional[List[Tuple[Sequence[float], float, float, float]]] = None,
     ) -> List[Layer1Detection]:
-        """3-Tier Adaptive Cascade: Tier 0 Motion/Warm Gate -> Tier 1 512px Fast-Scan -> Tier 2 768px High-Res."""
+        """3-Tier Adaptive Cascade: Tier 0 Motion/Warm Gate -> Tier 1 384/512px Fast-Scan -> Tier 2.5 DSNT -> Tier 2 Track-ROI / 768px."""
         thr = self.conf_thr if conf_thr is None else float(conf_thr)
         if self.adaptive_gate is None or self.adaptive_cfg is None:
             return self.detect_layer1(img_bgr, conf_thr=thr)
@@ -513,18 +1008,45 @@ class FireCCTV4LayerPipeline:
             # Arm short hysteresis cooldown so consecutive frames stay at Tier 2 for min_hits=2 continuity
             self.adaptive_gate.cooldown_left = max(self.adaptive_gate.cooldown_left, self.adaptive_cfg.escalate_cooldown_frames)
 
+        # Tier 2.5 Fast-Path: Ultra-fast DSNT inter-frame tracking (zero YOLO calls)
+        if direct_tier2 and reason != "flashover_direct" and dsnt_tracks:
+            dsnt_dets = self._run_tier25_dsnt_track(img_bgr, dsnt_tracks, thr)
+            if dsnt_dets is not None:
+                return dsnt_dets
+
+        # Tier 2 Fast-Path: Tracking-by-ROI using 384px fast_sess on confirmed track crops
+        if direct_tier2 and reason != "flashover_direct" and roi_track_boxes:
+            roi_dets = self._run_tier2_track_roi(img_bgr, roi_track_boxes, thr)
+            if roi_dets is not None:
+                self._dsnt_streak = 0
+                return roi_dets
+
         # Tier 2: Full 768px high-precision verification & exact FlameFoot keypoint
+        self._roi_streak = 0
+        self._dsnt_streak = 0
         self.adaptive_gate.stats["tier2_highres"] += 1
         dets = self._run_session(self.sess, self.input_name, self.imgsz, img_bgr, thr)
         if not dets and reason == "cooldown_tier2":
             # False alarm cleared cleanly at Tier 2 -> drop cooldown immediately
             self.adaptive_gate.cooldown_left = 0
         if self.adaptive_cfg.enable_small_roi_zoom and dets:
+            sens_thr = self.adaptive_cfg.sens_trigger_m_per_px
+            n_cam_zoom = (
+                self.camera.floor_normal()
+                if (sens_thr is not None and self.camera is not None)
+                else None
+            )
             refined = []
             for d in dets:
                 bw = d.box_xyxy[2] - d.box_xyxy[0]
                 bh = d.box_xyxy[3] - d.box_xyxy[1]
-                if max(bw, bh) < self.adaptive_cfg.small_box_px:
+                should_zoom = max(bw, bh) < self.adaptive_cfg.small_box_px
+                if not should_zoom and sens_thr is not None and n_cam_zoom is not None:
+                    sens, denom = _floor_ray_sensitivity(
+                        self.camera.K, self.camera.height_m, n_cam_zoom, d.kx, d.ky
+                    )
+                    should_zoom = (denom >= -0.05) or (sens >= sens_thr)
+                if should_zoom:
                     refined.append(self._refine_small_roi_zoom(img_bgr, d, thr))
                 else:
                     refined.append(d)
@@ -538,12 +1060,60 @@ class FireCCTV4LayerPipeline:
     ) -> List[Layer4TrackOutput]:
         cam = camera_override or self.camera
         has_active = any(t.state in (TrackState.CANDIDATE, TrackState.CONFIRMED) for t in self.layer4.tracks)
-        dets = self.detect_layer1_adaptive(img_bgr, has_active_track=has_active)
+        H, W = img_bgr.shape[:2]
+        allow_miss = int(self.adaptive_cfg.roi_allow_miss_frames) if self.adaptive_cfg is not None else 0
+        dsnt_min_hits = int(self.adaptive_cfg.dsnt_track_min_hits) if self.adaptive_cfg is not None else 3
+        roi_boxes: List[List[float]] = []
+        dsnt_tracks: List[Tuple[List[float], float, float, float]] = []
+        for t in self.layer4.tracks:
+            if t.state != TrackState.CONFIRMED or t.last_det is None:
+                continue
+            if t.misses <= allow_miss:
+                b = [float(v) for v in t.last_det.box_xyxy]
+                vx = getattr(t, "vx", None)
+                vy = getattr(t, "vy", None)
+                if t.misses > 0 and vx is not None and vy is not None:
+                    dx, dy = float(vx) * t.misses, float(vy) * t.misses
+                    bw, bh = max(1.0, b[2] - b[0]), max(1.0, b[3] - b[1])
+                    nx1 = float(np.clip(b[0] + dx, 0.0, max(0.0, W - bw)))
+                    ny1 = float(np.clip(b[1] + dy, 0.0, max(0.0, H - bh)))
+                    b = [nx1, ny1, float(min(W, nx1 + bw)), float(min(H, ny1 + bh))]
+                else:
+                    b = [
+                        float(np.clip(b[0], 0.0, W)),
+                        float(np.clip(b[1], 0.0, H)),
+                        float(np.clip(b[2], 0.0, W)),
+                        float(np.clip(b[3], 0.0, H)),
+                    ]
+                roi_boxes.append(b)
+            if t.misses == 0 and t.hits >= dsnt_min_hits:
+                dsnt_tracks.append(
+                    (
+                        list(t.last_det.box_xyxy),
+                        float(t.last_det.kx),
+                        float(t.last_det.ky),
+                        float(t.last_det.conf),
+                    )
+                )
+        l1_conf_thr = (
+            float(self.layer4.cfg.dual_low_conf)
+            if self.layer4.cfg.enable_dual_threshold
+            else self.conf_thr
+        )
+        dets = self.detect_layer1_adaptive(
+            img_bgr,
+            has_active_track=has_active,
+            conf_thr=l1_conf_thr,
+            roi_track_boxes=roi_boxes or None,
+            dsnt_tracks=dsnt_tracks or None,
+        )
+        gncc: Optional[float] = None
         if self.foreground_gate is not None and dets:
             dets, _ = self.foreground_gate.filter_detections(img_bgr, dets)
+            gncc = self.foreground_gate.last_global_ncc
         if self.roi_verifier is not None and dets:
             dets, _ = self.roi_verifier.filter_detections(img_bgr, dets)
-        return self.layer4.step(
+        outputs = self.layer4.step(
             detections=dets,
             frame_bgr=img_bgr,
             image_size=(int(img_bgr.shape[1]), int(img_bgr.shape[0])),
@@ -552,4 +1122,19 @@ class FireCCTV4LayerPipeline:
             height_m=cam.height_m,
             R_world_to_camera=cam.R_world_to_camera,
             camera_position=cam.camera_position,
+            dist_coeffs=cam.dist_coeffs,
         )
+        if self.foreground_gate is not None and self.foreground_gate.cfg.ema_enabled:
+            active_boxes = [d.box_xyxy for d in dets] + [
+                t.last_det.box_xyxy
+                for t in self.layer4.tracks
+                if t.state in (TrackState.CANDIDATE, TrackState.CONFIRMED) and t.last_det is not None
+            ]
+            m_mask = self.adaptive_gate.last_motion_mask if self.adaptive_gate is not None else None
+            self.foreground_gate.update(
+                img_bgr,
+                active_boxes=active_boxes,
+                motion_mask=m_mask,
+                global_ncc=gncc,
+            )
+        return outputs

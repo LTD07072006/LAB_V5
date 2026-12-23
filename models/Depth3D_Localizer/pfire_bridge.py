@@ -318,6 +318,78 @@ def propagate_pfire_covariance_3d(
     return cov_3d, sigmas
 
 
+def compute_calib_jacobian_3d(
+    kx: float,
+    ky: float,
+    K: np.ndarray,
+    n_cam: np.ndarray,
+    eff_height_m: float,
+) -> Optional[np.ndarray]:
+    """
+    Analytical 3x3 calibration Jacobian [J_alpha, J_roll, J_h] for ray-plane intersection
+    P = (-h_eff / (n_cam . ray)) * ray with respect to theta = [pitch_rad, roll_rad, h_eff_m].
+
+    Recovers (pitch_rad, roll_rad) from normalized `n_cam` matching `floor_normal_from_tilt`:
+        n(p, r) = [sin(r)*cos(p), -cos(r)*cos(p), -sin(p)]
+    Returns None if geometry is degenerate or non-finite (d >= -0.02 or eff_height_m <= 0).
+    """
+    K_arr = np.asarray(K, dtype=np.float64)
+    n_arr = np.asarray(n_cam, dtype=np.float64).reshape(3)
+    h = float(eff_height_m)
+    if (
+        K_arr.shape != (3, 3)
+        or not np.all(np.isfinite(K_arr))
+        or not np.all(np.isfinite(n_arr))
+        or not np.isfinite(h)
+        or not np.isfinite(float(kx))
+        or not np.isfinite(float(ky))
+        or h <= 0.0
+    ):
+        return None
+
+    n_norm = float(np.linalg.norm(n_arr))
+    if n_norm <= 1e-12:
+        return None
+    n = n_arr / n_norm
+
+    p = float(np.arcsin(np.clip(-n[2], -1.0, 1.0)))
+    r = float(np.arctan2(n[0], -n[1]))
+
+    sin_p, cos_p = float(np.sin(p)), float(np.cos(p))
+    sin_r, cos_r = float(np.sin(r)), float(np.cos(r))
+    dn_dp = np.array([-sin_r * sin_p, cos_r * sin_p, -cos_p], dtype=np.float64)
+    dn_dr = np.array([cos_r * cos_p, sin_r * cos_p, 0.0], dtype=np.float64)
+
+    try:
+        ray = np.linalg.solve(K_arr, np.array([float(kx), float(ky), 1.0], dtype=np.float64))
+    except np.linalg.LinAlgError:
+        return None
+
+    if not np.all(np.isfinite(ray)):
+        return None
+    d = float(np.dot(n, ray))
+    if not np.isfinite(d) or d >= -0.02:
+        return None
+
+    inv_d2_h = h / (d * d)
+    J_alpha = inv_d2_h * float(np.dot(dn_dp, ray)) * ray
+    J_roll = inv_d2_h * float(np.dot(dn_dr, ray)) * ray
+    J_h = -(1.0 / d) * ray
+    return np.column_stack([J_alpha, J_roll, J_h])
+
+
+def default_field_calib_cov(
+    pitch_deg_std: float = 0.5,
+    roll_deg_std: float = 0.5,
+    height_m_std: float = 0.05,
+) -> np.ndarray:
+    """Return diagonal (3, 3) float64 calibration covariance in (rad^2, rad^2, m^2)."""
+    sp = float(np.deg2rad(float(pitch_deg_std)))
+    sr = float(np.deg2rad(float(roll_deg_std)))
+    sh = float(height_m_std)
+    return np.diag([sp * sp, sr * sr, sh * sh]).astype(np.float64)
+
+
 @dataclass
 class DualBranchFireSemantics:
     """

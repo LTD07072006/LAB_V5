@@ -18,6 +18,7 @@ where:
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Sequence, Tuple
@@ -34,6 +35,7 @@ DEFAULT_DSNT_ONNX = (
     / "v6_output"
     / "v6_dsnt_refiner.onnx"
 )
+DEFAULT_DSNT_PW_ONNX = Path(__file__).resolve().parent / "weights" / "v7_dsnt_pw_refiner.onnx"
 
 
 @dataclass
@@ -122,16 +124,78 @@ def compute_heatmap_covariance_px(
     return mu_u, mu_v, cov_2d, ent_norm, dis_px
 
 
+def build_dsnt_input_tensor(
+    img_bgr: np.ndarray,
+    bounds: Tuple[int, int, int, int],
+    box_xyxy: Sequence[float],
+    kx: float,
+    ky: float,
+    crop_size: int = 128,
+    in_channels: int = 3,
+) -> np.ndarray:
+    """
+    Build a (1, in_channels, S, S) float32 DSNT input tensor from ROI `bounds = (left, top, right, bottom)`.
+    - Ch 0..2: RGB crop resized to (S, S) via cv2.INTER_LINEAR, scaled to [0, 1].
+    - If `in_channels == 5`:
+        Ch 3 (M_box): binary float32 mask (1.0 for cell centers inside clipped bbox, >= 1 pixel active).
+        Ch 4 (G_kpt): isotropic Gaussian centered at clipped coarse (kx, ky), sigma = max(1.5, 0.08 * S).
+    """
+    ch = int(in_channels)
+    if ch not in (3, 5):
+        raise ValueError(f"Unsupported DSNT in_channels={ch}; expected 3 or 5.")
+    left, top, right, bottom = [int(v) for v in bounds]
+    S = int(crop_size)
+    crop = cv2.resize(img_bgr[top:bottom, left:right], (S, S), interpolation=cv2.INTER_LINEAR)
+    rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
+    chw = (rgb.astype(np.float32) / 255.0).transpose(2, 0, 1)
+    if ch == 3:
+        return np.ascontiguousarray(chw[None, ...], dtype=np.float32)
+
+    rw = max(1.0, float(right - left))
+    rh = max(1.0, float(bottom - top))
+    sx = float(S) / rw
+    sy = float(S) / rh
+
+    x1, y1, x2, y2 = [float(v) for v in box_xyxy]
+    if x2 < x1:
+        x1, x2 = x2, x1
+    if y2 < y1:
+        y1, y2 = y2, y1
+    x1_c = float(np.clip((x1 - left) * sx, 0.0, float(S)))
+    x2_c = float(np.clip((x2 - left) * sx, 0.0, float(S)))
+    y1_c = float(np.clip((y1 - top) * sy, 0.0, float(S)))
+    y2_c = float(np.clip((y2 - top) * sy, 0.0, float(S)))
+
+    gx = np.arange(S, dtype=np.float32) + 0.5
+    gy = np.arange(S, dtype=np.float32) + 0.5
+    xx, yy = np.meshgrid(gx, gy)
+
+    m_box = ((xx >= x1_c) & (xx <= x2_c) & (yy >= y1_c) & (yy <= y2_c)).astype(np.float32)
+    if float(m_box.sum()) < 1.0:
+        ix = int(np.clip(math.floor(0.5 * (x1_c + x2_c)), 0, S - 1))
+        iy = int(np.clip(math.floor(0.5 * (y1_c + y2_c)), 0, S - 1))
+        m_box[iy, ix] = 1.0
+
+    kx_c = float(np.clip((float(kx) - left) * sx, 0.0, float(S)))
+    ky_c = float(np.clip((float(ky) - top) * sy, 0.0, float(S)))
+    sigma = max(1.5, 0.08 * float(S))
+    g_kpt = np.exp(-0.5 * ((xx - kx_c) ** 2 + (yy - ky_c) ** 2) / (sigma * sigma)).astype(np.float32)
+
+    out = np.concatenate([chw, m_box[None, ...], g_kpt[None, ...]], axis=0)[None, ...]
+    return np.ascontiguousarray(out, dtype=np.float32)
+
+
 class DSNTUncertaintyEstimator:
     """
-    Pure ONNX Runtime wrapper for `v6_dsnt_refiner.onnx` outputting full 2x2 pixel covariance
-    Sigma_2D (for Layer 3-4 Jacobian uncertainty propagation) + optional sub-pixel refinement.
+    Pure ONNX Runtime wrapper for 3-ch (`v6_dsnt_refiner.onnx`) and 5-ch (`v7_dsnt_pw_refiner.onnx`)
+    DSNT refiners outputting full 2x2 pixel covariance Sigma_2D (for Layer 3-4 Jacobian uncertainty
+    propagation) + optional sub-pixel refinement.
     """
 
     def __init__(
         self,
         onnx_path: Path | str = DEFAULT_DSNT_ONNX,
-        crop_size: int = 128,
+        crop_size: Optional[int] = None,
         pad_ratio: float = 0.30,
         calib_scale: float = 0.60,
         disagreement_weight: float = 0.25,
@@ -141,19 +205,44 @@ class DSNTUncertaintyEstimator:
         min_peak_for_refine: float = 0.03,
         max_shift_for_refine_px: float = 35.0,
         num_threads: int = 2,
+        refine_blend_y: Optional[float] = None,
+        clamp_to_box: bool = False,
     ):
         opts = ort.SessionOptions()
         opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
         opts.intra_op_num_threads = num_threads
         self.sess = ort.InferenceSession(str(onnx_path), sess_options=opts, providers=["CPUExecutionProvider"])
-        self.input_name = self.sess.get_inputs()[0].name
-        self.crop_size = int(crop_size)
+        inp0 = self.sess.get_inputs()[0]
+        self.input_name = inp0.name
+        inp_shape = inp0.shape
+        self.in_channels = (
+            int(inp_shape[1]) if (len(inp_shape) >= 2 and isinstance(inp_shape[1], int)) else 3
+        )
+        static_size = (
+            int(inp_shape[2]) if (len(inp_shape) >= 3 and isinstance(inp_shape[2], int)) else None
+        )
+        if crop_size is None:
+            self.crop_size = static_size if static_size is not None else 128
+        else:
+            req_size = int(crop_size)
+            if static_size is not None and req_size != static_size:
+                warnings.warn(
+                    f"DSNT ONNX static input size is {static_size}x{static_size}; "
+                    f"using static size instead of requested crop_size={req_size}.",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
+                self.crop_size = static_size
+            else:
+                self.crop_size = req_size
         self.pad_ratio = float(pad_ratio)
         self.calib_scale = float(calib_scale)
         self.disagreement_weight = float(disagreement_weight)
         self.sigma_min_px = float(sigma_min_px)
         self.sigma_max_px = float(sigma_max_px)
         self.refine_blend = float(refine_blend)
+        self.refine_blend_y = None if refine_blend_y is None else float(refine_blend_y)
+        self.clamp_to_box = bool(clamp_to_box)
         self.min_peak_for_refine = float(min_peak_for_refine)
         self.max_shift_for_refine_px = float(max_shift_for_refine_px)
 
@@ -188,12 +277,18 @@ class DSNTUncertaintyEstimator:
         if bounds is None:
             return None
         left, top, right, bottom = bounds
-        crop = cv2.resize(img_bgr[top:bottom, left:right], (self.crop_size, self.crop_size), interpolation=cv2.INTER_LINEAR)
-        rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
-        chw = (rgb.astype(np.float32) / 255.0).transpose(2, 0, 1)[None, ...]
+        chw = build_dsnt_input_tensor(
+            img_bgr=img_bgr,
+            bounds=bounds,
+            box_xyxy=box_xyxy,
+            kx=kx,
+            ky=ky,
+            crop_size=self.crop_size,
+            in_channels=self.in_channels,
+        )
 
         coords, heatmap, peak = self.sess.run(None, {self.input_name: chw})
-        peak_prob = float(peak[0])
+        peak_prob = float(np.asarray(peak).reshape(-1)[0])
         mu_u, mu_v, cov_2d, ent_norm, dis_px = compute_heatmap_covariance_px(
             heatmap_hw=heatmap,
             roi_bounds=bounds,
@@ -212,16 +307,21 @@ class DSNTUncertaintyEstimator:
         sv = float(math.sqrt(max(cov_2d[1, 1], 1e-9)))
         corr = float(cov_2d[0, 1] / max(su * sv, 1e-9))
 
+        bx = self.refine_blend
+        by = self.refine_blend if self.refine_blend_y is None else self.refine_blend_y
         applied = False
         out_x, out_y = float(kx), float(ky)
         if (
-            self.refine_blend > 0.0
+            (bx > 0.0 or by > 0.0)
             and peak_prob >= self.min_peak_for_refine
             and dis_px <= self.max_shift_for_refine_px
         ):
-            b = self.refine_blend
-            out_x = (1.0 - b) * float(kx) + b * rx
-            out_y = (1.0 - b) * float(ky) + b * ry
+            out_x = (1.0 - bx) * float(kx) + bx * rx
+            out_y = (1.0 - by) * float(ky) + by * ry
+            if self.clamp_to_box:
+                x1, y1, x2, y2 = [float(v) for v in box_xyxy]
+                out_x = float(np.clip(out_x, min(x1, x2), max(x1, x2)))
+                out_y = float(np.clip(out_y, min(y1, y2), max(y1, y2)))
             applied = True
 
         return DSNTUncertaintyResult(

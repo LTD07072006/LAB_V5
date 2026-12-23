@@ -14,6 +14,14 @@ except ImportError:
     from anisotropic_3d_filter import ensure_spd, _inv_spd_3x3
 
 
+DEFAULT_CONFORMAL_CALIBRATOR_PATH = (
+    Path(__file__).parent / "weights" / "mondrian_conformal_3d_v3val.json"
+)
+DEFAULT_CONFORMAL_FULLSTACK_PATH = (
+    Path(__file__).parent / "weights" / "mondrian_conformal_3d_p5_fullstack.json"
+)
+
+
 def split_conformal_quantile(
     scores: np.ndarray, alpha: float, allow_finite_cap: bool = True
 ) -> float:
@@ -406,46 +414,6 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
         x.sorted_aniso = np.array(d["sorted_aniso"])
         x.sorted_iso = np.array(d["sorted_iso"])
         return x
-
-
-class AdaptiveConformal3DController:
-    def __init__(
-        self,
-        cal_scores,
-        target_alpha=0.05,
-        gamma=0.05,
-        alpha_min=0.005,
-        alpha_max=0.50,
-    ):
-        self.cal_scores = np.sort(np.asarray(cal_scores, float).reshape(-1))
-        if not self.cal_scores.size:
-            raise ValueError("cal_scores must be nonempty")
-        self.target_alpha, self.gamma = float(target_alpha), float(gamma)
-        self.alpha_min, self.alpha_max = float(alpha_min), float(alpha_max)
-        self.alpha_t = self.target_alpha
-
-    def current_q(self):
-        return split_conformal_quantile(self.cal_scores, self.alpha_t)
-
-    def step(self, score_t):
-        before, q = self.alpha_t, self.current_q()
-        covered = bool(float(score_t) <= q)
-        self.alpha_t = float(
-            np.clip(
-                self.alpha_t
-                + self.gamma
-                * (self.target_alpha - (0.0 if covered else 1.0)),
-                self.alpha_min,
-                self.alpha_max,
-            )
-        )
-        return {
-            "q_t": q,
-            "alpha_t": before,
-            "alpha_next": self.alpha_t,
-            "covered": covered,
-            "score_t": float(score_t),
-        }
 
 
 class SplitConformal2DCalibrator:

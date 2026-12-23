@@ -1,0 +1,6533 @@
+{
+  "task": "Direction B / W2",
+  "frozen_input": "d:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\direction_b_frozen_2d.json",
+  "methods": [
+    "B0_floor_baseline",
+    "B0_floor_uncapped",
+    "B1_direction_b"
+  ],
+  "full_92_breakdown": {
+    "floor": {
+      "B0_floor_baseline": {
+        "n_total": 64,
+        "n_detected": 63,
+        "n_localized": 63,
+        "n_unlocalized_total": 1,
+        "n_unlocalized_detector_miss": 1,
+        "n_unlocalized_geom": 0,
+        "coverage_of_total_pct": 98.4375,
+        "coverage_of_detected_pct": 100.0,
+        "mae_m": 0.3706383690714292,
+        "median_m": 0.3530051117112118,
+        "p95_m": 0.5748427268751609,
+        "max_m": 1.320157171406614,
+        "dx_mae_m": 0.10656999343464478,
+        "dy_mae_m": 0.34629782432857653,
+        "dz_mae_m": 1.4802973661668753e-16,
+        "within_0_5m_pct": 84.12698412698413,
+        "within_1_0m_pct": 96.82539682539682,
+        "unlocalized_sample_ids": [
+          "scene_00229_frame_001"
+        ]
+      },
+      "B0_floor_uncapped": {
+        "n_total": 64,
+        "n_detected": 63,
+        "n_localized": 63,
+        "n_unlocalized_total": 1,
+        "n_unlocalized_detector_miss": 1,
+        "n_unlocalized_geom": 0,
+        "coverage_of_total_pct": 98.4375,
+        "coverage_of_detected_pct": 100.0,
+        "mae_m": 0.3706383690714292,
+        "median_m": 0.3530051117112118,
+        "p95_m": 0.5748427268751609,
+        "max_m": 1.320157171406614,
+        "dx_mae_m": 0.10656999343464478,
+        "dy_mae_m": 0.34629782432857653,
+        "dz_mae_m": 1.4802973661668753e-16,
+        "within_0_5m_pct": 84.12698412698413,
+        "within_1_0m_pct": 96.82539682539682,
+        "unlocalized_sample_ids": [
+          "scene_00229_frame_001"
+        ]
+      },
+      "B1_direction_b": {
+        "n_total": 64,
+        "n_detected": 63,
+        "n_localized": 63,
+        "n_unlocalized_total": 1,
+        "n_unlocalized_detector_miss": 1,
+        "n_unlocalized_geom": 0,
+        "coverage_of_total_pct": 98.4375,
+        "coverage_of_detected_pct": 100.0,
+        "mae_m": 0.3706383690714292,
+        "median_m": 0.3530051117112118,
+        "p95_m": 0.5748427268751609,
+        "max_m": 1.320157171406614,
+        "dx_mae_m": 0.10656999343464478,
+        "dy_mae_m": 0.34629782432857653,
+        "dz_mae_m": 1.4802973661668753e-16,
+        "within_0_5m_pct": 84.12698412698413,
+        "within_1_0m_pct": 96.82539682539682,
+        "unlocalized_sample_ids": [
+          "scene_00229_frame_001"
+        ]
+      }
+    },
+    "elevated": {
+      "B0_floor_baseline": {
+        "n_total": 28,
+        "n_detected": 28,
+        "n_localized": 24,
+        "n_unlocalized_total": 4,
+        "n_unlocalized_detector_miss": 0,
+        "n_unlocalized_geom": 4,
+        "coverage_of_total_pct": 85.71428571428571,
+        "coverage_of_detected_pct": 85.71428571428571,
+        "mae_m": 8.126925839359856,
+        "median_m": 7.895793924757871,
+        "p95_m": 11.113035126389809,
+        "max_m": 12.00615016532155,
+        "dx_mae_m": 0.9255532736516888,
+        "dy_mae_m": 7.946531127589716,
+        "dz_mae_m": 1.2166666666666668,
+        "within_0_5m_pct": 0.0,
+        "within_1_0m_pct": 0.0,
+        "unlocalized_sample_ids": [
+          "scene_00208_frame_000",
+          "scene_00208_frame_001",
+          "scene_00208_frame_002",
+          "scene_00208_frame_003"
+        ]
+      },
+      "B0_floor_uncapped": {
+        "n_total": 28,
+        "n_detected": 28,
+        "n_localized": 28,
+        "n_unlocalized_total": 0,
+        "n_unlocalized_detector_miss": 0,
+        "n_unlocalized_geom": 0,
+        "coverage_of_total_pct": 100.0,
+        "coverage_of_detected_pct": 100.0,
+        "mae_m": 16.161444911144713,
+        "median_m": 8.029348380258943,
+        "p95_m": 65.8654262484328,
+        "max_m": 68.56155962024968,
+        "dx_mae_m": 1.6357979515966448,
+        "dy_mae_m": 15.961798549447064,
+        "dz_mae_m": 1.35,
+        "within_0_5m_pct": 0.0,
+        "within_1_0m_pct": 0.0,
+        "unlocalized_sample_ids": []
+      },
+      "B1_direction_b": {
+        "n_total": 28,
+        "n_detected": 28,
+        "n_localized": 28,
+        "n_unlocalized_total": 0,
+        "n_unlocalized_detector_miss": 0,
+        "n_unlocalized_geom": 0,
+        "coverage_of_total_pct": 100.0,
+        "coverage_of_detected_pct": 100.0,
+        "mae_m": 0.33462366249986425,
+        "median_m": 0.20561481400389828,
+        "p95_m": 1.2214448888405316,
+        "max_m": 1.6988464059889703,
+        "dx_mae_m": 0.09135398503860902,
+        "dy_mae_m": 0.2965079373862634,
+        "dz_mae_m": 0.053651369924107226,
+        "within_0_5m_pct": 78.57142857142857,
+        "within_1_0m_pct": 89.28571428571429,
+        "unlocalized_sample_ids": []
+      }
+    },
+    "all": {
+      "B0_floor_baseline": {
+        "n_total": 92,
+        "n_detected": 91,
+        "n_localized": 87,
+        "n_unlocalized_total": 5,
+        "n_unlocalized_detector_miss": 1,
+        "n_unlocalized_geom": 4,
+        "coverage_of_total_pct": 94.56521739130434,
+        "coverage_of_detected_pct": 95.6043956043956,
+        "mae_m": 2.5103038781165123,
+        "median_m": 0.4168454119981731,
+        "p95_m": 8.815102554576887,
+        "max_m": 12.00615016532155,
+        "dx_mae_m": 0.3324964155634845,
+        "dy_mae_m": 2.4429139079868225,
+        "dz_mae_m": 0.33563218390804606,
+        "within_0_5m_pct": 60.91954022988506,
+        "within_1_0m_pct": 70.11494252873564,
+        "unlocalized_sample_ids": [
+          "scene_00208_frame_000",
+          "scene_00208_frame_001",
+          "scene_00208_frame_002",
+          "scene_00208_frame_003",
+          "scene_00229_frame_001"
+        ]
+      },
+      "B0_floor_uncapped": {
+        "n_total": 92,
+        "n_detected": 91,
+        "n_localized": 91,
+        "n_unlocalized_total": 1,
+        "n_unlocalized_detector_miss": 1,
+        "n_unlocalized_geom": 0,
+        "coverage_of_total_pct": 98.91304347826087,
+        "coverage_of_detected_pct": 100.0,
+        "mae_m": 5.229348074324748,
+        "median_m": 0.4321146155035549,
+        "p95_m": 11.570614570708184,
+        "max_m": 68.56155962024968,
+        "dx_mae_m": 0.5771016728691061,
+        "dy_mae_m": 5.151067278211188,
+        "dz_mae_m": 0.4153846153846154,
+        "within_0_5m_pct": 58.24175824175825,
+        "within_1_0m_pct": 67.03296703296702,
+        "unlocalized_sample_ids": [
+          "scene_00229_frame_001"
+        ]
+      },
+      "B1_direction_b": {
+        "n_total": 92,
+        "n_detected": 91,
+        "n_localized": 91,
+        "n_unlocalized_total": 1,
+        "n_unlocalized_detector_miss": 1,
+        "n_unlocalized_geom": 0,
+        "coverage_of_total_pct": 98.91304347826087,
+        "coverage_of_detected_pct": 100.0,
+        "mae_m": 0.35955692089556307,
+        "median_m": 0.30637677768432164,
+        "p95_m": 0.8389945474644305,
+        "max_m": 1.6988464059889703,
+        "dx_mae_m": 0.101888144697403,
+        "dy_mae_m": 0.3309778591155571,
+        "dz_mae_m": 0.016508113822802324,
+        "within_0_5m_pct": 82.41758241758241,
+        "within_1_0m_pct": 94.5054945054945,
+        "unlocalized_sample_ids": [
+          "scene_00229_frame_001"
+        ]
+      }
+    }
+  },
+  "paired_common_B0_vs_B1": {
+    "floor": {
+      "n_common": 63,
+      "common_sample_ids_count": 63,
+      "B0_floor_baseline": {
+        "mae_m": 0.3706383690714292,
+        "median_m": 0.3530051117112118,
+        "p95_m": 0.5748427268751609,
+        "max_m": 1.320157171406614,
+        "dx_mae_m": 0.10656999343464478,
+        "dy_mae_m": 0.34629782432857653,
+        "dz_mae_m": 1.4802973661668753e-16,
+        "within_0_5m_pct": 84.12698412698413,
+        "within_1_0m_pct": 96.82539682539682
+      },
+      "B1_direction_b": {
+        "mae_m": 0.3706383690714292,
+        "median_m": 0.3530051117112118,
+        "p95_m": 0.5748427268751609,
+        "max_m": 1.320157171406614,
+        "dx_mae_m": 0.10656999343464478,
+        "dy_mae_m": 0.34629782432857653,
+        "dz_mae_m": 1.4802973661668753e-16,
+        "within_0_5m_pct": 84.12698412698413,
+        "within_1_0m_pct": 96.82539682539682
+      },
+      "delta_B1_minus_B0": {
+        "mae_diff_m": 0.0,
+        "mae_reduction_m": 0.0,
+        "mae_reduction_pct": 0.0,
+        "median_reduction_m": 0.0,
+        "p95_reduction_m": 0.0,
+        "n_b1_better": 0,
+        "n_b1_equal": 63,
+        "n_b1_worse": 0
+      }
+    },
+    "elevated": {
+      "n_common": 24,
+      "common_sample_ids_count": 24,
+      "B0_floor_baseline": {
+        "mae_m": 8.126925839359856,
+        "median_m": 7.895793924757871,
+        "p95_m": 11.113035126389809,
+        "max_m": 12.00615016532155,
+        "dx_mae_m": 0.9255532736516888,
+        "dy_mae_m": 7.946531127589716,
+        "dz_mae_m": 1.2166666666666668,
+        "within_0_5m_pct": 0.0,
+        "within_1_0m_pct": 0.0
+      },
+      "B1_direction_b": {
+        "mae_m": 0.3073003249599539,
+        "median_m": 0.16770219289624771,
+        "p95_m": 1.2840914499700604,
+        "max_m": 1.6988464059889703,
+        "dx_mae_m": 0.07100063125672902,
+        "dy_mae_m": 0.2726685793623405,
+        "dz_mae_m": 0.05900923809311104,
+        "within_0_5m_pct": 87.5,
+        "within_1_0m_pct": 87.5
+      },
+      "delta_B1_minus_B0": {
+        "mae_diff_m": -7.8196255143999025,
+        "mae_reduction_m": 7.8196255143999025,
+        "mae_reduction_pct": 96.21873841309521,
+        "median_reduction_m": 7.728091731861623,
+        "p95_reduction_m": 9.828943676419748,
+        "n_b1_better": 24,
+        "n_b1_equal": 0,
+        "n_b1_worse": 0
+      }
+    },
+    "all": {
+      "n_common": 87,
+      "common_sample_ids_count": 87,
+      "B0_floor_baseline": {
+        "mae_m": 2.5103038781165123,
+        "median_m": 0.4168454119981731,
+        "p95_m": 8.815102554576887,
+        "max_m": 12.00615016532155,
+        "dx_mae_m": 0.3324964155634845,
+        "dy_mae_m": 2.4429139079868225,
+        "dz_mae_m": 0.33563218390804606,
+        "within_0_5m_pct": 60.91954022988506,
+        "within_1_0m_pct": 70.11494252873564
+      },
+      "B1_direction_b": {
+        "mae_m": 0.35316580517860846,
+        "median_m": 0.29772519733013425,
+        "p95_m": 0.9105341545464842,
+        "max_m": 1.6988464059889703,
+        "dx_mae_m": 0.09675775559246112,
+        "dy_mae_m": 0.3259863084758217,
+        "dz_mae_m": 0.016278410508444533,
+        "within_0_5m_pct": 85.0574712643678,
+        "within_1_0m_pct": 94.25287356321839
+      },
+      "delta_B1_minus_B0": {
+        "mae_diff_m": -2.157138072937904,
+        "mae_reduction_m": 2.157138072937904,
+        "mae_reduction_pct": 85.93135244472515,
+        "median_reduction_m": 0.11912021466803885,
+        "p95_reduction_m": 7.904568400030403,
+        "n_b1_better": 24,
+        "n_b1_equal": 63,
+        "n_b1_worse": 0
+      }
+    }
+  },
+  "paired_common_B0_uncapped_vs_B1": {
+    "floor": {
+      "n_common": 63,
+      "common_sample_ids_count": 63,
+      "B0_floor_uncapped": {
+        "mae_m": 0.3706383690714292,
+        "median_m": 0.3530051117112118,
+        "p95_m": 0.5748427268751609,
+        "max_m": 1.320157171406614,
+        "dx_mae_m": 0.10656999343464478,
+        "dy_mae_m": 0.34629782432857653,
+        "dz_mae_m": 1.4802973661668753e-16,
+        "within_0_5m_pct": 84.12698412698413,
+        "within_1_0m_pct": 96.82539682539682
+      },
+      "B1_direction_b": {
+        "mae_m": 0.3706383690714292,
+        "median_m": 0.3530051117112118,
+        "p95_m": 0.5748427268751609,
+        "max_m": 1.320157171406614,
+        "dx_mae_m": 0.10656999343464478,
+        "dy_mae_m": 0.34629782432857653,
+        "dz_mae_m": 1.4802973661668753e-16,
+        "within_0_5m_pct": 84.12698412698413,
+        "within_1_0m_pct": 96.82539682539682
+      },
+      "delta_B1_minus_B0": {
+        "mae_diff_m": 0.0,
+        "mae_reduction_m": 0.0,
+        "mae_reduction_pct": 0.0,
+        "median_reduction_m": 0.0,
+        "p95_reduction_m": 0.0,
+        "n_b1_better": 0,
+        "n_b1_equal": 63,
+        "n_b1_worse": 0
+      }
+    },
+    "elevated": {
+      "n_common": 28,
+      "common_sample_ids_count": 28,
+      "B0_floor_uncapped": {
+        "mae_m": 16.161444911144713,
+        "median_m": 8.029348380258943,
+        "p95_m": 65.8654262484328,
+        "max_m": 68.56155962024968,
+        "dx_mae_m": 1.6357979515966448,
+        "dy_mae_m": 15.961798549447064,
+        "dz_mae_m": 1.35,
+        "within_0_5m_pct": 0.0,
+        "within_1_0m_pct": 0.0
+      },
+      "B1_direction_b": {
+        "mae_m": 0.33462366249986425,
+        "median_m": 0.20561481400389828,
+        "p95_m": 1.2214448888405316,
+        "max_m": 1.6988464059889703,
+        "dx_mae_m": 0.09135398503860902,
+        "dy_mae_m": 0.2965079373862634,
+        "dz_mae_m": 0.053651369924107226,
+        "within_0_5m_pct": 78.57142857142857,
+        "within_1_0m_pct": 89.28571428571429
+      },
+      "delta_B1_minus_B0": {
+        "mae_diff_m": -15.82682124864485,
+        "mae_reduction_m": 15.82682124864485,
+        "mae_reduction_pct": 97.92949414894758,
+        "median_reduction_m": 7.8237335662550445,
+        "p95_reduction_m": 64.64398135959226,
+        "n_b1_better": 28,
+        "n_b1_equal": 0,
+        "n_b1_worse": 0
+      }
+    },
+    "all": {
+      "n_common": 91,
+      "common_sample_ids_count": 91,
+      "B0_floor_uncapped": {
+        "mae_m": 5.229348074324748,
+        "median_m": 0.4321146155035549,
+        "p95_m": 11.570614570708184,
+        "max_m": 68.56155962024968,
+        "dx_mae_m": 0.5771016728691061,
+        "dy_mae_m": 5.151067278211188,
+        "dz_mae_m": 0.4153846153846154,
+        "within_0_5m_pct": 58.24175824175825,
+        "within_1_0m_pct": 67.03296703296702
+      },
+      "B1_direction_b": {
+        "mae_m": 0.35955692089556307,
+        "median_m": 0.30637677768432164,
+        "p95_m": 0.8389945474644305,
+        "max_m": 1.6988464059889703,
+        "dx_mae_m": 0.101888144697403,
+        "dy_mae_m": 0.3309778591155571,
+        "dz_mae_m": 0.016508113822802324,
+        "within_0_5m_pct": 82.41758241758241,
+        "within_1_0m_pct": 94.5054945054945
+      },
+      "delta_B1_minus_B0": {
+        "mae_diff_m": -4.869791153429185,
+        "mae_reduction_m": 4.869791153429185,
+        "mae_reduction_pct": 93.12424960463181,
+        "median_reduction_m": 0.12573783781923326,
+        "p95_reduction_m": 10.731620023243753,
+        "n_b1_better": 28,
+        "n_b1_equal": 63,
+        "n_b1_worse": 0
+      }
+    }
+  },
+  "surface_classification_audit": {
+    "n_detected": 91,
+    "floor_as_floor": 63,
+    "floor_as_elevated": 0,
+    "elevated_as_elevated": 28,
+    "elevated_as_floor": 0,
+    "accuracy_pct": 100.0,
+    "elevated_pred_elev_source_counts": {
+      "elev_direct_depth": 4,
+      "elev_plane_fused": 24
+    },
+    "z_elev_mae_m": 0.05433128390993395,
+    "z_elev_median_m": 0.020720839500427246
+  },
+  "questions_answered": {
+    "q1_elevated": {
+      "B0_floor_baseline": {
+        "n_detected": 28,
+        "n_common": 24,
+        "mae_reduction_m": 7.8196255143999025,
+        "mae_reduction_pct": 96.21873841309521,
+        "median_reduction_m": 7.728091731861623
+      },
+      "B0_floor_uncapped": {
+        "n_detected": 28,
+        "n_common": 28,
+        "mae_reduction_m": 15.82682124864485,
+        "mae_reduction_pct": 97.92949414894758,
+        "median_reduction_m": 7.8237335662550445
+      }
+    },
+    "q2_floor": {
+      "mae_diff_m": 0.0,
+      "median_diff_m": 0.0,
+      "n_floor_common": 63,
+      "n_b1_worse": 0,
+      "n_b1_equal": 63,
+      "n_b1_better": 0,
+      "preserved_floor_accuracy": true
+    }
+  },
+  "per_sample": [
+    {
+      "sample_id": "scene_00204_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.48626808444324,
+          "dx_m": 0.05991680355615636,
+          "dy_m": -0.4825625623685612,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.7388853088530576,
+            1.1917536895957448,
+            11.359950821844311
+          ],
+          "pred_xyz_world": [
+            -1.7006363687718027,
+            4.091766922338696,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.48626808444324,
+          "dx_m": 0.05991680355615636,
+          "dy_m": -0.4825625623685612,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.7388853088530576,
+            1.1917536895957448,
+            11.359950821844311
+          ],
+          "pred_xyz_world": [
+            -1.7006363687718027,
+            4.091766922338696,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.48626808444324,
+          "dx_m": 0.05991680355615636,
+          "dy_m": -0.4825625623685612,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.7388853088530576,
+            1.1917536895957448,
+            11.359950821844311
+          ],
+          "pred_xyz_world": [
+            -1.7006363687718027,
+            4.091766922338696,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00204_frame_001",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.5410239895743855,
+          "dx_m": 0.1342477457829565,
+          "dy_m": -0.5241035203537372,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.623152577349743,
+            1.197834033298007,
+            11.32422969846491
+          ],
+          "pred_xyz_world": [
+            -1.6263054265450025,
+            4.05022596435352,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.5410239895743855,
+          "dx_m": 0.1342477457829565,
+          "dy_m": -0.5241035203537372,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.623152577349743,
+            1.197834033298007,
+            11.32422969846491
+          ],
+          "pred_xyz_world": [
+            -1.6263054265450025,
+            4.05022596435352,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.5410239895743855,
+          "dx_m": 0.1342477457829565,
+          "dy_m": -0.5241035203537372,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.623152577349743,
+            1.197834033298007,
+            11.32422969846491
+          ],
+          "pred_xyz_world": [
+            -1.6263054265450025,
+            4.05022596435352,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00204_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.5516504459298356,
+          "dx_m": 0.10176422448281852,
+          "dy_m": -0.5421828631651859,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -1.6738828209319196,
+            1.179986121405493,
+            11.363240265223219
+          ],
+          "pred_xyz_world": [
+            -1.6587889478451405,
+            4.032146621542071,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.5516504459298356,
+          "dx_m": 0.10176422448281852,
+          "dy_m": -0.5421828631651859,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -1.6738828209319196,
+            1.179986121405493,
+            11.363240265223219
+          ],
+          "pred_xyz_world": [
+            -1.6587889478451405,
+            4.032146621542071,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.5516504459298356,
+          "dx_m": 0.10176422448281852,
+          "dy_m": -0.5421828631651859,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -1.6738828209319196,
+            1.179986121405493,
+            11.363240265223219
+          ],
+          "pred_xyz_world": [
+            -1.6587889478451405,
+            4.032146621542071,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00204_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.5397897701638922,
+          "dx_m": 0.05821913139682544,
+          "dy_m": -0.5366409681649209,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.7397479593142708,
+            1.2363858999136568,
+            11.365170051833015
+          ],
+          "pred_xyz_world": [
+            -1.7023340409311336,
+            4.037688516542336,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.5397897701638922,
+          "dx_m": 0.05821913139682544,
+          "dy_m": -0.5366409681649209,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.7397479593142708,
+            1.2363858999136568,
+            11.365170051833015
+          ],
+          "pred_xyz_world": [
+            -1.7023340409311336,
+            4.037688516542336,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.5397897701638922,
+          "dx_m": 0.05821913139682544,
+          "dy_m": -0.5366409681649209,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.7397479593142708,
+            1.2363858999136568,
+            11.365170051833015
+          ],
+          "pred_xyz_world": [
+            -1.7023340409311336,
+            4.037688516542336,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00205_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.3717859528266163,
+          "dx_m": -0.015199413434158426,
+          "dy_m": -0.37147513046024194,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            2.8919005963593936,
+            0.825569499266512,
+            14.711505499574077
+          ],
+          "pred_xyz_world": [
+            3.15358509944375,
+            6.766503081866383,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.3717859528266163,
+          "dx_m": -0.015199413434158426,
+          "dy_m": -0.37147513046024194,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            2.8919005963593936,
+            0.825569499266512,
+            14.711505499574077
+          ],
+          "pred_xyz_world": [
+            3.15358509944375,
+            6.766503081866383,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.3717859528266163,
+          "dx_m": -0.015199413434158426,
+          "dy_m": -0.37147513046024194,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            2.8919005963593936,
+            0.825569499266512,
+            14.711505499574077
+          ],
+          "pred_xyz_world": [
+            3.15358509944375,
+            6.766503081866383,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00205_frame_001",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.36317181493343315,
+          "dx_m": -0.13168904442913032,
+          "dy_m": -0.3384549641228283,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.8572243589238897,
+            0.8495521866165154,
+            14.753595927178583
+          ],
+          "pred_xyz_world": [
+            3.0370954684487783,
+            6.799523248203797,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.36317181493343315,
+          "dx_m": -0.13168904442913032,
+          "dy_m": -0.3384549641228283,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.8572243589238897,
+            0.8495521866165154,
+            14.753595927178583
+          ],
+          "pred_xyz_world": [
+            3.0370954684487783,
+            6.799523248203797,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.36317181493343315,
+          "dx_m": -0.13168904442913032,
+          "dy_m": -0.3384549641228283,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.8572243589238897,
+            0.8495521866165154,
+            14.753595927178583
+          ],
+          "pred_xyz_world": [
+            3.0370954684487783,
+            6.799523248203797,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.01361522459762796,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00205_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.4321146155035549,
+          "dx_m": -0.2504204546660027,
+          "dy_m": -0.35215427984998016,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.704256825636486,
+            0.8617935696203654,
+            14.722550427438584
+          ],
+          "pred_xyz_world": [
+            2.918364058211906,
+            6.785823932476645,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.4321146155035549,
+          "dx_m": -0.2504204546660027,
+          "dy_m": -0.35215427984998016,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.704256825636486,
+            0.8617935696203654,
+            14.722550427438584
+          ],
+          "pred_xyz_world": [
+            2.918364058211906,
+            6.785823932476645,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.4321146155035549,
+          "dx_m": -0.2504204546660027,
+          "dy_m": -0.35215427984998016,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.704256825636486,
+            0.8617935696203654,
+            14.722550427438584
+          ],
+          "pred_xyz_world": [
+            2.918364058211906,
+            6.785823932476645,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.014585059235737193,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00205_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 1.320157171406614,
+          "dx_m": 0.3661162198553489,
+          "dy_m": 1.2683744994185036,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            3.2032708803670555,
+            0.6611820893267041,
+            16.33919864876619
+          ],
+          "pred_xyz_world": [
+            3.5349007327332576,
+            8.406352711745129,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 1.320157171406614,
+          "dx_m": 0.3661162198553489,
+          "dy_m": 1.2683744994185036,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            3.2032708803670555,
+            0.6611820893267041,
+            16.33919864876619
+          ],
+          "pred_xyz_world": [
+            3.5349007327332576,
+            8.406352711745129,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 1.320157171406614,
+          "dx_m": 0.3661162198553489,
+          "dy_m": 1.2683744994185036,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            3.2032708803670555,
+            0.6611820893267041,
+            16.33919864876619
+          ],
+          "pred_xyz_world": [
+            3.5349007327332576,
+            8.406352711745129,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 8.606973149484113e-05,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00206_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.48658839409457993,
+          "dx_m": 0.20552528684820048,
+          "dy_m": -0.4410528559407716,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.544302740693916,
+            1.1450533634437134,
+            12.078955448848003
+          ],
+          "pred_xyz_world": [
+            -2.566072768653142,
+            4.679318658432782,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.48658839409457993,
+          "dx_m": 0.20552528684820048,
+          "dy_m": -0.4410528559407716,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.544302740693916,
+            1.1450533634437134,
+            12.078955448848003
+          ],
+          "pred_xyz_world": [
+            -2.566072768653142,
+            4.679318658432782,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.48658839409457993,
+          "dx_m": 0.20552528684820048,
+          "dy_m": -0.4410528559407716,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.544302740693916,
+            1.1450533634437134,
+            12.078955448848003
+          ],
+          "pred_xyz_world": [
+            -2.566072768653142,
+            4.679318658432782,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00206_frame_001",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.21121775514465171,
+          "dx_m": -0.1916164610909723,
+          "dy_m": 0.08885984429042093,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -3.0009075378752397,
+            1.075969336678788,
+            12.578025983197797
+          ],
+          "pred_xyz_world": [
+            -2.963214516592315,
+            5.209231358663975,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.21121775514465171,
+          "dx_m": -0.1916164610909723,
+          "dy_m": 0.08885984429042093,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -3.0009075378752397,
+            1.075969336678788,
+            12.578025983197797
+          ],
+          "pred_xyz_world": [
+            -2.963214516592315,
+            5.209231358663975,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.21121775514465171,
+          "dx_m": -0.1916164610909723,
+          "dy_m": 0.08885984429042093,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -3.0009075378752397,
+            1.075969336678788,
+            12.578025983197797
+          ],
+          "pred_xyz_world": [
+            -2.963214516592315,
+            5.209231358663975,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.619343991965445e-07,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00206_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 1.133666020290673,
+          "dx_m": -0.4088950247805063,
+          "dy_m": 1.057356848122451,
+          "dz_m": 8.881784197001252e-16,
+          "pred_xyz_cam": [
+            -3.218885447089435,
+            0.9100437711837682,
+            13.43610839504391
+          ],
+          "pred_xyz_world": [
+            -3.180493080281849,
+            6.177728362496005,
+            8.881784197001252e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 1.133666020290673,
+          "dx_m": -0.4088950247805063,
+          "dy_m": 1.057356848122451,
+          "dz_m": 8.881784197001252e-16,
+          "pred_xyz_cam": [
+            -3.218885447089435,
+            0.9100437711837682,
+            13.43610839504391
+          ],
+          "pred_xyz_world": [
+            -3.180493080281849,
+            6.177728362496005,
+            8.881784197001252e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 1.133666020290673,
+          "dx_m": -0.4088950247805063,
+          "dy_m": 1.057356848122451,
+          "dz_m": 8.881784197001252e-16,
+          "pred_xyz_cam": [
+            -3.218885447089435,
+            0.9100437711837682,
+            13.43610839504391
+          ],
+          "pred_xyz_world": [
+            -3.180493080281849,
+            6.177728362496005,
+            8.881784197001252e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.024779221068843088,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00206_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.416128640336428,
+          "dx_m": -0.026443996261357405,
+          "dy_m": -0.41528756346653495,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -2.7536214832457233,
+            1.1177697510019173,
+            11.956077121761947
+          ],
+          "pred_xyz_world": [
+            -2.7980420517627,
+            4.705083950907019,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.416128640336428,
+          "dx_m": -0.026443996261357405,
+          "dy_m": -0.41528756346653495,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -2.7536214832457233,
+            1.1177697510019173,
+            11.956077121761947
+          ],
+          "pred_xyz_world": [
+            -2.7980420517627,
+            4.705083950907019,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.416128640336428,
+          "dx_m": -0.026443996261357405,
+          "dy_m": -0.41528756346653495,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -2.7536214832457233,
+            1.1177697510019173,
+            11.956077121761947
+          ],
+          "pred_xyz_world": [
+            -2.7980420517627,
+            4.705083950907019,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00207_frame_000",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 8.450925571929483,
+          "dx_m": -0.35143339227745685,
+          "dy_m": 8.334994756632065,
+          "dz_m": -1.3500000000000005,
+          "pred_xyz_cam": [
+            -0.3712817881096788,
+            -0.3589135783709118,
+            19.24434638830083
+          ],
+          "pred_xyz_world": [
+            -0.6165999410292016,
+            13.195490231915137,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 8.450925571929483,
+          "dx_m": -0.35143339227745685,
+          "dy_m": 8.334994756632065,
+          "dz_m": -1.3500000000000005,
+          "pred_xyz_cam": [
+            -0.3712817881096788,
+            -0.3589135783709118,
+            19.24434638830083
+          ],
+          "pred_xyz_world": [
+            -0.6165999410292016,
+            13.195490231915137,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.062169683305715824,
+          "dx_m": 0.03357839449024169,
+          "dy_m": -0.004537723930086557,
+          "dz_m": -0.05212456241854713,
+          "pred_xyz_cam": [
+            -0.20833942014946918,
+            -0.20139917764961207,
+            10.798687401574728
+          ],
+          "pred_xyz_world": [
+            -0.23158815426150303,
+            4.855957751352985,
+            1.297875437581453
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9999379673714366,
+          "z_elev_pred_m": 1.3160574436187744
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00207_frame_001",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 8.554257161967348,
+          "dx_m": -0.3932498079665224,
+          "dy_m": 8.437900816056326,
+          "dz_m": -1.3500000000000005,
+          "pred_xyz_cam": [
+            -0.5128345037768814,
+            -0.3645442170136262,
+            19.331179635040286
+          ],
+          "pred_xyz_world": [
+            -0.6584163567182671,
+            13.298396291339397,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 8.554257161967348,
+          "dx_m": -0.3932498079665224,
+          "dy_m": 8.437900816056326,
+          "dz_m": -1.3500000000000005,
+          "pred_xyz_cam": [
+            -0.5128345037768814,
+            -0.3645442170136262,
+            19.331179635040286
+          ],
+          "pred_xyz_world": [
+            -0.6584163567182671,
+            13.298396291339397,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.12849968703356646,
+          "dx_m": 0.005627992622825317,
+          "dy_m": -0.12559795755386904,
+          "dz_m": -0.026564041956337547,
+          "pred_xyz_cam": [
+            -0.2828359128491891,
+            -0.20105159780317783,
+            10.661435215964012
+          ],
+          "pred_xyz_world": [
+            -0.2595385561289194,
+            4.734897517729203,
+            1.3234359580436625
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9999490015891002,
+          "z_elev_pred_m": 1.3316292762756348
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00207_frame_002",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 8.83242292477683,
+          "dx_m": -0.5639336346669697,
+          "dy_m": 8.7104060512593,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.5977979735512226,
+            -0.44220943885295827,
+            19.648969065337333
+          ],
+          "pred_xyz_world": [
+            -0.8291001834187144,
+            13.570901526542372,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 8.83242292477683,
+          "dx_m": -0.5639336346669697,
+          "dy_m": 8.7104060512593,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.5977979735512226,
+            -0.44220943885295827,
+            19.648969065337333
+          ],
+          "pred_xyz_world": [
+            -0.8291001834187144,
+            13.570901526542372,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.20617873172514634,
+          "dx_m": -0.08516891555815631,
+          "dy_m": -0.18771796777811023,
+          "dz_m": 0.004229634936215865,
+          "pred_xyz_cam": [
+            -0.32377420060685486,
+            -0.23950567566310815,
+            10.642105750352295
+          ],
+          "pred_xyz_world": [
+            -0.35033546430990103,
+            4.672777507504962,
+            1.354229634936216
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9999562577052172,
+          "z_elev_pred_m": 1.3623099327087402
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00207_frame_003",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 8.774688357443683,
+          "dx_m": -0.3657508405331773,
+          "dy_m": 8.66249860565108,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.500452112582858,
+            -0.3633759048941768,
+            19.57514750524603
+          ],
+          "pred_xyz_world": [
+            -0.630917389284922,
+            13.522994080934152,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 8.774688357443683,
+          "dx_m": -0.3657508405331773,
+          "dy_m": 8.66249860565108,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.500452112582858,
+            -0.3633759048941768,
+            19.57514750524603
+          ],
+          "pred_xyz_world": [
+            -0.630917389284922,
+            13.522994080934152,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.23075526923156786,
+          "dx_m": 0.016862231402731492,
+          "dy_m": -0.229998306434128,
+          "dz_m": 0.008027357453602724,
+          "pred_xyz_cam": [
+            -0.27038039107869744,
+            -0.19632191932768842,
+            10.575909072649406
+          ],
+          "pred_xyz_world": [
+            -0.24830431734901323,
+            4.630497168848944,
+            1.3580273574536028
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9999776373817383,
+          "z_elev_pred_m": 1.340745449066162
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00208_frame_000",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": false,
+          "fail_reason": "geom_unlocalized"
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 68.56155962024968,
+          "dx_m": 7.881950885976852,
+          "dy_m": 68.07304758707443,
+          "dz_m": -2.15,
+          "pred_xyz_cam": [
+            14.976555651507095,
+            -8.898327949842349,
+            84.36523614017027
+          ],
+          "pred_xyz_world": [
+            10.280081361549346,
+            78.64334413408689,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.5400723684729747,
+          "dx_m": 0.32512766459735953,
+          "dy_m": -0.43054109105501936,
+          "dz_m": 0.024587269360910824,
+          "pred_xyz_cam": [
+            2.988810787231891,
+            -1.775803407917731,
+            16.83642979804456
+          ],
+          "pred_xyz_world": [
+            2.723258140169854,
+            10.139755455957435,
+            2.1745872693609107
+          ],
+          "source": "elev_direct_depth",
+          "elev_prob": 0.9999985961620647,
+          "z_elev_pred_m": 2.170267343521118
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00208_frame_001",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": false,
+          "fail_reason": "geom_unlocalized"
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 67.5392666318433,
+          "dx_m": 5.237677448500472,
+          "dy_m": 67.30153617944163,
+          "dz_m": -2.149999999999999,
+          "pred_xyz_cam": [
+            12.069089881695128,
+            -8.724731290332937,
+            83.84357949920347
+          ],
+          "pred_xyz_world": [
+            7.635807924072966,
+            77.87183272645409,
+            8.881784197001252e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.5328618541370685,
+          "dx_m": -0.2697822385649009,
+          "dy_m": -0.45875017954355357,
+          "dz_m": 0.026600227782251906,
+          "pred_xyz_cam": [
+            2.428863878081486,
+            -1.7558229232509948,
+            16.873239295659832
+          ],
+          "pred_xyz_world": [
+            2.1283482370075935,
+            10.1115463674689,
+            2.176600227782252
+          ],
+          "source": "elev_direct_depth",
+          "elev_prob": 0.9999995588332474,
+          "z_elev_pred_m": 2.1449038982391357
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00208_frame_002",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": false,
+          "fail_reason": "geom_unlocalized"
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 58.6165455789377,
+          "dx_m": 5.626466836716626,
+          "dy_m": 58.30625855380372,
+          "dz_m": -2.15,
+          "pred_xyz_cam": [
+            12.460004026742622,
+            -7.613920399166069,
+            74.78484433047136
+          ],
+          "pred_xyz_world": [
+            8.02459731228912,
+            68.87655510081618,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.3902599847392121,
+          "dx_m": 0.03337047739428378,
+          "dy_m": -0.3885160011444846,
+          "dz_m": -0.015639174589125115,
+          "pred_xyz_cam": [
+            2.8122439161995696,
+            -1.7184746710375103,
+            16.87906545141635
+          ],
+          "pred_xyz_world": [
+            2.431500952966778,
+            10.18178054586797,
+            2.134360825410875
+          ],
+          "source": "elev_direct_depth",
+          "elev_prob": 0.9999978554300901,
+          "z_elev_pred_m": 2.1288256645202637
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00208_frame_003",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": false,
+          "fail_reason": "geom_unlocalized"
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 62.756865536384716,
+          "dx_m": 4.84296890587156,
+          "dy_m": 62.53277000204478,
+          "dz_m": -2.15,
+          "pred_xyz_cam": [
+            11.776115730956189,
+            -8.45125148223217,
+            79.04588356722182
+          ],
+          "pred_xyz_world": [
+            7.241099381444054,
+            73.10306654905723,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.5310605436080502,
+          "dx_m": -0.22561605036301113,
+          "dy_m": -0.4803690703761454,
+          "dz_m": 0.019189971908049497,
+          "pred_xyz_cam": [
+            2.5072139858186597,
+            -1.7993280974831822,
+            16.82939853250235
+          ],
+          "pred_xyz_world": [
+            2.1725144252094832,
+            10.089927476636309,
+            2.1691899719080494
+          ],
+          "source": "elev_direct_depth",
+          "elev_prob": 0.999997985264762,
+          "z_elev_pred_m": 2.163313627243042
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00212_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.3075568880047478,
+          "dx_m": 0.13655526794670925,
+          "dy_m": -0.2755792048670722,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.1702844732111957,
+            0.8320818815646381,
+            13.964829490773317
+          ],
+          "pred_xyz_world": [
+            -2.407993792776236,
+            6.490472775099898,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.3075568880047478,
+          "dx_m": 0.13655526794670925,
+          "dy_m": -0.2755792048670722,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.1702844732111957,
+            0.8320818815646381,
+            13.964829490773317
+          ],
+          "pred_xyz_world": [
+            -2.407993792776236,
+            6.490472775099898,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.3075568880047478,
+          "dx_m": 0.13655526794670925,
+          "dy_m": -0.2755792048670722,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.1702844732111957,
+            0.8320818815646381,
+            13.964829490773317
+          ],
+          "pred_xyz_world": [
+            -2.407993792776236,
+            6.490472775099898,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00212_frame_001",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.3894168483667987,
+          "dx_m": 0.13787481501417442,
+          "dy_m": -0.3641922805012969,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.2013827554590533,
+            0.8531497581009787,
+            13.860625682401773
+          ],
+          "pred_xyz_world": [
+            -2.406674245708771,
+            6.401859699465673,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.3894168483667987,
+          "dx_m": 0.13787481501417442,
+          "dy_m": -0.3641922805012969,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.2013827554590533,
+            0.8531497581009787,
+            13.860625682401773
+          ],
+          "pred_xyz_world": [
+            -2.406674245708771,
+            6.401859699465673,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.3894168483667987,
+          "dx_m": 0.13787481501417442,
+          "dy_m": -0.3641922805012969,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.2013827554590533,
+            0.8531497581009787,
+            13.860625682401773
+          ],
+          "pred_xyz_world": [
+            -2.406674245708771,
+            6.401859699465673,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00212_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.4600718583274527,
+          "dx_m": 0.29263105935788136,
+          "dy_m": -0.35501151801591213,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.018948235480618,
+            0.841883147327955,
+            13.917413669550829
+          ],
+          "pred_xyz_world": [
+            -2.251918001365064,
+            6.411040461951058,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.4600718583274527,
+          "dx_m": 0.29263105935788136,
+          "dy_m": -0.35501151801591213,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.018948235480618,
+            0.841883147327955,
+            13.917413669550829
+          ],
+          "pred_xyz_world": [
+            -2.251918001365064,
+            6.411040461951058,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.4600718583274527,
+          "dx_m": 0.29263105935788136,
+          "dy_m": -0.35501151801591213,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.018948235480618,
+            0.841883147327955,
+            13.917413669550829
+          ],
+          "pred_xyz_world": [
+            -2.251918001365064,
+            6.411040461951058,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00212_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.16366235408180252,
+          "dx_m": 0.14388941401361777,
+          "dy_m": -0.07798206638974747,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.1351401322662777,
+            0.7903732884785557,
+            14.19575831455367
+          ],
+          "pred_xyz_world": [
+            -2.4006596467093275,
+            6.688069913577222,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.16366235408180252,
+          "dx_m": 0.14388941401361777,
+          "dy_m": -0.07798206638974747,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.1351401322662777,
+            0.7903732884785557,
+            14.19575831455367
+          ],
+          "pred_xyz_world": [
+            -2.4006596467093275,
+            6.688069913577222,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.16366235408180252,
+          "dx_m": 0.14388941401361777,
+          "dy_m": -0.07798206638974747,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.1351401322662777,
+            0.7903732884785557,
+            14.19575831455367
+          ],
+          "pred_xyz_world": [
+            -2.4006596467093275,
+            6.688069913577222,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00214_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.23060506911847597,
+          "dx_m": 0.09317142811658252,
+          "dy_m": -0.2109449759673172,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.8610519414741804,
+            1.1807205957851417,
+            10.984167962175384
+          ],
+          "pred_xyz_world": [
+            -1.7657108660102865,
+            4.042888854684448,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.23060506911847597,
+          "dx_m": 0.09317142811658252,
+          "dy_m": -0.2109449759673172,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.8610519414741804,
+            1.1807205957851417,
+            10.984167962175384
+          ],
+          "pred_xyz_world": [
+            -1.7657108660102865,
+            4.042888854684448,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.23060506911847597,
+          "dx_m": 0.09317142811658252,
+          "dy_m": -0.2109449759673172,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.8610519414741804,
+            1.1807205957851417,
+            10.984167962175384
+          ],
+          "pred_xyz_world": [
+            -1.7657108660102865,
+            4.042888854684448,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00214_frame_001",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.15394380481267783,
+          "dx_m": 0.07995311490676382,
+          "dy_m": -0.13155301006403963,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.8389859054621585,
+            1.1964352075926254,
+            11.101190052797083
+          ],
+          "pred_xyz_world": [
+            -1.7789291792201052,
+            4.122280820587726,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.15394380481267783,
+          "dx_m": 0.07995311490676382,
+          "dy_m": -0.13155301006403963,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.8389859054621585,
+            1.1964352075926254,
+            11.101190052797083
+          ],
+          "pred_xyz_world": [
+            -1.7789291792201052,
+            4.122280820587726,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.15394380481267783,
+          "dx_m": 0.07995311490676382,
+          "dy_m": -0.13155301006403963,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.8389859054621585,
+            1.1964352075926254,
+            11.101190052797083
+          ],
+          "pred_xyz_world": [
+            -1.7789291792201052,
+            4.122280820587726,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00214_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.30423211088425334,
+          "dx_m": 0.15739775727046235,
+          "dy_m": -0.2603519220196313,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.782500329868747,
+            1.2134958226181791,
+            10.94685436105525
+          ],
+          "pred_xyz_world": [
+            -1.7014845368564067,
+            3.993481908632134,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.30423211088425334,
+          "dx_m": 0.15739775727046235,
+          "dy_m": -0.2603519220196313,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.782500329868747,
+            1.2134958226181791,
+            10.94685436105525
+          ],
+          "pred_xyz_world": [
+            -1.7014845368564067,
+            3.993481908632134,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.30423211088425334,
+          "dx_m": 0.15739775727046235,
+          "dy_m": -0.2603519220196313,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.782500329868747,
+            1.2134958226181791,
+            10.94685436105525
+          ],
+          "pred_xyz_world": [
+            -1.7014845368564067,
+            3.993481908632134,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00214_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.1739237862041297,
+          "dx_m": 0.07027104852085642,
+          "dy_m": -0.15909576722012186,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -1.8877797726920076,
+            1.2187088611197265,
+            10.977001287680132
+          ],
+          "pred_xyz_world": [
+            -1.7886112456060126,
+            4.0947380634316435,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.1739237862041297,
+          "dx_m": 0.07027104852085642,
+          "dy_m": -0.15909576722012186,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -1.8877797726920076,
+            1.2187088611197265,
+            10.977001287680132
+          ],
+          "pred_xyz_world": [
+            -1.7886112456060126,
+            4.0947380634316435,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.1739237862041297,
+          "dx_m": 0.07027104852085642,
+          "dy_m": -0.15909576722012186,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -1.8877797726920076,
+            1.2187088611197265,
+            10.977001287680132
+          ],
+          "pred_xyz_world": [
+            -1.7886112456060126,
+            4.0947380634316435,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00215_frame_000",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 6.820715234375339,
+          "dx_m": -1.8408873707298556,
+          "dy_m": 6.498522139435028,
+          "dz_m": -0.9499999999999995,
+          "pred_xyz_cam": [
+            -3.2137869349079997,
+            -0.6235292985964773,
+            20.75399142098952
+          ],
+          "pred_xyz_world": [
+            -4.430112791962949,
+            14.122408527121706,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 6.820715234375339,
+          "dx_m": -1.8408873707298556,
+          "dy_m": 6.498522139435028,
+          "dz_m": -0.9499999999999995,
+          "pred_xyz_cam": [
+            -3.2137869349079997,
+            -0.6235292985964773,
+            20.75399142098952
+          ],
+          "pred_xyz_world": [
+            -4.430112791962949,
+            14.122408527121706,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.04567631469372206,
+          "dx_m": 0.044725621397061044,
+          "dy_m": 0.008879268975348964,
+          "dz_m": -0.0026651636178935956,
+          "pred_xyz_cam": [
+            -2.1699697085356324,
+            -0.4210110121620612,
+            14.013229136499952
+          ],
+          "pred_xyz_world": [
+            -2.544499799836032,
+            7.632765656662027,
+            0.9473348363821064
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9983215498395931,
+          "z_elev_pred_m": 0.9481737017631531
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00215_frame_001",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 6.564390806096702,
+          "dx_m": -1.7760094411675822,
+          "dy_m": 6.247760968543094,
+          "dz_m": -0.9499999999999995,
+          "pred_xyz_cam": [
+            -3.2486288375407764,
+            -0.5128126507676081,
+            20.491421993755385
+          ],
+          "pred_xyz_world": [
+            -4.365234862400675,
+            13.871647356229772,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 6.564390806096702,
+          "dx_m": -1.7760094411675822,
+          "dy_m": 6.247760968543094,
+          "dz_m": -0.9499999999999995,
+          "pred_xyz_cam": [
+            -3.2486288375407764,
+            -0.5128126507676081,
+            20.491421993755385
+          ],
+          "pred_xyz_world": [
+            -4.365234862400675,
+            13.871647356229772,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.12969104667003492,
+          "dx_m": 0.06172854262558891,
+          "dy_m": -0.11394636379733658,
+          "dz_m": -0.005057745451803486,
+          "pred_xyz_cam": [
+            -2.2015955752617273,
+            -0.34753310375797347,
+            13.887035499698396
+          ],
+          "pred_xyz_world": [
+            -2.5274968786075043,
+            7.5099400238893415,
+            0.9449422545481965
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9959859853561406,
+          "z_elev_pred_m": 0.9463276267051697
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00215_frame_002",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 6.6862390858481255,
+          "dx_m": -1.8245935754835956,
+          "dy_m": 6.361929848515089,
+          "dz_m": -0.9500000000000004,
+          "pred_xyz_cam": [
+            -3.380014825539835,
+            -0.5681249077445989,
+            20.658452904317855
+          ],
+          "pred_xyz_world": [
+            -4.413818996716689,
+            13.985816236201767,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 6.6862390858481255,
+          "dx_m": -1.8245935754835956,
+          "dy_m": 6.361929848515089,
+          "dz_m": -0.9500000000000004,
+          "pred_xyz_cam": [
+            -3.380014825539835,
+            -0.5681249077445989,
+            20.658452904317855
+          ],
+          "pred_xyz_world": [
+            -4.413818996716689,
+            13.985816236201767,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.022633435065011975,
+          "dx_m": 0.003693575631151358,
+          "dy_m": 0.014951861611109507,
+          "dz_m": -0.01658528613746002,
+          "pred_xyz_cam": [
+            -2.303314606782773,
+            -0.3871493073336605,
+            14.077724147393251
+          ],
+          "pred_xyz_world": [
+            -2.585531845601942,
+            7.6388382492977875,
+            0.9334147138625399
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9944384624769432,
+          "z_elev_pred_m": 0.9372809529304504
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00215_frame_003",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 6.780878920025141,
+          "dx_m": -1.7549483230246898,
+          "dy_m": 6.48058448842033,
+          "dz_m": -0.9499999999999995,
+          "pred_xyz_cam": [
+            -3.18335630672525,
+            -0.5408069963071693,
+            20.73840413498701
+          ],
+          "pred_xyz_world": [
+            -4.344173744257783,
+            14.104470876107008,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 6.780878920025141,
+          "dx_m": -1.7549483230246898,
+          "dy_m": 6.48058448842033,
+          "dz_m": -0.9499999999999995,
+          "pred_xyz_cam": [
+            -3.18335630672525,
+            -0.5408069963071693,
+            20.73840413498701
+          ],
+          "pred_xyz_world": [
+            -4.344173744257783,
+            14.104470876107008,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.11804119745644708,
+          "dx_m": 0.10492928057889239,
+          "dy_m": -0.05406150477898297,
+          "dz_m": 0.0009612882916181231,
+          "pred_xyz_cam": [
+            -2.142818446690302,
+            -0.3640344014705341,
+            13.959679864137819
+          ],
+          "pred_xyz_world": [
+            -2.484296140654201,
+            7.569824882907695,
+            0.9509612882916181
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9968770343425142,
+          "z_elev_pred_m": 0.9486954212188721
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00217_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.39147512781595395,
+          "dx_m": 0.04026224921002186,
+          "dy_m": -0.38939918719363886,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -0.3925003829846934,
+            1.6018408679711382,
+            8.92284832273174
+          ],
+          "pred_xyz_world": [
+            -0.16472842846459723,
+            2.0945357369216477,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.39147512781595395,
+          "dx_m": 0.04026224921002186,
+          "dy_m": -0.38939918719363886,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -0.3925003829846934,
+            1.6018408679711382,
+            8.92284832273174
+          ],
+          "pred_xyz_world": [
+            -0.16472842846459723,
+            2.0945357369216477,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.39147512781595395,
+          "dx_m": 0.04026224921002186,
+          "dy_m": -0.38939918719363886,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -0.3925003829846934,
+            1.6018408679711382,
+            8.92284832273174
+          ],
+          "pred_xyz_world": [
+            -0.16472842846459723,
+            2.0945357369216477,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00217_frame_001",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.48208841216091775,
+          "dx_m": 0.006426728069715892,
+          "dy_m": -0.48204557285194083,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -0.47014768795487444,
+            1.6303934265405942,
+            8.903264943395316
+          ],
+          "pred_xyz_world": [
+            -0.1985639496049032,
+            2.0018893512633458,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.48208841216091775,
+          "dx_m": 0.006426728069715892,
+          "dy_m": -0.48204557285194083,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -0.47014768795487444,
+            1.6303934265405942,
+            8.903264943395316
+          ],
+          "pred_xyz_world": [
+            -0.1985639496049032,
+            2.0018893512633458,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.48208841216091775,
+          "dx_m": 0.006426728069715892,
+          "dy_m": -0.48204557285194083,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -0.47014768795487444,
+            1.6303934265405942,
+            8.903264943395316
+          ],
+          "pred_xyz_world": [
+            -0.1985639496049032,
+            2.0018893512633458,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00217_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.45923292301496094,
+          "dx_m": 0.07371968790073247,
+          "dy_m": -0.4532772718730613,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -0.35277252673807336,
+            1.5755782187376044,
+            8.931324475041462
+          ],
+          "pred_xyz_world": [
+            -0.13127098977388663,
+            2.0306576522422253,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.45923292301496094,
+          "dx_m": 0.07371968790073247,
+          "dy_m": -0.4532772718730613,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -0.35277252673807336,
+            1.5755782187376044,
+            8.931324475041462
+          ],
+          "pred_xyz_world": [
+            -0.13127098977388663,
+            2.0306576522422253,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.45923292301496094,
+          "dx_m": 0.07371968790073247,
+          "dy_m": -0.4532772718730613,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -0.35277252673807336,
+            1.5755782187376044,
+            8.931324475041462
+          ],
+          "pred_xyz_world": [
+            -0.13127098977388663,
+            2.0306576522422253,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00217_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.2511756032547361,
+          "dx_m": 0.13099212782859548,
+          "dy_m": -0.21431342962427147,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -0.2970239641059064,
+            1.5852032277748085,
+            9.17280830724299
+          ],
+          "pred_xyz_world": [
+            -0.07399854984602361,
+            2.269621494491015,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.2511756032547361,
+          "dx_m": 0.13099212782859548,
+          "dy_m": -0.21431342962427147,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -0.2970239641059064,
+            1.5852032277748085,
+            9.17280830724299
+          ],
+          "pred_xyz_world": [
+            -0.07399854984602361,
+            2.269621494491015,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.2511756032547361,
+          "dx_m": 0.13099212782859548,
+          "dy_m": -0.21431342962427147,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -0.2970239641059064,
+            1.5852032277748085,
+            9.17280830724299
+          ],
+          "pred_xyz_world": [
+            -0.07399854984602361,
+            2.269621494491015,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00218_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.26255102686099363,
+          "dx_m": -0.03088205670969746,
+          "dy_m": -0.2607284799923888,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -1.0259461167546318,
+            1.5665546603129965,
+            9.03914570353774
+          ],
+          "pred_xyz_world": [
+            -1.0373113152492288,
+            1.7534046191352202,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.26255102686099363,
+          "dx_m": -0.03088205670969746,
+          "dy_m": -0.2607284799923888,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -1.0259461167546318,
+            1.5665546603129965,
+            9.03914570353774
+          ],
+          "pred_xyz_world": [
+            -1.0373113152492288,
+            1.7534046191352202,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.26255102686099363,
+          "dx_m": -0.03088205670969746,
+          "dy_m": -0.2607284799923888,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -1.0259461167546318,
+            1.5665546603129965,
+            9.03914570353774
+          ],
+          "pred_xyz_world": [
+            -1.0373113152492288,
+            1.7534046191352202,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00218_frame_001",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.27944353729456756,
+          "dx_m": 0.061546045953195794,
+          "dy_m": -0.2725816845703828,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -0.9443992030029423,
+            1.524862075126997,
+            9.064190995284786
+          ],
+          "pred_xyz_world": [
+            -0.9448832125863356,
+            1.7415514145572262,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.27944353729456756,
+          "dx_m": 0.061546045953195794,
+          "dy_m": -0.2725816845703828,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -0.9443992030029423,
+            1.524862075126997,
+            9.064190995284786
+          ],
+          "pred_xyz_world": [
+            -0.9448832125863356,
+            1.7415514145572262,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.27944353729456756,
+          "dx_m": 0.061546045953195794,
+          "dy_m": -0.2725816845703828,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -0.9443992030029423,
+            1.524862075126997,
+            9.064190995284786
+          ],
+          "pred_xyz_world": [
+            -0.9448832125863356,
+            1.7415514145572262,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00218_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.2535027399026938,
+          "dx_m": 0.0922375471575404,
+          "dy_m": -0.23612681769026755,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -0.9278396441398692,
+            1.5393954376119154,
+            9.151079896030863
+          ],
+          "pred_xyz_world": [
+            -0.914191711381991,
+            1.7780062814373414,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.2535027399026938,
+          "dx_m": 0.0922375471575404,
+          "dy_m": -0.23612681769026755,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -0.9278396441398692,
+            1.5393954376119154,
+            9.151079896030863
+          ],
+          "pred_xyz_world": [
+            -0.914191711381991,
+            1.7780062814373414,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.2535027399026938,
+          "dx_m": 0.0922375471575404,
+          "dy_m": -0.23612681769026755,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -0.9278396441398692,
+            1.5393954376119154,
+            9.151079896030863
+          ],
+          "pred_xyz_world": [
+            -0.914191711381991,
+            1.7780062814373414,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00218_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.275860765530925,
+          "dx_m": 0.017393058792894656,
+          "dy_m": -0.27531190214942525,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -0.9648725516518278,
+            1.556434693638944,
+            9.034197759225469
+          ],
+          "pred_xyz_world": [
+            -0.9890361997466367,
+            1.7388211969781837,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.275860765530925,
+          "dx_m": 0.017393058792894656,
+          "dy_m": -0.27531190214942525,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -0.9648725516518278,
+            1.556434693638944,
+            9.034197759225469
+          ],
+          "pred_xyz_world": [
+            -0.9890361997466367,
+            1.7388211969781837,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.275860765530925,
+          "dx_m": 0.017393058792894656,
+          "dy_m": -0.27531190214942525,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -0.9648725516518278,
+            1.556434693638944,
+            9.034197759225469
+          ],
+          "pred_xyz_world": [
+            -0.9890361997466367,
+            1.7388211969781837,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00220_frame_000",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 11.13507897609482,
+          "dx_m": 0.43011803623766987,
+          "dy_m": 11.044567998739105,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.5278313155609793,
+            -0.34544834080410536,
+            22.001947333383637
+          ],
+          "pred_xyz_world": [
+            0.15602652896436642,
+            15.414103422485267,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 11.13507897609482,
+          "dx_m": 0.43011803623766987,
+          "dy_m": 11.044567998739105,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.5278313155609793,
+            -0.34544834080410536,
+            22.001947333383637
+          ],
+          "pred_xyz_world": [
+            0.15602652896436642,
+            15.414103422485267,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.2251770606981964,
+          "dx_m": 0.010922912347568758,
+          "dy_m": 0.21744866290847753,
+          "dz_m": -0.05745848631700956,
+          "pred_xyz_cam": [
+            -0.266156414793448,
+            -0.1741906726148836,
+            11.094376646645031
+          ],
+          "pred_xyz_world": [
+            -0.2631685949257347,
+            4.58698408665464,
+            1.2925415136829905
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9998100874752269,
+          "z_elev_pred_m": 1.30106782913208
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00220_frame_001",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 10.897041338936742,
+          "dx_m": 0.5424125095729689,
+          "dy_m": 10.799481404769166,
+          "dz_m": -1.3499999999999996,
+          "pred_xyz_cam": [
+            -0.4046753507953257,
+            -0.3295842027516348,
+            21.785845547541456
+          ],
+          "pred_xyz_world": [
+            0.2683210022996655,
+            15.169016828515328,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 10.897041338936742,
+          "dx_m": 0.5424125095729689,
+          "dy_m": 10.799481404769166,
+          "dz_m": -1.3499999999999996,
+          "pred_xyz_cam": [
+            -0.4046753507953257,
+            -0.3295842027516348,
+            21.785845547541456
+          ],
+          "pred_xyz_world": [
+            0.2683210022996655,
+            15.169016828515328,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.29772519733013425,
+          "dx_m": 0.061584965122340574,
+          "dy_m": 0.27768757729046545,
+          "dz_m": -0.08796132453925076,
+          "pred_xyz_cam": [
+            -0.20768456034577118,
+            -0.16914682377085227,
+            11.180774280938206
+          ],
+          "pred_xyz_world": [
+            -0.21250654215096287,
+            4.647223001036628,
+            1.2620386754607493
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9998344942138175,
+          "z_elev_pred_m": 1.2373571395874023
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00220_frame_002",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 12.00615016532155,
+          "dx_m": 0.4856619639623726,
+          "dy_m": 11.920120563526654,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.4872787436824641,
+            -0.3561647958477732,
+            22.863841188192016
+          ],
+          "pred_xyz_world": [
+            0.21157045668906915,
+            16.289655987272816,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 12.00615016532155,
+          "dx_m": 0.4856619639623726,
+          "dy_m": 11.920120563526654,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.4872787436824641,
+            -0.3561647958477732,
+            22.863841188192016
+          ],
+          "pred_xyz_world": [
+            0.21157045668906915,
+            16.289655987272816,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.40810407681177735,
+          "dx_m": 0.03267066059210599,
+          "dy_m": 0.4045096934240142,
+          "dz_m": -0.04305198454055659,
+          "pred_xyz_cam": [
+            -0.24017766586234976,
+            -0.17555214635999514,
+            11.269492216565638
+          ],
+          "pred_xyz_world": [
+            -0.24142084668119745,
+            4.774045117170177,
+            1.3069480154594435
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9997605335635049,
+          "z_elev_pred_m": 1.2919328212738037
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00220_frame_003",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 10.988119978061416,
+          "dx_m": 0.3785792382231432,
+          "dy_m": 10.898300712159616,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.42794219738732653,
+            -0.25369166110499364,
+            21.809708758836756
+          ],
+          "pred_xyz_world": [
+            0.10448773094983976,
+            15.267836135905778,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 10.988119978061416,
+          "dx_m": 0.3785792382231432,
+          "dy_m": 10.898300712159616,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.42794219738732653,
+            -0.25369166110499364,
+            21.809708758836756
+          ],
+          "pred_xyz_world": [
+            0.10448773094983976,
+            15.267836135905778,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.2129830435735762,
+          "dx_m": 0.006684986457610509,
+          "dy_m": 0.2044889760025157,
+          "dz_m": -0.05917217673339481,
+          "pred_xyz_cam": [
+            -0.21651803722246718,
+            -0.12835570050701256,
+            11.034656927236764
+          ],
+          "pred_xyz_world": [
+            -0.26740652081569294,
+            4.574024399748678,
+            1.2908278232666053
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.999824674201857,
+          "z_elev_pred_m": 1.297489881515503
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00221_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.48328893110331345,
+          "dx_m": 0.16685856791090092,
+          "dy_m": -0.45357073234690226,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.6284586109730594,
+            1.5067425211366658,
+            8.248765682235442
+          ],
+          "pred_xyz_world": [
+            2.815803296307677,
+            1.6412962320074298,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.48328893110331345,
+          "dx_m": 0.16685856791090092,
+          "dy_m": -0.45357073234690226,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.6284586109730594,
+            1.5067425211366658,
+            8.248765682235442
+          ],
+          "pred_xyz_world": [
+            2.815803296307677,
+            1.6412962320074298,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.48328893110331345,
+          "dx_m": 0.16685856791090092,
+          "dy_m": -0.45357073234690226,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.6284586109730594,
+            1.5067425211366658,
+            8.248765682235442
+          ],
+          "pred_xyz_world": [
+            2.815803296307677,
+            1.6412962320074298,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00221_frame_001",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.5183676360389929,
+          "dx_m": -0.2514533548631821,
+          "dy_m": -0.4532948449085925,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.200273504763501,
+            1.4945039897168708,
+            8.266800182003628
+          ],
+          "pred_xyz_world": [
+            2.397491373533594,
+            1.6415721194457396,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.5183676360389929,
+          "dx_m": -0.2514533548631821,
+          "dy_m": -0.4532948449085925,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.200273504763501,
+            1.4945039897168708,
+            8.266800182003628
+          ],
+          "pred_xyz_world": [
+            2.397491373533594,
+            1.6415721194457396,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.5183676360389929,
+          "dx_m": -0.2514533548631821,
+          "dy_m": -0.4532948449085925,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.200273504763501,
+            1.4945039897168708,
+            8.266800182003628
+          ],
+          "pred_xyz_world": [
+            2.397491373533594,
+            1.6415721194457396,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00221_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.2600958892316446,
+          "dx_m": -0.11178785864055385,
+          "dy_m": -0.23484749574087171,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            2.3787313201118363,
+            1.453524229496229,
+            8.409534104608086
+          ],
+          "pred_xyz_world": [
+            2.537156869756222,
+            1.8600194686134603,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.2600958892316446,
+          "dx_m": -0.11178785864055385,
+          "dy_m": -0.23484749574087171,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            2.3787313201118363,
+            1.453524229496229,
+            8.409534104608086
+          ],
+          "pred_xyz_world": [
+            2.537156869756222,
+            1.8600194686134603,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.2600958892316446,
+          "dx_m": -0.11178785864055385,
+          "dy_m": -0.23484749574087171,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            2.3787313201118363,
+            1.453524229496229,
+            8.409534104608086
+          ],
+          "pred_xyz_world": [
+            2.537156869756222,
+            1.8600194686134603,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00221_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.2612252788670834,
+          "dx_m": 0.02147750534193138,
+          "dy_m": -0.26034085941986174,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            2.465733551111646,
+            1.4489353423645193,
+            8.450873674874774
+          ],
+          "pred_xyz_world": [
+            2.6704222337387074,
+            1.8345261049344703,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.2612252788670834,
+          "dx_m": 0.02147750534193138,
+          "dy_m": -0.26034085941986174,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            2.465733551111646,
+            1.4489353423645193,
+            8.450873674874774
+          ],
+          "pred_xyz_world": [
+            2.6704222337387074,
+            1.8345261049344703,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.2612252788670834,
+          "dx_m": 0.02147750534193138,
+          "dy_m": -0.26034085941986174,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            2.465733551111646,
+            1.4489353423645193,
+            8.450873674874774
+          ],
+          "pred_xyz_world": [
+            2.6704222337387074,
+            1.8345261049344703,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 4.692727718375367e-09,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00222_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.3530051117112118,
+          "dx_m": 0.04405287016683568,
+          "dy_m": -0.3502455617481983,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.192450796810543,
+            0.9946025186522426,
+            12.164711615531994
+          ],
+          "pred_xyz_world": [
+            -2.0041816377203214,
+            6.388646563589277,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.3530051117112118,
+          "dx_m": 0.04405287016683568,
+          "dy_m": -0.3502455617481983,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.192450796810543,
+            0.9946025186522426,
+            12.164711615531994
+          ],
+          "pred_xyz_world": [
+            -2.0041816377203214,
+            6.388646563589277,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.3530051117112118,
+          "dx_m": 0.04405287016683568,
+          "dy_m": -0.3502455617481983,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.192450796810543,
+            0.9946025186522426,
+            12.164711615531994
+          ],
+          "pred_xyz_world": [
+            -2.0041816377203214,
+            6.388646563589277,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00222_frame_001",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.136437074812334,
+          "dx_m": 0.004605237865078049,
+          "dy_m": -0.13635933106154585,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.30395360398082,
+            0.8641609052640282,
+            12.427964548419068
+          ],
+          "pred_xyz_world": [
+            -2.043629270022079,
+            6.6025327942759295,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.136437074812334,
+          "dx_m": 0.004605237865078049,
+          "dy_m": -0.13635933106154585,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.30395360398082,
+            0.8641609052640282,
+            12.427964548419068
+          ],
+          "pred_xyz_world": [
+            -2.043629270022079,
+            6.6025327942759295,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.136437074812334,
+          "dx_m": 0.004605237865078049,
+          "dy_m": -0.13635933106154585,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.30395360398082,
+            0.8641609052640282,
+            12.427964548419068
+          ],
+          "pred_xyz_world": [
+            -2.043629270022079,
+            6.6025327942759295,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00222_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.28422773888479463,
+          "dx_m": 0.1783947036796183,
+          "dy_m": -0.2212707329282937,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.064305539600852,
+            0.9268354011041586,
+            12.31343315896174
+          ],
+          "pred_xyz_world": [
+            -1.8698398042075388,
+            6.517621392409182,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.28422773888479463,
+          "dx_m": 0.1783947036796183,
+          "dy_m": -0.2212707329282937,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.064305539600852,
+            0.9268354011041586,
+            12.31343315896174
+          ],
+          "pred_xyz_world": [
+            -1.8698398042075388,
+            6.517621392409182,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.28422773888479463,
+          "dx_m": 0.1783947036796183,
+          "dy_m": -0.2212707329282937,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.064305539600852,
+            0.9268354011041586,
+            12.31343315896174
+          ],
+          "pred_xyz_world": [
+            -1.8698398042075388,
+            6.517621392409182,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00222_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.19317707793480654,
+          "dx_m": 0.05702819999260744,
+          "dy_m": -0.18456751568201835,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -2.1608275311440153,
+            0.9352036308961259,
+            12.363608872829607
+          ],
+          "pred_xyz_world": [
+            -1.9912063078945497,
+            6.554324609655457,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.19317707793480654,
+          "dx_m": 0.05702819999260744,
+          "dy_m": -0.18456751568201835,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -2.1608275311440153,
+            0.9352036308961259,
+            12.363608872829607
+          ],
+          "pred_xyz_world": [
+            -1.9912063078945497,
+            6.554324609655457,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.19317707793480654,
+          "dx_m": 0.05702819999260744,
+          "dy_m": -0.18456751568201835,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -2.1608275311440153,
+            0.9352036308961259,
+            12.363608872829607
+          ],
+          "pred_xyz_world": [
+            -1.9912063078945497,
+            6.554324609655457,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00225_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.3519964394146914,
+          "dx_m": -0.024701690090392026,
+          "dy_m": -0.3511286372076494,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.8240584228024268,
+            1.0069600287219937,
+            12.376417685075115
+          ],
+          "pred_xyz_world": [
+            -1.8295633566665528,
+            5.4439209773721435,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.3519964394146914,
+          "dx_m": -0.024701690090392026,
+          "dy_m": -0.3511286372076494,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.8240584228024268,
+            1.0069600287219937,
+            12.376417685075115
+          ],
+          "pred_xyz_world": [
+            -1.8295633566665528,
+            5.4439209773721435,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.3519964394146914,
+          "dx_m": -0.024701690090392026,
+          "dy_m": -0.3511286372076494,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.8240584228024268,
+            1.0069600287219937,
+            12.376417685075115
+          ],
+          "pred_xyz_world": [
+            -1.8295633566665528,
+            5.4439209773721435,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00225_frame_001",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.6601455297592987,
+          "dx_m": 0.11243348286805732,
+          "dy_m": -0.6505004476488461,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.67282055479677,
+            1.0554399467654616,
+            12.216282350415556
+          ],
+          "pred_xyz_world": [
+            -1.6924281837081034,
+            5.144549166930947,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.6601455297592987,
+          "dx_m": 0.11243348286805732,
+          "dy_m": -0.6505004476488461,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.67282055479677,
+            1.0554399467654616,
+            12.216282350415556
+          ],
+          "pred_xyz_world": [
+            -1.6924281837081034,
+            5.144549166930947,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.6601455297592987,
+          "dx_m": 0.11243348286805732,
+          "dy_m": -0.6505004476488461,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.67282055479677,
+            1.0554399467654616,
+            12.216282350415556
+          ],
+          "pred_xyz_world": [
+            -1.6924281837081034,
+            5.144549166930947,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00225_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.4258045115116127,
+          "dx_m": -0.008997882289497827,
+          "dy_m": -0.4257094315820913,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.7988109592562946,
+            1.0510078776955987,
+            12.333904079775474
+          ],
+          "pred_xyz_world": [
+            -1.8138595488656586,
+            5.369340182997702,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.4258045115116127,
+          "dx_m": -0.008997882289497827,
+          "dy_m": -0.4257094315820913,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.7988109592562946,
+            1.0510078776955987,
+            12.333904079775474
+          ],
+          "pred_xyz_world": [
+            -1.8138595488656586,
+            5.369340182997702,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.4258045115116127,
+          "dx_m": -0.008997882289497827,
+          "dy_m": -0.4257094315820913,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.7988109592562946,
+            1.0510078776955987,
+            12.333904079775474
+          ],
+          "pred_xyz_world": [
+            -1.8138595488656586,
+            5.369340182997702,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00225_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.4328561221473966,
+          "dx_m": 0.09779414637081452,
+          "dy_m": -0.42166423540073605,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.7200187783407195,
+            1.0121563953052601,
+            12.360814404596008
+          ],
+          "pred_xyz_world": [
+            -1.7070675202053462,
+            5.373385379179057,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.4328561221473966,
+          "dx_m": 0.09779414637081452,
+          "dy_m": -0.42166423540073605,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.7200187783407195,
+            1.0121563953052601,
+            12.360814404596008
+          ],
+          "pred_xyz_world": [
+            -1.7070675202053462,
+            5.373385379179057,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.4328561221473966,
+          "dx_m": 0.09779414637081452,
+          "dy_m": -0.42166423540073605,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.7200187783407195,
+            1.0121563953052601,
+            12.360814404596008
+          ],
+          "pred_xyz_world": [
+            -1.7070675202053462,
+            5.373385379179057,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00227_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.2820005915544043,
+          "dx_m": -0.12748191057027425,
+          "dy_m": -0.2515406450544049,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.991971011237312,
+            1.463542238604346,
+            9.408653219846654
+          ],
+          "pred_xyz_world": [
+            2.9882464913096496,
+            2.7027230486636817,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.2820005915544043,
+          "dx_m": -0.12748191057027425,
+          "dy_m": -0.2515406450544049,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.991971011237312,
+            1.463542238604346,
+            9.408653219846654
+          ],
+          "pred_xyz_world": [
+            2.9882464913096496,
+            2.7027230486636817,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.2820005915544043,
+          "dx_m": -0.12748191057027425,
+          "dy_m": -0.2515406450544049,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.991971011237312,
+            1.463542238604346,
+            9.408653219846654
+          ],
+          "pred_xyz_world": [
+            2.9882464913096496,
+            2.7027230486636817,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.854143443280372e-10,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00227_frame_001",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.17367041555445906,
+          "dx_m": -0.10818373372597057,
+          "dy_m": -0.13585909243023409,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            3.034078683008342,
+            1.456050967365691,
+            9.512074034008856
+          ],
+          "pred_xyz_world": [
+            3.0075446681539533,
+            2.8184046012878525,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.17367041555445906,
+          "dx_m": -0.10818373372597057,
+          "dy_m": -0.13585909243023409,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            3.034078683008342,
+            1.456050967365691,
+            9.512074034008856
+          ],
+          "pred_xyz_world": [
+            3.0075446681539533,
+            2.8184046012878525,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.17367041555445906,
+          "dx_m": -0.10818373372597057,
+          "dy_m": -0.13585909243023409,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            3.034078683008342,
+            1.456050967365691,
+            9.512074034008856
+          ],
+          "pred_xyz_world": [
+            3.0075446681539533,
+            2.8184046012878525,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 4.766247814524328e-08,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00227_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.30637677768432164,
+          "dx_m": -0.11343871771864622,
+          "dy_m": -0.2846021560469625,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            3.0137598674138184,
+            1.4907540251271345,
+            9.360113935889393
+          ],
+          "pred_xyz_world": [
+            3.0022896841612776,
+            2.669661537671124,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.30637677768432164,
+          "dx_m": -0.11343871771864622,
+          "dy_m": -0.2846021560469625,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            3.0137598674138184,
+            1.4907540251271345,
+            9.360113935889393
+          ],
+          "pred_xyz_world": [
+            3.0022896841612776,
+            2.669661537671124,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.30637677768432164,
+          "dx_m": -0.11343871771864622,
+          "dy_m": -0.2846021560469625,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            3.0137598674138184,
+            1.4907540251271345,
+            9.360113935889393
+          ],
+          "pred_xyz_world": [
+            3.0022896841612776,
+            2.669661537671124,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00227_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.12410359709489092,
+          "dx_m": 0.11958964753863022,
+          "dy_m": 0.033166534541265946,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            3.234891483296313,
+            1.3991790767768375,
+            9.678578711264647
+          ],
+          "pred_xyz_world": [
+            3.235318049418554,
+            2.9874302282593526,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.12410359709489092,
+          "dx_m": 0.11958964753863022,
+          "dy_m": 0.033166534541265946,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            3.234891483296313,
+            1.3991790767768375,
+            9.678578711264647
+          ],
+          "pred_xyz_world": [
+            3.235318049418554,
+            2.9874302282593526,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.12410359709489092,
+          "dx_m": 0.11958964753863022,
+          "dy_m": 0.033166534541265946,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            3.234891483296313,
+            1.3991790767768375,
+            9.678578711264647
+          ],
+          "pred_xyz_world": [
+            3.235318049418554,
+            2.9874302282593526,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 6.959833189138956e-06,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00229_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.5064032191372444,
+          "dx_m": -0.17766261416804063,
+          "dy_m": -0.47421536866653646,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.405955944019058,
+            1.4335503973849304,
+            9.348975356987001
+          ],
+          "pred_xyz_world": [
+            2.2535368670078784,
+            1.862603449095741,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.5064032191372444,
+          "dx_m": -0.17766261416804063,
+          "dy_m": -0.47421536866653646,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.405955944019058,
+            1.4335503973849304,
+            9.348975356987001
+          ],
+          "pred_xyz_world": [
+            2.2535368670078784,
+            1.862603449095741,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.5064032191372444,
+          "dx_m": -0.17766261416804063,
+          "dy_m": -0.47421536866653646,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.405955944019058,
+            1.4335503973849304,
+            9.348975356987001
+          ],
+          "pred_xyz_world": [
+            2.2535368670078784,
+            1.862603449095741,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00229_frame_001",
+      "surface": "floor",
+      "detected": false,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": false,
+          "fail_reason": "detector_miss"
+        },
+        "B0_floor_uncapped": {
+          "localized": false,
+          "fail_reason": "detector_miss"
+        },
+        "B1_direction_b": {
+          "localized": false,
+          "fail_reason": "detector_miss"
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00229_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.5774196469801971,
+          "dx_m": -0.16911003605260255,
+          "dy_m": -0.552100755682349,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.4153756883842314,
+            1.4262201811798028,
+            9.248485815353837
+          ],
+          "pred_xyz_world": [
+            2.2620894451233164,
+            1.7847180620799286,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.5774196469801971,
+          "dx_m": -0.16911003605260255,
+          "dy_m": -0.552100755682349,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.4153756883842314,
+            1.4262201811798028,
+            9.248485815353837
+          ],
+          "pred_xyz_world": [
+            2.2620894451233164,
+            1.7847180620799286,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.5774196469801971,
+          "dx_m": -0.16911003605260255,
+          "dy_m": -0.552100755682349,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.4153756883842314,
+            1.4262201811798028,
+            9.248485815353837
+          ],
+          "pred_xyz_world": [
+            2.2620894451233164,
+            1.7847180620799286,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00229_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.5267357657196332,
+          "dx_m": -0.1096186362040159,
+          "dy_m": -0.5152031846611775,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            2.4590630578008983,
+            1.4537591636201361,
+            9.252044688997659
+          ],
+          "pred_xyz_world": [
+            2.321580844971903,
+            1.8216156331011,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.5267357657196332,
+          "dx_m": -0.1096186362040159,
+          "dy_m": -0.5152031846611775,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            2.4590630578008983,
+            1.4537591636201361,
+            9.252044688997659
+          ],
+          "pred_xyz_world": [
+            2.321580844971903,
+            1.8216156331011,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.5267357657196332,
+          "dx_m": -0.1096186362040159,
+          "dy_m": -0.5152031846611775,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            2.4590630578008983,
+            1.4537591636201361,
+            9.252044688997659
+          ],
+          "pred_xyz_world": [
+            2.321580844971903,
+            1.8216156331011,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00232_frame_000",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 8.101271226868656,
+          "dx_m": 0.1411185493645004,
+          "dy_m": 7.986750343307046,
+          "dz_m": -1.3499999999999996,
+          "pred_xyz_cam": [
+            -0.35081511885788763,
+            -0.3667063963605279,
+            19.227281926202515
+          ],
+          "pred_xyz_world": [
+            -0.018687944819166802,
+            12.785185358912543,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 8.101271226868656,
+          "dx_m": 0.1411185493645004,
+          "dy_m": 7.986750343307046,
+          "dz_m": -1.3499999999999996,
+          "pred_xyz_cam": [
+            -0.35081511885788763,
+            -0.3667063963605279,
+            19.227281926202515
+          ],
+          "pred_xyz_world": [
+            -0.018687944819166802,
+            12.785185358912543,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.07661632402937014,
+          "dx_m": -0.0675249010271492,
+          "dy_m": -0.029477417740352507,
+          "dz_m": -0.021012631734458997,
+          "pred_xyz_cam": [
+            -0.20255983632150995,
+            -0.2117354231102266,
+            11.101788008905082
+          ],
+          "pred_xyz_world": [
+            -0.2273313952108164,
+            4.768957597865144,
+            1.328987368265541
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9994101880223882,
+          "z_elev_pred_m": 1.3275060653686523
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00232_frame_001",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 7.934393165492859,
+          "dx_m": 0.16517056300826738,
+          "dy_m": 7.81695679850767,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.3840242747051163,
+            -0.38129627470744815,
+            19.073656992899455
+          ],
+          "pred_xyz_world": [
+            0.0053640688246001655,
+            12.615391814113167,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 7.934393165492859,
+          "dx_m": 0.16517056300826738,
+          "dy_m": 7.81695679850767,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.3840242747051163,
+            -0.38129627470744815,
+            19.073656992899455
+          ],
+          "pred_xyz_world": [
+            0.0053640688246001655,
+            12.615391814113167,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.09236790357163482,
+          "dx_m": -0.06079677199047928,
+          "dy_m": -0.05795859530501435,
+          "dz_m": -0.03842373428007839,
+          "pred_xyz_cam": [
+            -0.2232889797352599,
+            -0.22170279788083194,
+            11.090281761576577
+          ],
+          "pred_xyz_world": [
+            -0.2206032661741465,
+            4.7404764203004826,
+            1.3115762657199217
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9995137888588845,
+          "z_elev_pred_m": 1.3064565658569336
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00232_frame_002",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 7.95742553364923,
+          "dx_m": 0.36885515781722295,
+          "dy_m": 7.833394347032733,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.09901991716034093,
+            -0.3010604089991747,
+            19.080970270886272
+          ],
+          "pred_xyz_world": [
+            0.20904866363355573,
+            12.63182936263823,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 7.95742553364923,
+          "dx_m": 0.36885515781722295,
+          "dy_m": 7.833394347032733,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.09901991716034093,
+            -0.3010604089991747,
+            19.080970270886272
+          ],
+          "pred_xyz_world": [
+            0.20904866363355573,
+            12.63182936263823,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.1327696371406905,
+          "dx_m": 0.07896602327625762,
+          "dy_m": 0.07973372473232132,
+          "dz_m": -0.07095545683535964,
+          "pred_xyz_cam": [
+            -0.058216710889590934,
+            -0.1770022364553815,
+            11.218261553928784
+          ],
+          "pred_xyz_world": [
+            -0.08084047090740959,
+            4.878168740337818,
+            1.2790445431646404
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9992410721579098,
+          "z_elev_pred_m": 1.2654597759246826
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00232_frame_003",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 7.857194684022883,
+          "dx_m": 0.3499140188188651,
+          "dy_m": 7.732436128547809,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.17160039478776185,
+            -0.33097711035862887,
+            18.998000903765877
+          ],
+          "pred_xyz_world": [
+            0.19010752463519787,
+            12.530871144153306,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 7.857194684022883,
+          "dx_m": 0.3499140188188651,
+          "dy_m": 7.732436128547809,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -0.17160039478776185,
+            -0.33097711035862887,
+            18.998000903765877
+          ],
+          "pred_xyz_world": [
+            0.19010752463519787,
+            12.530871144153306,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.09562903507242475,
+          "dx_m": 0.05722141960821514,
+          "dy_m": 0.04575218886236865,
+          "dz_m": -0.061460220478010585,
+          "pred_xyz_cam": [
+            -0.10116521057240307,
+            -0.19512407943751503,
+            11.200071912778881
+          ],
+          "pred_xyz_world": [
+            -0.10258507457545207,
+            4.8441872044678655,
+            1.2885397795219895
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9994891700302646,
+          "z_elev_pred_m": 1.2673215866088867
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00233_frame_000",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 6.062915067360256,
+          "dx_m": -1.1641609881917332,
+          "dy_m": 5.873769514340553,
+          "dz_m": -0.9499999999999995,
+          "pred_xyz_cam": [
+            -4.176008762057014,
+            -0.42589456926658975,
+            19.865551188909752
+          ],
+          "pred_xyz_world": [
+            -4.049541803730739,
+            13.572909583861495,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 6.062915067360256,
+          "dx_m": -1.1641609881917332,
+          "dy_m": 5.873769514340553,
+          "dz_m": -0.9499999999999995,
+          "pred_xyz_cam": [
+            -4.176008762057014,
+            -0.42589456926658975,
+            19.865551188909752
+          ],
+          "pred_xyz_world": [
+            -4.049541803730739,
+            13.572909583861495,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.20505089628265022,
+          "dx_m": 0.019234022671378526,
+          "dy_m": -0.20297756657451682,
+          "dz_m": -0.021818109580866496,
+          "pred_xyz_cam": [
+            -2.8884813260173123,
+            -0.29458475311550025,
+            13.740697615764107
+          ],
+          "pred_xyz_world": [
+            -2.8661467928676276,
+            7.496162502946426,
+            0.9281818904191335
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9843010445592757,
+          "z_elev_pred_m": 0.9418553709983826
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00233_frame_001",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 6.155028187317449,
+          "dx_m": -1.1546235921607528,
+          "dy_m": 5.970654599547536,
+          "dz_m": -0.95,
+          "pred_xyz_cam": [
+            -4.230463014468082,
+            -0.48243561496888654,
+            19.890399373907048
+          ],
+          "pred_xyz_world": [
+            -4.040004407699759,
+            13.669794669068478,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 6.155028187317449,
+          "dx_m": -1.1546235921607528,
+          "dy_m": 5.970654599547536,
+          "dz_m": -0.95,
+          "pred_xyz_cam": [
+            -4.230463014468082,
+            -0.48243561496888654,
+            19.890399373907048
+          ],
+          "pred_xyz_world": [
+            -4.040004407699759,
+            13.669794669068478,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.15515088822442788,
+          "dx_m": 0.025999527822933466,
+          "dy_m": -0.15241309323591157,
+          "dz_m": -0.012886880152885416,
+          "pred_xyz_cam": [
+            -2.9189879906922833,
+            -0.33287698333736393,
+            13.724227514563946
+          ],
+          "pred_xyz_world": [
+            -2.8593812877160727,
+            7.546726976285031,
+            0.9371131198471145
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9905571872741021,
+          "z_elev_pred_m": 0.948692798614502
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00233_frame_002",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 6.405407629235437,
+          "dx_m": -1.2852606004374239,
+          "dy_m": 6.202810015277815,
+          "dz_m": -0.95,
+          "pred_xyz_cam": [
+            -4.373201601908092,
+            -0.4003251329457724,
+            20.088660814553332
+          ],
+          "pred_xyz_world": [
+            -4.17064141597643,
+            13.901950084798758,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 6.405407629235437,
+          "dx_m": -1.2852606004374239,
+          "dy_m": 6.202810015277815,
+          "dz_m": -0.95,
+          "pred_xyz_cam": [
+            -4.373201601908092,
+            -0.4003251329457724,
+            20.088660814553332
+          ],
+          "pred_xyz_world": [
+            -4.17064141597643,
+            13.901950084798758,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.18025349756806758,
+          "dx_m": 0.0038852638527600014,
+          "dy_m": -0.1801664318226459,
+          "dz_m": 0.0040354621311180505,
+          "pred_xyz_cam": [
+            -2.97352324041851,
+            -0.27219785294565546,
+            13.659123278217063
+          ],
+          "pred_xyz_world": [
+            -2.881495551686246,
+            7.518973637698297,
+            0.954035462131118
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9918098206000937,
+          "z_elev_pred_m": 0.9620442390441895
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00233_frame_003",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 6.673251765640523,
+          "dx_m": -1.3833134198836219,
+          "dy_m": 6.458810502715978,
+          "dz_m": -0.9499999999999995,
+          "pred_xyz_cam": [
+            -4.433672678009887,
+            -0.5161028427152132,
+            20.35514719091283
+          ],
+          "pred_xyz_world": [
+            -4.268694235422628,
+            14.15795057223692,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 6.673251765640523,
+          "dx_m": -1.3833134198836219,
+          "dy_m": 6.458810502715978,
+          "dz_m": -0.9499999999999995,
+          "pred_xyz_cam": [
+            -4.433672678009887,
+            -0.5161028427152132,
+            20.35514719091283
+          ],
+          "pred_xyz_world": [
+            -4.268694235422628,
+            14.15795057223692,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.08437565508995254,
+          "dx_m": -0.07960871395255209,
+          "dy_m": 0.027939373948314916,
+          "dz_m": -0.0010465266626533687,
+          "pred_xyz_cam": [
+            -3.023081463359091,
+            -0.3519025986599488,
+            13.879073315898317
+          ],
+          "pred_xyz_world": [
+            -2.9649895294915583,
+            7.727079443469258,
+            0.9489534733373466
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9838310695021677,
+          "z_elev_pred_m": 0.9592236280441284
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00234_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.21728145417790556,
+          "dx_m": -0.012224345437028994,
+          "dy_m": -0.21693730824434798,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.151371946974983,
+            1.1385580449516453,
+            10.961768174704513
+          ],
+          "pred_xyz_world": [
+            -2.1184892488303495,
+            4.171748860746461,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.21728145417790556,
+          "dx_m": -0.012224345437028994,
+          "dy_m": -0.21693730824434798,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.151371946974983,
+            1.1385580449516453,
+            10.961768174704513
+          ],
+          "pred_xyz_world": [
+            -2.1184892488303495,
+            4.171748860746461,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.21728145417790556,
+          "dx_m": -0.012224345437028994,
+          "dy_m": -0.21693730824434798,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.151371946974983,
+            1.1385580449516453,
+            10.961768174704513
+          ],
+          "pred_xyz_world": [
+            -2.1184892488303495,
+            4.171748860746461,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00234_frame_001",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.37935268436648534,
+          "dx_m": 0.10469831370518223,
+          "dy_m": -0.3646185983234371,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.012243541972577,
+            1.1655081990521605,
+            10.800721872459725
+          ],
+          "pred_xyz_world": [
+            -2.0015665896881383,
+            4.024067570667372,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.37935268436648534,
+          "dx_m": 0.10469831370518223,
+          "dy_m": -0.3646185983234371,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.012243541972577,
+            1.1655081990521605,
+            10.800721872459725
+          ],
+          "pred_xyz_world": [
+            -2.0015665896881383,
+            4.024067570667372,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.37935268436648534,
+          "dx_m": 0.10469831370518223,
+          "dy_m": -0.3646185983234371,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.012243541972577,
+            1.1655081990521605,
+            10.800721872459725
+          ],
+          "pred_xyz_world": [
+            -2.0015665896881383,
+            4.024067570667372,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00234_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.36574045196498906,
+          "dx_m": 0.13182192280649385,
+          "dy_m": -0.34115840729953195,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -1.991288181607085,
+            1.2268944960152137,
+            10.78183411028153
+          ],
+          "pred_xyz_world": [
+            -1.9744429805868267,
+            4.047527761691277,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.36574045196498906,
+          "dx_m": 0.13182192280649385,
+          "dy_m": -0.34115840729953195,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -1.991288181607085,
+            1.2268944960152137,
+            10.78183411028153
+          ],
+          "pred_xyz_world": [
+            -1.9744429805868267,
+            4.047527761691277,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.36574045196498906,
+          "dx_m": 0.13182192280649385,
+          "dy_m": -0.34115840729953195,
+          "dz_m": 4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -1.991288181607085,
+            1.2268944960152137,
+            10.78183411028153
+          ],
+          "pred_xyz_world": [
+            -1.9744429805868267,
+            4.047527761691277,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00234_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.17895277558747852,
+          "dx_m": 0.10892362296197633,
+          "dy_m": -0.14198500009261394,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.0468513718748595,
+            1.1225228217552927,
+            10.936205534456104
+          ],
+          "pred_xyz_world": [
+            -1.9973412804313442,
+            4.246701168898195,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.17895277558747852,
+          "dx_m": 0.10892362296197633,
+          "dy_m": -0.14198500009261394,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.0468513718748595,
+            1.1225228217552927,
+            10.936205534456104
+          ],
+          "pred_xyz_world": [
+            -1.9973412804313442,
+            4.246701168898195,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.17895277558747852,
+          "dx_m": 0.10892362296197633,
+          "dy_m": -0.14198500009261394,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -2.0468513718748595,
+            1.1225228217552927,
+            10.936205534456104
+          ],
+          "pred_xyz_world": [
+            -1.9973412804313442,
+            4.246701168898195,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00235_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.4168454119981731,
+          "dx_m": -0.16461984550201691,
+          "dy_m": -0.38296266654965194,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.284914991850563,
+            1.2253831903116903,
+            9.800751234297843
+          ],
+          "pred_xyz_world": [
+            2.362283754634789,
+            3.843382011201488,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.4168454119981731,
+          "dx_m": -0.16461984550201691,
+          "dy_m": -0.38296266654965194,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.284914991850563,
+            1.2253831903116903,
+            9.800751234297843
+          ],
+          "pred_xyz_world": [
+            2.362283754634789,
+            3.843382011201488,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.4168454119981731,
+          "dx_m": -0.16461984550201691,
+          "dy_m": -0.38296266654965194,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.284914991850563,
+            1.2253831903116903,
+            9.800751234297843
+          ],
+          "pred_xyz_world": [
+            2.362283754634789,
+            3.843382011201488,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00235_frame_001",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.08446639564190275,
+          "dx_m": 0.043641334869573,
+          "dy_m": -0.07231877960485811,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.485635872580379,
+            1.2410485074993458,
+            10.013405759801882
+          ],
+          "pred_xyz_world": [
+            2.570544935006379,
+            4.154025898146282,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.08446639564190275,
+          "dx_m": 0.043641334869573,
+          "dy_m": -0.07231877960485811,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.485635872580379,
+            1.2410485074993458,
+            10.013405759801882
+          ],
+          "pred_xyz_world": [
+            2.570544935006379,
+            4.154025898146282,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.08446639564190275,
+          "dx_m": 0.043641334869573,
+          "dy_m": -0.07231877960485811,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.485635872580379,
+            1.2410485074993458,
+            10.013405759801882
+          ],
+          "pred_xyz_world": [
+            2.570544935006379,
+            4.154025898146282,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 7.312509485017485e-10,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00235_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.22297461574888577,
+          "dx_m": -0.022671443652899193,
+          "dy_m": -0.2218190364036765,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.430584425583105,
+            1.2342814655087522,
+            9.859487795144041
+          ],
+          "pred_xyz_world": [
+            2.5042321564839067,
+            4.004525641347463,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.22297461574888577,
+          "dx_m": -0.022671443652899193,
+          "dy_m": -0.2218190364036765,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.430584425583105,
+            1.2342814655087522,
+            9.859487795144041
+          ],
+          "pred_xyz_world": [
+            2.5042321564839067,
+            4.004525641347463,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.22297461574888577,
+          "dx_m": -0.022671443652899193,
+          "dy_m": -0.2218190364036765,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.430584425583105,
+            1.2342814655087522,
+            9.859487795144041
+          ],
+          "pred_xyz_world": [
+            2.5042321564839067,
+            4.004525641347463,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00235_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.19192990996529385,
+          "dx_m": 0.026694195724009884,
+          "dy_m": -0.19006448972370915,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.4784548993594595,
+            1.2145215801495661,
+            9.904435851442328
+          ],
+          "pred_xyz_world": [
+            2.553597795860816,
+            4.036280188027431,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.19192990996529385,
+          "dx_m": 0.026694195724009884,
+          "dy_m": -0.19006448972370915,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.4784548993594595,
+            1.2145215801495661,
+            9.904435851442328
+          ],
+          "pred_xyz_world": [
+            2.553597795860816,
+            4.036280188027431,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.19192990996529385,
+          "dx_m": 0.026694195724009884,
+          "dy_m": -0.19006448972370915,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.4784548993594595,
+            1.2145215801495661,
+            9.904435851442328
+          ],
+          "pred_xyz_world": [
+            2.553597795860816,
+            4.036280188027431,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 1.995378525931249e-08,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00236_frame_000",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 7.839981856783419,
+          "dx_m": -1.423100788741101,
+          "dy_m": 7.5906257752426205,
+          "dz_m": -1.3500000000000005,
+          "pred_xyz_cam": [
+            -1.3879587785868912,
+            -0.28310245952634244,
+            18.687051582675416
+          ],
+          "pred_xyz_world": [
+            -2.2486839338526856,
+            12.071793752052278,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 7.839981856783419,
+          "dx_m": -1.423100788741101,
+          "dy_m": 7.5906257752426205,
+          "dz_m": -1.3500000000000005,
+          "pred_xyz_cam": [
+            -1.3879587785868912,
+            -0.28310245952634244,
+            18.687051582675416
+          ],
+          "pred_xyz_world": [
+            -2.2486839338526856,
+            12.071793752052278,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 1.331076370817208,
+          "dx_m": -0.2055807292706584,
+          "dy_m": 1.2890655407155664,
+          "dz_m": -0.260405261928665,
+          "pred_xyz_cam": [
+            -0.9058243451558501,
+            -0.18476132286403169,
+            12.195741346154717
+          ],
+          "pred_xyz_world": [
+            -1.031163874382243,
+            5.770233517525224,
+            1.0895947380713351
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9997201868019009,
+          "z_elev_pred_m": 1.1055598258972168
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00236_frame_001",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 8.12808936440878,
+          "dx_m": -1.4880521267005389,
+          "dy_m": 7.875851546597176,
+          "dz_m": -1.3499999999999996,
+          "pred_xyz_cam": [
+            -1.4399686792851802,
+            -0.305964004947596,
+            18.925243771945826
+          ],
+          "pred_xyz_world": [
+            -2.3136352718121236,
+            12.357019523406834,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 8.12808936440878,
+          "dx_m": -1.4880521267005389,
+          "dy_m": 7.875851546597176,
+          "dz_m": -1.3499999999999996,
+          "pred_xyz_cam": [
+            -1.4399686792851802,
+            -0.305964004947596,
+            18.925243771945826
+          ],
+          "pred_xyz_world": [
+            -2.3136352718121236,
+            12.357019523406834,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 1.6988464059889703,
+          "dx_m": -0.26041022054905194,
+          "dy_m": 1.6522594939038946,
+          "dz_m": -0.2971602143283656,
+          "pred_xyz_cam": [
+            -0.9521791884081803,
+            -0.20231867686020769,
+            12.514316119808818
+          ],
+          "pred_xyz_world": [
+            -1.0859933656606366,
+            6.133427470713552,
+            1.0528397856716345
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9989615653454945,
+          "z_elev_pred_m": 1.0623327493667603
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00236_frame_002",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 7.785198925824291,
+          "dx_m": -1.4711799128105165,
+          "dy_m": 7.5247891650729,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -1.460514918182719,
+            -0.19302613851237294,
+            18.609683563035627
+          ],
+          "pred_xyz_world": [
+            -2.2967630579221012,
+            12.005957141882558,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 7.785198925824291,
+          "dx_m": -1.4711799128105165,
+          "dy_m": 7.5247891650729,
+          "dz_m": -1.35,
+          "pred_xyz_cam": [
+            -1.460514918182719,
+            -0.19302613851237294,
+            18.609683563035627
+          ],
+          "pred_xyz_world": [
+            -2.2967630579221012,
+            12.005957141882558,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 1.0178435651695623,
+          "dx_m": -0.16327625911551458,
+          "dy_m": 0.980194469217075,
+          "dz_m": -0.22037510948966932,
+          "pred_xyz_cam": [
+            -0.9309364800083971,
+            -0.12303542517724618,
+            11.861866725605827
+          ],
+          "pred_xyz_world": [
+            -0.9888594042270993,
+            5.461362446026732,
+            1.1296248905103308
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9997918934052518,
+          "z_elev_pred_m": 1.1212149858474731
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00236_frame_003",
+      "surface": "elevated",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 7.655154217155587,
+          "dx_m": -1.1109507158599843,
+          "dy_m": 7.452829972256521,
+          "dz_m": -1.3499999999999996,
+          "pred_xyz_cam": [
+            -1.1141926992453912,
+            -0.29493165920108855,
+            18.524134215838778
+          ],
+          "pred_xyz_world": [
+            -1.936533860971569,
+            11.933997949066178,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 7.655154217155587,
+          "dx_m": -1.1109507158599843,
+          "dy_m": 7.452829972256521,
+          "dz_m": -1.3499999999999996,
+          "pred_xyz_cam": [
+            -1.1141926992453912,
+            -0.29493165920108855,
+            18.524134215838778
+          ],
+          "pred_xyz_world": [
+            -1.936533860971569,
+            11.933997949066178,
+            4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.21759287648903802,
+          "dx_m": 0.2133332181982721,
+          "dy_m": -0.0022821441537459464,
+          "dz_m": -0.042783054238843876,
+          "pred_xyz_cam": [
+            -0.6529164336529366,
+            -0.17282982308835532,
+            10.85513453544003
+          ],
+          "pred_xyz_world": [
+            -0.6122499269133126,
+            4.478885832655911,
+            1.3072169457611562
+          ],
+          "source": "elev_plane_fused",
+          "elev_prob": 0.9999800623695888,
+          "z_elev_pred_m": 1.2789959907531738
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00237_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.3820250875183417,
+          "dx_m": 0.16382942005966594,
+          "dy_m": -0.3451131533516367,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.6510031749136862,
+            1.0405881605174823,
+            11.546993487553861
+          ],
+          "pred_xyz_world": [
+            -1.6881887321027473,
+            5.272427302382951,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.3820250875183417,
+          "dx_m": 0.16382942005966594,
+          "dy_m": -0.3451131533516367,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.6510031749136862,
+            1.0405881605174823,
+            11.546993487553861
+          ],
+          "pred_xyz_world": [
+            -1.6881887321027473,
+            5.272427302382951,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.3820250875183417,
+          "dx_m": 0.16382942005966594,
+          "dy_m": -0.3451131533516367,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.6510031749136862,
+            1.0405881605174823,
+            11.546993487553861
+          ],
+          "pred_xyz_world": [
+            -1.6881887321027473,
+            5.272427302382951,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00237_frame_001",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.39045742426155283,
+          "dx_m": 0.09724518943105176,
+          "dy_m": -0.37815390159759676,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.7300140335751346,
+            0.990803583092334,
+            11.437763763694129
+          ],
+          "pred_xyz_world": [
+            -1.7547729627313615,
+            5.239386554136991,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.39045742426155283,
+          "dx_m": 0.09724518943105176,
+          "dy_m": -0.37815390159759676,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.7300140335751346,
+            0.990803583092334,
+            11.437763763694129
+          ],
+          "pred_xyz_world": [
+            -1.7547729627313615,
+            5.239386554136991,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.39045742426155283,
+          "dx_m": 0.09724518943105176,
+          "dy_m": -0.37815390159759676,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.7300140335751346,
+            0.990803583092334,
+            11.437763763694129
+          ],
+          "pred_xyz_world": [
+            -1.7547729627313615,
+            5.239386554136991,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00237_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.3111633483961304,
+          "dx_m": -0.014960513281881083,
+          "dy_m": -0.3108034948764784,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -1.8570304454310558,
+            1.0422837747701466,
+            11.608936139350233
+          ],
+          "pred_xyz_world": [
+            -1.8669786654442944,
+            5.306736960858109,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.3111633483961304,
+          "dx_m": -0.014960513281881083,
+          "dy_m": -0.3108034948764784,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -1.8570304454310558,
+            1.0422837747701466,
+            11.608936139350233
+          ],
+          "pred_xyz_world": [
+            -1.8669786654442944,
+            5.306736960858109,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.3111633483961304,
+          "dx_m": -0.014960513281881083,
+          "dy_m": -0.3108034948764784,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            -1.8570304454310558,
+            1.0422837747701466,
+            11.608936139350233
+          ],
+          "pred_xyz_world": [
+            -1.8669786654442944,
+            5.306736960858109,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00237_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.36076605506135245,
+          "dx_m": 0.07302511665117639,
+          "dy_m": -0.353298002856814,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.8047899766419278,
+            1.0687941412357276,
+            11.500787267849518
+          ],
+          "pred_xyz_world": [
+            -1.7789930355112369,
+            5.264242452877774,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.36076605506135245,
+          "dx_m": 0.07302511665117639,
+          "dy_m": -0.353298002856814,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.8047899766419278,
+            1.0687941412357276,
+            11.500787267849518
+          ],
+          "pred_xyz_world": [
+            -1.7789930355112369,
+            5.264242452877774,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.36076605506135245,
+          "dx_m": 0.07302511665117639,
+          "dy_m": -0.353298002856814,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            -1.8047899766419278,
+            1.0687941412357276,
+            11.500787267849518
+          ],
+          "pred_xyz_world": [
+            -1.7789930355112369,
+            5.264242452877774,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00238_frame_000",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.35862999098042053,
+          "dx_m": -0.10729542459394059,
+          "dy_m": -0.3422033931623476,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.942917088614324,
+            1.245148098037787,
+            10.65835902356553
+          ],
+          "pred_xyz_world": [
+            2.8213751064405463,
+            3.7247378042941213,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.35862999098042053,
+          "dx_m": -0.10729542459394059,
+          "dy_m": -0.3422033931623476,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.942917088614324,
+            1.245148098037787,
+            10.65835902356553
+          ],
+          "pred_xyz_world": [
+            2.8213751064405463,
+            3.7247378042941213,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.35862999098042053,
+          "dx_m": -0.10729542459394059,
+          "dy_m": -0.3422033931623476,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.942917088614324,
+            1.245148098037787,
+            10.65835902356553
+          ],
+          "pred_xyz_world": [
+            2.8213751064405463,
+            3.7247378042941213,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00238_frame_001",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.26605805518339987,
+          "dx_m": -0.003649309992279637,
+          "dy_m": -0.26603302664246975,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            2.9905984670351637,
+            1.2027550988343363,
+            10.764160478113945
+          ],
+          "pred_xyz_world": [
+            2.9250212210422073,
+            3.800908170813999,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.26605805518339987,
+          "dx_m": -0.003649309992279637,
+          "dy_m": -0.26603302664246975,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            2.9905984670351637,
+            1.2027550988343363,
+            10.764160478113945
+          ],
+          "pred_xyz_world": [
+            2.9250212210422073,
+            3.800908170813999,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.26605805518339987,
+          "dx_m": -0.003649309992279637,
+          "dy_m": -0.26603302664246975,
+          "dz_m": -4.440892098500626e-16,
+          "pred_xyz_cam": [
+            2.9905984670351637,
+            1.2027550988343363,
+            10.764160478113945
+          ],
+          "pred_xyz_world": [
+            2.9250212210422073,
+            3.800908170813999,
+            -4.440892098500626e-16
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00238_frame_002",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.3401921719602475,
+          "dx_m": -0.03953595440560864,
+          "dy_m": -0.3378869961573958,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.994423257286457,
+            1.2055122290844116,
+            10.676073240496892
+          ],
+          "pred_xyz_world": [
+            2.8891345766288783,
+            3.729054201299073,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.3401921719602475,
+          "dx_m": -0.03953595440560864,
+          "dy_m": -0.3378869961573958,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.994423257286457,
+            1.2055122290844116,
+            10.676073240496892
+          ],
+          "pred_xyz_world": [
+            2.8891345766288783,
+            3.729054201299073,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.3401921719602475,
+          "dx_m": -0.03953595440560864,
+          "dy_m": -0.3378869961573958,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.994423257286457,
+            1.2055122290844116,
+            10.676073240496892
+          ],
+          "pred_xyz_world": [
+            2.8891345766288783,
+            3.729054201299073,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    },
+    {
+      "sample_id": "scene_00238_frame_003",
+      "surface": "floor",
+      "detected": true,
+      "methods": {
+        "B0_floor_baseline": {
+          "localized": true,
+          "err_3d_m": 0.3337385532611614,
+          "dx_m": -0.07914562389631108,
+          "dy_m": -0.32421812434056996,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.9303710595516934,
+            1.2026851888568542,
+            10.733623038147227
+          ],
+          "pred_xyz_world": [
+            2.849524907138176,
+            3.742723073115899,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B0_floor_uncapped": {
+          "localized": true,
+          "err_3d_m": 0.3337385532611614,
+          "dx_m": -0.07914562389631108,
+          "dy_m": -0.32421812434056996,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.9303710595516934,
+            1.2026851888568542,
+            10.733623038147227
+          ],
+          "pred_xyz_world": [
+            2.849524907138176,
+            3.742723073115899,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 0.0,
+          "z_elev_pred_m": 0.0
+        },
+        "B1_direction_b": {
+          "localized": true,
+          "err_3d_m": 0.3337385532611614,
+          "dx_m": -0.07914562389631108,
+          "dy_m": -0.32421812434056996,
+          "dz_m": 0.0,
+          "pred_xyz_cam": [
+            2.9303710595516934,
+            1.2026851888568542,
+            10.733623038147227
+          ],
+          "pred_xyz_world": [
+            2.849524907138176,
+            3.742723073115899,
+            0.0
+          ],
+          "source": "floor_geom",
+          "elev_prob": 9.357622968839299e-14,
+          "z_elev_pred_m": 0.0
+        }
+      }
+    }
+  ]
+}

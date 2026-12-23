@@ -50,6 +50,16 @@ class ForegroundGateConfig:
     global_check_wh: Tuple[int, int] = (128, 72)
     # Safety: never veto extreme-emergence flames; allow veto even at high Layer-1 conf (e.g. 0.98 LEDs)
     max_veto_conf: float = 0.995
+    # Optional 24/7 Slow-EMA background adaptation + calm-scene reacquisition
+    ema_enabled: bool = False
+    ema_alpha: float = 0.005
+    ema_update_interval: int = 10
+    ema_box_dilate_ratio: float = 0.50
+    ema_box_dilate_min_px: int = 16
+    ema_mask_warm: bool = True
+    ema_reacquire_frames: int = 30
+    ema_reacquire_motion_thr: float = 0.01
+    ema_reacquire_ncc_thr: float = 0.90
 
 
 @dataclass
@@ -90,21 +100,62 @@ class StaticBackgroundForegroundGate:
         self.cfg = cfg or ForegroundGateConfig()
         self.bg_bgr = np.ascontiguousarray(bg_bgr, dtype=np.uint8)
         self.H, self.W = self.bg_bgr.shape[:2]
+        self._bg_bgr_f: Optional[np.ndarray] = None
+        self._ema_step_count: int = 0
+        self._low_ncc_streak: int = 0
+        self._reacquire_ref: Optional[np.ndarray] = None
+        self.last_global_ncc: float = 1.0
+        self._refresh_derived_from_bgr()
+
+        # Telemetry
+        self.stats = {
+            "checked": 0,
+            "kept": 0,
+            "vetoed_static_bg": 0,
+            "failsafe_pass": 0,
+            "ema_updates": 0,
+            "ema_skipped_ncc": 0,
+            "ema_reacquired": 0,
+        }
+
+    def _refresh_derived_from_bgr(self) -> None:
         self.bg_gray = cv2.cvtColor(self.bg_bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
-        # Precompute warm-chroma channel (R - B) for fast lookup
-        self.bg_rb = self.bg_bgr[..., 2].astype(np.float32) - self.bg_bgr[..., 0].astype(np.float32)
-        # Precompute small grayscale template for fast global camera-alignment & day/night check
+        self.bg_rb = np.subtract(self.bg_bgr[..., 2], self.bg_bgr[..., 0], dtype=np.float32)
         gw, gh = self.cfg.global_check_wh
         self._bg_small = cv2.cvtColor(
             cv2.resize(self.bg_bgr, (gw, gh), interpolation=cv2.INTER_NEAREST),
             cv2.COLOR_BGR2GRAY,
         ).astype(np.float32)
 
-        # Telemetry
-        self.stats = {"checked": 0, "kept": 0, "vetoed_static_bg": 0, "failsafe_pass": 0}
+    def reseed(self, frame_bgr: np.ndarray) -> None:
+        """Cleanly reset I_bg from a calm new-modality / shifted reference frame."""
+        if frame_bgr is None or frame_bgr.size == 0:
+            raise ValueError("frame_bgr must be a non-empty BGR image.")
+        fH, fW = frame_bgr.shape[:2]
+        frame_use = (
+            cv2.resize(frame_bgr, (self.W, self.H), interpolation=cv2.INTER_LINEAR)
+            if (fH != self.H or fW != self.W)
+            else frame_bgr
+        )
+        self.bg_bgr = np.ascontiguousarray(frame_use, dtype=np.uint8)
+        self._bg_bgr_f = None
+        self._low_ncc_streak = 0
+        self._reacquire_ref = None
+        self.last_global_ncc = 1.0
+        self._refresh_derived_from_bgr()
 
     def reset_stats(self) -> None:
-        self.stats = {"checked": 0, "kept": 0, "vetoed_static_bg": 0, "failsafe_pass": 0}
+        self.stats = {
+            "checked": 0,
+            "kept": 0,
+            "vetoed_static_bg": 0,
+            "failsafe_pass": 0,
+            "ema_updates": 0,
+            "ema_skipped_ncc": 0,
+            "ema_reacquired": 0,
+            "bump_events": 0,
+            "illum_reacquires": 0,
+        }
 
     def save(self, path: Path | str) -> Path:
         p = Path(path)
@@ -261,13 +312,138 @@ class StaticBackgroundForegroundGate:
         if not detections:
             return [], []
         # Compute global alignment ONCE per frame
-        fH, fW = frame_bgr.shape[:2]
-        frame_use = cv2.resize(frame_bgr, (self.W, self.H), interpolation=cv2.INTER_LINEAR) if (fH != self.H or fW != self.W) else frame_bgr
-        gncc = self.check_global_alignment(frame_use)
+        gncc = self.check_global_alignment(frame_bgr)
+        self.last_global_ncc = gncc
         kept, decisions = [], []
         for d in detections:
-            dec = self.evaluate_detection(frame_use, d.box_xyxy, conf=d.conf, global_ncc=gncc)
+            dec = self.evaluate_detection(frame_bgr, d.box_xyxy, conf=d.conf, global_ncc=gncc)
             decisions.append(dec)
             if dec.keep:
                 kept.append(d)
         return kept, decisions
+
+    def update(
+        self,
+        frame_bgr: np.ndarray,
+        active_boxes: Optional[Sequence[Sequence[float]]] = None,
+        motion_mask: Optional[np.ndarray] = None,
+        global_ncc: Optional[float] = None,
+        force: bool = False,
+    ) -> bool:
+        """
+        Masked Slow-EMA background adaptation for 24/7 illumination drift + calm reacquire.
+        Never updates inside active fire boxes, moving-pixel masks, or dynamic bright-warm cues.
+        Returns True iff `I_bg` was updated or reacquired on this call.
+        """
+        if not self.cfg.enabled or frame_bgr is None or frame_bgr.size == 0:
+            return False
+        if not self.cfg.ema_enabled and not force:
+            return False
+
+        self._ema_step_count += 1
+        if not force and self.cfg.ema_update_interval > 1 and (self._ema_step_count % self.cfg.ema_update_interval != 0):
+            return False
+
+        fH, fW = frame_bgr.shape[:2]
+        if fH != self.H or fW != self.W:
+            sx, sy = self.W / float(fW), self.H / float(fH)
+            frame_use = cv2.resize(frame_bgr, (self.W, self.H), interpolation=cv2.INTER_LINEAR)
+            scaled_boxes = [
+                [float(b[0]) * sx, float(b[1]) * sy, float(b[2]) * sx, float(b[3]) * sy]
+                for b in (active_boxes or ())
+            ]
+        else:
+            frame_use = frame_bgr
+            scaled_boxes = [
+                [float(b[0]), float(b[1]), float(b[2]), float(b[3])]
+                for b in (active_boxes or ())
+            ]
+
+        gw, gh = self.cfg.global_check_wh
+        cur_s = cv2.cvtColor(
+            cv2.resize(frame_use, (gw, gh), interpolation=cv2.INTER_NEAREST),
+            cv2.COLOR_BGR2GRAY,
+        ).astype(np.float32)
+        gncc = _normalized_cross_corr(cur_s, self._bg_small) if global_ncc is None else float(global_ncc)
+        self.last_global_ncc = gncc
+        motion_ratio = float(np.mean(motion_mask > 0)) if (motion_mask is not None and motion_mask.size > 0) else 0.0
+
+        if gncc < self.cfg.min_global_ncc:
+            self.stats["ema_skipped_ncc"] += 1
+            is_calm = (motion_ratio <= self.cfg.ema_reacquire_motion_thr) and (not scaled_boxes)
+            if self.cfg.ema_reacquire_frames > 0 and is_calm:
+                if (
+                    self._reacquire_ref is not None
+                    and _normalized_cross_corr(cur_s, self._reacquire_ref) >= self.cfg.ema_reacquire_ncc_thr
+                ):
+                    self._low_ncc_streak += 1
+                else:
+                    self._reacquire_ref = cur_s
+                    self._low_ncc_streak = 1
+                if self._low_ncc_streak >= self.cfg.ema_reacquire_frames:
+                    self.reseed(frame_use)
+                    self.stats["ema_reacquired"] += 1
+                    return True
+            else:
+                self._low_ncc_streak = 0
+                self._reacquire_ref = None
+            return False
+
+        self._low_ncc_streak = 0
+        self._reacquire_ref = None
+
+        # Anti-fire-burn-in mask: 255 = safe background pixel to update, 0 = frozen
+        update_mask = np.full((self.H, self.W), 255, dtype=np.uint8)
+        for bx1, by1, bx2, by2 in scaled_boxes:
+            pad = max(
+                int(self.cfg.ema_box_dilate_min_px),
+                int(round(self.cfg.ema_box_dilate_ratio * max(1.0, bx2 - bx1, by2 - by1))),
+            )
+            mx1 = max(0, int(round(bx1)) - pad)
+            my1 = max(0, int(round(by1)) - pad)
+            mx2 = min(self.W, int(round(bx2)) + pad)
+            my2 = min(self.H, int(round(by2)) + pad)
+            if mx2 > mx1 and my2 > my1:
+                update_mask[my1:my2, mx1:mx2] = 0
+
+        if motion_mask is not None and motion_mask.size > 0:
+            mm = (motion_mask > 0).astype(np.uint8) * 255
+            if mm.shape[0] != self.H or mm.shape[1] != self.W:
+                mm = cv2.resize(mm, (self.W, self.H), interpolation=cv2.INTER_NEAREST)
+            mm = cv2.dilate(mm, np.ones((5, 5), dtype=np.uint8), iterations=1)
+            update_mask[mm > 0] = 0
+
+        if self.cfg.ema_mask_warm:
+            uw, uh = min(320, self.W), min(180, self.H)
+            g_gain = float(np.clip((float(cur_s.mean()) + 5.0) / (float(self._bg_small.mean()) + 5.0), 0.45, 2.20))
+            fr_s = cv2.resize(frame_use, (uw, uh), interpolation=cv2.INTER_NEAREST)
+            bg_g_s = cv2.resize(self.bg_gray, (uw, uh), interpolation=cv2.INTER_NEAREST)
+            cur_g_s = cv2.cvtColor(fr_s, cv2.COLOR_BGR2GRAY).astype(np.float32)
+            r_s = fr_s[..., 2].astype(np.int16)
+            g_s = fr_s[..., 1].astype(np.int16)
+            b_s = fr_s[..., 0].astype(np.int16)
+            chroma_s = float(np.mean(np.abs(r_s - g_s) + np.abs(g_s - b_s)))
+            if chroma_s < 8.0:
+                warm_s = (
+                    (cur_g_s >= 195.0)
+                    & (bg_g_s < 185.0)
+                    & (cur_g_s > (bg_g_s * g_gain + 25.0))
+                ).astype(np.uint8) * 255
+            else:
+                bg_rb_s = cv2.resize(self.bg_rb, (uw, uh), interpolation=cv2.INTER_NEAREST)
+                warm_s = (
+                    (r_s >= 185)
+                    & ((r_s - b_s) >= 40)
+                    & (bg_rb_s < 30.0)
+                    & (cur_g_s > (bg_g_s * g_gain + 25.0))
+                ).astype(np.uint8) * 255
+            warm_full = cv2.resize(warm_s, (self.W, self.H), interpolation=cv2.INTER_NEAREST)
+            update_mask[warm_full > 0] = 0
+
+        if self._bg_bgr_f is None:
+            self._bg_bgr_f = self.bg_bgr.astype(np.float32)
+        cv2.accumulateWeighted(frame_use, self._bg_bgr_f, float(self.cfg.ema_alpha), mask=update_mask)
+        self.bg_bgr = cv2.convertScaleAbs(self._bg_bgr_f)
+        self._refresh_derived_from_bgr()
+        self.stats["ema_updates"] += 1
+        return True

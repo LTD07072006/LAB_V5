@@ -32,10 +32,13 @@ from typing import Deque, Dict, List, Optional, Sequence, Tuple
 import cv2
 import numpy as np
 
+from anisotropic_3d_filter import _EYE3, _inv_spd_3x3, ensure_spd
 from cctv_geometry_3d import (
     CCTVDirectLiftingHead,
     CCTVGroundPlaneLocalizer,
     CCTVLocation3D,
+    _has_distortion,
+    _undistort_pixel,
     floor_normal_from_tilt,
 )
 from pfire_bridge import (
@@ -137,8 +140,10 @@ class Layer4Config:
     elev_median_window: int = 5
     plane_rel_sigma: float = 1.4
     fps: float = 10.0
-    temporal_3d_mode: str = "scalar_ema"
+    temporal_3d_mode: str = "anisotropic_info"
     aniso_filter_cfg: Optional[object] = None
+    conformal_alpha: float = 0.05
+    calib_cov: Optional[np.ndarray] = None
     # SAM_Experiment p_fire bridge options
     enable_pfire_footprint_clamp: bool = True
     pfire_bottom_ratio: float = 0.35
@@ -146,6 +151,25 @@ class Layer4Config:
     enable_pfire_2d_jump_guard: bool = True
     pfire_max_2d_jump_px: float = 28.0
     pfire_max_frame_diff: float = 25.0
+    # Dual-threshold M-of-N confirmation (ByteTrack-style)
+    enable_dual_threshold: bool = False
+    dual_high_conf: float = 0.50
+    dual_low_conf: float = 0.22
+    confirm_window: int = 4
+    candidate_max_miss: int = 2
+    # IR-safe smoke-vs-flame core veto
+    enable_smoke_core_veto: bool = False
+    smoke_veto_max_conf: float = 0.85
+    smoke_veto_min_peak_luma: float = 195.0
+    smoke_veto_min_warm_frac: float = 0.005
+    # P10: 3D Mahalanobis + depth-scale multi-fire association
+    enable_3d_mahal_matching: bool = False
+    mahal_3d_weight: float = 0.35
+    scale_log_weight: float = 0.45
+    mahal_3d_gate: float = 3.5
+    mahal_3d_hard_reject: float = 8.0
+    mahal_3d_reg_m: float = 0.20
+    mahal_3d_miss_q_m: float = 0.15
 
 
 def bbox_iou(a: Sequence[float], b: Sequence[float]) -> float:
@@ -158,6 +182,49 @@ def bbox_iou(a: Sequence[float], b: Sequence[float]) -> float:
     area_b = max(0.0, float(b[2]) - float(b[0])) * max(0.0, float(b[3]) - float(b[1]))
     denom = area_a + area_b - inter
     return float(inter / denom) if denom > 1e-9 else 0.0
+
+
+def check_flame_core_luma(
+    frame_bgr: np.ndarray,
+    box_xyxy: Sequence[float],
+    min_peak_luma: float = 195.0,
+    min_warm_frac: float = 0.005,
+) -> Tuple[bool, Dict[str, float]]:
+    """
+    Lightweight IR-safe flame-core luminance & warm-pixel check (< 0.2 ms CPU).
+    Rejects cool gray smoke / dark false-positive boxes while bypassing empty,
+    tiny (< 4 px), or grayscale/IR ROIs fail-safe.
+    """
+    if frame_bgr is None or frame_bgr.size == 0:
+        return True, {"empty_bypass": 1.0}
+    H, W = frame_bgr.shape[:2]
+    x1 = max(0, min(W, int(round(float(box_xyxy[0])))))
+    y1 = max(0, min(H, int(round(float(box_xyxy[1])))))
+    x2 = max(0, min(W, int(round(float(box_xyxy[2])))))
+    y2 = max(0, min(H, int(round(float(box_xyxy[3])))))
+    if x2 - x1 < 4 or y2 - y1 < 4:
+        return True, {"empty_bypass": 1.0}
+
+    if frame_bgr.ndim < 3 or frame_bgr.shape[2] < 3:
+        return True, {"ir_bypass": 1.0, "chroma": 0.0}
+
+    roi = frame_bgr[y1:y2, x1:x2]
+    b = roi[..., 0].astype(np.float32)
+    g = roi[..., 1].astype(np.float32)
+    r = roi[..., 2].astype(np.float32)
+    chroma = float(np.mean(np.abs(r - g) + np.abs(g - b)))
+    if chroma < 8.0:
+        return True, {"ir_bypass": 1.0, "chroma": chroma}
+
+    gray = 0.114 * b + 0.587 * g + 0.299 * r
+    flat_gray = gray.ravel()
+    k98 = int(0.98 * (flat_gray.size - 1))
+    v_peak = float(np.partition(flat_gray, k98)[k98])
+    warm_or_white = ((r >= 180.0) & ((r - b) >= 35.0)) | (gray >= 238.0)
+    warm_frac = float(np.mean(warm_or_white))
+    stats = {"chroma": chroma, "v_peak": v_peak, "warm_frac": warm_frac}
+    ok = (v_peak >= float(min_peak_luma)) and (warm_frac >= float(min_warm_frac))
+    return ok, stats
 
 
 def extract_roi_signature(
@@ -226,28 +293,71 @@ def _match_detections_to_tracks(
     tracks: List["_FireTrack"],
     iou_thr: float,
     kpt_dist_diag_ratio: float,
+    cfg: Optional[Layer4Config] = None,
 ) -> Tuple[List[Tuple[int, int]], List[int], List[int]]:
     if not detections or not tracks:
         return [], list(range(len(detections))), list(range(len(tracks)))
 
+    use_3d = cfg is not None and bool(cfg.enable_3d_mahal_matching)
     n_det, n_trk = len(detections), len(tracks)
     cost = np.full((n_det, n_trk), 1e3, dtype=np.float64)
     valid = np.zeros((n_det, n_trk), dtype=bool)
 
     for i, d in enumerate(detections):
+        db = d.box_xyxy
+        diag_d = float(np.hypot(max(1.0, db[2] - db[0]), max(1.0, db[3] - db[1]))) if use_3d else 0.0
         for j, t in enumerate(tracks):
             tb = t.last_det.box_xyxy
-            iou = bbox_iou(d.box_xyxy, tb)
+            iou = bbox_iou(db, tb)
             bw = max(1.0, tb[2] - tb[0])
             bh = max(1.0, tb[3] - tb[1])
             diag = float(np.hypot(bw, bh))
             kpt_dist = float(np.hypot(d.kx - t.last_det.kx, d.ky - t.last_det.ky))
             kpt_norm = kpt_dist / max(diag, 10.0)
 
-            if iou >= iou_thr or kpt_norm <= kpt_dist_diag_ratio:
-                valid[i, j] = True
-                # Lower cost = higher IoU + closer BASE keypoint
-                cost[i, j] = (1.0 - iou) + 0.35 * min(kpt_norm, 2.0)
+            if not use_3d:
+                if iou >= iou_thr or kpt_norm <= kpt_dist_diag_ratio:
+                    valid[i, j] = True
+                    # Lower cost = higher IoU + closer BASE keypoint
+                    cost[i, j] = (1.0 - iou) + 0.35 * min(kpt_norm, 2.0)
+                continue
+
+            # 3D Mahalanobis + depth-scale consistency association
+            s_log = abs(float(np.log(max(diag_d, 4.0) / max(diag, 4.0))))
+            base_2d_cost = (1.0 - iou) + 0.35 * min(kpt_norm, 2.0)
+            scale_cost = cfg.scale_log_weight * min(s_log, 2.0)
+
+            loc_3d = t.last_loc_3d
+            xyz_d = None
+            if loc_3d is not None and loc_3d.xyz_cam is not None and t.localizer is not None:
+                plane_height_m = float(loc_3d.z_elev_m)
+                xyz_d, _ = t.localizer.intersect_plane(d.kx, d.ky, plane_height_m=plane_height_m)
+
+            if xyz_d is not None:
+                xyz_ref = np.asarray(loc_3d.xyz_cam, dtype=np.float64)
+                cov_base = (
+                    np.asarray(loc_3d.cov_3d_m, dtype=np.float64)
+                    if loc_3d.cov_3d_m is not None
+                    else (0.5 ** 2) * _EYE3
+                )
+                reg_var = float(cfg.mahal_3d_reg_m) ** 2 + float(t.misses) * (float(cfg.mahal_3d_miss_q_m) ** 2)
+                S_t = ensure_spd(cov_base + reg_var * _EYE3)
+                diff = xyz_d - xyz_ref
+                quad = float(diff @ _inv_spd_3x3(S_t) @ diff)
+                d_m3 = float(np.sqrt(max(0.0, quad)))
+
+                is_valid = (
+                    (iou >= iou_thr)
+                    or (kpt_norm <= kpt_dist_diag_ratio)
+                    or (d_m3 <= cfg.mahal_3d_gate)
+                ) and not (d_m3 > cfg.mahal_3d_hard_reject and iou < 0.15)
+                if is_valid:
+                    valid[i, j] = True
+                    cost[i, j] = base_2d_cost + cfg.mahal_3d_weight * min(d_m3 / 3.0, 2.5) + scale_cost
+            else:
+                if iou >= iou_thr or kpt_norm <= kpt_dist_diag_ratio:
+                    valid[i, j] = True
+                    cost[i, j] = base_2d_cost + scale_cost
 
     matches: List[Tuple[int, int]] = []
     if _hungarian is not None:
@@ -302,6 +412,8 @@ class _FireTrack:
         self.roi_hist: Deque[dict] = deque(maxlen=win)
         self.pfire_hist: Deque[Tuple[float, float]] = deque(maxlen=win)
         self.foot_hist: Deque[Tuple[float, float]] = deque(maxlen=win)
+        self.hit_frame_hist: Deque[int] = deque(maxlen=max(8, cfg.confirm_window + 2))
+        self.hit_frame_hist.append(frame_idx)
         self.last_dual_branch: Optional[DualBranchFireSemantics] = None
         self.det_hist.append(det)
         # Fixed integer pixel anchor for shift-free flicker measurement on tiny ROIs
@@ -391,6 +503,7 @@ class _FireTrack:
         camera_position: Optional[np.ndarray],
         use_temporal_filter: bool,
         frame_bgr: Optional[np.ndarray] = None,
+        dist_coeffs: Optional[Sequence[float]] = None,
     ) -> Tuple[Optional[CCTVLocation3D], Optional[np.ndarray]]:
         if self.localizer is None or image_size is None:
             return None, None
@@ -403,8 +516,11 @@ class _FireTrack:
         if n_cam is not None:
             n = np.asarray(n_cam, dtype=np.float64)
             self.localizer.n_cam = n / np.linalg.norm(n)
+        if dist_coeffs is not None:
+            self.localizer.dist_coeffs = np.asarray(dist_coeffs, dtype=np.float64).reshape(-1)
 
         # Step 1: Run Layer 3 localization (with closed-loop Sigma_2D if provided by DSNT!)
+        dt_sec = max(1, self.misses + 1) / max(self.cfg.fps, 1e-3)
         res = self.localizer.localize(
             det.kx,
             det.ky,
@@ -413,21 +529,17 @@ class _FireTrack:
             use_temporal_filter=use_temporal_filter,
             frame_bgr=frame_bgr,
             cov_2d_px=det.cov_2d_px,
+            dt_sec=dt_sec,
         )
         if res is None:
             return None, None
 
-        # Step 2: Per-track elevation probability & z_elev running-median lock
-        # (stabilizes borderline floor <-> elevated flips across frames)
+        # Step 2: Sync elevation telemetry histories from res (do NOT mutate res post-hoc;
+        # median-lock now happens inside CCTVGroundPlaneLocalizer.localize() before ray-plane XYZ).
         if self.localizer.lifting_head is not None and use_temporal_filter:
-            self.elev_prob_hist.append(res.elev_prob)
+            self.elev_prob_hist.append(float(res.elev_prob))
             if res.z_elev_m > 0.0:
-                self.z_elev_hist.append(res.z_elev_m)
-            if len(self.elev_prob_hist) >= 3:
-                med_prob = float(np.median(self.elev_prob_hist))
-                res.elev_prob = med_prob
-                if self.z_elev_hist and med_prob >= self.localizer.lifting_head.elev_thresh:
-                    res.z_elev_m = float(np.median(self.z_elev_hist))
+                self.z_elev_hist.append(float(res.z_elev_m))
 
         xyz_world = None
         if R_world_to_camera is not None and camera_position is not None:
@@ -455,6 +567,7 @@ class _FireTrack:
         R_world_to_camera: Optional[np.ndarray],
         camera_position: Optional[np.ndarray],
         is_first: bool = False,
+        dist_coeffs: Optional[Sequence[float]] = None,
     ) -> Layer4TrackOutput:
         if not is_first:
             self.last_det = det
@@ -463,6 +576,7 @@ class _FireTrack:
             self.hits += 1
             self.misses = 0
             self.det_hist.append(det)
+            self.hit_frame_hist.append(frame_idx)
 
         # Apply per-track 2D p_fire temporal jump guard BEFORE 3D ray-casting
         det_for_3d = det
@@ -492,7 +606,14 @@ class _FireTrack:
         # State transitions
         was_confirmed = self.state == TrackState.CONFIRMED
         if self.state == TrackState.CANDIDATE:
-            if self.hits >= self.cfg.min_hits:
+            if self.cfg.enable_dual_threshold:
+                win_hits = sum(
+                    1 for f in self.hit_frame_hist
+                    if (frame_idx - f) <= (self.cfg.confirm_window - 1)
+                )
+                if win_hits >= self.cfg.min_hits:
+                    self.state = TrackState.CONFIRMED
+            elif self.hits >= self.cfg.min_hits:
                 self.state = TrackState.CONFIRMED
 
         # Anti-static-FP evaluation (only when RGB frames are available and track has enough history)
@@ -534,10 +655,13 @@ class _FireTrack:
 
         # Warm-start 3D filter on exact frame when provisional promotes to confirmed
         if self.cfg.warm_start_3d and confirmed and not was_confirmed and self._provisional_obs is not None:
-            p_det, p_sz, p_K, p_n, p_h, p_R, p_C, p_bgr = self._provisional_obs
+            p_det, p_sz, p_K, p_n, p_h, p_R, p_C, p_bgr, p_dist = self._provisional_obs
             if self.localizer is not None:
                 self.localizer.reset_track()
-            self._localize_3d(p_det, p_sz, p_K, p_n, p_h, p_R, p_C, use_temporal_filter=True, frame_bgr=p_bgr)
+            self._localize_3d(
+                p_det, p_sz, p_K, p_n, p_h, p_R, p_C,
+                use_temporal_filter=True, frame_bgr=p_bgr, dist_coeffs=p_dist,
+            )
             self._provisional_obs = None
 
         loc_3d, xyz_w = None, None
@@ -546,9 +670,12 @@ class _FireTrack:
                 det_for_3d, image_size, K, n_cam, height_m, R_world_to_camera, camera_position,
                 use_temporal_filter=confirmed,
                 frame_bgr=frame_bgr,
+                dist_coeffs=dist_coeffs,
             )
             if provisional:
-                self._provisional_obs = (det_for_3d, image_size, K, n_cam, height_m, R_world_to_camera, camera_position, frame_bgr)
+                self._provisional_obs = (
+                    det_for_3d, image_size, K, n_cam, height_m, R_world_to_camera, camera_position, frame_bgr, dist_coeffs
+                )
         else:
             self._provisional_obs = None
 
@@ -611,7 +738,12 @@ class _FireTrack:
         self.age += 1
         self.misses += 1
         self._provisional_obs = None
-        if self.state == TrackState.CANDIDATE or self.misses > self.cfg.max_miss:
+        if self.state == TrackState.CANDIDATE:
+            max_cand_miss = self.cfg.candidate_max_miss if self.cfg.enable_dual_threshold else 0
+            if self.misses > max_cand_miss:
+                self.state = TrackState.LOST
+            return None
+        if self.misses > self.cfg.max_miss:
             self.state = TrackState.LOST
             return None
         if self.state == TrackState.CONFIRMED:
@@ -656,6 +788,9 @@ class Layer4TemporalEngine:
         default_n_cam: Optional[np.ndarray] = None,
         default_pitch_deg: float = 20.0,
         default_roll_deg: float = 0.0,
+        default_dist_coeffs: Optional[Sequence[float]] = None,
+        conformal_calibrator=None,
+        calib_cov: Optional[np.ndarray] = None,
     ):
         self.cfg = cfg or Layer4Config()
         self.lifting_head = lifting_head
@@ -669,25 +804,41 @@ class Layer4TemporalEngine:
             self.default_n_cam = n / np.linalg.norm(n)
         else:
             self.default_n_cam = floor_normal_from_tilt(default_pitch_deg, default_roll_deg)
+        self.default_dist_coeffs = (
+            np.asarray(default_dist_coeffs, dtype=np.float64).reshape(-1)
+            if default_dist_coeffs is not None
+            else None
+        )
+        self.conformal_calibrator = conformal_calibrator
+        calib_cov_use = calib_cov if calib_cov is not None else self.cfg.calib_cov
+        self.calib_cov = (
+            np.asarray(calib_cov_use, dtype=np.float64).reshape(3, 3)
+            if calib_cov_use is not None
+            else None
+        )
 
         self.tracks: List[_FireTrack] = []
         self._next_id = 1
         self.frame_idx = 0
+        self.smoke_core_vetoed_total: int = 0
 
     def reset(self) -> None:
         self.tracks.clear()
         self._next_id = 1
         self.frame_idx = 0
+        self.smoke_core_vetoed_total = 0
 
     def _spawn_localizer(
         self,
         K: Optional[np.ndarray],
         n_cam: Optional[np.ndarray],
         height_m: Optional[float],
+        dist_coeffs: Optional[Sequence[float]] = None,
     ) -> Optional[CCTVGroundPlaneLocalizer]:
         K_use = K if K is not None else self.default_K
         if K_use is None:
             return None
+        dist_use = dist_coeffs if dist_coeffs is not None else self.default_dist_coeffs
         return CCTVGroundPlaneLocalizer(
             height_m=float(height_m if height_m is not None else self.default_height_m),
             K=np.asarray(K_use, dtype=np.float64),
@@ -700,6 +851,12 @@ class Layer4TemporalEngine:
             elevation_prior=self.elevation_prior,
             temporal_mode=self.cfg.temporal_3d_mode,
             aniso_filter_cfg=self.cfg.aniso_filter_cfg,
+            fps=self.cfg.fps,
+            dist_coeffs=dist_use,
+            conformal_calibrator=self.conformal_calibrator,
+            conformal_alpha=self.cfg.conformal_alpha,
+            calib_cov=self.calib_cov,
+            elev_median_window=self.cfg.elev_median_window,
         )
 
     def step(
@@ -712,6 +869,7 @@ class Layer4TemporalEngine:
         height_m: Optional[float] = None,
         R_world_to_camera: Optional[np.ndarray] = None,
         camera_position: Optional[np.ndarray] = None,
+        dist_coeffs: Optional[Sequence[float]] = None,
     ) -> List[Layer4TrackOutput]:
         """Process one CCTV frame and return outputs for all active tracks."""
         self.frame_idx += 1
@@ -724,11 +882,32 @@ class Layer4TemporalEngine:
         # 3) Physical lower-footprint clamping
         K_eff = K if K is not None else self.default_K
         n_eff = n_cam if n_cam is not None else self.default_n_cam
+        dist_eff = dist_coeffs if dist_coeffs is not None else self.default_dist_coeffs
         conditioned_dets: List[Layer1Detection] = []
         for d in detections:
             kx, ky = float(d.kx), float(d.ky)
-            if self.cfg.enable_horizon_ceiling_filter and is_above_horizon_ceiling_light(kx, ky, K_eff, n_eff):
-                continue
+            if self.cfg.enable_horizon_ceiling_filter:
+                kx_h, ky_h = (
+                    _undistort_pixel(kx, ky, K_eff, dist_eff)
+                    if (K_eff is not None and _has_distortion(dist_eff))
+                    else (kx, ky)
+                )
+                if is_above_horizon_ceiling_light(kx_h, ky_h, K_eff, n_eff):
+                    continue
+            if (
+                self.cfg.enable_smoke_core_veto
+                and frame_bgr is not None
+                and d.conf < self.cfg.smoke_veto_max_conf
+            ):
+                ok_core, _ = check_flame_core_luma(
+                    frame_bgr,
+                    d.box_xyxy,
+                    min_peak_luma=self.cfg.smoke_veto_min_peak_luma,
+                    min_warm_frac=self.cfg.smoke_veto_min_warm_frac,
+                )
+                if not ok_core:
+                    self.smoke_core_vetoed_total += 1
+                    continue
             if self.pfire_corrector is not None and image_size is not None:
                 kx, ky, _ = self.pfire_corrector.correct(kx, ky, d.box_xyxy, image_size)
             elif self.cfg.enable_pfire_footprint_clamp:
@@ -739,7 +918,9 @@ class Layer4TemporalEngine:
                 if u_res is not None:
                     cov_2d = u_res.cov_2d_px
                     if u_res.refinement_applied:
-                        kx, ky = u_res.refined_xy
+                        rx, ry = u_res.refined_xy
+                        kx = float(np.clip(rx, d.box_xyxy[0], d.box_xyxy[2]))
+                        ky = float(np.clip(ry, d.box_xyxy[1], d.box_xyxy[3]))
             conditioned_dets.append(
                 Layer1Detection(
                     box_xyxy=list(d.box_xyxy), conf=d.conf, kx=kx, ky=ky, kpt_vis=d.kpt_vis, cov_2d_px=cov_2d
@@ -747,37 +928,96 @@ class Layer4TemporalEngine:
             )
         detections = conditioned_dets
 
-        matches, unmatched_d, unmatched_t = _match_detections_to_tracks(
-            detections, self.tracks, self.cfg.iou_threshold, self.cfg.kpt_dist_diag_ratio
-        )
-
         outputs: List[Layer4TrackOutput] = []
 
-        # 1. Update matched tracks
-        for di, ti in matches:
-            out = self.tracks[ti].update(
-                detections[di], self.frame_idx, frame_bgr, image_size,
-                K, n_cam, height_m, R_world_to_camera, camera_position, is_first=False,
-            )
-            outputs.append(out)
+        if self.cfg.enable_dual_threshold:
+            high_dets = [d for d in detections if d.conf >= self.cfg.dual_high_conf]
+            low_dets = [
+                d for d in detections
+                if self.cfg.dual_low_conf <= d.conf < self.cfg.dual_high_conf
+            ]
 
-        # 2. Spawn new candidate tracks for unmatched detections
-        for di in unmatched_d:
-            loc = self._spawn_localizer(K, n_cam, height_m)
-            trk = _FireTrack(self._next_id, detections[di], self.frame_idx, self.cfg, localizer=loc)
-            self._next_id += 1
-            out = trk.update(
-                detections[di], self.frame_idx, frame_bgr, image_size,
-                K, n_cam, height_m, R_world_to_camera, camera_position, is_first=True,
+            # Pass 1: match high-confidence detections against all active tracks
+            matches_high, unmatched_hd, unmatched_t = _match_detections_to_tracks(
+                high_dets, self.tracks, self.cfg.iou_threshold, self.cfg.kpt_dist_diag_ratio, cfg=self.cfg
             )
-            self.tracks.append(trk)
-            outputs.append(out)
 
-        # 3. Mark unmatched tracks as missed / coasting / lost
-        for ti in unmatched_t:
-            coast_out = self.tracks[ti].mark_missed()
-            if coast_out is not None:
-                outputs.append(coast_out)
+            # Pass 2: match low-confidence detections ONLY against unmatched CANDIDATE/CONFIRMED tracks
+            low_cand_indices = [
+                ti for ti in unmatched_t
+                if self.tracks[ti].state in (TrackState.CANDIDATE, TrackState.CONFIRMED)
+            ]
+            low_cand_tracks = [self.tracks[ti] for ti in low_cand_indices]
+            matches_low_local, _unmatched_ld, _unmatched_lct = _match_detections_to_tracks(
+                low_dets, low_cand_tracks, self.cfg.iou_threshold, self.cfg.kpt_dist_diag_ratio, cfg=self.cfg
+            )
+            matches_low = [(li, low_cand_indices[lci]) for li, lci in matches_low_local]
+            matched_t_set = {ti for _, ti in matches_high} | {ti for _, ti in matches_low}
+            still_unmatched_t = [ti for ti in unmatched_t if ti not in matched_t_set]
+
+            # 1a. Update Pass 1 matched tracks
+            for di, ti in matches_high:
+                out = self.tracks[ti].update(
+                    high_dets[di], self.frame_idx, frame_bgr, image_size,
+                    K, n_cam, height_m, R_world_to_camera, camera_position, is_first=False, dist_coeffs=dist_eff,
+                )
+                outputs.append(out)
+
+            # 1b. Update Pass 2 matched tracks
+            for li, ti in matches_low:
+                out = self.tracks[ti].update(
+                    low_dets[li], self.frame_idx, frame_bgr, image_size,
+                    K, n_cam, height_m, R_world_to_camera, camera_position, is_first=False, dist_coeffs=dist_eff,
+                )
+                outputs.append(out)
+
+            # 2. Spawn new candidate tracks ONLY from unmatched high_dets
+            for di in unmatched_hd:
+                loc = self._spawn_localizer(K, n_cam, height_m, dist_coeffs=dist_eff)
+                trk = _FireTrack(self._next_id, high_dets[di], self.frame_idx, self.cfg, localizer=loc)
+                self._next_id += 1
+                out = trk.update(
+                    high_dets[di], self.frame_idx, frame_bgr, image_size,
+                    K, n_cam, height_m, R_world_to_camera, camera_position, is_first=True, dist_coeffs=dist_eff,
+                )
+                self.tracks.append(trk)
+                outputs.append(out)
+
+            # 3. Mark remaining unmatched tracks as missed / coasting / lost
+            for ti in still_unmatched_t:
+                coast_out = self.tracks[ti].mark_missed()
+                if coast_out is not None:
+                    outputs.append(coast_out)
+        else:
+            matches, unmatched_d, unmatched_t = _match_detections_to_tracks(
+                detections, self.tracks, self.cfg.iou_threshold, self.cfg.kpt_dist_diag_ratio, cfg=self.cfg
+            )
+
+            # 1. Update matched tracks
+            for di, ti in matches:
+                out = self.tracks[ti].update(
+                    detections[di], self.frame_idx, frame_bgr, image_size,
+                    K, n_cam, height_m, R_world_to_camera, camera_position, is_first=False, dist_coeffs=dist_eff,
+                )
+                outputs.append(out)
+
+            # 2. Spawn new candidate tracks for unmatched detections
+            for di in unmatched_d:
+                loc = self._spawn_localizer(K, n_cam, height_m, dist_coeffs=dist_eff)
+                trk = _FireTrack(self._next_id, detections[di], self.frame_idx, self.cfg, localizer=loc)
+                self._next_id += 1
+                out = trk.update(
+                    detections[di], self.frame_idx, frame_bgr, image_size,
+                    K, n_cam, height_m, R_world_to_camera, camera_position, is_first=True, dist_coeffs=dist_eff,
+                )
+                self.tracks.append(trk)
+                outputs.append(out)
+
+            # 3. Mark unmatched tracks as missed / coasting / lost
+            for ti in unmatched_t:
+                coast_out = self.tracks[ti].mark_missed()
+                if coast_out is not None:
+                    outputs.append(coast_out)
 
         # 4. Prune LOST tracks (keep REJECTED_STATIC tracks alive as spatial suppressors while visible!)
         self.tracks = [t for t in self.tracks if t.state != TrackState.LOST]

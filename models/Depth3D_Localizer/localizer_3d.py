@@ -77,6 +77,7 @@ class CameraIntrinsics:
     source: str = "fov_estimate"
     fov_h_deg: Optional[float] = None
     reprojection_error: Optional[float] = None   # RMSE (pixel), chỉ có khi calibrate
+    dist_coeffs: Optional[list[float]] = None    # Distortion coefficients [k1, k2, p1, p2, k3...]
 
     @classmethod
     def from_fov(
@@ -118,12 +119,14 @@ class CameraIntrinsics:
         height: int,
         source: str = "manual",
         reprojection_error: Optional[float] = None,
+        dist_coeffs: Optional[Sequence[float]] = None,
     ) -> "CameraIntrinsics":
         """Tạo intrinsics từ 4 giá trị đã biết (ví dụ: từ calibration tool)."""
         return cls(
             fx=float(fx), fy=float(fy), cx=float(cx), cy=float(cy),
             width=int(width), height=int(height),
             source=source, reprojection_error=reprojection_error,
+            dist_coeffs=([float(v) for v in dist_coeffs] if dist_coeffs is not None else None),
         )
 
     # ── Matrix & serialization ────────────────────────────────────────────
@@ -145,6 +148,7 @@ class CameraIntrinsics:
             "source": self.source,
             "fov_h_deg": self.fov_h_deg,
             "reprojection_error": self.reprojection_error,
+            "dist_coeffs": ([float(v) for v in self.dist_coeffs] if self.dist_coeffs is not None else None),
         }
 
     @classmethod
@@ -159,6 +163,7 @@ class CameraIntrinsics:
                 float(d["reprojection_error"])
                 if d.get("reprojection_error") is not None else None
             ),
+            dist_coeffs=([float(v) for v in d["dist_coeffs"]] if d.get("dist_coeffs") is not None else None),
         )
 
     def save(self, path: str | Path) -> Path:
@@ -192,6 +197,7 @@ class CameraIntrinsics:
             width=int(new_width), height=int(new_height),
             source=self.source, fov_h_deg=self.fov_h_deg,
             reprojection_error=self.reprojection_error,
+            dist_coeffs=self.dist_coeffs,
         )
 
     def to_image_size(self, img_w: int, img_h: int) -> "CameraIntrinsics":

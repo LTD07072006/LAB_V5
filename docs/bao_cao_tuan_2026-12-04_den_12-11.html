@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Báo cáo tuần 04/12–11/12/2026 · Kiểm chứng Hướng B (3D) &amp; Vấn đề Thực nghiệm</title>
+<style>
+  @page {
+    size: 297mm 210mm;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    color: #1e293b;
+    background: #ffffff;
+    font-size: 8.8pt;
+    line-height: 1.3;
+  }
+  .page {
+    width: 297mm;
+    height: 210mm;
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    page-break-after: always;
+    background: #ffffff;
+  }
+  .page:last-child { page-break-after: auto; }
+  .topbar {
+    height: 9mm;
+    background: #0d2235;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 11mm;
+    font-size: 7.7pt;
+    letter-spacing: 0.2px;
+  }
+  .topbar .left { font-weight: 700; color: #ffffff; }
+  .topbar .right { color: #cbd5e1; }
+  .content { padding: 4mm 11mm 8.5mm 11mm; }
+  .kicker { font-size: 7.8pt; color: #475569; margin-bottom: 1.2mm; font-weight: 600; }
+  h1 { font-size: 15.6pt; color: #0f2537; margin: 0 0 1.2mm 0; font-weight: 700; line-height: 1.18; }
+  .subtitle {
+    font-size: 8.3pt; color: #475569; margin: 0 0 2.4mm 0;
+    padding-bottom: 1.6mm; border-bottom: 1.5px solid #1d4e78;
+  }
+  h2 { font-size: 11.2pt; color: #0f2537; margin: 0 0 1.6mm 0; font-weight: 700; }
+  h3 { font-size: 9pt; color: #164e78; margin: 2mm 0 1mm 0; font-weight: 700; }
+  p { margin: 0 0 1.5mm 0; }
+  table {
+    width: 100%; border-collapse: collapse; margin-bottom: 2mm; font-size: 7.5pt;
+  }
+  th {
+    background: #102a42; color: #ffffff; text-align: left;
+    padding: 1.3mm 1.7mm; font-weight: 600; border: 0.5px solid #102a42;
+  }
+  td {
+    padding: 1.15mm 1.7mm; border-bottom: 0.5px solid #cbd5e1;
+    border-left: 0.5px solid #e2e8f0; border-right: 0.5px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr.hl td { background: #e6f4ea !important; font-weight: 600; }
+  tr.hl-blue td { background: #e8f3fa !important; font-weight: 600; }
+  tr.hl-warn td { background: #fef2f2 !important; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ctr { text-align: center; white-space: nowrap; }
+  .callout {
+    background: #e8f3fa; border-left: 3.5px solid #1d6fa5;
+    padding: 1.9mm 3mm; margin: 1.6mm 0 2mm 0; font-size: 8pt;
+    color: #0f2537; border-radius: 0 3px 3px 0;
+  }
+  .callout.warn {
+    background: #fef2f2; border-left-color: #b91c1c; color: #450a0a;
+  }
+  .callout.green {
+    background: #e6f4ea; border-left-color: #15803d; color: #052e16;
+  }
+  .row { display: flex; gap: 3.6mm; align-items: stretch; }
+  .col-50 { flex: 1; min-width: 0; }
+  .col-55 { flex: 1.14; min-width: 0; }
+  .col-45 { flex: 0.86; min-width: 0; }
+  .col-48 { flex: 0.94; min-width: 0; }
+  .col-52 { flex: 1.06; min-width: 0; }
+  .card {
+    border: 0.8px solid #cbd5e1; border-radius: 4px; padding: 1.8mm 2.4mm; background: #f8fafc;
+  }
+  .img-box { text-align: center; margin-bottom: 1.2mm; }
+  .img-box img {
+    max-width: 100%; border: 0.6px solid #cbd5e1; border-radius: 3px; display: block; margin: 0 auto;
+  }
+  .caption {
+    font-size: 7.1pt; color: #475569; font-style: italic; margin-top: 0.7mm; text-align: center; line-height: 1.22;
+  }
+  .chart-box {
+    background: #f1f5f9; border: 0.7px solid #cbd5e1; border-radius: 4px;
+    padding: 1.8mm 2.8mm; margin-top: 1.2mm;
+  }
+  .chart-title { font-size: 8pt; font-weight: 700; color: #0f2537; margin-bottom: 1.2mm; }
+  .bar-row { display: flex; align-items: center; margin-bottom: 0.9mm; font-size: 7.3pt; }
+  .bar-lbl { width: 58mm; color: #1e293b; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { flex: 1; background: #e2e8f0; height: 3.8mm; border-radius: 2px; margin-right: 2mm; }
+  .bar-fill { height: 100%; border-radius: 2px; }
+  .bar-val { width: 42mm; font-weight: 600; color: #0f2537; font-size: 7.1pt; white-space: nowrap; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.6mm; margin-top: 1.8mm; }
+  .mini-card {
+    border: 0.8px solid #cbd5e1; border-top: 3px solid #102a42; border-radius: 4px;
+    padding: 1.7mm 2.2mm; background: #ffffff; font-size: 7.4pt;
+  }
+  .mini-card.c1 { border-top-color: #b91c1c; }
+  .mini-card.c2 { border-top-color: #d97706; }
+  .mini-card.c3 { border-top-color: #0284c7; }
+  .mini-card.c4 { border-top-color: #15803d; }
+  .badge {
+    display: inline-block; padding: 0.25mm 1.5mm; border-radius: 2px;
+    font-size: 6.8pt; font-weight: 700; color: #fff; background: #102a42;
+  }
+  .badge.green { background: #15803d; }
+  .badge.blue { background: #0369a1; }
+  .badge.amber { background: #b45309; }
+  .badge.red { background: #b91c1c; }
+  ul.compact { margin: 0.5mm 0 1mm 0; padding-left: 4mm; }
+  ul.compact li { margin-bottom: 0.7mm; }
+  code { background: #f1f5f9; padding: 0.1mm 0.9mm; border-radius: 2px; font-size: 7.2pt; font-family: Consolas, monospace; color: #0f2537; }
+  th code { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+  .footer {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 6.5mm;
+    border-top: 0.5px solid #cbd5e1; padding: 0 11mm;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 7.2pt; color: #64748b; background: #ffffff;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: EXECUTIVE SUMMARY ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-V3 / 4L | Mesh-Free Single-CCTV 3D Fire Localization</div>
+    <div class="right">BÁO CÁO TUẦN 04/12–11/12/2026 · Thực thi Kế hoạch Kiểm chứng Hướng B (W1–W4) &amp; Vấn đề Bài toán 3D</div>
+  </div>
+  <div class="content">
+    <div class="kicker">Trọng tâm tuần: Kế hoạch kiểm chứng Hướng B (chọn mặt đỡ Sàn / Bàn-kệ) · Nghiên cứu 3D bổ trợ &amp; Rủi ro thực địa</div>
+    <h1>Báo cáo tuần 04/12–11/12/2026: Kiểm chứng Hướng B (W1–W4), Trực quan &amp; Thách thức 3D</h1>
+    <div class="subtitle">Phạm vi tổng hợp: 92 frame <code>v3/test</code> (64 sàn + 28 bàn/kệ, cố định điểm 2D) · 93 ảnh thực <code>Gold-93</code> · Bộ kiểm chứng phòng thật có méo ống kính (<code>1280×720</code>) · 4 commits Git + W1–W4</div>
+
+    <h3>Kết luận điều hành theo đầu việc được giao (W1 → W4 + Lý thuyết 3D 04/12)</h3>
+    <table>
+      <thead>
+        <tr><th style="width:19%;">HẠNG MỤC / MÃ</th><th style="width:47%;">KẾT QUẢ ĐỊNH LƯỢNG ĐẠT ĐƯỢC</th><th style="width:34%;">Ý NGHĨA &amp; VẤN ĐỀ CÒN TỒN ĐỌNG</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>W1 · Đóng băng bộ điểm YOLO 2D chuẩn</b><br><span class="badge blue">DONE</span></td>
+          <td>Chạy cố định 1 lần <code>v6_soup_a50_M3_StemAndHeadFP32.onnx</code> (@<code>0,50</code>): phát hiện <b>91/92</b> frame <code>v3/test</code> (<b>98,91%</b>; 2D MAE Sàn <b>7,355 px</b>, Bàn/kệ <b>4,012 px</b>) và <b>87/93</b> <code>Gold-93</code> (93,55%; MAE 14,716 px).</td>
+          <td>Cô lập tuyệt đối biến detector khi so sánh 3D. Bỏ sót đúng <b>1 mẫu sàn</b> (<code>scene_00229_frame_001</code>) và <b>6 ảnh Gold-93</b> ở ngưỡng @0,50.</td>
+        </tr>
+        <tr class="hl">
+          <td><b>W2 · Đối chứng Chiếu sàn (B0) vs Hướng B (B1)</b><br><span class="badge green">DONE</span></td>
+          <td>Trên cùng <code>N_common</code> (đơn khung): Sàn <b>63/63</b> giữ nguyên <b>0,3706 m</b> (0 ca xấu đi). Bàn/kệ giảm từ <b>8,1269 → 0,3073 m (-96,22%)</b> trên <code>N=24</code> và <b>16,1614 → 0,3346 m (-97,93%)</b> trên đủ <code>N=28</code> (cứu 4 ca gần chân trời).</td>
+          <td>Trả lời trực tiếp Câu hỏi (1) và (2) với <b>100%</b> độ chính xác phân loại mặt đỡ (<code>TP=28, TN=63</code>). Toàn bộ số liệu mới đo trên cảnh tổng hợp <code>v3/test</code>.</td>
+        </tr>
+        <tr class="hl-blue">
+          <td><b>W3 · Phân rã lỗi 3D (Oracle Ablation 7 mốc)</b><br><span class="badge green">DONE</span></td>
+          <td>Hình học thuần <code>B4</code> trên <b>92/92</b> mẫu đạt max <b>1,83e-14 m</b>. Trên 28 ca Bàn/kệ (<code>0,3346 m</code>): lỗi mặt đỡ <b>0%</b>, lỗi 2D YOLO qua phối cảnh <b>+0,2660 m (79,5%)</b>, lệch <code>z_elev</code> <b>+0,1066 m (31,9%, MAE 0,0543 m)</b>, fusion giảm <b>-0,0380 m (-11,4%)</b>.</td>
+          <td>Chỉ ra nút cổ chai thực tế: che khuất tiền cảnh làm <code>scene_00236</code> đoán thấp <code>z_elev</code> (1,35→1,06 m → <code>dy=+1,65 m</code>); góc nông <code>1,92°</code> ở <code>scene_00208</code> khuếch đại lỗi 2D.</td>
+        </tr>
+        <tr>
+          <td><b>W4 · Công cụ kiểm chứng phòng thật (PnP vs 2-Pt)</b><br><span class="badge green">DONE</span></td>
+          <td>Lưu bổ sung <code>dist_coeffs</code> từ bàn cờ; tạo <code>verify_real_room_markers.py</code>: khử méo <code>cv2.undistort</code>, giải 2 dấu sàn vs 4+ dấu IPPE PnP vs sàn <code>Z=0</code>. Self-test không nhiễu max <b>2,23e-14 m</b>; có nhiễu thực tế đạt <b>0,0197 m</b> vs <b>0,1280 m</b> (raw, gấp <b>6,5×</b>).</td>
+          <td>Gỡ hoàn toàn rào cản code, nhưng <b>W5–W7 thực địa đang vướng khâu cố định camera ở đúng 2 m</b>; cần hạ chuẩn lắp đặt sang 1,4–1,8 m kèm thước/mạch gạch.</td>
+        </tr>
+        <tr>
+          <td><b>Nghiên cứu 3D (04/12) · Bộ lọc &amp; Định lý 1–3</b><br><span class="badge">COMMITTED</span></td>
+          <td><b>Anisotropic 3D Filter</b> (<code>0,1785 m</code> MAE, <code>35,52×</code> tách gain ngang/sâu); <b>Định lý 1–3 &amp; Mondrian Conformal Ellipsoids</b> (cắt <b>62,1×</b> thể tích trung vị 95%; <b>111/111 unit tests PASS</b>).</td>
+          <td>Hỗ trợ giải thích lý thuyết vì sao trục sâu <code>dy</code> lớn gấp 3–4× <code>dx</code> và chuẩn hóa miền bất định cho bước triển khai sau.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <b>Thông điệp trọng tâm tuần 04/12–11/12:</b> Đã hoàn thành toàn bộ <b>Chặng 1 (W1–W3)</b> và công cụ đo thực địa <b>W4</b> trong kế hoạch kiểm chứng Hướng B: chứng minh chọn mặt đỡ + hợp nhất độ cao <b>giảm 96,2%–97,9%</b> sai số trên bàn/kệ mà <b>không làm sai lệch (0,000 m)</b> các đám cháy trên sàn; đồng thời cô lập rõ 2 nguồn lỗi 3D lớn nhất là <b>khuếch đại phối cảnh dọc trục sâu từ lỗi 2D YOLO (79,5%)</b> và <b>lệch <code>z_elev</code> khi bị che khuất tiền cảnh (31,9%)</b>.
+    </div>
+
+    <h3>Nhịp công việc &amp; Trạng thái lộ trình W1 → W8 (04/12–10/12/2026)</h3>
+    <table>
+      <thead><tr><th style="width:14%;">Ngày / Mã</th><th style="width:68%;">Nội dung thực hiện &amp; artifact kiểm chứng</th><th style="width:18%;">Trạng thái</th></tr></thead>
+      <tbody>
+        <tr><td><b>04/12 (sáng)</b></td><td>4 commits (<code>8676989</code>, <code>9c6ad30</code>, <code>27fd0dc</code>, <code>257b8e9</code>): PDF tuần 10 trang, đồng bộ 206 tệp, Anisotropic 3D Filter &amp; Định lý 1–3 Conformal Ellipsoids (<b>111/111</b> tests).</td><td>Đã commit Git</td></tr>
+        <tr><td><b>08–09/12 · W1–W3</b></td><td>Đọc kế hoạch Hướng B + 4 bài báo đối chứng; chạy <code>freeze_direction_b_w1.py</code>, <code>verify_direction_b_plan.py</code>, <code>verify_direction_b_w3_attribution.py</code> + ảnh Top-6 lỗi.</td><td>Xong (chưa commit)</td></tr>
+        <tr><td><b>09/12 · W4</b></td><td>Cập nhật <code>dist_coeffs</code> trong <code>localizer_3d.py</code>/<code>calibrate_camera.py</code>; tạo <code>tools/verify_real_room_markers.py</code> (+2 module hỗ trợ) &amp; chạy xong <code>--self-test</code>.</td><td>Xong (chưa commit)</td></tr>
+        <tr class="hl-warn"><td><b>W5–W8 (Tuần tới)</b></td><td>Thu ảnh bàn cờ + 1 ảnh phòng với 10 dấu băng dính (<code>W5–W6</code>), chạy đối chiếu <code>verify_real_room_markers.py</code> (<code>W7</code>) &amp; ghép Báo cáo Bảng chính + Bảng phụ (<code>W8</code>).</td><td><b>Chờ đo thực địa</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footer"><span>FireGrounder-V3 / 4L · Kiểm chứng Hướng B (3D Ray-Plane Support Surface)</span><span>1 / 7</span></div>
+</div>
+
+<!-- ==================== PAGE 2: W1 + W2 MAIN TABLE ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-V3 / 4L | Mesh-Free Single-CCTV 3D Fire Localization</div>
+    <div class="right">BÁO CÁO TUẦN 04/12–11/12/2026 · Quy trình Kiểm chứng &amp; Bảng chính W1–W2 (Câu hỏi 1 &amp; 2)</div>
+  </div>
+  <div class="content">
+    <h2>1. Thiết kế Thí nghiệm Khóa Điểm 2D (W1) &amp; Kết quả Bảng chính Đối chứng (W2)</h2>
+
+    <!-- SVG PIPELINE -->
+    <svg viewBox="0 0 1060 118" width="100%" style="display:block; margin-bottom:2mm;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+        </marker>
+      </defs>
+      <rect x="4" y="8" width="224" height="100" rx="6" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+      <rect x="4" y="8" width="224" height="22" rx="5" fill="#102a42"/>
+      <text x="116" y="22" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700" font-family="Segoe UI, Arial">W1 · ĐÓNG BĂNG ĐIỂM YOLO 2D</text>
+      <text x="116" y="45" text-anchor="middle" fill="#0f2537" font-size="8.6" font-weight="700" font-family="Segoe UI, Arial">V6-Soup α=0.50 M3 (@0,50)</text>
+      <text x="116" y="60" text-anchor="middle" fill="#334155" font-size="8" font-family="Segoe UI, Arial">v3/test: 91/92 det (63/64 sàn, 28/28 cao)</text>
+      <text x="116" y="75" text-anchor="middle" fill="#334155" font-size="8" font-family="Segoe UI, Arial">2D MAE: Sàn 7,355 px · Cao 4,012 px</text>
+      <text x="116" y="92" text-anchor="middle" fill="#0369a1" font-size="7.8" font-weight="700" font-family="Segoe UI, Arial">Gold-93: 87/93 det (14,716 px MAE)</text>
+
+      <line x1="228" y1="38" x2="256" y2="30" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr)"/>
+      <line x1="228" y1="62" x2="256" y2="76" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr)"/>
+
+      <rect x="260" y="6" width="266" height="48" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3"/>
+      <text x="393" y="22" text-anchor="middle" fill="#991b1b" font-size="9" font-weight="700" font-family="Segoe UI, Arial">B0 · Đối chứng Chiếu sàn (Z = 0)</text>
+      <text x="393" y="36" text-anchor="middle" fill="#334155" font-size="7.9" font-family="Segoe UI, Arial">Baseline cos≥0,05 (87/92) &amp; Uncapped cos≥1e-4 (91/92)</text>
+      <text x="393" y="48" text-anchor="middle" fill="#b91c1c" font-size="7.8" font-weight="700" font-family="Segoe UI, Arial">Cao MAE: 8,127 m (N=24) / 16,161 m (N=28)</text>
+
+      <rect x="260" y="62" width="266" height="50" rx="5" fill="#e6f4ea" stroke="#15803d" stroke-width="1.4"/>
+      <text x="393" y="78" text-anchor="middle" fill="#14532d" font-size="9" font-weight="700" font-family="Segoe UI, Arial">B1 · Hướng B (Đơn khung, tắt bộ lọc chuỗi)</text>
+      <text x="393" y="92" text-anchor="middle" fill="#1e293b" font-size="7.9" font-family="Segoe UI, Arial">CCTVDirectLiftingHead phân loại sàn/cao + z_elev + fusion</text>
+      <text x="393" y="104" text-anchor="middle" fill="#15803d" font-size="7.8" font-weight="700" font-family="Segoe UI, Arial">Sàn: 0,371 m (giữ nguyên) · Cao: 0,335 m (-97,9%)</text>
+
+      <line x1="526" y1="86" x2="554" y2="58" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr)"/>
+      <rect x="558" y="8" width="256" height="100" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+      <rect x="558" y="8" width="256" height="22" rx="5" fill="#0369a1"/>
+      <text x="686" y="22" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700" font-family="Segoe UI, Arial">W3 · ORACLE ABLATION 7 MỐC</text>
+      <text x="686" y="45" text-anchor="middle" fill="#0c4a6e" font-size="8.2" font-weight="700" font-family="Segoe UI, Arial">B2 (Oracle mặt đỡ) → B3 (Oracle z_elev)</text>
+      <text x="686" y="60" text-anchor="middle" fill="#334155" font-size="8" font-family="Segoe UI, Arial">→ B4 (Oracle 2D + z_elev): max 1,83e-14 m</text>
+      <text x="686" y="75" text-anchor="middle" fill="#334155" font-size="8" font-family="Segoe UI, Arial">Tách rõ % lỗi: Mặt đỡ / z_elev / 2D YOLO</text>
+      <text x="686" y="92" text-anchor="middle" fill="#0369a1" font-size="7.9" font-weight="700" font-family="Segoe UI, Arial">Xuất bảng từng scene kiểu Xie et al. (2024)</text>
+
+      <rect x="836" y="8" width="220" height="100" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+      <rect x="836" y="8" width="220" height="22" rx="5" fill="#b45309"/>
+      <text x="946" y="22" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700" font-family="Segoe UI, Arial">W4 · CÔNG CỤ PHÒNG THẬT</text>
+      <text x="946" y="45" text-anchor="middle" fill="#92400e" font-size="8.2" font-weight="700" font-family="Segoe UI, Arial">K + dist_coeffs → cv2.undistort</text>
+      <text x="946" y="60" text-anchor="middle" fill="#334155" font-size="8" font-family="Segoe UI, Arial">So sánh: 2 dấu sàn vs 4 dấu PnP vs Z=0</text>
+      <text x="946" y="75" text-anchor="middle" fill="#334155" font-size="8" font-family="Segoe UI, Arial">Self-test không nhiễu &lt; 2,3e-14 m</text>
+      <text x="946" y="92" text-anchor="middle" fill="#b45309" font-size="7.9" font-weight="700" font-family="Segoe UI, Arial">Sẵn sàng nhận ảnh W5–W7</text>
+    </svg>
+
+    <h3>Bảng chính W2 — Toàn bộ 92 mẫu (kèm Độ phủ) &amp; So sánh Cặp trên cùng tập giao chung N_common</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:18%;">Nhóm thử / Phương pháp</th>
+          <th class="num" style="width:9%;">Phủ / Tổng</th>
+          <th class="num" style="width:9%;">Không ĐV</th>
+          <th class="num" style="width:9%;"><code>N_common</code></th>
+          <th class="num" style="width:10%;">MAE (m)</th>
+          <th class="num" style="width:10%;">Median (m)</th>
+          <th class="num" style="width:9%;">P95 (m)</th>
+          <th class="num" style="width:9%;">Max (m)</th>
+          <th class="num" style="width:9%;">≤ 0,5 / 1,0 m</th>
+          <th style="width:8%;">Chênh B1</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Sàn (64)</b> · <code>B0_floor_baseline</code></td>
+          <td class="num">63/64 (98,4%)</td><td class="num">1 (miss 2D)</td><td class="num">63</td>
+          <td class="num">0,3706</td><td class="num">0,3530</td><td class="num">0,5748</td><td class="num">1,3202</td>
+          <td class="num">84,1 / 96,8%</td><td>Mốc sàn</td>
+        </tr>
+        <tr class="hl-blue">
+          <td><b>Sàn (64)</b> · <code>B1_direction_b</code></td>
+          <td class="num">63/64 (98,4%)</td><td class="num">1 (miss 2D)</td><td class="num">63</td>
+          <td class="num"><b>0,3706</b></td><td class="num">0,3530</td><td class="num">0,5748</td><td class="num">1,3202</td>
+          <td class="num">84,1 / 96,8%</td><td><b>0,000 m (63=)</b></td>
+        </tr>
+        <tr>
+          <td><b>Bàn/kệ (28)</b> · <code>B0_floor_baseline</code></td>
+          <td class="num">24/28 (85,7%)</td><td class="num">4 (chân trời)</td><td class="num">24</td>
+          <td class="num">8,1269</td><td class="num">7,8958</td><td class="num">11,1130</td><td class="num">12,0062</td>
+          <td class="num">0,0 / 0,0%</td><td>Mốc có cắt</td>
+        </tr>
+        <tr class="hl">
+          <td><b>Bàn/kệ (28)</b> · <code>B1</code> (trên <code>N=24</code> chung)</td>
+          <td class="num">24/24 (100%)</td><td class="num">0</td><td class="num">24</td>
+          <td class="num"><b>0,3073</b></td><td class="num">0,1677</td><td class="num">1,2841</td><td class="num">1,6988</td>
+          <td class="num">87,5 / 87,5%</td><td><b>-96,22%</b></td>
+        </tr>
+        <tr>
+          <td><b>Bàn/kệ (28)</b> · <code>B0_floor_uncapped</code></td>
+          <td class="num">28/28 (100%)</td><td class="num">0</td><td class="num">28</td>
+          <td class="num">16,1614</td><td class="num">8,0293</td><td class="num">65,8654</td><td class="num">68,5616</td>
+          <td class="num">0,0 / 0,0%</td><td>Mốc đủ 28</td>
+        </tr>
+        <tr class="hl">
+          <td><b>Bàn/kệ (28)</b> · <code>B1_direction_b</code> (đủ 28)</td>
+          <td class="num">28/28 (100%)</td><td class="num">0</td><td class="num">28</td>
+          <td class="num"><b>0,3346</b></td><td class="num">0,2056</td><td class="num">1,2214</td><td class="num">1,6988</td>
+          <td class="num">78,6 / 89,3%</td><td><b>-97,93%</b></td>
+        </tr>
+        <tr>
+          <td><b>Toàn tập (92)</b> · <code>B0_baseline / B0_uncapped</code></td>
+          <td class="num">87/92 / 91/92</td><td class="num">5 / 1</td><td class="num">87 / 91</td>
+          <td class="num">2,510 / 5,229</td><td class="num">0,417 / 0,432</td><td class="num">8,815 / 11,57</td><td class="num">12,01 / 68,56</td>
+          <td class="num">60,9 / 58,2%</td><td>—</td>
+        </tr>
+        <tr class="hl">
+          <td><b>Toàn tập (92)</b> · <code>B1_direction_b</code></td>
+          <td class="num">91/92 (98,9%)</td><td class="num">1 (miss 2D)</td><td class="num">91</td>
+          <td class="num"><b>0,3596</b></td><td class="num">0,3064</td><td class="num">0,8390</td><td class="num">1,6988</td>
+          <td class="num">82,4 / 94,5%</td><td><b>-85,9 / -93,1%</b></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="row" style="margin-top:1.8mm;">
+      <div class="col-55">
+        <div class="chart-box">
+          <div class="chart-title">Trả lời định lượng trực tiếp Câu hỏi (1) và (2) trên Bàn/kệ &amp; Sàn (MAE theo mét, thấp hơn là tốt)</div>
+          <div class="bar-row"><div class="bar-lbl">Bàn/kệ · B0_uncapped (N=28)</div><div class="bar-track"><div class="bar-fill" style="width:100%; background:#dc2626;"></div></div><div class="bar-val">16,161 m (sai sâu 15,96 m)</div></div>
+          <div class="bar-row"><div class="bar-lbl">Bàn/kệ · B0_baseline (N=24)</div><div class="bar-track"><div class="bar-fill" style="width:50.3%; background:#ea580c;"></div></div><div class="bar-val">8,127 m (+4 ca không ĐV)</div></div>
+          <div class="bar-row"><div class="bar-lbl">Toàn tập · B0_uncapped (N=91)</div><div class="bar-track"><div class="bar-fill" style="width:32.4%; background:#d97706;"></div></div><div class="bar-val">5,229 m (Cov 98,91%)</div></div>
+          <div class="bar-row"><div class="bar-lbl">Sàn · B0 = B1_direction_b (N=63)</div><div class="bar-track"><div class="bar-fill" style="width:2.3%; background:#0284c7;"></div></div><div class="bar-val"><b>0,371 m (0/63 bị xấu đi)</b></div></div>
+          <div class="bar-row"><div class="bar-lbl">Bàn/kệ · B1_direction_b (N=28)</div><div class="bar-track"><div class="bar-fill" style="width:2.1%; background:#15803d;"></div></div><div class="bar-val"><b>0,335 m (-97,93%)</b></div></div>
+        </div>
+      </div>
+      <div class="col-45">
+        <div class="callout green" style="margin:0; height:100%;">
+          <b>Kết luận thực nghiệm W2:</b>
+          <ul class="compact" style="margin-top:1mm;">
+            <li><b>Câu hỏi (1):</b> Trên cùng 2D YOLO, Hướng B giảm MAE bàn/kệ từ <b>8,127 → 0,307 m</b> (<code>-7,820 m</code> / <b>-96,22%</b>) ở 24 ca giao chung, và từ <b>16,161 → 0,335 m</b> (<b>-97,93%</b>) trên đủ 28 ca (cứu 4 ca <code>scene_00208</code> gần đường chân trời mà chiếu sàn bỏ sót/nổ 64,4 m).</li>
+            <li><b>Câu hỏi (2):</b> Trên 63/63 mẫu sàn phát hiện được, B1 chọn đúng mặt sàn 100% (<code>TP=28, TN=63, FP=0, FN=0</code>), kết quả trùng khít hoàn toàn <b>0,3706 m</b> — <b>không làm xấu dù chỉ 1 ca sàn</b>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-V3 / 4L · Kiểm chứng Hướng B (3D Ray-Plane Support Surface)</span><span>2 / 7</span></div>
+</div>
+
+<!-- ==================== PAGE 3: W3 ORACLE ABLATION & XIE TABLE ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-V3 / 4L | Mesh-Free Single-CCTV 3D Fire Localization</div>
+    <div class="right">BÁO CÁO TUẦN 04/12–11/12/2026 · W3 Phân rã Nguyên nhân Sai số (Oracle Ablation &amp; Bảng Xie et al.)</div>
+  </div>
+  <div class="content">
+    <h2>2. Phân rã Nguyên nhân Sai số 3D (W3 · Oracle Ablation 7 Mốc &amp; Bảng từng Scene Elevated)</h2>
+
+    <div class="row" style="margin-bottom:1.8mm;">
+      <div class="col-52">
+        <h3>A. Kiểm thử 7 mốc (W3) trên <code>v3/test</code> (đơn khung, dùng chung điểm YOLO W1)</h3>
+        <table>
+          <thead>
+            <tr><th style="width:27%;">Mốc kiểm thử</th><th class="num" style="width:14%;">Sàn (63/64)</th><th class="num" style="width:15%;">Cao (28)</th><th class="num" style="width:15%;">Plane (24)</th><th class="num" style="width:15%;">Horizon (4)</th><th class="num" style="width:14%;">All (91/92)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>B0_floor_baseline</code></td><td class="num">0,3706</td><td class="num">8,1269 (24)</td><td class="num">8,1269</td><td class="num">n/a (0/4)</td><td class="num">2,5103 (87)</td></tr>
+            <tr><td><code>B0_floor_uncapped</code></td><td class="num">0,3706</td><td class="num">16,1614</td><td class="num">8,1269</td><td class="num">64,3686</td><td class="num">5,2293</td></tr>
+            <tr class="hl"><td><code>B1_direction_b</code> (đầy đủ)</td><td class="num"><b>0,3706</b></td><td class="num"><b>0,3346</b></td><td class="num"><b>0,3073</b></td><td class="num"><b>0,4986</b></td><td class="num"><b>0,3596</b></td></tr>
+            <tr><td><code>B2_oracle_surface</code> (đúng nhãn)</td><td class="num">0,3706</td><td class="num">0,3346</td><td class="num">0,3073</td><td class="num">0,4986</td><td class="num">0,3596</td></tr>
+            <tr><td><code>B3_oracle_z_plane</code> (z chuẩn, cắt tia)</td><td class="num">0,3706</td><td class="num">0,2660</td><td class="num">0,2282</td><td class="num">0,4930</td><td class="num">0,3385</td></tr>
+            <tr class="hl-blue"><td><code>B3_oracle_z_fused</code> (z chuẩn + fusion)</td><td class="num">0,3706</td><td class="num"><b>0,2281</b></td><td class="num"><b>0,1830</b></td><td class="num">0,4986</td><td class="num"><b>0,3268</b></td></tr>
+            <tr><td><code>B4_oracle_2d_and_z</code> (92/92 mẫu)</td><td class="num">1,74e-15</td><td class="num">3,92e-15</td><td class="num">2,44e-15</td><td class="num">1,28e-14</td><td class="num"><b>2,41e-15</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-48">
+        <h3>B. Phân rã tỷ trọng lỗi của <code>B1_direction_b</code> (mét &amp; % tổng lỗi)</h3>
+        <table>
+          <thead>
+            <tr><th style="width:39%;">Nguồn gây sai số</th><th class="num" style="width:15%;">Sàn (63)</th><th class="num" style="width:23%;">Elevated (28)</th><th class="num" style="width:23%;">Plane-Regime (24)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>(a) Nhận nhầm mặt đỡ (<code>B1−B2</code>)</td><td class="num">0,0000 (0%)</td><td class="num">0,0000 (0%)</td><td class="num">0,0000 (0%)</td></tr>
+            <tr><td>(b1) Lệch dự đoán <code>z_elev</code> (<code>B2−B3f</code>)</td><td class="num">0,0000 (0%)</td><td class="num"><b>+0,1066 (+31,9%)</b></td><td class="num">+0,1243 (+40,5%)</td></tr>
+            <tr class="hl"><td>(b2) Tác dụng IV-Fusion (<code>B3f−B3p</code>)</td><td class="num">0,0000 (0%)</td><td class="num"><b>-0,0380 (-11,4%)</b></td><td class="num">-0,0452 (-14,7%)</td></tr>
+            <tr class="hl-warn"><td>(c) Lỗi 2D YOLO + phối cảnh (<code>B3p−B4</code>)</td><td class="num"><b>+0,3706 (100%)</b></td><td class="num"><b>+0,2660 (+79,5%)</b></td><td class="num">+0,2282 (+74,3%)</td></tr>
+            <tr><td>(d) Sai số hình học thuần (<code>B4</code>)</td><td class="num">~0 (~0%)</td><td class="num">~0 (~0%)</td><td class="num">~0 (~0%)</td></tr>
+            <tr><td><b>Tổng sai số thực <code>B1_direction_b</code></b></td><td class="num"><b>0,3706 m</b></td><td class="num"><b>0,3346 m</b></td><td class="num"><b>0,3073 m</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3>C. Bảng chi tiết từng Scene Bàn/kệ (Elevated, kiểu Bảng 1 Xie et al., 2024) — 7 scenes × 4 frames</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Scene ID (4f)</th><th>Mặt đỡ</th><th class="num"><code>z_gt→z_pred</code> (m)</th><th class="num">2D MAE (px)</th>
+          <th class="num">B0 Sàn (m)</th><th class="num">B1 (m)</th><th class="num">B3-plane (m)</th><th class="num">B3-fused (m)</th>
+          <th class="num"><code>|dx|</code> (m)</th><th class="num"><code>|dy|</code> (m)</th><th class="num"><code>|dz|</code> (m)</th><th class="num">Rel Err (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hl-warn">
+          <td><b><code>scene_00236</code></b></td><td><code>central_cabinet</code></td><td class="num">1,35 → <b>1,14</b></td><td class="num">5,87</td>
+          <td class="num">7,8521</td><td class="num"><b>1,0663</b></td><td class="num">0,2587</td><td class="num">0,3270</td>
+          <td class="num">0,2107</td><td class="num"><b>0,9810</b></td><td class="num">0,2052</td><td class="num"><b>9,80%</b></td>
+        </tr>
+        <tr class="hl-blue">
+          <td><b><code>scene_00208</code></b></td><td><code>right_column</code></td><td class="num">2,15 → 2,15</td><td class="num"><b>7,43</b></td>
+          <td class="num">n/a (64,37*)</td><td class="num"><b>0,4986</b></td><td class="num">0,4930</td><td class="num">0,4986</td>
+          <td class="num">0,2135</td><td class="num">0,4395</td><td class="num">0,0215</td><td class="num">2,83%</td>
+        </tr>
+        <tr>
+          <td><code>scene_00220</code></td><td><code>central_cabinet</code></td><td class="num">1,35 → 1,28</td><td class="num">2,34</td>
+          <td class="num">11,2566</td><td class="num">0,2860</td><td class="num">0,2593</td><td class="num">0,1061</td>
+          <td class="num">0,0280</td><td class="num">0,2760</td><td class="num">0,0619</td><td class="num">2,63%</td>
+        </tr>
+        <tr>
+          <td><code>scene_00207</code></td><td><code>central_cabinet</code></td><td class="num">1,35 → 1,34</td><td class="num">3,39</td>
+          <td class="num">8,6531</td><td class="num">0,1569</td><td class="num">0,2502</td><td class="num">0,1924</td>
+          <td class="num">0,0353</td><td class="num">0,1370</td><td class="num">0,0227</td><td class="num">1,45%</td>
+        </tr>
+        <tr>
+          <td><code>scene_00233</code></td><td><code>left_table</code></td><td class="num">0,95 → 0,95</td><td class="num">2,39</td>
+          <td class="num">6,3242</td><td class="num">0,1562</td><td class="num">0,2059</td><td class="num">0,1605</td>
+          <td class="num">0,0322</td><td class="num">0,1409</td><td class="num">0,0099</td><td class="num">1,10%</td>
+        </tr>
+        <tr>
+          <td><code>scene_00232</code></td><td><code>central_cabinet</code></td><td class="num">1,35 → 1,29</td><td class="num">4,57</td>
+          <td class="num">7,9626</td><td class="num">0,0993</td><td class="num">0,2869</td><td class="num">0,2208</td>
+          <td class="num">0,0661</td><td class="num">0,0532</td><td class="num">0,0480</td><td class="num">0,89%</td>
+        </tr>
+        <tr class="hl">
+          <td><code>scene_00215</code></td><td><code>left_table</code></td><td class="num">0,95 → 0,95</td><td class="num">2,09</td>
+          <td class="num">6,7131</td><td class="num"><b>0,0790</b></td><td class="num">0,1083</td><td class="num">0,0911</td>
+          <td class="num">0,0538</td><td class="num">0,0480</td><td class="num">0,0063</td><td class="num"><b>0,56%</b></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout" style="margin-top:1.5mm;">
+      <b>Nhận xét then chốt từ W3:</b> (1) 5/7 scene bàn/kệ đạt MAE <b>0,079–0,286 m</b> (sai số tương đối <b>0,56%–2,63%</b> cự ly), với sai số ước lượng độ cao <code>z_elev</code> toàn cục rất thấp (<b>MAE 0,0543 m</b>, Median <b>0,0207 m</b>, bias <code>-0,0495 m</code>); (2) Hầu như toàn bộ sai số còn lại tập trung vào trục sâu <code>dy</code> và chỉ bùng lên đáng kể ở 2 scene đặc biệt là <code>scene_00236</code> (bị đoán thiếu <code>z_elev</code>) và <code>scene_00208</code> (gần chân trời <code>1,92°</code>, chuyển sang <code>elev_direct_depth</code>).
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-V3 / 4L · Kiểm chứng Hướng B (3D Ray-Plane Support Surface)</span><span>3 / 7</span></div>
+</div>
+
+<!-- ==================== PAGE 4: VISUAL TOP-6 ELEVATED ERRORS & DIAGNOSIS ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-V3 / 4L | Mesh-Free Single-CCTV 3D Fire Localization</div>
+    <div class="right">BÁO CÁO TUẦN 04/12–11/12/2026 · Trực quan hóa Top Ca Sai Lớn (W3) &amp; Giải phẫu Nguyên nhân</div>
+  </div>
+  <div class="content">
+    <h2>3. Ảnh Trực quan Top-6 Scene Bàn/kệ Sai Lớn Nhất &amp; Phân tích Cơ chế Lỗi 3D</h2>
+
+    <div class="img-box">
+      <img src="file:///D:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/direction_b_top_errors.png" style="max-height:110mm; object-fit:contain;">
+      <div class="caption"><b>Hình kiểm chứng W3 (<code>direction_b_top_errors.png</code>):</b> 6 scene bàn/kệ sai 3D <code>B1</code> lớn nhất (mỗi scene lấy frame xấu nhất): khung xanh lá = GT bbox, khung xanh lơ = YOLO bbox, chấm xanh lá = GT FlameFoot, chấm đỏ = YOLO FlameFoot.</div>
+    </div>
+
+    <div class="row" style="margin-top:1.5mm;">
+      <div class="col-55">
+        <h3>Top-5 Frame Bàn/kệ có sai số <code>B1_direction_b</code> lớn nhất</h3>
+        <table>
+          <thead>
+            <tr><th># / Sample ID</th><th>Mặt đỡ</th><th class="num">2D (px)</th><th class="num"><code>z_gt→pred</code></th><th class="num">B1 (m)</th><th class="num"><code>dx / dy / dz</code> (m)</th><th>Nguồn fusion</th></tr>
+          </thead>
+          <tbody>
+            <tr class="hl-warn"><td><b>#01</b> <code>scene_00236_f001</code></td><td><code>cabinet</code></td><td class="num">3,95</td><td class="num">1,35→1,06</td><td class="num"><b>1,6988</b></td><td class="num">-0,26 / <b>+1,65</b> / -0,30</td><td><code>elev_plane_fused</code></td></tr>
+            <tr><td><b>#02</b> <code>scene_00236_f000</code></td><td><code>cabinet</code></td><td class="num">3,36</td><td class="num">1,35→1,11</td><td class="num">1,3311</td><td class="num">-0,21 / +1,29 / -0,26</td><td><code>elev_plane_fused</code></td></tr>
+            <tr><td><b>#03</b> <code>scene_00236_f002</code></td><td><code>cabinet</code></td><td class="num">3,55</td><td class="num">1,35→1,12</td><td class="num">1,0178</td><td class="num">-0,16 / +0,98 / -0,22</td><td><code>elev_plane_fused</code></td></tr>
+            <tr class="hl-blue"><td><b>#04</b> <code>scene_00208_f000</code></td><td><code>column</code></td><td class="num"><b>12,79</b></td><td class="num">2,15→2,17</td><td class="num">0,5401</td><td class="num">+0,33 / -0,43 / +0,02</td><td><code>elev_direct_depth</code></td></tr>
+            <tr><td><b>#05</b> <code>scene_00208_f001</code></td><td><code>column</code></td><td class="num">7,94</td><td class="num">2,15→2,14</td><td class="num">0,5329</td><td class="num">-0,27 / -0,46 / +0,03</td><td><code>elev_direct_depth</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-45">
+        <div class="card" style="height:100%; font-size:7.6pt;">
+          <h3 style="margin-top:0;">Giải phẫu 2 cơ chế lỗi thực tế nhìn thấy trên ảnh</h3>
+          <ul class="compact">
+            <li><b>Ca 1 — Lệch độ cao <code>z_elev</code> do che khuất (<code>scene_00236</code>):</b> Chân lửa YOLO rất chuẩn (<code>3,95 px</code>), nhưng các frame đều đoán <code>z_elev ≈ 1,06–1,12 m</code> thay vì <code>1,35 m</code> (thiếu ~0,29 m). Vì tia chiếu ở góc <code>9,3°</code> đâm xuống thêm để chạm mặt phẳng thấp hơn, lỗi bị kéo giãn dọc trục sâu thành <b>dy = +1,65 m</b> (khi cấp GT <code>z_elev</code> ở <code>B3p</code>, lỗi tụt ngay xuống <b>0,135 m</b>).</li>
+            <li><b>Ca 2 — Góc nhìn sát chân trời <code>1,92°</code> + lệch 2D ngang (<code>scene_00208</code>):</b> Trên góc nhìn gần ngang, chiếu sàn <code>B0</code> không định vị được hoặc nổ tới <code>64,37 m</code>. Nhánh Hướng B tự chuyển sang <code>elev_direct_depth</code>, khống chế lỗi ở <b>0,499 m</b> (~<code>2,83%</code> ở cự ly 17,6 m); ảnh crop cho thấy chấm đỏ YOLO bị kéo lệch mép phải (<code>12,79 px</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-V3 / 4L · Kiểm chứng Hướng B (3D Ray-Plane Support Surface)</span><span>4 / 7</span></div>
+</div>
+
+<!-- ==================== PAGE 5: W4 REAL-ROOM VERIFICATION TOOL ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-V3 / 4L | Mesh-Free Single-CCTV 3D Fire Localization</div>
+    <div class="right">BÁO CÁO TUẦN 04/12–11/12/2026 · W4 Công cụ Kiểm chứng Phòng thật &amp; Self-Test Có Méo Ống Kính</div>
+  </div>
+  <div class="content">
+    <h2>4. Công cụ Kiểm chứng Phòng Thật (W4) — Khử méo, So sánh 2-Pt vs 4-Pt PnP &amp; Self-Test</h2>
+
+    <div class="img-box">
+      <img src="file:///D:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/w4_selftest/real_room_markers_overlay.png" style="max-height:92mm; object-fit:contain;">
+      <div class="caption"><b>Kết quả <code>--self-test</code> trên ảnh phòng tổng hợp có méo ống kính thật (<code>1280×720</code>, <code>k1=-0,22, k2=0,06</code>):</b> (Trái) Ảnh sau <code>cv2.undistort</code> kèm 4 dấu sàn hiệu chuẩn (<code>C1–C4</code>) và 6 dấu kiểm thử (<code>T1–T3</code> sàn, <code>T4–T6</code> bàn/kệ/tủ); (Phải) Mặt bằng phòng <code>(X_w, Y_w)</code> đối chiếu 2-Pt, 4-Pt PnP và chiếu sàn <code>Z=0</code>.</div>
+    </div>
+
+    <div class="row" style="margin-top:1.5mm;">
+      <div class="col-52">
+        <h3>Bảng phụ tự động trích xuất từ <code>--self-test</code> (nhiễu tay ±1,5 px, ±0,01 m)</h3>
+        <table>
+          <thead>
+            <tr><th>Nhóm / Phương pháp</th><th class="num"><code>N_common</code></th><th class="num">MAE (m)</th><th class="num">Median (m)</th><th class="num">P95 (m)</th><th class="num">Max (m)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Không nhiễu · 2-pt sàn / 4-pt PnP</td><td class="num">6/6 (100%)</td><td class="num">&lt; 1e-14</td><td class="num">—</td><td class="num">—</td><td class="num">2,23e-14 / 5,60e-15</td></tr>
+            <tr class="hl"><td>Có khử méo · <b>2 dấu sàn</b> (Tất cả 6)</td><td class="num">6/6 (100%)</td><td class="num"><b>0,0197</b></td><td class="num">0,0154</td><td class="num">0,0463</td><td class="num">0,0539</td></tr>
+            <tr><td>↳ Sàn (<code>T1–T3</code>) / Bàn-kệ (<code>T4–T6</code>)</td><td class="num">3/3 · 3/3</td><td class="num">0,0082 / 0,0313</td><td class="num">0,0093 / 0,0236</td><td class="num">0,0139 / 0,0509</td><td class="num">0,0145 / 0,0539</td></tr>
+            <tr class="hl-blue"><td>Có khử méo · <b>4 dấu IPPE PnP</b> (Tất cả 6)</td><td class="num">6/6 (100%)</td><td class="num"><b>0,0251</b></td><td class="num">0,0131</td><td class="num">0,0707</td><td class="num">0,0874</td></tr>
+            <tr class="hl-warn"><td>Không khử méo (<code>raw</code>, 2 dấu sàn)</td><td class="num">6/6 (100%)</td><td class="num"><b>0,1280</b></td><td class="num">—</td><td class="num">—</td><td class="num">0,2926 (<b>6,5× tệ</b>)</td></tr>
+            <tr class="hl-warn"><td>Chiếu sàn <code>Z=0</code> trên <code>T4–T6</code> nâng cao</td><td class="num">3/3 (100%)</td><td class="num"><b>4,0952</b></td><td class="num">3,0748</td><td class="num">6,7078</td><td class="num">7,1115</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-48">
+        <div class="card" style="height:100%; font-size:7.6pt;">
+          <h3 style="margin-top:0;">Các nâng cấp kỹ thuật đã khóa ở W4</h3>
+          <ul class="compact">
+            <li><b>Lưu hệ số méo ống kính:</b> Cập nhật <code>CameraIntrinsics</code> (<code>localizer_3d.py</code>) &amp; <code>calibrate_camera.py</code> để lưu thêm <code>dist_coeffs</code> từ bàn cờ mà vẫn giữ tương thích ngược (<b>111/111</b> <code>quick_test.py</code> PASS).</li>
+            <li><b>Khử méo lặp độ chính xác cao:</b> <code>cv2.undistortPoints</code> dùng ngưỡng hội tụ <code>1e-12</code>, kéo sai số hồi phục 3D không nhiễu xuống mức <code>10^-14 m</code>.</li>
+            <li><b>Kiểm chứng 2 dấu sàn vs 4 dấu PnP (Feng &amp; Zhang 2025):</b> Giải 1-DOF yaw Procrustes cho 2 dấu sàn song song với <code>SOLVEPNP_IPPE</code> + <code>RefineLM</code>; độ khớp ngoại hướng <code>|Δpitch| = 0,184°</code>, <code>||ΔC_w|| = 0,0169 m</code>.</li>
+            <li><b>Đầu ra sẵn sàng cho W7:</b> Tool tự sinh <code>real_room_supplementary_table.md</code>, JSON và ảnh đối chiếu ngay sau 1 lần bấm chuột <code>--interactive</code> hoặc chạy <code>--config</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-V3 / 4L · Kiểm chứng Hướng B (3D Ray-Plane Support Surface)</span><span>5 / 7</span></div>
+</div>
+
+<!-- ==================== PAGE 6: 3D THEORY & ANISOTROPIC FILTER (DEC 04) ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-V3 / 4L | Mesh-Free Single-CCTV 3D Fire Localization</div>
+    <div class="right">BÁO CÁO TUẦN 04/12–11/12/2026 · Nền tảng Lý thuyết Hình học 3D &amp; Bộ lọc Dị hướng (04/12)</div>
+  </div>
+  <div class="content">
+    <h2>5. Nghiên cứu 3D Bổ trợ Tuần này (04/12): Bộ lọc Dị hướng &amp; Định lý 1–3 Conformal 3D</h2>
+
+    <div class="img-box" style="margin-bottom:1.5mm;">
+      <img src="file:///D:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_anisotropic_3d_filter.png" style="max-height:52mm; object-fit:contain;">
+      <div class="caption"><b>Nâng cấp #1 — Anisotropic 3D Information Filter (<code>27fd0dc</code>):</b> (a) Giảm jitter/spike 3D dưới khói mờ; (b) Tách riêng hệ số lọc theo phương ngang và phương sâu (<code>k_lat / k_depth = 35,52×</code>); (c) Giữ độ phủ 95% theo tầng cự ly gần/trung/xa.</div>
+    </div>
+
+    <div class="row">
+      <div class="col-52">
+        <div class="img-box" style="margin-bottom:0;">
+          <img src="file:///D:/LAB/FireGrounder-V3/experiments/cv_book_2d/output/paper_theory_and_conformal_3d.png" style="max-height:92mm; object-fit:contain;">
+          <div class="caption"><b>Nâng cấp #2 — Định lý 1–3 &amp; Mondrian Conformal Ellipsoids (<code>257b8e9</code>):</b> Khớp Jacobian giải tích với Monte Carlo (0,55%–1,84%), đường cong overshoot chiếu sàn và thu gọn 62,1× thể tích bất định.</div>
+        </div>
+      </div>
+      <div class="col-48">
+        <h3>Số liệu kiểm chứng từ hai nhánh nghiên cứu 3D (<code>04/12</code>)</h3>
+        <table>
+          <thead>
+            <tr><th style="width:42%;">Thí nghiệm / Định lý</th><th style="width:58%;">Kết quả đo kiểm chứng trực tiếp</th></tr>
+          </thead>
+          <tbody>
+            <tr class="hl-blue">
+              <td><b>Anisotropic 3D Information Filter</b><br><code>anisotropic_3d_filter.py</code></td>
+              <td>Trên <code>v3/test</code> (91 mẫu): MAE <b>0,1785 m</b>, <b>94,51% ≤ 0,5 m</b>, Spearman <code>ρ = 0,369</code>, NLL <code>-1,916</code>, tốc độ CPU <b>453,9 µs/bước</b>.</td>
+            </tr>
+            <tr>
+              <td><b>Tách dị hướng ngang / sâu</b><br>Nhiễu khói biến thiên dọc</td>
+              <td>Tỷ số gain <code>k_lat / k_depth = <b>35,52×</b></code> (<code>0,710 vs 0,020</code>); giữ nguyên theo dõi ngang (<code>0,075 m</code>) trong khi dập spike chiều sâu còn <b>0,0128 m</b> (so với <code>0,323 m</code> thô).</td>
+            </tr>
+            <tr>
+              <td><b>Định lý 1 · Độ nhạy &amp; CRLB</b><br><code>monocular_fire_theory.py</code></td>
+              <td>Khớp sai phân hữu hạn <code>3,6e-10</code> (pix), <code>2,2e-11</code> (α), <code>7,0e-12</code> (h); khớp Monte Carlo (4.000 mẫu) <b>0,55%–1,84%</b> ở cự ly 4–6 m; chứng minh bất đối xứng trục sâu tăng theo <code>1 / sin(θ_g)</code>.</td>
+            </tr>
+            <tr>
+              <td><b>Định lý 2 · Overshoot chiếu sàn</b><br><code>Δr = r · z_elev / (h − z_elev)</code></td>
+              <td>Giải thích giải tích vì sao lỗi chiếu sàn tăng phi tuyến khi vật cao dần (như <code>scene_00208</code> đạt <code>64,37 m</code> khi <code>z=2,15 m, h=2,4+ m</code>).</td>
+            </tr>
+            <tr class="hl">
+              <td><b>Định lý 3 · Mondrian Conformal 3D</b><br><code>conformal_3d_ellipsoid.py</code></td>
+              <td>Thể tích TB vs hình cầu đẳng hướng: <b>13,01×</b> (<code>α=0,20</code>, cov 87,9%), <b>10,97×</b> (<code>α=0,10</code>, cov 95,6%), <b>2,51×</b> (<code>α=0,05</code>, cov <b>100%</b>); thể tích trung vị 95% giảm <b>62,1×</b> (<code>0,0403 vs 2,501 m³</code>).</td>
+            </tr>
+            <tr>
+              <td><b>Kiểm thử hồi quy toàn hệ thống</b></td>
+              <td><code>quick_test.py</code> nâng từ 91 lên <b>111/111 assertions PASS</b>; bổ sung mục lý thuyết &amp; chứng minh vào <code>PAPER_DRAFT_FIREGROUNDER_4LAYER.md</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-V3 / 4L · Kiểm chứng Hướng B (3D Ray-Plane Support Surface)</span><span>6 / 7</span></div>
+</div>
+
+<!-- ==================== PAGE 7: 3D CHALLENGES & NEXT WEEK ACTION PLAN ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-V3 / 4L | Mesh-Free Single-CCTV 3D Fire Localization</div>
+    <div class="right">BÁO CÁO TUẦN 04/12–11/12/2026 · Vấn đề Gặp phải với Bài toán 3D &amp; Kế hoạch Thực địa W5–W8</div>
+  </div>
+  <div class="content">
+    <h2>6. Các Vấn đề Gặp phải với Bài toán 3D, Giải pháp Thực địa &amp; Kế hoạch Tuần tới (W5–W8)</h2>
+
+    <div class="grid4" style="grid-template-columns: repeat(5, 1fr); margin-bottom:2mm;">
+      <div class="mini-card c1">
+        <b>1. Khuếch đại phối cảnh trục sâu (dy)</b><br>
+        Lỗi 2D chỉ vài pixel (<code>4–13 px</code>) nhưng sau chiếu tia bị kéo dài gấp 3–4× theo trục sâu <code>dy</code>; ở W3 chiếm tới <b>79,5%</b> tổng lỗi Bàn/kệ và <b>100%</b> lỗi Sàn (<code>0,371 m</code>). Ở góc nông <code>&lt; 2°</code> (<code>scene_00208</code>), cắt tia mặt phẳng trở nên bất ổn phải đổi sang <code>elev_direct_depth</code>.
+      </div>
+      <div class="mini-card c2">
+        <b>2. Che khuất tiền cảnh làm hụt <code>z_elev</code></b><br>
+        Trên <code>scene_00236</code>, dù điểm chân lửa 2D khá đúng (<code>3,95 px</code>), nhưng đặc trưng 2D đánh giá thấp độ cao tủ (<code>1,35 → 1,06 m</code>) khiến sai số nhảy lên <code>1,699 m</code> (chiếm <b>31,9%</b> lỗi W3). Cần thêm bối cảnh chiều sâu nền tĩnh (<code>H_bg</code>) cho các tình huống bị bàn trước che khuất.
+      </div>
+      <div class="mini-card c3">
+        <b>3. Méo ống kính cam thật &amp; thiếu <code>dist</code></b><br>
+        Trước W4, <code>calibrate_camera.py</code> chỉ lưu <code>K</code> mà bỏ quên <code>dist_coeffs</code>. Self-test W4 chứng minh dùng thẳng ảnh điện thoại/webcam không qua <code>cv2.undistort</code> làm sai số vọt từ <b>0,0197 m → 0,1280 m (gấp 6,5×)</b>; đã vá ở W4 nhưng cần ảnh bàn cờ thật để chốt số.
+      </div>
+      <div class="mini-card c1">
+        <b>4. Vướng mắc lắp cam cố định đúng 2 m (W5–W6)</b><br>
+        Thực tế khó tìm điểm gá camera cố định ở đúng cao độ <code>2,0 m</code> trong phòng trọ/lab. <b>Cách gỡ:</b> phép chiếu không ép 2 m mà chỉ cần <b>h_cam ≥ z_vật + 0,5 m</b> → đặt điện thoại lên nóc tủ/kệ (<code>1,4–1,8 m</code>), dán dấu trên hộp/ghế/bàn (<code>0,3–0,8 m</code>) và lấy mạch gạch sàn làm hệ tọa độ.
+      </div>
+      <div class="mini-card c4">
+        <b>5. Giới hạn tập kiểm thử &amp; phạm vi kết luận</b><br>
+        W1–W3 hiện mới đo trên bộ tổng hợp 92 mẫu (còn thiên hướng ít góc siêu nông và thiếu biến thiên vật cản phức tạp). Ngoài ra bước W5–W7 chỉ kiểm chứng <b>độ chính xác hình học dấu mốc</b> chứ chưa đo Ground Truth 3D trên ngọn lửa cháy thật (mục tiêu giai đoạn kế).
+      </div>
+    </div>
+
+    <h3>Kế hoạch Hoàn tất Chặng 2–3 trong Tuần tới (11/12–18/12/2026)</h3>
+    <table>
+      <thead>
+        <tr><th style="width:12%;">Mã việc</th><th style="width:24%;">Hạng mục thực hiện</th><th style="width:40%;">Thao tác gọn &amp; thực tế (không cần gá cam ở 2 m)</th><th style="width:24%;">Tiêu chí nghiệm thu (Done)</th></tr>
+      </thead>
+      <tbody>
+        <tr class="hl-blue">
+          <td><b>W5</b> (~10')</td>
+          <td>Hiệu chuẩn camera điện thoại bằng màn hình laptop</td>
+          <td>Mở bàn cờ <b>9×6 góc trong</b> (10×7 ô) toàn màn hình laptop; cầm điện thoại chế độ <b>1×</b> (tắt zoom/0.5×) chụp 15–20 góc nghiêng rồi chạy <code>calibrate_camera.py --drop-outliers</code>.</td>
+          <td><code>real_room_intrinsics.json</code> lưu đủ <code>K + dist_coeffs</code> với <b>RMSE &lt; 0,5 px</b>.</td>
+        </tr>
+        <tr>
+          <td><b>W6</b> (~15')</td>
+          <td>Chụp 1 ảnh phòng &amp; đo 10 dấu theo mạch gạch</td>
+          <td>Đặt cam lên kệ/tủ cao <b>1,4–1,8 m</b>, kê nghiêng ~15–25° + dán băng dính &amp; hẹn giờ 3s; chọn ngã tư mạch gạch làm gốc <code>(0,0,0)</code>, dán 4 dấu sàn + 3 dấu sàn thử + 3 dấu hộp/ghế/bàn.</td>
+          <td>1 ảnh <code>room_photo.jpg</code> rõ nét cả 10 dấu + file điền tọa độ thước <code>real_room_session.json</code>.</td>
+        </tr>
+        <tr class="hl">
+          <td><b>W7</b> (~2')</td>
+          <td>Chạy đối chiếu phòng thật xuất Bảng phụ</td>
+          <td>Chạy <code>tools/verify_real_room_markers.py --interactive</code> (hoặc <code>--config</code>): so <b>2 dấu sàn</b> vs <b>4 dấu PnP</b> vs <b>chiếu sàn Z=0</b> + tác động khử méo.</td>
+          <td>Xuất đầy đủ Bảng phụ 6 dấu (MAE mục tiêu mức vài cm) &amp; ảnh overlay không lỗi.</td>
+        </tr>
+        <tr>
+          <td><b>W8</b> &amp; Git</td>
+          <td>Tổng hợp Báo cáo Hướng B &amp; đóng gói Git</td>
+          <td>Xuất <code>docs/BAO_CAO_KIEM_CHUNG_HUONG_B.md</code> tách bạch 2 bảng (W1–W3 mô phỏng vs W7 phòng thật), cập nhật bản thảo bài báo &amp; commit trọn bộ W1–W8 lên Git.</td>
+          <td>Đầy đủ 2 bảng đối chứng truy xuất từ JSON + commit sạch trên nhánh làm việc.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout green" style="margin-top:1.5mm;">
+      <b>Tóm tắt bàn giao cho nhóm (04/12–10/12):</b> Nhiệm vụ phân tích &amp; kiểm chứng trên máy của kế hoạch Hướng B (<b>W1, W2, W3</b>) đã xong 100% với bằng chứng định lượng rõ ràng (-96,2% đến -97,9% sai số bàn/kệ, 0% tổn hại trên sàn, tách % lỗi từng nguồn), đồng thời bộ công cụ thực địa <b>W4</b> đã vượt qua self-test ở mức <code>~2 cm</code> có méo ống kính. Hiện chỉ còn khâu chụp 1 bộ ảnh bàn cờ + 1 ảnh phòng thật ở bất kỳ độ cao tủ/kệ thuận tiện nào để khép nốt <b>W5–W8</b>.
+    </div>
+
+    <div style="font-size:7.1pt; color:#475569; margin-top:1.5mm; line-height:1.35;">
+      <b>Nguồn artifact đã tạo &amp; kiểm chứng tuần 04/12–10/12:</b>
+      Commits <code>04/12</code>: <code>8676989</code>, <code>9c6ad30</code>, <code>27fd0dc</code>, <code>257b8e9</code> (<code>models/Depth3D_Localizer/{anisotropic_3d_filter,monocular_fire_theory,conformal_3d_ellipsoid,quick_test}.py</code>, <code>experiments/cv_book_2d/output/{paper_anisotropic_3d_filter,paper_theory_and_conformal_3d}.{json,png}</code>);
+      <code>W1–W4 (09/12)</code>: <code>experiments/cv_book_2d/{freeze_direction_b_w1,verify_direction_b_plan,verify_direction_b_w3_attribution}.py</code>, <code>experiments/cv_book_2d/output/{direction_b_frozen_2d,direction_b_main_table,direction_b_error_attribution}.json</code>, <code>direction_b_top_errors.png</code>, <code>tools/{verify_real_room_markers,real_room_calib_geom,real_room_reports}.py</code>, <code>models/Depth3D_Localizer/{localizer_3d,calibrate_camera}.py</code>, <code>experiments/cv_book_2d/output/w4_selftest/*</code>.
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-V3 / 4L · Kiểm chứng Hướng B (3D Ray-Plane Support Surface)</span><span>7 / 7</span></div>
+</div>
+
+</body>
+</html>

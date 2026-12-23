@@ -1,0 +1,502 @@
+{
+  "created_at_utc": "2026-12-21T13:59:42Z",
+  "total_runtime_s": 295.45,
+  "feature_extraction_s": 53.81,
+  "zero_leakage_protocol": {
+    "never_loaded": [
+      "synthetic_fire_3d_v3/val.jsonl",
+      "synthetic_fire_3d_v3/test.jsonl",
+      "synthetic_fire_3d_multilayout/test_cross_room.jsonl"
+    ],
+    "calibration_split": "OOF cross-room across ML layouts 0..23 (K=5 disjoint room folds)",
+    "b2_var_bias_note": "b2[:, 3:5] stores RAW unfolded aleatoric log-variance bias; temp_ze/temp_lz and ood_scale_ze/ood_scale_lz are stored separately.",
+    "runtime_formula": "var_total = temp^2 * var_alea + var_epi + ood_scale * max(0, d2 - ood_d2_ref)"
+  },
+  "hyperparams": {
+    "k_folds": 5,
+    "epochs": 150,
+    "batch_size": 128,
+    "lr": 0.0025,
+    "weight_decay_stage1": 0.003,
+    "weight_decay_stage2": 0.03,
+    "input_noise_std": 0.025,
+    "pos_weight": 0.65,
+    "huber_beta": 0.06,
+    "n_aug_stage1": 3,
+    "n_aug_stage2_jit": 3,
+    "ood_shrinkage": 0.05,
+    "ood_percentile": 85.0,
+    "temp_bounds": [
+      0.3,
+      3.0
+    ],
+    "ood_scale_bounds": [
+      0.0,
+      5.0
+    ],
+    "elev_thresh_bounds": [
+      0.35,
+      0.65
+    ],
+    "log_var_ze_bounds": [
+      -6.0,
+      0.5
+    ],
+    "log_var_lz_bounds": [
+      -6.5,
+      0.0
+    ],
+    "folds": [
+      [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      [
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      [
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      [
+        20,
+        21,
+        22,
+        23
+      ]
+    ]
+  },
+  "modes": {
+    "24rooms": {
+      "mode": "24rooms_zeroshot",
+      "elapsed_s": 76.56,
+      "n_train_total": 2826,
+      "elev_thresh": 0.35,
+      "elev_thresh_raw": 0.33,
+      "temp_ze": 1.65506,
+      "temp_lz": 1.79964,
+      "ood_d2_ref": 22.9004,
+      "ood_scale_ze": 0.00069,
+      "ood_scale_lz": 0.000424,
+      "folds": [
+        {
+          "fold": 0,
+          "seed": 42,
+          "held_out_layouts": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "train_n": 2322,
+          "stage2_elev_n": 1344,
+          "oof_jit_n": 504,
+          "oof_jit_elev_n": 294,
+          "oof_jit_z_elev_mae_m": 0.1047,
+          "oof_jit_log_z_mae": 0.059,
+          "oof_d2_ref_fold": 23.218,
+          "elapsed_s": 18.54
+        },
+        {
+          "fold": 1,
+          "seed": 143,
+          "held_out_layouts": [
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "train_n": 2202,
+          "stage2_elev_n": 1248,
+          "oof_jit_n": 624,
+          "oof_jit_elev_n": 390,
+          "oof_jit_z_elev_mae_m": 0.1152,
+          "oof_jit_log_z_mae": 0.0781,
+          "oof_d2_ref_fold": 22.98,
+          "elapsed_s": 15.23
+        },
+        {
+          "fold": 2,
+          "seed": 244,
+          "held_out_layouts": [
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "train_n": 2220,
+          "stage2_elev_n": 1278,
+          "oof_jit_n": 606,
+          "oof_jit_elev_n": 360,
+          "oof_jit_z_elev_mae_m": 0.1172,
+          "oof_jit_log_z_mae": 0.0659,
+          "oof_d2_ref_fold": 22.573,
+          "elapsed_s": 14.52
+        },
+        {
+          "fold": 3,
+          "seed": 345,
+          "held_out_layouts": [
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "train_n": 2208,
+          "stage2_elev_n": 1308,
+          "oof_jit_n": 618,
+          "oof_jit_elev_n": 330,
+          "oof_jit_z_elev_mae_m": 0.1038,
+          "oof_jit_log_z_mae": 0.0617,
+          "oof_d2_ref_fold": 22.669,
+          "elapsed_s": 13.25
+        },
+        {
+          "fold": 4,
+          "seed": 446,
+          "held_out_layouts": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "train_n": 2352,
+          "stage2_elev_n": 1374,
+          "oof_jit_n": 474,
+          "oof_jit_elev_n": 264,
+          "oof_jit_z_elev_mae_m": 0.1123,
+          "oof_jit_log_z_mae": 0.0564,
+          "oof_d2_ref_fold": 22.716,
+          "elapsed_s": 14.83
+        }
+      ],
+      "oof_ml_jitter": {
+        "cls": {
+          "n_total": 2826,
+          "n_elev": 1638,
+          "cls_acc": 0.966,
+          "floor_spec": 0.9554,
+          "elev_recall": 0.9737
+        },
+        "z_elev": {
+          "mae": 0.111,
+          "rmse": 0.1495,
+          "med_abs_err": 0.0854,
+          "nll_cal": -0.4763,
+          "nll_raw_alea": -0.0531,
+          "sigma_mean": 0.1524,
+          "sigma_min": 0.0824,
+          "sigma_max": 0.3131,
+          "cov_1sigma": 0.7515,
+          "cov_2sigma": 0.9451,
+          "spearman_abs_err_vs_sigma": 0.0431,
+          "pearson_abs_err_vs_sigma": 0.1141
+        },
+        "log_z": {
+          "mae": 0.0652,
+          "rmse": 0.0889,
+          "med_abs_err": 0.0479,
+          "nll_cal": -1.0139,
+          "nll_raw_alea": -0.3526,
+          "sigma_mean": 0.0898,
+          "sigma_min": 0.0698,
+          "sigma_max": 0.1955,
+          "cov_1sigma": 0.7521,
+          "cov_2sigma": 0.9438,
+          "spearman_abs_err_vs_sigma": 0.1985,
+          "pearson_abs_err_vs_sigma": 0.2065
+        }
+      },
+      "oof_ml_clean": {
+        "cls": {
+          "n_total": 942,
+          "n_elev": 546,
+          "cls_acc": 0.9671,
+          "floor_spec": 0.9596,
+          "elev_recall": 0.9725
+        },
+        "z_elev": {
+          "mae": 0.0987,
+          "rmse": 0.1369,
+          "med_abs_err": 0.0728,
+          "nll_cal": -0.5945,
+          "nll_raw_alea": -0.3849,
+          "sigma_mean": 0.1507,
+          "sigma_min": 0.0875,
+          "sigma_max": 0.3978,
+          "cov_1sigma": 0.7802,
+          "cov_2sigma": 0.9652,
+          "spearman_abs_err_vs_sigma": 0.102,
+          "pearson_abs_err_vs_sigma": 0.2491
+        },
+        "log_z": {
+          "mae": 0.0614,
+          "rmse": 0.0823,
+          "med_abs_err": 0.0431,
+          "nll_cal": -1.0883,
+          "nll_raw_alea": -0.6331,
+          "sigma_mean": 0.0884,
+          "sigma_min": 0.0698,
+          "sigma_max": 0.2413,
+          "cov_1sigma": 0.7637,
+          "cov_2sigma": 0.956,
+          "spearman_abs_err_vs_sigma": 0.2067,
+          "pearson_abs_err_vs_sigma": 0.2427
+        }
+      },
+      "export": {
+        "path": "d:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\cctv_lifting_head_ctx_epistemic_ens_24rooms.npz",
+        "size_bytes": 268294,
+        "keys": [
+          "b0",
+          "b1",
+          "b2",
+          "elev_thresh",
+          "feat_mean",
+          "feat_std",
+          "log_var_lz_bounds",
+          "log_var_ze_bounds",
+          "ood_d2_ref",
+          "ood_mean",
+          "ood_prec",
+          "ood_scale_lz",
+          "ood_scale_ze",
+          "temp_lz",
+          "temp_ze",
+          "w0",
+          "w1",
+          "w2"
+        ],
+        "verified": true
+      }
+    },
+    "joint": {
+      "mode": "joint_24rooms_plus_v3_train",
+      "elapsed_s": 164.92,
+      "n_train_total": 3858,
+      "elev_thresh": 0.35,
+      "elev_thresh_raw": 0.31,
+      "temp_ze": 1.71194,
+      "temp_lz": 1.76708,
+      "ood_d2_ref": 23.1761,
+      "ood_scale_ze": 0.000808,
+      "ood_scale_lz": 0.00043,
+      "folds": [
+        {
+          "fold": 0,
+          "seed": 42,
+          "held_out_layouts": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "train_n": 3354,
+          "stage2_elev_n": 1836,
+          "oof_jit_n": 504,
+          "oof_jit_elev_n": 294,
+          "oof_jit_z_elev_mae_m": 0.1099,
+          "oof_jit_log_z_mae": 0.0629,
+          "oof_d2_ref_fold": 23.07,
+          "elapsed_s": 36.52
+        },
+        {
+          "fold": 1,
+          "seed": 143,
+          "held_out_layouts": [
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "train_n": 3234,
+          "stage2_elev_n": 1740,
+          "oof_jit_n": 624,
+          "oof_jit_elev_n": 390,
+          "oof_jit_z_elev_mae_m": 0.1109,
+          "oof_jit_log_z_mae": 0.0695,
+          "oof_d2_ref_fold": 23.325,
+          "elapsed_s": 39.26
+        },
+        {
+          "fold": 2,
+          "seed": 244,
+          "held_out_layouts": [
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "train_n": 3252,
+          "stage2_elev_n": 1770,
+          "oof_jit_n": 606,
+          "oof_jit_elev_n": 360,
+          "oof_jit_z_elev_mae_m": 0.1107,
+          "oof_jit_log_z_mae": 0.0603,
+          "oof_d2_ref_fold": 23.304,
+          "elapsed_s": 29.98
+        },
+        {
+          "fold": 3,
+          "seed": 345,
+          "held_out_layouts": [
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "train_n": 3240,
+          "stage2_elev_n": 1800,
+          "oof_jit_n": 618,
+          "oof_jit_elev_n": 330,
+          "oof_jit_z_elev_mae_m": 0.1168,
+          "oof_jit_log_z_mae": 0.0502,
+          "oof_d2_ref_fold": 22.628,
+          "elapsed_s": 28.86
+        },
+        {
+          "fold": 4,
+          "seed": 446,
+          "held_out_layouts": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "train_n": 3384,
+          "stage2_elev_n": 1866,
+          "oof_jit_n": 474,
+          "oof_jit_elev_n": 264,
+          "oof_jit_z_elev_mae_m": 0.1194,
+          "oof_jit_log_z_mae": 0.0597,
+          "oof_d2_ref_fold": 23.236,
+          "elapsed_s": 30.15
+        }
+      ],
+      "oof_ml_jitter": {
+        "cls": {
+          "n_total": 2826,
+          "n_elev": 1638,
+          "cls_acc": 0.9653,
+          "floor_spec": 0.9495,
+          "elev_recall": 0.9768
+        },
+        "z_elev": {
+          "mae": 0.1132,
+          "rmse": 0.1527,
+          "med_abs_err": 0.0893,
+          "nll_cal": -0.4635,
+          "nll_raw_alea": 0.0557,
+          "sigma_mean": 0.1547,
+          "sigma_min": 0.0852,
+          "sigma_max": 0.2995,
+          "cov_1sigma": 0.7448,
+          "cov_2sigma": 0.9438,
+          "spearman_abs_err_vs_sigma": 0.0935,
+          "pearson_abs_err_vs_sigma": 0.1243
+        },
+        "log_z": {
+          "mae": 0.0608,
+          "rmse": 0.0871,
+          "med_abs_err": 0.0416,
+          "nll_cal": -1.0519,
+          "nll_raw_alea": -0.3591,
+          "sigma_mean": 0.0865,
+          "sigma_min": 0.0685,
+          "sigma_max": 0.1961,
+          "cov_1sigma": 0.7717,
+          "cov_2sigma": 0.9396,
+          "spearman_abs_err_vs_sigma": 0.1483,
+          "pearson_abs_err_vs_sigma": 0.1687
+        }
+      },
+      "oof_ml_clean": {
+        "cls": {
+          "n_total": 942,
+          "n_elev": 546,
+          "cls_acc": 0.9692,
+          "floor_spec": 0.9596,
+          "elev_recall": 0.9762
+        },
+        "z_elev": {
+          "mae": 0.0993,
+          "rmse": 0.1374,
+          "med_abs_err": 0.078,
+          "nll_cal": -0.5851,
+          "nll_raw_alea": -0.3142,
+          "sigma_mean": 0.1526,
+          "sigma_min": 0.0852,
+          "sigma_max": 0.3369,
+          "cov_1sigma": 0.8022,
+          "cov_2sigma": 0.9579,
+          "spearman_abs_err_vs_sigma": 0.1512,
+          "pearson_abs_err_vs_sigma": 0.2344
+        },
+        "log_z": {
+          "mae": 0.0569,
+          "rmse": 0.0785,
+          "med_abs_err": 0.0402,
+          "nll_cal": -1.1389,
+          "nll_raw_alea": -0.712,
+          "sigma_mean": 0.0849,
+          "sigma_min": 0.0685,
+          "sigma_max": 0.233,
+          "cov_1sigma": 0.7857,
+          "cov_2sigma": 0.9524,
+          "spearman_abs_err_vs_sigma": 0.1756,
+          "pearson_abs_err_vs_sigma": 0.1989
+        }
+      },
+      "export": {
+        "path": "d:\\LAB\\FireGrounder-V3\\models\\Depth3D_Localizer\\weights\\cctv_lifting_head_ctx_epistemic_ens.npz",
+        "size_bytes": 268294,
+        "keys": [
+          "b0",
+          "b1",
+          "b2",
+          "elev_thresh",
+          "feat_mean",
+          "feat_std",
+          "log_var_lz_bounds",
+          "log_var_ze_bounds",
+          "ood_d2_ref",
+          "ood_mean",
+          "ood_prec",
+          "ood_scale_lz",
+          "ood_scale_ze",
+          "temp_lz",
+          "temp_ze",
+          "w0",
+          "w1",
+          "w2"
+        ],
+        "verified": true
+      }
+    }
+  }
+}

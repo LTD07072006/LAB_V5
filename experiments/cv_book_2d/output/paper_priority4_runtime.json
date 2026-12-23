@@ -1,0 +1,192 @@
+{
+  "exp_a_tracking_roi": {
+    "unit_latencies": {
+      "unit_ms_768": 613.11,
+      "unit_ms_384": 550.98
+    },
+    "fire2_active": {
+      "video": "fire2.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "window_sec": [
+        45.0,
+        95.0
+      ],
+      "sample_fps": 2.0,
+      "n_frames": 100,
+      "baseline_a2v2": {
+        "n_frames": 100,
+        "elapsed_s": 84.356,
+        "ms_per_frame": 843.56,
+        "fps": 1.19,
+        "alert_frames": 99,
+        "tier0_skip": 0,
+        "tier1_fast_only": 0,
+        "tier2_track_roi": 0,
+        "tier2_highres": 100,
+        "tier_pct": {
+          "T0": 0.0,
+          "T1": 0.0,
+          "ROI": 0.0,
+          "T2": 100.0
+        }
+      },
+      "track_roi_a2": {
+        "n_frames": 100,
+        "elapsed_s": 74.278,
+        "ms_per_frame": 742.78,
+        "fps": 1.35,
+        "alert_frames": 99,
+        "tier0_skip": 0,
+        "tier1_fast_only": 0,
+        "tier2_track_roi": 45,
+        "tier2_highres": 55,
+        "tier_pct": {
+          "T0": 0.0,
+          "T1": 0.0,
+          "ROI": 45.0,
+          "T2": 55.0
+        }
+      },
+      "speedup_x": 1.136,
+      "paired_alert_frames": 99,
+      "mean_iou_on_both_alert": 0.9553,
+      "mean_kpt_dist_px": 4.75,
+      "median_kpt_dist_px": 0.0
+    },
+    "fire4_active": {
+      "video": "fire4.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "window_sec": [
+        52.0,
+        86.0
+      ],
+      "sample_fps": 2.0,
+      "n_frames": 71,
+      "baseline_a2v2": {
+        "n_frames": 71,
+        "elapsed_s": 67.139,
+        "ms_per_frame": 945.62,
+        "fps": 1.06,
+        "alert_frames": 47,
+        "tier0_skip": 0,
+        "tier1_fast_only": 0,
+        "tier2_track_roi": 0,
+        "tier2_highres": 71,
+        "tier_pct": {
+          "T0": 0.0,
+          "T1": 0.0,
+          "ROI": 0.0,
+          "T2": 100.0
+        }
+      },
+      "track_roi_a2": {
+        "n_frames": 71,
+        "elapsed_s": 60.239,
+        "ms_per_frame": 848.43,
+        "fps": 1.18,
+        "alert_frames": 47,
+        "tier0_skip": 0,
+        "tier1_fast_only": 0,
+        "tier2_track_roi": 4,
+        "tier2_highres": 67,
+        "tier_pct": {
+          "T0": 0.0,
+          "T1": 0.0,
+          "ROI": 5.6,
+          "T2": 94.4
+        }
+      },
+      "speedup_x": 1.115,
+      "paired_alert_frames": 47,
+      "mean_iou_on_both_alert": 0.9757,
+      "mean_kpt_dist_px": 0.62,
+      "median_kpt_dist_px": 0.0
+    },
+    "nofire2_idle": {
+      "video": "nofire2.mp4",
+      "resolution": [
+        640,
+        360
+      ],
+      "window_sec": [
+        0.0,
+        30.0
+      ],
+      "sample_fps": 2.0,
+      "n_frames": 60,
+      "baseline_a2v2": {
+        "n_frames": 60,
+        "elapsed_s": 14.73,
+        "ms_per_frame": 245.51,
+        "fps": 4.07,
+        "alert_frames": 0,
+        "tier0_skip": 10,
+        "tier1_fast_only": 44,
+        "tier2_track_roi": 0,
+        "tier2_highres": 6,
+        "tier_pct": {
+          "T0": 16.7,
+          "T1": 73.3,
+          "ROI": 0.0,
+          "T2": 10.0
+        }
+      },
+      "track_roi_a2": {
+        "n_frames": 60,
+        "elapsed_s": 10.421,
+        "ms_per_frame": 173.68,
+        "fps": 5.76,
+        "alert_frames": 0,
+        "tier0_skip": 10,
+        "tier1_fast_only": 44,
+        "tier2_track_roi": 0,
+        "tier2_highres": 6,
+        "tier_pct": {
+          "T0": 16.7,
+          "T1": 73.3,
+          "ROI": 0.0,
+          "T2": 10.0
+        }
+      },
+      "speedup_x": 1.414,
+      "paired_alert_frames": 0,
+      "mean_iou_on_both_alert": null,
+      "mean_kpt_dist_px": null,
+      "median_kpt_dist_px": null
+    }
+  },
+  "exp_b_slow_ema": {
+    "video": "nofire1.mp4",
+    "resolution": [
+      1280,
+      720
+    ],
+    "drift_3x_static_vetoed_lamp": false,
+    "drift_3x_ema_vetoed_lamp": true,
+    "fire_preserved_after_20_masked_updates": true,
+    "fire_reason": "fg_emerged",
+    "fire_roi_ncc": -0.045,
+    "night_gncc_before": -0.096,
+    "night_gncc_after": 1.0,
+    "night_reacquire_updates_seq": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ],
+    "night_ema_skipped_ncc": 5,
+    "night_ema_reacquired": 1,
+    "night_lamp_vetoed_after_reacquire": true,
+    "update_mean_ms": 17.775,
+    "update_p95_ms": 23.653,
+    "update_amortized_ms_at_10": 1.778
+  }
+}
