@@ -2198,6 +2198,374 @@ except Exception as e:
     check(False, f"Test 30 P10 Full IR Mode & 3D Mahal Matching that bai: {e}")
 
 
+# --- Test 31: P1 Point-Map Support-Plane Prior, Upward Snap, Patches 1-3 & cov_2d_px Wiring ---
+print("\n[31] Test P1 Point-Map Support-Plane Prior, Upward Snap, Patches 1-3 & cov_2d_px Wiring")
+try:
+    import tempfile as _tempfile31
+    import time as _t31
+    from cctv_geometry_3d import (
+        CCTVGroundPlaneLocalizer as _Loc31,
+        floor_normal_from_tilt as _fn31,
+    )
+    from static_elevation_prior import (
+        ElevationPriorQuery as _EPQ31,
+        PlaneMixturePosterior as _PMP31,
+        StaticRoomElevationPrior as _Prior31,
+    )
+
+    H31, W31 = 180, 240
+    K31 = np.array([[220.0, 0.0, W31 / 2.0], [0.0, 220.0, H31 / 2.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    h31 = 2.60
+    n31 = _fn31(22.0, 0.0)
+    s_true31 = 1.60
+
+    # Construct exact ray-plane synthetic room in camera frame:
+    #   floor:          z_elev = 0.00 m
+    #   tabletop:       z_elev = 0.90 m (horizontal plane inside pixel rect)
+    #   cabinet apron:  vertical front face directly below tabletop edge (Z = constant = Z_front)
+    uu31, vv31 = np.meshgrid(np.arange(W31, dtype=np.float64), np.arange(H31, dtype=np.float64))
+    rx31 = (uu31 - K31[0, 2]) / K31[0, 0]
+    ry31 = (vv31 - K31[1, 2]) / K31[1, 1]
+    rays31 = np.stack([rx31, ry31, np.ones_like(rx31)], axis=-1)
+    n_dot_r31 = rays31 @ n31
+
+    # Floor everywhere below horizon
+    denom_safe31 = np.where(n_dot_r31 < -0.05, n_dot_r31, -0.05)
+    t_floor31 = -h31 / denom_safe31
+    pts_true31 = rays31 * t_floor31[..., None]
+    nrm_true31 = np.broadcast_to(n31.reshape(1, 1, 3), (H31, W31, 3)).copy()
+    valid31 = n_dot_r31 < -0.06
+
+    # Horizontal tabletop (z_elev = 0.90 m) at rows 75..105, cols 85..155
+    tbl_mask31 = np.zeros((H31, W31), dtype=bool)
+    tbl_mask31[75:105, 85:155] = True
+    tbl_mask31 &= valid31
+    t_tbl31 = -(h31 - 0.90) / denom_safe31
+    pts_true31[tbl_mask31] = rays31[tbl_mask31] * t_tbl31[tbl_mask31, None]
+
+    # Vertical cabinet front wall (apron) right below tabletop edge: rows 105..140, cols 85..155
+    # Normal is horizontal (perpendicular to n_cam): e.g. camera-facing wall orthogonal to n_cam
+    n_wall31 = np.array([0.0, float(n31[2]), -float(n31[1])], dtype=np.float64)
+    n_wall31 /= np.linalg.norm(n_wall31)
+    # Anchor vertical wall so it meets the front edge of the tabletop at row 104, col 120
+    p_edge31 = pts_true31[104, 120]
+    d_wall31 = float(np.dot(n_wall31, p_edge31))
+    wall_mask31 = np.zeros((H31, W31), dtype=bool)
+    wall_mask31[105:140, 85:155] = True
+    wall_mask31 &= valid31
+    denom_w31 = np.where(np.abs(rays31 @ n_wall31) > 1e-3, rays31 @ n_wall31, 1.0)
+    t_wall31 = d_wall31 / denom_w31
+    pts_true31[wall_mask31] = rays31[wall_mask31] * t_wall31[wall_mask31, None]
+    nrm_true31[wall_mask31] = (-n_wall31 if float(np.dot(n_wall31, rays31[120, 120])) > 0 else n_wall31)
+
+    pts_raw31 = (pts_true31 / s_true31).astype(np.float32)
+    prior31 = _Prior31.from_point_map_and_normals(
+        pts_raw31, nrm_true31.astype(np.float32), K31, h31, n31,
+        valid_mask=valid31, backend_name="synth_pointmap_31",
+    )
+
+    # 1. ScaleShift3D default + legacy scale1 recovery + plane_id_map (0=wall, 1=floor, >=2=tabletop)
+    pid_map31 = prior31.plane_id_map
+    hc_map31 = prior31.horiz_cos_map
+    pid_wall31 = int(pid_map31[120, 120])
+    pid_floor31 = int(pid_map31[155, 40])
+    pid_tbl31 = int(pid_map31[92, 120])
+    tbl_inst31 = [pi for pi in (prior31.plane_instances or []) if pi.id == pid_tbl31]
+    prior31_s1 = _Prior31.from_point_map_and_normals(
+        pts_raw31, nrm_true31.astype(np.float32), K31, h31, n31,
+        valid_mask=valid31, backend_name="synth_pointmap_31_s1", align_mode="scale1",
+    )
+    check(
+        prior31.alignment_mode == "scaleshift3d_pointmap"
+        and abs(prior31.fit_scale_a - s_true31) < 0.02
+        and prior31_s1.alignment_mode == "scale1_pointmap"
+        and abs(prior31_s1.fit_scale_a - s_true31) < 0.02
+        and pid_wall31 == 0
+        and pid_floor31 == 1
+        and pid_tbl31 >= 2
+        and float(hc_map31[120, 120]) < 0.10
+        and float(hc_map31[92, 120]) > 0.95
+        and len(tbl_inst31) == 1
+        and abs(tbl_inst31[0].height_m - 0.90) < 0.04,
+        f"pointmap scaleshift3d={prior31.fit_scale_a:.4f}, scale1={prior31_s1.fit_scale_a:.4f} (true {s_true31:.2f}), "
+        f"pid(wall/flr/tbl)={pid_wall31}/{pid_floor31}/{pid_tbl31}, "
+        f"tbl_h={tbl_inst31[0].height_m if tbl_inst31 else -1:.3f}m",
+    )
+
+    # 2. Upward Support-Plane Snap: query cabinet apron 7 px below tabletop edge (row 111, col 120)
+    q_snap31 = prior31.query(120.0, 111.0, cov_2d_px=np.diag([4.0, 4.0]))
+    check(
+        q_snap31.snapped_up_px > 0
+        and q_snap31.plane_id == pid_tbl31
+        and abs(q_snap31.z_elev_m - 0.90) < 0.05,
+        f"upward snap apron(120,111) -> pid={q_snap31.plane_id}, z={q_snap31.z_elev_m:.3f}m, "
+        f"snapped_up_px={q_snap31.snapped_up_px}",
+    )
+
+    # 3. Clean-Floor Veto (Patch 1): FP p_elev_head=0.95 on flat clean floor -> <0.50; tabletop preserved
+    q_flr31 = prior31.query(40.0, 155.0)
+    q_tbl31 = prior31.query(120.0, 92.0)
+    post_flr_fp31 = prior31.infer_joint_surface_posterior(0.95, 0.40, 0.12, prior_q=q_flr31)
+    post_tbl_tp31 = prior31.infer_joint_surface_posterior(0.95, 0.90, 0.12, prior_q=q_tbl31)
+    check(
+        prior31.has_clean_far_floor_alignment
+        and q_flr31.h_iqr_m <= 0.04
+        and post_flr_fp31.p_elev_post is not None and post_flr_fp31.p_elev_post < 0.50
+        and post_tbl_tp31.p_elev_post is not None and post_tbl_tp31.p_elev_post > 0.90,
+        f"Patch 1 clean-floor veto: flr(0.95)->{post_flr_fp31.p_elev_post:.4f} (<0.50), "
+        f"tbl(0.95)->{post_tbl_tp31.p_elev_post:.4f} (>0.90)",
+    )
+
+    # 4. Save/Load roundtrip with allow_pickle=False
+    with _tempfile31.TemporaryDirectory() as td31:
+        p31 = prior31.save(Path(td31) / "prior31.npz")
+        # Verify strictly allow_pickle=False readable
+        with np.load(str(p31), allow_pickle=False) as _npz31:
+            assert "plane_id_map" in _npz31.files and "horiz_cos_map" in _npz31.files
+        prior31_rt = _Prior31.load(p31)
+    check(
+        np.array_equal(prior31_rt.plane_id_map, prior31.plane_id_map)
+        and np.array_equal(prior31_rt.horiz_cos_map, prior31.horiz_cos_map)
+        and len(prior31_rt.plane_instances or []) == len(prior31.plane_instances or [])
+        and prior31_rt.K is not None and np.allclose(prior31_rt.K, K31, atol=1e-5)
+        and prior31_rt.n_cam is not None and np.allclose(prior31_rt.n_cam, n31, atol=1e-5),
+        f"save/load allow_pickle=False roundtrip preserved maps, "
+        f"{len(prior31_rt.plane_instances or [])} instances, K, n_cam",
+    )
+
+    # 5. Patch 2 (max_zbg_diff decoupling) & Patch 3 (clean_far gate on z_elev_pred) & cov_2d_px forwarding
+    class _SpyHead31:
+        elev_thresh = 0.5
+        def __init__(self, ep, ze, zd, s_ze, s_zd):
+            self._v = (ep, ze, zd, s_ze, s_zd)
+        def predict_with_uncertainty(self, *args, **kwargs):
+            return self._v
+
+    class _SpyPrior31:
+        has_clean_far_floor_alignment = True
+        def __init__(self, clean_far, z_depth_m, z_elev_m=1.20):
+            self.has_clean_far_floor_alignment = clean_far
+            self._zd = z_depth_m
+            self._ze = z_elev_m
+            self.seen_cov = None
+        def query(self, kx, ky, cov_2d_px=None):
+            self.seen_cov = cov_2d_px
+            return _EPQ31(z_elev_m=self._ze, z_depth_m=self._zd, is_elevated=True, confidence=0.95, h_iqr_m=0.01)
+        def infer_elevation_posterior(self, z_pred_m, sigma_z_m, prior_q=None):
+            return _PMP31(z_mean_m=2.10, sigma_m=0.04, mode_heights_m=(2.10,), mode_weights=(1.0,), outlier_weight=0.0, map_height_m=2.10)
+        def infer_joint_surface_posterior(self, ep, z_pred_m, sigma_z_m, prior_q=None):
+            return _PMP31(z_mean_m=2.10, sigma_m=0.04, mode_heights_m=(2.10,), mode_weights=(1.0,), outlier_weight=0.0, map_height_m=2.10, p_elev_prior=ep, p_elev_post=ep)
+
+    cov_in31 = np.array([[9.0, 1.5], [1.5, 4.0]], dtype=np.float64)
+    box31 = [100.0, 70.0, 140.0, 120.0]
+    # Patch 2: z_direct=6.0, OOF-inflated sig_zd=5.0 -> max_zbg_diff = min(12.5, max(1.0, 0.9)) = 1.0
+    spy_rej31 = _SpyPrior31(clean_far=True, z_depth_m=9.0, z_elev_m=0.90)
+    spy_acc31 = _SpyPrior31(clean_far=True, z_depth_m=6.5, z_elev_m=0.90)
+    loc_p2_31 = _Loc31(height_m=h31, K=K31, n_cam=n31, lifting_head=_SpyHead31(0.95, 0.90, 6.0, 0.12, 5.0), blend_direct_thresh=1.0)
+    r_rej31 = loc_p2_31.localize(120.0, 92.0, box_xyxy=box31, image_size=(W31, H31), elevation_prior=spy_rej31, cov_2d_px=cov_in31, use_temporal_filter=False)
+    r_acc31 = loc_p2_31.localize(120.0, 92.0, box_xyxy=box31, image_size=(W31, H31), elevation_prior=spy_acc31, cov_2d_px=cov_in31, use_temporal_filter=False)
+    # Patch 3: non-clean-far prior must NOT override z_elev_pred=0.90 to post.z_mean_m=2.10
+    spy_dirty31 = _SpyPrior31(clean_far=False, z_depth_m=6.5, z_elev_m=2.10)
+    r_dirty31 = loc_p2_31.localize(120.0, 92.0, box_xyxy=box31, image_size=(W31, H31), elevation_prior=spy_dirty31, cov_2d_px=cov_in31, use_temporal_filter=False)
+    check(
+        abs(float(r_rej31.xyz_cam[2]) - 6.0) < 1e-4
+        and abs(float(r_acc31.xyz_cam[2]) - (0.62 * 6.0 + 0.38 * 6.5)) < 1e-4
+        and abs(float(r_dirty31.z_elev_m) - 0.90) < 1e-4
+        and spy_rej31.seen_cov is not None and np.allclose(spy_rej31.seen_cov, cov_in31),
+        f"Patches 2-3 & cov_2d_px: z_rej={r_rej31.xyz_cam[2]:.3f} (6.0), "
+        f"z_acc={r_acc31.xyz_cam[2]:.3f} (6.19), dirty_ze={r_dirty31.z_elev_m:.3f} (0.90), "
+        f"cov_fwd={spy_rej31.seen_cov is not None}",
+    )
+
+    # 6. Query + Local Instance MoP latency (< 100 us)
+    cov_lat31 = np.diag([4.0, 4.0])
+    for _ in range(50):
+        ql = prior31.query(120.0, 92.0, cov_2d_px=cov_lat31)
+        prior31.infer_joint_surface_posterior(0.75, 0.90, 0.12, prior_q=ql)
+    lat_runs31 = []
+    for _ in range(5):
+        t0_31 = _t31.perf_counter()
+        for _ in range(400):
+            ql = prior31.query(120.0, 92.0, cov_2d_px=cov_lat31)
+            prior31.infer_joint_surface_posterior(0.75, 0.90, 0.12, prior_q=ql)
+        lat_runs31.append((_t31.perf_counter() - t0_31) * 1e6 / 400.0)
+    lat31_us = min(lat_runs31)
+    check(
+        lat31_us < 100.0,
+        f"query + local instance MoP latency={lat31_us:.2f} us (<100 us)",
+    )
+
+    # 7. MoGe-2-style shifted & 12-deg normal-tilted point map (ScaleShift3D + R_nrm)
+    shift31 = np.array([0.0, 0.7, 1.9], dtype=np.float64)
+    s_shift31 = 1.05
+    th31 = np.deg2rad(12.0)
+    Rx12_31 = np.array(
+        [
+            [1.0, 0.0, 0.0],
+            [0.0, np.cos(th31), -np.sin(th31)],
+            [0.0, np.sin(th31), np.cos(th31)],
+        ],
+        dtype=np.float64,
+    )
+    pts_shifted31 = ((pts_true31 - shift31[None, None, :]) / s_shift31).astype(np.float32)
+    nrm_tilted31 = np.einsum("ij,hwj->hwi", Rx12_31, nrm_true31).astype(np.float32)
+    prior31_sh = _Prior31.from_point_map_and_normals(
+        pts_shifted31, nrm_tilted31, K31, h31, n31,
+        valid_mask=valid31, backend_name="synth_moge2_shifted_31",
+        align_mode="scaleshift3d",
+    )
+    pid_tbl_sh31 = int(prior31_sh.plane_id_map[92, 120])
+    tbl_inst_sh31 = [pi for pi in (prior31_sh.plane_instances or []) if pi.id == pid_tbl_sh31]
+    flr_hc_sh31 = float(prior31_sh.horiz_cos_map[155, 40])
+    check(
+        prior31_sh.alignment_mode == "scaleshift3d_pointmap"
+        and abs(prior31_sh.fit_scale_a - s_shift31) < 0.02
+        and flr_hc_sh31 > 0.99
+        and len(tbl_inst_sh31) == 1
+        and abs(tbl_inst_sh31[0].height_m - 0.90) < 0.03
+        and prior31_sh.has_clean_far_floor_alignment,
+        f"shifted+12deg tilted MoGe-2: s={prior31_sh.fit_scale_a:.4f} (true {s_shift31:.2f}), "
+        f"flr_hc={flr_hc_sh31:.4f} (>0.99), "
+        f"tbl_h={tbl_inst_sh31[0].height_m if tbl_inst_sh31 else -1:.3f}m (0.90), "
+        f"clean_far={prior31_sh.has_clean_far_floor_alignment}, "
+        f"inl={prior31_sh.floor_inlier_ratio:.3f}, mae={prior31_sh.floor_rel_mae:.4f}",
+    )
+except Exception as e:
+    check(False, f"Test 31 P1 Point-Map Support-Plane Prior that bai: {e}")
+
+# ─────────────────────────────────────────────────────────────────────────────
+# [32] Test Layer 1 Real-Time Edge CPU Scheduler Optimizations
+# ─────────────────────────────────────────────────────────────────────────────
+print("\n[32] Test Layer 1 Real-Time Edge CPU Scheduler Optimizations")
+try:
+    from cctv_4layer_pipeline import (
+        AdaptiveLayer1Config as _AdaptCfg32,
+        CameraCalibrationProfile as _Cam32,
+        FireCCTV4LayerPipeline as _Pipe32,
+        MotionGatedLayer1Gate as _Gate32,
+    )
+    from temporal_layer4 import Layer1Detection as _Det32
+
+    # 1. Legacy defaults untouched & fast_edge_cpu preset verified
+    dflt32 = _AdaptCfg32()
+    fast32 = _AdaptCfg32.fast_edge_cpu()
+    check(
+        dflt32.flashover_to_tier1 is False
+        and dflt32.nonwarm_motion_subsample == 1
+        and dflt32.outside_cue_via_tier1 is False
+        and dflt32.dsnt_track_max_streak == 5
+        and fast32.flashover_to_tier1 is True
+        and fast32.nonwarm_motion_subsample == 2
+        and fast32.outside_cue_via_tier1 is True
+        and fast32.dsnt_track_max_streak == 10
+        and fast32.heartbeat_interval == 12,
+        f"defaults preserved & fast_edge_cpu() valid (streak={fast32.dsnt_track_max_streak}, hb={fast32.heartbeat_interval})",
+    )
+
+    # 2. has_outside_roi_cue rejects pale beige ceiling glow, triggers on true flame
+    # Note: slight non-gray tint on bg keeps mean chroma >= 8.0 (RGB mode, not IR grayscale)
+    g32 = _Gate32(_AdaptCfg32(enabled=True, roi_outside_min_cc_px=18))
+    bg32 = np.full((360, 640, 3), (82, 92, 96), dtype=np.uint8)
+    g32.check(bg32, has_active_track=True)
+    glow32 = bg32.copy()
+    glow32[20:100, 20:120] = (180, 210, 222)  # BGR: R-B=42, R-G=12 (pale ceiling reflection)
+    g32.check(glow32, has_active_track=True)
+    hit_glow32 = g32.has_outside_roi_cue((640, 360), [(300, 120, 520, 320)])
+    flame32 = bg32.copy()
+    flame32[20:100, 20:120] = (20, 150, 250)  # BGR: R-B=230, R-G=100 (true secondary flame)
+    g32.check(bg32, has_active_track=True)  # reset prev to bg so flame32 has fresh frame-diff
+    g32.check(flame32, has_active_track=True)
+    hit_flame32 = g32.has_outside_roi_cue((640, 360), [(300, 120, 520, 320)])
+    check(
+        (not hit_glow32) and hit_flame32 and g32.last_outside_cue is True,
+        f"outside_roi_cue glow_rejected={not hit_glow32}, flame_hit={hit_flame32}, flag={g32.last_outside_cue}",
+    )
+
+    # 3. nonwarm_motion_subsample=4: cool motion 1/4, warm/loose-warm/IR immediate
+    gs32 = _Gate32(_AdaptCfg32(enabled=True, heartbeat_interval=0, nonwarm_motion_subsample=4))
+    gs32.check(bg32)  # frame 1
+    cool_res = []
+    for k32 in range(4):
+        cf32 = bg32.copy()
+        cf32[100:200, 100:220] = (140, 140, 140) if (k32 % 2 == 0) else (82, 92, 96)
+        cf32[100:200, 300:360] = (140, 140, 140) if (k32 % 2 == 1) else (82, 92, 96)
+        cool_res.append(gs32.check(cf32)[0])
+    # Dynamic warm flicker -> immediate
+    wf32 = bg32.copy()
+    wf32[100:135, 100:135] = (20, 160, 240)
+    w_ok, w_rsn = gs32.check(wf32)
+    # IR grayscale motion -> immediate
+    ir_bg32 = np.full((360, 640, 3), 100, dtype=np.uint8)
+    gs32_ir = _Gate32(_AdaptCfg32(enabled=True, heartbeat_interval=0, nonwarm_motion_subsample=4))
+    gs32_ir.check(ir_bg32)
+    ir_m32 = ir_bg32.copy()
+    ir_m32[100:200, 100:220] = 160
+    ir_ok, ir_rsn = gs32_ir.check(ir_m32)
+    check(
+        cool_res == [True, False, False, False] and w_ok and w_rsn == "warm_cue" and ir_ok,
+        f"nonwarm_subsample=4: cool={cool_res}, warm=({w_ok},{w_rsn}), ir=({ir_ok},{ir_rsn})",
+    )
+
+    # 4. flashover_to_tier1=True routes white burst through Tier-1 (fast_sess) without 768px sess
+    calls32 = {"full": 0, "fast": 0}
+    p32 = _Pipe32.__new__(_Pipe32)
+    p32.conf_thr = 0.50
+    p32.iou_thr = 0.45
+    p32.sess = object()
+    p32.input_name = "images"
+    p32.imgsz = 768
+    p32.fast_sess = object()
+    p32.fast_input_name = "images"
+    p32.fast_imgsz = 384
+    p32.adaptive_cfg = _AdaptCfg32.fast_edge_cpu()
+    p32.adaptive_gate = _Gate32(p32.adaptive_cfg)
+    p32._roi_streak = 0
+    p32._dsnt_streak = 0
+    p32.dsnt_estimator = None
+    p32.foreground_gate = None
+    p32.camera = _Cam32.from_fov(640, 360, 70.0, 3.0, 20.0)
+    def _mock_run32(sess, in_name, imgsz, img_bgr, thr):
+        if sess is p32.fast_sess:
+            calls32["fast"] += 1
+            return getattr(p32, "_mock_fast_out", [])
+        calls32["full"] += 1
+        return []
+    p32._run_session = _mock_run32
+    p32.adaptive_gate.check(bg32)
+    flash32 = np.full((360, 640, 3), 252, dtype=np.uint8)
+    p32._mock_fast_out = []
+    out_fl32 = p32.detect_layer1_adaptive(flash32, has_active_track=False)
+    check(
+        out_fl32 == [] and calls32["fast"] == 1 and calls32["full"] == 0,
+        f"flashover_to_tier1 routed via 384px: fast={calls32['fast']}, full={calls32['full']}",
+    )
+
+    # 5. outside_cue_via_tier1 clears false outside cue via fast_sess & escalates on genuine 2nd fire
+    calls32["fast"] = 0
+    calls32["full"] = 0
+    p32.adaptive_gate.reset()
+    p32.adaptive_gate.check(bg32, has_active_track=True)
+    tbox32 = [[350.0, 150.0, 470.0, 290.0]]
+    p32._mock_fast_out = [_Det32([352.0, 152.0, 468.0, 288.0], 0.85, 410.0, 280.0, 1.0)]
+    out_clr32 = p32.detect_layer1_adaptive(flame32, has_active_track=True, roi_track_boxes=tbox32)
+    fast_after_clr, full_after_clr = calls32["fast"], calls32["full"]
+    # Now add a genuine unmatched 2nd fire outside existing track -> must escalate to 768px
+    calls32["fast"] = 0
+    calls32["full"] = 0
+    p32.adaptive_gate.check(bg32, has_active_track=True)  # fresh diff vs flame32
+    p32._mock_fast_out = [
+        _Det32([352.0, 152.0, 468.0, 288.0], 0.85, 410.0, 280.0, 1.0),
+        _Det32([30.0, 30.0, 110.0, 100.0], 0.62, 70.0, 95.0, 1.0),
+    ]
+    _ = p32.detect_layer1_adaptive(flame32, has_active_track=True, roi_track_boxes=tbox32)
+    check(
+        len(out_clr32) == 1 and fast_after_clr == 1 and full_after_clr == 0 and calls32["full"] == 1,
+        f"outside_cue_via_tier1: cleared(fast={fast_after_clr},full={full_after_clr}), 2nd_fire(full={calls32['full']})",
+    )
+except Exception as e:
+    check(False, f"Test 32 Layer 1 Fast Edge CPU Scheduler that bai: {e}")
+
+
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")
 print("  [OK] localizer_3d + intrinsics + hop dong metric/relative")

@@ -143,6 +143,22 @@ Sau đó **chỉ đọc phần bạn cần** theo bảng dưới — đừng đ�
 *Quy ước: file này chỉ giữ các entry **mới nhất**. Lịch sử đầy đủ (Agent #2–#4, 6 entry) nằm ở
 `docs/DEPTH3D_HISTORY.md` — đọc khi cần biết vì sao một quyết định cũ được chốt, hoặc tìm lỗi đã gặp.*
 
+### [2026-12-29] — Chốt FireGrounder-4L v2 (49,4K sidecar) & Kết luận Failure Mode T-junction trên XR-6
+
+**Kiểm toán vật lý Tầng 3 (`XR-6`, `L27`):**
+- **T-junction Occluder Grazing (bác bỏ giả thuyết "thảm tối"):** 5 ca FP trên GT keypoints (`L27_scene_0075_f00/f01`, `0083_f00`, `0089_f00/f01`, `gt_Z = 18,0–20,6 m`) đều là lửa sàn đứng sau vật cản tiền cảnh (`obs0/obs1/obs4` ở `10,3–14,8 m`) bị chạm mép `0,0–1,8 px`. Trong tập train khi `has_fac == 1`, tỉ lệ elevated:floor bị lệch **37,3:1** (`634:17`).
+- **Đánh đổi FP ↔ FN:** `compact_64_32` đạt **`AUC = 0,9981`**, `FP = 5/161` (`3,1%`), `FN = 2/162` (Recall **`98,8%`**). Ép `FP = 0` (`thr = 0,94`) làm `FN` vọt lên `16/162` (`90,1%`); hard-negative upweighting (`w_hn = 8..20`) hoặc thêm 5 feature (`x37`) đều làm tăng tổng lỗi (`7 → 8..9`; 6-fold OOF `LogReg` giảm `-8 FP` nhưng tăng `+33 FN`).
+- **Quyết định chốt (đừng đảo lại):** Giữ nguyên `models/Depth3D_Localizer/weights/cctv_lifting_head_ctx_hetero_compact.npz` (`4.357` params), **KHÔNG** overfit `L27`. Ghi nhận đây là giới hạn vật lý bất định chiếu đơn khung (*T-junction Bayes error*) cho mục *Failure Mode Analysis* của bài báo.
+
+**Trạng thái stack đóng băng trước W5–W8 (`~3,24M` params tổng, `49.427` sidecar):**
+- **Tầng 1:** `v8_dsnt_pw_compact.onnx` (bản `v8b` khử bias `+0,810 → +0,368 px` trên `v3/test`, `13.489` params) + `AdaptiveLayer1Config.fast_edge_cpu()` đạt `16,41 FPS` (`fire2_active`, `2,18×`), `23,41 FPS` (`nofire2_idle`, `2,59×`, `0` FP), `11,51 FPS` (`smoke1`, `2,33×`, `0` FP).
+- **Tầng 2:** `verify_real_room_markers.py` (6-tile self-calibration `(f, k1, R, t)` + IPPE-PnP + IFT `calib_cov`).
+- **Tầng 3:** `compact_64_32` (`4.357` params) + `MoGe-2 ScaleShift3D + R_nrm` — `v3/test` S1 **`0,1209 m`** (Temporal Clean **`0,1135 m`**), `XR-6` DepthART **`0,5572 m`** / MoGe-2 **`0,5679 m`**.
+- **Tầng 4:** Ray-Basis Kalman + Mondrian Conformal v2 (`mondrian_conformal_3d_v2.json`).
+- **Kiểm thử:** `quick_test.py` **`182/182 PASS`**.
+
+---
+
 ### [2026-11-04 tối] — Phase 2A Hard Negatives - Chuẩn bị hoàn tất
 
 **Bối cảnh:** Stage 2 roadmap nhắm vào 3 failure mode: test_418 (thảm đỏ, conf ~0.35), test_888 (thảm đỏ góc 2, conf ~0.28), test_99 (đèn LED trắng, conf ~0.55). Baseline model đã huấn luyện với dataset cân bằng nhưng vẫn false positive trên các failure mode này.

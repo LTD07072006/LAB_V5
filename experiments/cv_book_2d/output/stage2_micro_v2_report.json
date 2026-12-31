@@ -1,0 +1,120 @@
+{
+  "chosen_arch": "micro32",
+  "pt_vs_ort_max_diff": 1.430511474609375e-06,
+  "teacher": {
+    "onnx_path": "D:\\LAB\\FireGrounder-V3\\models\\Depth3D_Localizer\\weights\\stage2_roi_verifier_mnv3s.onnx",
+    "onnx_params": 995081,
+    "size_bytes": 4014200,
+    "size_kb": 3920.12,
+    "inputs": [
+      [
+        "roi_4ch",
+        [
+          1,
+          4,
+          160,
+          160
+        ],
+        "tensor(float)"
+      ]
+    ],
+    "outputs": [
+      [
+        "fire_logit",
+        [
+          1
+        ],
+        "tensor(float)"
+      ]
+    ],
+    "val_metrics": {
+      "auc": 0.99577,
+      "best_thr": 0.42,
+      "val_f1_pct": 97.88,
+      "val_prec_pct": 96.66,
+      "val_recall_pct": 99.14,
+      "val_fpr_pct": 3.43
+    },
+    "ort_threads": 2,
+    "latency_mean_ms": 2.095,
+    "latency_median_ms": 1.747,
+    "latency_p95_ms": 4.048
+  },
+  "student": {
+    "onnx_path": "D:\\LAB\\FireGrounder-V3\\models\\Depth3D_Localizer\\weights\\stage2_roi_verifier_micro_v2.onnx",
+    "onnx_params": 31581,
+    "size_bytes": 143698,
+    "size_kb": 140.33,
+    "inputs": [
+      [
+        "roi_4ch",
+        [
+          1,
+          4,
+          160,
+          160
+        ],
+        "tensor(float)"
+      ]
+    ],
+    "outputs": [
+      [
+        "fire_logit",
+        [
+          1
+        ],
+        "tensor(float)"
+      ]
+    ],
+    "val_metrics": {
+      "auc": 0.99334,
+      "best_thr": 0.78,
+      "val_f1_pct": 97.85,
+      "val_prec_pct": 97.99,
+      "val_recall_pct": 97.71,
+      "val_fpr_pct": 2.0
+    },
+    "ort_threads": 2,
+    "latency_mean_ms": 1.085,
+    "latency_median_ms": 0.945,
+    "latency_p95_ms": 1.992
+  },
+  "compression": {
+    "param_ratio_x": 31.51,
+    "param_reduction_pct": 96.83,
+    "size_ratio_x": 27.94,
+    "latency_speedup_x": 1.85,
+    "auc_delta": -0.00243,
+    "f1_delta_pct": -0.03
+  },
+  "runs": {
+    "micro32": {
+      "arch": "micro32",
+      "channels": [
+        16,
+        24,
+        48,
+        64,
+        80
+      ],
+      "pytorch_params": 32237,
+      "epochs": 40,
+      "batch_size": 48,
+      "lr": 0.003,
+      "temperature": 2.0,
+      "kd_alpha": 0.5,
+      "seed": 42,
+      "train_time_sec": 965.8,
+      "best_epoch": 29,
+      "best_source": "raw",
+      "best_val_metrics": {
+        "auc": 0.99334,
+        "best_thr": 0.78,
+        "val_f1_pct": 97.85,
+        "val_prec_pct": 97.99,
+        "val_recall_pct": 97.71,
+        "val_fpr_pct": 2.0
+      }
+    }
+  }
+}

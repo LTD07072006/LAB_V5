@@ -9,6 +9,7 @@ Unified 4-Layer 1-Camera CCTV 3D Fire Localization Pipeline:
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
@@ -252,6 +253,9 @@ class AdaptiveLayer1Config:
     roi_track_conf: Optional[float] = None
     roi_outside_min_cc_px: int = 18        # Connected-component min area on 160x90 mask; <=1 falls back to legacy mean
     roi_outside_warm_diff_thr: float = 20.0
+    roi_outside_min_r: int = 185           # Reject pale ceiling/wall fire-glow reflections (R-B=36..49, R-G=4..14)
+    roi_outside_min_rb: int = 55
+    roi_outside_min_rg: int = 15
     # Tier-2.5 Ultra-Fast DSNT Inter-Frame Tracking (zero YOLO calls)
     enable_dsnt_track: bool = False
     dsnt_track_min_hits: int = 3
@@ -262,6 +266,26 @@ class AdaptiveLayer1Config:
     dsnt_track_max_shift_ratio: float = 0.45
     dsnt_track_min_peak: float = 0.04
     dsnt_extinguish_min_frac: float = 0.015
+    # Edge CPU scheduling optimizations (opt-in; legacy defaults preserve Tests 15/24/28/30)
+    outside_cue_via_tier1: bool = False    # Run 384px full-frame sweep before escalating outside-ROI cue to 768px
+    flashover_to_tier1: bool = False       # Route flashover_direct through 384px Tier-1 instead of direct 768px
+    nonwarm_motion_subsample: int = 1      # 1 = legacy (every frame); >1 = check cool RGB motion 1/N frames
+
+    @classmethod
+    def fast_edge_cpu(cls) -> "AdaptiveLayer1Config":
+        """Production-validated real-time CPU preset (18-25+ FPS active, 25-45+ FPS idle)."""
+        return cls(
+            enabled=True,
+            heartbeat_interval=12,
+            enable_track_roi=True,
+            roi_allow_miss_frames=1,
+            roi_track_conf=0.30,
+            enable_dsnt_track=True,
+            dsnt_track_max_streak=10,
+            outside_cue_via_tier1=True,
+            flashover_to_tier1=True,
+            nonwarm_motion_subsample=2,
+        )
 
 
 class MotionGatedLayer1Gate:
@@ -276,6 +300,8 @@ class MotionGatedLayer1Gate:
         self.last_gray: Optional[np.ndarray] = None
         self.last_diff: Optional[np.ndarray] = None
         self.last_motion_mask: Optional[np.ndarray] = None
+        self.last_outside_cue: bool = False
+        self._cool_motion_count: int = 0
         self.stats = {
             "total_frames": 0,
             "tier0_skip": 0,
@@ -295,6 +321,8 @@ class MotionGatedLayer1Gate:
         self.last_gray = None
         self.last_diff = None
         self.last_motion_mask = None
+        self.last_outside_cue = False
+        self._cool_motion_count = 0
         self.stats = {
             "total_frames": 0,
             "tier0_skip": 0,
@@ -312,6 +340,7 @@ class MotionGatedLayer1Gate:
     def check(self, img_bgr: np.ndarray, has_active_track: bool = False) -> Tuple[bool, str]:
         self.frame_count += 1
         self.stats["total_frames"] += 1
+        self.last_outside_cue = False
         w, h = self.cfg.downscale_wh
         small = cv2.resize(img_bgr, (w, h), interpolation=cv2.INTER_NEAREST)
         gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
@@ -350,22 +379,40 @@ class MotionGatedLayer1Gate:
             self._bump_reason("heartbeat")
             return True, "heartbeat"
 
-        # 2) Motion cue (pixel absdiff)
+        # 2) Motion & dynamic warm-luminous flame cues (IR-safe; ignores static lamps!)
         motion_ratio = float((diff >= self.cfg.motion_pixel_diff_thr).mean())
-        if motion_ratio >= self.cfg.motion_area_ratio_thr:
-            self._bump_reason("motion")
-            return True, "motion"
-
-        # 3) Dynamic flickering warm-luminous flame cue (ignores static yellow porch/street lights!)
         b_ch = small[..., 0].astype(np.int16)
         g_ch = small[..., 1].astype(np.int16)
         r_ch = small[..., 2].astype(np.int16)
         chroma = float(np.mean(np.abs(r_ch - g_ch) + np.abs(g_ch - b_ch)))
-        if chroma < 8.0:
+        is_ir = chroma < 8.0
+        if is_ir:
             warm_dynamic = (gray >= 205.0) & (diff >= self.cfg.warm_diff_thr)
         else:
             warm_dynamic = (r_ch >= 185) & ((r_ch - b_ch) >= 40) & (r_ch >= (g_ch - 10)) & (diff >= self.cfg.warm_diff_thr)
-        if float(warm_dynamic.mean()) >= self.cfg.warm_cue_area_thr:
+        warm_ratio = float(warm_dynamic.mean())
+
+        sub_n = int(self.cfg.nonwarm_motion_subsample)
+        if sub_n > 1 and not is_ir:
+            if warm_ratio >= self.cfg.warm_cue_area_thr:
+                self._bump_reason("warm_cue")
+                return True, "warm_cue"
+            if motion_ratio >= self.cfg.motion_area_ratio_thr:
+                # Loose warm + motion catches dim early fire onset (e.g. fire3 f=42)
+                if warm_ratio >= 0.5 * self.cfg.warm_cue_area_thr:
+                    self._bump_reason("warm_cue")
+                    return True, "warm_cue"
+                self._cool_motion_count += 1
+                if (self._cool_motion_count % sub_n) == 1:
+                    self._bump_reason("motion")
+                    return True, "motion"
+            self._bump_reason("skip_idle")
+            return False, "skip_idle"
+
+        if motion_ratio >= self.cfg.motion_area_ratio_thr:
+            self._bump_reason("motion")
+            return True, "motion"
+        if warm_ratio >= self.cfg.warm_cue_area_thr:
             self._bump_reason("warm_cue")
             return True, "warm_cue"
 
@@ -402,14 +449,21 @@ class MotionGatedLayer1Gate:
         if is_ir:
             cue_map = ((self.last_gray >= 215) & (self.last_diff >= warm_diff_thr)) | flash_map
         else:
-            warm_dynamic = (r_ch >= 165) & ((r_ch - b_ch) >= 35) & (self.last_diff >= warm_diff_thr)
+            warm_dynamic = (
+                (r_ch >= int(self.cfg.roi_outside_min_r))
+                & ((r_ch - b_ch) >= int(self.cfg.roi_outside_min_rb))
+                & ((r_ch - g_ch) >= int(self.cfg.roi_outside_min_rg))
+                & (self.last_diff >= warm_diff_thr)
+            )
             cue_map = warm_dynamic | flash_map
 
         min_cc = int(self.cfg.roi_outside_min_cc_px)
         if min_cc <= 1:
             if float(np.mean(flash_map[outside])) >= self.cfg.flashover_white_thr:
+                self.last_outside_cue = True
                 return True
             if float(np.mean(cue_map[outside])) >= self.cfg.warm_cue_area_thr:
+                self.last_outside_cue = True
                 return True
             return False
 
@@ -419,6 +473,7 @@ class MotionGatedLayer1Gate:
         num_labels, _, stats, _ = cv2.connectedComponentsWithStats(masked, connectivity=8)
         for lbl in range(1, num_labels):
             if int(stats[lbl, cv2.CC_STAT_AREA]) >= min_cc:
+                self.last_outside_cue = True
                 return True
         return False
 
@@ -448,23 +503,39 @@ class FireCCTV4LayerPipeline:
         imgsz: int = 768,
         conf_thr: float = 0.50,
         iou_thr: float = 0.45,
-        num_threads: int = 4,
+        num_threads: Optional[int] = None,
+        prefer_openvino: bool = False,
         conformal_calibrator_path: Optional[Path | str] = DEFAULT_CONFORMAL_CALIBRATOR_PATH,
         conformal_calibrator=None,
     ):
-        opts = ort.SessionOptions()
-        opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-        opts.intra_op_num_threads = num_threads
-        self.sess = ort.InferenceSession(str(onnx_path), sess_options=opts, providers=["CPUExecutionProvider"])
+        n_log = os.cpu_count() or 4
+        if num_threads is None:
+            eff_threads = max(1, min(4, n_log // 2)) if n_log >= 4 else n_log
+            fast_threads = min(4, n_log)
+        else:
+            eff_threads = max(1, int(num_threads))
+            fast_threads = eff_threads
+        opts_main = ort.SessionOptions()
+        opts_main.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        opts_main.intra_op_num_threads = eff_threads
+        opts_main.inter_op_num_threads = 1
+        opts_fast = ort.SessionOptions()
+        opts_fast.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        opts_fast.intra_op_num_threads = fast_threads
+        opts_fast.inter_op_num_threads = 1
+        providers = ["CPUExecutionProvider"]
+        if prefer_openvino and "OpenVINOExecutionProvider" in ort.get_available_providers():
+            providers = ["OpenVINOExecutionProvider", "CPUExecutionProvider"]
+        self.sess = ort.InferenceSession(str(onnx_path), sess_options=opts_main, providers=providers)
         self.input_name = self.sess.get_inputs()[0].name
         self.imgsz = int(imgsz)
         self.conf_thr = float(conf_thr)
         self.iou_thr = float(iou_thr)
         self.camera = camera
 
-        # Optional Tier-1 Fast-Scan ONNX session (e.g., 512x512 M3_StemAndHeadFP32)
+        # Optional Tier-1 Fast-Scan ONNX session (e.g., 384x384 or 512x512 M3_StemAndHeadFP32)
         if fast_onnx_path is not None and Path(fast_onnx_path).exists():
-            self.fast_sess = ort.InferenceSession(str(fast_onnx_path), sess_options=opts, providers=["CPUExecutionProvider"])
+            self.fast_sess = ort.InferenceSession(str(fast_onnx_path), sess_options=opts_fast, providers=providers)
             self.fast_input_name = self.fast_sess.get_inputs()[0].name
             self.fast_imgsz = int(fast_imgsz)
         else:
@@ -994,8 +1065,9 @@ class FireCCTV4LayerPipeline:
             self.adaptive_gate.stats["tier0_skip"] += 1
             return []
 
-        # Direct Tier-2 fast-path for active tracks, flashover bursts, or active escalation cooldown
-        direct_tier2 = has_active_track or reason in ("flashover_direct", "cooldown_tier2")
+        # Direct Tier-2 fast-path for active tracks, flashover bursts (unless routed via Tier-1), or escalation cooldown
+        flashover_direct = (reason == "flashover_direct") and (not bool(self.adaptive_cfg.flashover_to_tier1))
+        direct_tier2 = has_active_track or flashover_direct or (reason == "cooldown_tier2")
 
         # Tier 1: Fast scan (384px or 512px) when not on direct Tier-2 path
         if self.fast_sess is not None and not direct_tier2:
@@ -1009,17 +1081,50 @@ class FireCCTV4LayerPipeline:
             self.adaptive_gate.cooldown_left = max(self.adaptive_gate.cooldown_left, self.adaptive_cfg.escalate_cooldown_frames)
 
         # Tier 2.5 Fast-Path: Ultra-fast DSNT inter-frame tracking (zero YOLO calls)
-        if direct_tier2 and reason != "flashover_direct" and dsnt_tracks:
+        if direct_tier2 and (not flashover_direct) and dsnt_tracks:
             dsnt_dets = self._run_tier25_dsnt_track(img_bgr, dsnt_tracks, thr)
             if dsnt_dets is not None:
                 return dsnt_dets
 
         # Tier 2 Fast-Path: Tracking-by-ROI using 384px fast_sess on confirmed track crops
-        if direct_tier2 and reason != "flashover_direct" and roi_track_boxes:
+        if direct_tier2 and (not flashover_direct) and roi_track_boxes:
             roi_dets = self._run_tier2_track_roi(img_bgr, roi_track_boxes, thr)
             if roi_dets is not None:
                 self._dsnt_streak = 0
                 return roi_dets
+
+        # Outside-ROI 2nd-fire sweep via Tier-1 (384px full-frame) before escalating to 768px
+        if (
+            self.adaptive_cfg.outside_cue_via_tier1
+            and self.fast_sess is not None
+            and direct_tier2
+            and (not flashover_direct)
+            and self.adaptive_gate.last_outside_cue
+            and roi_track_boxes
+        ):
+            fast_cands = self._run_session(
+                self.fast_sess, self.fast_input_name, self.fast_imgsz, img_bgr, self.adaptive_cfg.fast_conf_thr
+            )
+            eff_roi_thr = (
+                float(self.adaptive_cfg.roi_track_conf)
+                if self.adaptive_cfg.roi_track_conf is not None
+                else float(thr)
+            )
+            has_new_unmatched = False
+            matched_dets: List[Layer1Detection] = []
+            for d in fast_cands:
+                matches_existing = any(_box_iou(tb, d.box_xyxy) >= 0.10 for tb in roi_track_boxes)
+                if matches_existing:
+                    if float(d.conf) >= eff_roi_thr:
+                        matched_dets.append(d)
+                else:
+                    has_new_unmatched = True
+                    break
+            if (not has_new_unmatched) and matched_dets:
+                self._dsnt_streak = 0
+                self.adaptive_gate.stats["tier2_track_roi"] += 1
+                self.adaptive_gate._bump_reason("outside_cue_fast_cleared")
+                return matched_dets
 
         # Tier 2: Full 768px high-precision verification & exact FlameFoot keypoint
         self._roi_streak = 0

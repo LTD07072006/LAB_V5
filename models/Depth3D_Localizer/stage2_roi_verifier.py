@@ -30,7 +30,8 @@ import numpy as np
 import onnxruntime as ort
 
 
-DEFAULT_STAGE2_VERIFIER_ONNX = Path(__file__).resolve().parent / "weights" / "stage2_roi_verifier_mnv3s.onnx"
+DEFAULT_STAGE2_VERIFIER_ONNX = Path(__file__).resolve().parent / "weights" / "stage2_roi_verifier_micro_v2.onnx"
+LEGACY_STAGE2_VERIFIER_MNV3S_ONNX = Path(__file__).resolve().parent / "weights" / "stage2_roi_verifier_mnv3s.onnx"
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)[:, None, None]
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)[:, None, None]
 
@@ -134,7 +135,7 @@ def _sigmoid(x: float) -> float:
 
 
 class Stage2ContextROIVerifier:
-    """Pure-ONNX Stage-2 Context ROI Verifier (~3.9 MB FP32, ~4-7 ms/ROI on CPU)."""
+    """Pure-ONNX Stage-2 Context ROI Verifier (~140 KB MicroContextVerifierV2, ~1 ms/ROI on CPU)."""
 
     def __init__(
         self,

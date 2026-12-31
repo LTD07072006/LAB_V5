@@ -1,5 +1,6 @@
 {
   "apply_undistort": true,
+  "self_calibrated": false,
   "K": [
     [
       920.0,
@@ -815,7 +816,7 @@
     "floor": {
       "n_total": 3,
       "n_common": 3,
-      "2pt_floor": {
+      "floor_Z0_baseline": {
         "n": 3,
         "n_localized": 3,
         "n_unlocalized": 0,
@@ -825,7 +826,7 @@
         "p95_m": 0.013943633474434008,
         "max_m": 0.014461684973447655
       },
-      "floor_Z0_baseline": {
+      "2pt_floor": {
         "n": 3,
         "n_localized": 3,
         "n_unlocalized": 0,
@@ -849,16 +850,6 @@
     "elevated": {
       "n_total": 3,
       "n_common": 3,
-      "2pt_floor": {
-        "n": 3,
-        "n_localized": 3,
-        "n_unlocalized": 0,
-        "coverage_pct": 100.0,
-        "mae_m": 0.031260826861970355,
-        "median_m": 0.02364152595276019,
-        "p95_m": 0.0508654768610285,
-        "max_m": 0.053890360295280534
-      },
       "floor_Z0_baseline": {
         "n": 3,
         "n_localized": 3,
@@ -868,6 +859,16 @@
         "median_m": 3.074810111073603,
         "p95_m": 6.707841199279737,
         "max_m": 7.11151132019153
+      },
+      "2pt_floor": {
+        "n": 3,
+        "n_localized": 3,
+        "n_unlocalized": 0,
+        "coverage_pct": 100.0,
+        "mae_m": 0.031260826861970355,
+        "median_m": 0.02364152595276019,
+        "p95_m": 0.0508654768610285,
+        "max_m": 0.053890360295280534
       },
       "4pt_pnp": {
         "n": 3,
@@ -883,16 +884,6 @@
     "all": {
       "n_total": 6,
       "n_common": 6,
-      "2pt_floor": {
-        "n": 6,
-        "n_localized": 6,
-        "n_unlocalized": 0,
-        "coverage_pct": 100.0,
-        "mae_m": 0.01973999043561496,
-        "median_m": 0.015356139655658992,
-        "p95_m": 0.04632815170965045,
-        "max_m": 0.053890360295280534
-      },
       "floor_Z0_baseline": {
         "n": 6,
         "n_localized": 6,
@@ -902,6 +893,16 @@
         "median_m": 1.056860789579118,
         "p95_m": 6.102336017912048,
         "max_m": 7.11151132019153
+      },
+      "2pt_floor": {
+        "n": 6,
+        "n_localized": 6,
+        "n_unlocalized": 0,
+        "coverage_pct": 100.0,
+        "mae_m": 0.01973999043561496,
+        "median_m": 0.015356139655658992,
+        "p95_m": 0.04632815170965045,
+        "max_m": 0.053890360295280534
       },
       "4pt_pnp": {
         "n": 6,

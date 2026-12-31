@@ -35,7 +35,8 @@ DEFAULT_DSNT_ONNX = (
     / "v6_output"
     / "v6_dsnt_refiner.onnx"
 )
-DEFAULT_DSNT_PW_ONNX = Path(__file__).resolve().parent / "weights" / "v7_dsnt_pw_refiner.onnx"
+DEFAULT_DSNT_PW_ONNX = Path(__file__).resolve().parent / "weights" / "v8_dsnt_pw_compact.onnx"
+LEGACY_DSNT_PW_V7_ONNX = Path(__file__).resolve().parent / "weights" / "v7_dsnt_pw_refiner.onnx"
 
 
 @dataclass
@@ -187,9 +188,9 @@ def build_dsnt_input_tensor(
 
 class DSNTUncertaintyEstimator:
     """
-    Pure ONNX Runtime wrapper for 3-ch (`v6_dsnt_refiner.onnx`) and 5-ch (`v7_dsnt_pw_refiner.onnx`)
-    DSNT refiners outputting full 2x2 pixel covariance Sigma_2D (for Layer 3-4 Jacobian uncertainty
-    propagation) + optional sub-pixel refinement.
+    Pure ONNX Runtime wrapper for 3-ch (`v6_dsnt_refiner.onnx`) and 5-ch (`v8_dsnt_pw_compact.onnx`
+    / `v7_dsnt_pw_refiner.onnx`) DSNT refiners outputting full 2x2 pixel covariance Sigma_2D
+    (for Layer 3-4 Jacobian uncertainty propagation) + optional sub-pixel refinement.
     """
 
     def __init__(

@@ -1,0 +1,278 @@
+{
+  "benchmark": "layer1_fast_edge_cpu",
+  "clips": {
+    "fire2_active": {
+      "is_fire": true,
+      "baseline_v2": {
+        "n_frames": 100,
+        "alerts": 98,
+        "first_alert_idx": 2,
+        "elapsed_s": 13.2964,
+        "fps": 7.52,
+        "ms_per_frame": 132.96,
+        "tiers": {
+          "total_frames": 100,
+          "tier0_skip": 0,
+          "tier1_fast_only": 0,
+          "tier2_highres": 17,
+          "tier2_roi_zoom": 0,
+          "tier2_track_roi": 12,
+          "tier25_dsnt": 71,
+          "reasons": {
+            "first_frame": 1,
+            "cooldown_tier2": 1,
+            "active_track": 98,
+            "tier2_track_roi": 12,
+            "tier25_dsnt": 71
+          }
+        }
+      },
+      "fast_edge_cpu": {
+        "n_frames": 100,
+        "alerts": 98,
+        "first_alert_idx": 2,
+        "elapsed_s": 6.0944,
+        "fps": 16.41,
+        "ms_per_frame": 60.94,
+        "tiers": {
+          "total_frames": 100,
+          "tier0_skip": 0,
+          "tier1_fast_only": 0,
+          "tier2_highres": 4,
+          "tier2_roi_zoom": 0,
+          "tier2_track_roi": 10,
+          "tier25_dsnt": 86,
+          "reasons": {
+            "first_frame": 1,
+            "cooldown_tier2": 1,
+            "active_track": 98,
+            "tier2_track_roi": 9,
+            "tier25_dsnt": 86,
+            "outside_cue_fast_cleared": 1
+          }
+        }
+      },
+      "speedup_x": 2.18
+    },
+    "nofire2_idle": {
+      "is_fire": false,
+      "baseline_v2": {
+        "n_frames": 60,
+        "alerts": 0,
+        "first_alert_idx": null,
+        "elapsed_s": 6.6456,
+        "fps": 9.03,
+        "ms_per_frame": 110.76,
+        "tiers": {
+          "total_frames": 60,
+          "tier0_skip": 10,
+          "tier1_fast_only": 44,
+          "tier2_highres": 6,
+          "tier2_roi_zoom": 0,
+          "tier2_track_roi": 0,
+          "tier25_dsnt": 0,
+          "reasons": {
+            "first_frame": 1,
+            "skip_idle": 10,
+            "motion": 31,
+            "heartbeat": 12,
+            "flashover_direct": 6
+          }
+        }
+      },
+      "fast_edge_cpu": {
+        "n_frames": 60,
+        "alerts": 0,
+        "first_alert_idx": null,
+        "elapsed_s": 2.5628,
+        "fps": 23.41,
+        "ms_per_frame": 42.71,
+        "tiers": {
+          "total_frames": 60,
+          "tier0_skip": 26,
+          "tier1_fast_only": 34,
+          "tier2_highres": 0,
+          "tier2_roi_zoom": 0,
+          "tier2_track_roi": 0,
+          "tier25_dsnt": 0,
+          "reasons": {
+            "first_frame": 1,
+            "skip_idle": 26,
+            "motion": 16,
+            "warm_cue": 7,
+            "flashover_direct": 6,
+            "heartbeat": 4
+          }
+        }
+      },
+      "speedup_x": 2.59
+    },
+    "smoke1": {
+      "is_fire": false,
+      "baseline_v2": {
+        "n_frames": 54,
+        "alerts": 0,
+        "first_alert_idx": null,
+        "elapsed_s": 10.9004,
+        "fps": 4.95,
+        "ms_per_frame": 201.86,
+        "tiers": {
+          "total_frames": 54,
+          "tier0_skip": 3,
+          "tier1_fast_only": 36,
+          "tier2_highres": 15,
+          "tier2_roi_zoom": 0,
+          "tier2_track_roi": 0,
+          "tier25_dsnt": 0,
+          "reasons": {
+            "first_frame": 1,
+            "flashover_direct": 13,
+            "motion": 29,
+            "heartbeat": 7,
+            "skip_idle": 3,
+            "cooldown_tier2": 1
+          }
+        }
+      },
+      "fast_edge_cpu": {
+        "n_frames": 54,
+        "alerts": 0,
+        "first_alert_idx": null,
+        "elapsed_s": 4.6907,
+        "fps": 11.51,
+        "ms_per_frame": 86.86,
+        "tiers": {
+          "total_frames": 54,
+          "tier0_skip": 18,
+          "tier1_fast_only": 34,
+          "tier2_highres": 2,
+          "tier2_roi_zoom": 0,
+          "tier2_track_roi": 0,
+          "tier25_dsnt": 0,
+          "reasons": {
+            "first_frame": 1,
+            "flashover_direct": 13,
+            "motion": 17,
+            "skip_idle": 18,
+            "heartbeat": 3,
+            "cooldown_tier2": 1,
+            "warm_cue": 1
+          }
+        }
+      },
+      "speedup_x": 2.33
+    },
+    "nofire1": {
+      "is_fire": false,
+      "baseline_v2": {
+        "n_frames": 66,
+        "alerts": 0,
+        "first_alert_idx": null,
+        "elapsed_s": 3.2849,
+        "fps": 20.09,
+        "ms_per_frame": 49.77,
+        "tiers": {
+          "total_frames": 66,
+          "tier0_skip": 25,
+          "tier1_fast_only": 41,
+          "tier2_highres": 0,
+          "tier2_roi_zoom": 0,
+          "tier2_track_roi": 0,
+          "tier25_dsnt": 0,
+          "reasons": {
+            "first_frame": 1,
+            "skip_idle": 25,
+            "heartbeat": 13,
+            "motion": 23,
+            "warm_cue": 4
+          }
+        }
+      },
+      "fast_edge_cpu": {
+        "n_frames": 66,
+        "alerts": 0,
+        "first_alert_idx": null,
+        "elapsed_s": 3.8323,
+        "fps": 17.22,
+        "ms_per_frame": 58.06,
+        "tiers": {
+          "total_frames": 66,
+          "tier0_skip": 28,
+          "tier1_fast_only": 38,
+          "tier2_highres": 0,
+          "tier2_roi_zoom": 0,
+          "tier2_track_roi": 0,
+          "tier25_dsnt": 0,
+          "reasons": {
+            "first_frame": 1,
+            "skip_idle": 28,
+            "heartbeat": 5,
+            "warm_cue": 31,
+            "motion": 1
+          }
+        }
+      },
+      "speedup_x": 0.86
+    },
+    "fire4": {
+      "is_fire": true,
+      "baseline_v2": {
+        "n_frames": 125,
+        "alerts": 16,
+        "first_alert_idx": 82,
+        "elapsed_s": 37.7257,
+        "fps": 3.31,
+        "ms_per_frame": 301.81,
+        "tiers": {
+          "total_frames": 125,
+          "tier0_skip": 0,
+          "tier1_fast_only": 39,
+          "tier2_highres": 80,
+          "tier2_roi_zoom": 0,
+          "tier2_track_roi": 2,
+          "tier25_dsnt": 4,
+          "reasons": {
+            "first_frame": 1,
+            "motion": 42,
+            "heartbeat": 12,
+            "cooldown_tier2": 16,
+            "flashover_direct": 27,
+            "active_track": 27,
+            "tier25_dsnt": 4,
+            "tier2_track_roi": 2
+          }
+        }
+      },
+      "fast_edge_cpu": {
+        "n_frames": 125,
+        "alerts": 15,
+        "first_alert_idx": 106,
+        "elapsed_s": 28.4694,
+        "fps": 4.39,
+        "ms_per_frame": 227.76,
+        "tiers": {
+          "total_frames": 125,
+          "tier0_skip": 2,
+          "tier1_fast_only": 57,
+          "tier2_highres": 53,
+          "tier2_roi_zoom": 0,
+          "tier2_track_roi": 5,
+          "tier25_dsnt": 8,
+          "reasons": {
+            "first_frame": 1,
+            "motion": 2,
+            "skip_idle": 2,
+            "warm_cue": 47,
+            "cooldown_tier2": 22,
+            "heartbeat": 3,
+            "flashover_direct": 27,
+            "active_track": 21,
+            "tier25_dsnt": 8,
+            "outside_cue_fast_cleared": 5
+          }
+        }
+      },
+      "speedup_x": 1.33
+    }
+  }
+}

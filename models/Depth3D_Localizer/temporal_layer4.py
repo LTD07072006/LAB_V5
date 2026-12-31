@@ -151,6 +151,7 @@ class Layer4Config:
     enable_pfire_2d_jump_guard: bool = True
     pfire_max_2d_jump_px: float = 28.0
     pfire_max_frame_diff: float = 25.0
+    enable_parallel_pfire_branch: bool = True
     # Dual-threshold M-of-N confirmation (ByteTrack-style)
     enable_dual_threshold: bool = False
     dual_high_conf: float = 0.50
@@ -419,20 +420,22 @@ class _FireTrack:
         # Fixed integer pixel anchor for shift-free flicker measurement on tiny ROIs
         self._roi_anchor_box: List[float] = list(det.box_xyxy)
 
-        # Per-track 3D localizer & temporal elevation median lock
+        # Per-track 3D localizer & 2D jump guard
         self.localizer = localizer
         self.pfire_2d_guard = PFire2DOutlierGuard(
             max_jump_px=cfg.pfire_max_2d_jump_px,
             max_frame_diff=cfg.pfire_max_frame_diff,
             confirm_jump_frames=cfg.jump_confirm_frames,
         ) if cfg.enable_pfire_2d_jump_guard else None
-        self.elev_prob_hist: Deque[float] = deque(maxlen=max(1, cfg.elev_median_window))
-        self.z_elev_hist: Deque[float] = deque(maxlen=max(1, cfg.elev_median_window))
+        self._last_accepted_cov_2d_px: Optional[np.ndarray] = (
+            np.asarray(det.cov_2d_px, dtype=np.float64).reshape(2, 2).copy()
+            if det.cov_2d_px is not None
+            else None
+        )
         self.last_loc_3d: Optional[CCTVLocation3D] = None
         self.last_xyz_world: Optional[np.ndarray] = None
-        self.prev_xyz_world: Optional[np.ndarray] = None
         self.velocity_3d_mps: Optional[np.ndarray] = None
-        self._provisional_obs: Optional[Tuple[Layer1Detection, Tuple[int, int], Optional[np.ndarray], Optional[np.ndarray], Optional[float], Optional[np.ndarray]]] = None
+        self._provisional_obs: Optional[tuple] = None
 
     def _compute_flicker_metrics(self) -> FlickerMetrics:
         n_det = len(self.det_hist)
@@ -534,13 +537,6 @@ class _FireTrack:
         if res is None:
             return None, None
 
-        # Step 2: Sync elevation telemetry histories from res (do NOT mutate res post-hoc;
-        # median-lock now happens inside CCTVGroundPlaneLocalizer.localize() before ray-plane XYZ).
-        if self.localizer.lifting_head is not None and use_temporal_filter:
-            self.elev_prob_hist.append(float(res.elev_prob))
-            if res.z_elev_m > 0.0:
-                self.z_elev_hist.append(float(res.z_elev_m))
-
         xyz_world = None
         if R_world_to_camera is not None and camera_position is not None:
             R = np.asarray(R_world_to_camera, dtype=np.float64)
@@ -549,7 +545,6 @@ class _FireTrack:
             if self.last_xyz_world is not None and self.cfg.fps > 0:
                 dt = max(1, self.misses + 1) / self.cfg.fps
                 self.velocity_3d_mps = (xyz_world - self.last_xyz_world) / dt
-            self.prev_xyz_world = self.last_xyz_world
             self.last_xyz_world = xyz_world
 
         self.last_loc_3d = res
@@ -583,10 +578,21 @@ class _FireTrack:
         if self.pfire_2d_guard is not None:
             gd = self.pfire_2d_guard.update(det.kx, det.ky, frame_bgr=frame_bgr)
             if gd.replaced:
+                # Inflate 2D covariance when holding a stale (gd.kx, gd.ky) instead of
+                # copying the current frame's tight covariance onto a held stale point.
+                stale_var = float(np.clip(max(36.0, (0.25 * float(gd.jump_px)) ** 2), 36.0, 400.0))
+                base_cov = self._last_accepted_cov_2d_px if self._last_accepted_cov_2d_px is not None else det.cov_2d_px
+                if base_cov is not None:
+                    b = np.asarray(base_cov, dtype=np.float64).reshape(2, 2)
+                    inflated_cov = 4.0 * 0.5 * (b + b.T) + stale_var * np.eye(2, dtype=np.float64)
+                else:
+                    inflated_cov = stale_var * np.eye(2, dtype=np.float64)
                 det_for_3d = Layer1Detection(
                     box_xyxy=list(det.box_xyxy), conf=det.conf, kx=gd.kx, ky=gd.ky, kpt_vis=det.kpt_vis,
-                    cov_2d_px=det.cov_2d_px,
+                    cov_2d_px=inflated_cov,
                 )
+            elif det.cov_2d_px is not None:
+                self._last_accepted_cov_2d_px = np.asarray(det.cov_2d_px, dtype=np.float64).reshape(2, 2).copy()
 
         if frame_bgr is not None:
             # Keep fixed integer anchor box unless detection genuinely moves > 15% of diagonal;
@@ -695,28 +701,32 @@ class _FireTrack:
             route = "pending"
             alert = False
 
-        # Parallel Dual-Branch p_fire optical centroid + metric flame height / severity
-        K_use = K if K is not None else (self.localizer.K if self.localizer is not None else None)
-        n_use = n_cam if n_cam is not None else (self.localizer.n_cam if self.localizer is not None else None)
-        h_use = height_m if height_m is not None else (self.localizer.height_m if self.localizer is not None else None)
-        dual = compute_parallel_pfire_branch(
-            frame_bgr=frame_bgr,
-            box_xyxy=det_for_3d.box_xyxy,
-            flame_foot_xy=(det_for_3d.kx, det_for_3d.ky),
-            xyz_cam=loc_3d.xyz_cam if loc_3d is not None else None,
-            K=K_use,
-            n_cam=n_use,
-            height_m=h_use,
-        )
-        self.pfire_hist.append(dual.p_fire_2d)
-        self.foot_hist.append(dual.flame_foot_2d)
-        if len(self.pfire_hist) >= 3:
-            p_arr = np.asarray(self.pfire_hist, dtype=np.float64)
-            f_arr = np.asarray(self.foot_hist, dtype=np.float64)
-            p_std = float(np.linalg.norm(np.std(p_arr, axis=0)))
-            f_std = float(np.linalg.norm(np.std(f_arr, axis=0)))
-            dual.p_fire_motion_ratio = round(p_std / max(f_std, 1.0), 3)
-        self.last_dual_branch = dual
+        # Parallel Dual-Branch p_fire optical centroid + metric flame height / severity (lazy when disabled)
+        dual: Optional[DualBranchFireSemantics] = None
+        if self.cfg.enable_parallel_pfire_branch:
+            K_use = K if K is not None else (self.localizer.K if self.localizer is not None else None)
+            n_use = n_cam if n_cam is not None else (self.localizer.n_cam if self.localizer is not None else None)
+            h_use = height_m if height_m is not None else (self.localizer.height_m if self.localizer is not None else None)
+            dual = compute_parallel_pfire_branch(
+                frame_bgr=frame_bgr,
+                box_xyxy=det_for_3d.box_xyxy,
+                flame_foot_xy=(det_for_3d.kx, det_for_3d.ky),
+                xyz_cam=loc_3d.xyz_cam if loc_3d is not None else None,
+                K=K_use,
+                n_cam=n_use,
+                height_m=h_use,
+            )
+            self.pfire_hist.append(dual.p_fire_2d)
+            self.foot_hist.append(dual.flame_foot_2d)
+            if len(self.pfire_hist) >= 3:
+                p_arr = np.asarray(self.pfire_hist, dtype=np.float64)
+                f_arr = np.asarray(self.foot_hist, dtype=np.float64)
+                p_std = float(np.linalg.norm(np.std(p_arr, axis=0)))
+                f_std = float(np.linalg.norm(np.std(f_arr, axis=0)))
+                dual.p_fire_motion_ratio = round(p_std / max(f_std, 1.0), 3)
+            self.last_dual_branch = dual
+        else:
+            self.last_dual_branch = None
 
         return Layer4TrackOutput(
             track_id=self.track_id,

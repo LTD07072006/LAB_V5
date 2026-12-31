@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Báo cáo tuần 18/12–25/12/2026 · Hệ thống Định vị Lửa 3D CCTV (FireGrounder-4L)</title>
+<style>
+  @page {
+    size: 297mm 210mm;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    color: #1e293b;
+    background: #ffffff;
+    font-size: 8.5pt;
+    line-height: 1.3;
+  }
+  .page {
+    width: 297mm;
+    height: 210mm;
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    page-break-after: always;
+    background: #ffffff;
+  }
+  .page:last-child { page-break-after: auto; }
+  .topbar {
+    height: 9mm;
+    background: #0d2235;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 11mm;
+    font-size: 7.7pt;
+    letter-spacing: 0.2px;
+  }
+  .topbar .left { font-weight: 700; color: #ffffff; }
+  .topbar .right { color: #cbd5e1; }
+  .content { padding: 4mm 11mm 8.5mm 11mm; }
+  .kicker { font-size: 7.6pt; color: #475569; margin-bottom: 1mm; font-weight: 600; }
+  h1 { font-size: 15.2pt; color: #0f2537; margin: 0 0 1.1mm 0; font-weight: 700; line-height: 1.16; }
+  .subtitle {
+    font-size: 8pt; color: #475569; margin: 0 0 2.2mm 0;
+    padding-bottom: 1.4mm; border-bottom: 1.5px solid #1d4e78;
+  }
+  h2 { font-size: 11pt; color: #0f2537; margin: 0 0 1.4mm 0; font-weight: 700; }
+  h3 { font-size: 8.9pt; color: #164e78; margin: 1.8mm 0 0.9mm 0; font-weight: 700; }
+  p { margin: 0 0 1.3mm 0; }
+  table {
+    width: 100%; border-collapse: collapse; margin-bottom: 1.8mm; font-size: 7.35pt;
+  }
+  th {
+    background: #102a42; color: #ffffff; text-align: left;
+    padding: 1.15mm 1.6mm; font-weight: 600; border: 0.5px solid #102a42;
+  }
+  td {
+    padding: 1.05mm 1.6mm; border-bottom: 0.5px solid #cbd5e1;
+    border-left: 0.5px solid #e2e8f0; border-right: 0.5px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr.hl td { background: #e6f4ea !important; font-weight: 600; }
+  tr.hl-blue td { background: #e8f3fa !important; font-weight: 600; }
+  tr.hl-warn td { background: #fef2f2 !important; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ctr { text-align: center; white-space: nowrap; }
+  .callout {
+    background: #e8f3fa; border-left: 3.5px solid #1d6fa5;
+    padding: 1.7mm 2.8mm; margin: 1.4mm 0 1.7mm 0; font-size: 7.75pt;
+    color: #0f2537; border-radius: 0 3px 3px 0;
+  }
+  .callout.warn {
+    background: #fef2f2; border-left-color: #b91c1c; color: #450a0a;
+  }
+  .callout.green {
+    background: #e6f4ea; border-left-color: #15803d; color: #052e16;
+  }
+  .row { display: flex; gap: 3.4mm; align-items: stretch; }
+  .col-50 { flex: 1; min-width: 0; }
+  .col-48 { flex: 0.94; min-width: 0; }
+  .col-52 { flex: 1.06; min-width: 0; }
+  .card {
+    border: 0.8px solid #cbd5e1; border-radius: 4px; padding: 1.7mm 2.2mm; background: #f8fafc;
+  }
+  .img-box { text-align: center; margin-bottom: 0.9mm; }
+  .img-box img {
+    max-width: 100%; border: 0.6px solid #cbd5e1; border-radius: 3px; display: block; margin: 0 auto; object-fit: contain;
+  }
+  .caption {
+    font-size: 6.9pt; color: #475569; font-style: italic; margin-top: 0.6mm; text-align: center; line-height: 1.2;
+  }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; margin-top: 1.3mm; margin-bottom: 1.8mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-top: 1.4mm; margin-bottom: 1.8mm; }
+  .mini-card {
+    border: 0.8px solid #cbd5e1; border-top: 3px solid #102a42; border-radius: 4px;
+    padding: 1.6mm 2.2mm; background: #ffffff; font-size: 7.3pt; line-height: 1.28;
+  }
+  .mini-card.c1 { border-top-color: #b91c1c; }
+  .mini-card.c2 { border-top-color: #d97706; }
+  .mini-card.c3 { border-top-color: #0284c7; }
+  .mini-card.c4 { border-top-color: #15803d; }
+  .badge {
+    display: inline-block; padding: 0.25mm 1.5mm; border-radius: 2px;
+    font-size: 6.55pt; font-weight: 700; color: #fff; background: #102a42;
+  }
+  .badge.green { background: #15803d; }
+  .badge.blue { background: #0369a1; }
+  .badge.amber { background: #b45309; }
+  pre.arch {
+    margin: 0.8mm 0 1.5mm 0; padding: 2mm 2.8mm;
+    background: #0f2537; color: #e2e8f0; border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace; font-size: 7pt; line-height: 1.36;
+    white-space: pre;
+  }
+  ul.compact { margin: 0.4mm 0 0.8mm 0; padding-left: 3.8mm; font-size: 7.35pt; }
+  ul.compact li { margin-bottom: 0.6mm; }
+  code { background: #f1f5f9; padding: 0.1mm 0.7mm; border-radius: 2px; font-size: 6.95pt; font-family: Consolas, monospace; color: #0f2537; }
+  th code { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+  .footer {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 6.5mm;
+    border-top: 0.5px solid #cbd5e1; padding: 0 11mm;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 7pt; color: #64748b; background: #ffffff;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== TRANG 1: TỔNG QUAN & KIẾN TRÚC 4 TẦNG ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">BÁO CÁO TUẦN 18/12–25/12/2026 (cập nhật đến 23/12/2026)</div>
+  </div>
+  <div class="content">
+    <div class="kicker">Mục tiêu dự án: chỉ dùng 1 camera giám sát sẵn có để tìm đúng tọa độ 3D (X, Y, Z) của gốc lửa, không cần LiDAR, camera đo sâu hay bản vẽ 3D phòng</div>
+    <h1>Báo cáo tuần 18/12–25/12/2026: Hệ thống 4 tầng hoàn chỉnh &amp; Hướng phát triển tiếp theo</h1>
+    <div class="subtitle">Phạm vi kiểm chứng: <code>v3/test</code> (91 mẫu: 63 lửa sàn + 28 lửa trên cao) · <code>XR-6</code> (231 mẫu ở 6 phòng lạ) · <code>Gold-93</code> (87 ảnh thực) · <code>12 video CCTV thực</code> · chạy 100% trên CPU laptop phổ thông</div>
+
+    <h3>Sơ đồ hệ thống 4 tầng đang hoạt động</h3>
+    <pre class="arch">[Tầng 1] Tìm gốc lửa 2D &amp; lọc báo giả:
+  Ảnh CCTV -> Phát hiện vùng lửa (YOLO26n-Pose) -> Lọc vật thể đứng yên bằng ảnh nền I_bg
+           -> Kiểm chứng lại vùng lửa bằng mạng nhẹ Stage-2 (MobileNetV3-Small)
+           -> Chấm chính xác điểm chân lửa (u, v) và ước lượng độ lệch pixel (Sigma_2D) bằng mạng DSNT v7
+
+[Tầng 2] Hiệu chuẩn nhanh &amp; dựng tia nhìn 3D:
+  Đo độ cao camera + bấm 2 điểm trên sàn (~30 giây, không cần bàn cờ) -> Khử méo ống kính
+           -> Biến điểm (u, v) thành tia 3D trong không gian và tính kèm sai số do khâu lắp đặt
+
+[Tầng 3] Tìm độ cao mặt đỡ &amp; tính tọa độ 3D:
+  Mạng nhẹ Het-2S (54 KB) phân biệt lửa trên sàn / trên bàn kệ + bản đồ độ cao phòng tĩnh H_bg (chụp 1 lần lúc lắp)
+           -> Tính giao điểm tia nhìn với mặt đỡ -> Tọa độ thực (X, Y, Z) theo đơn vị mét
+
+[Tầng 4] Theo dõi theo thời gian &amp; khoanh vùng sai số 95%:
+  Bám nhiều đám cháy cùng lúc (ByteTrack hai ngưỡng) + lọc khói mờ -> Làm mượt tọa độ 3D theo từng đám cháy
+           -> Xuất vùng sai số tin cậy 95% (Mondrian Conformal 3D) để hệ thống phun nước biết độ chắc chắn của điểm ngắm</pre>
+
+    <h3>4 hạng mục chính hoàn thiện trong tuần</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:20%;">Hạng mục</th>
+          <th style="width:16%;">Vai trò</th>
+          <th style="width:36%;">Kết quả thực đo nổi bật</th>
+          <th style="width:28%;">Giá trị thực tế</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hl">
+          <td><b>Lan truyền sai số lắp đặt</b><br>(Gói P5)</td>
+          <td>Tầng 2 → 4</td>
+          <td>Khả năng khoanh đúng vị trí thật trong vùng 95% tăng từ <b>24,6% lên 87,0%</b> khi có sai số bấm điểm; thể tích vùng sai số thu gọn <b>7,1 lần</b> (còn <b>0,18 m³</b>, độ phủ <b>94,5%</b>).</td>
+          <td>Hệ thống biết rõ khi nào điểm 3D đáng tin và khi nào cần dè chừng, không báo độ chính xác ảo.</td>
+        </tr>
+        <tr class="hl-blue">
+          <td><b>Tăng tốc theo dõi trên CPU</b><br>(Gói P8)</td>
+          <td>Tầng 1</td>
+          <td>Khi đã bám được lửa, chỉ chạy mạng nhẹ <b>1,22 ms</b> quanh đám cháy thay vì quét toàn ảnh; video <code>fire2</code> đạt <b>5,41–5,66 FPS</b> (nhanh gấp <b>2,46 lần</b> trước đó).</td>
+          <td>Phát hiện ngay khi lửa tắt hoặc xuất hiện đám cháy thứ hai (độ trễ <b>0 khung hình</b>).</td>
+        </tr>
+        <tr class="hl">
+          <td><b>Kiểm chứng 12 video CCTV thực</b><br>(Gói P9)</td>
+          <td>Tầng 1 &amp; 4</td>
+          <td>Bắt đúng <b>4/5 video có lửa (80%)</b>; <b>6/7 video không có lửa đạt 0 lần báo nhầm</b>; tỷ lệ báo giả toàn bộ chỉ <b>0,88%</b> (thêm chưa tới <b>0,7 ms</b> xử lý).</td>
+          <td>Hoạt động ổn định hơn nhiều trong cảnh có khói và ánh sáng phức tạp ngoài đời thực.</td>
+        </tr>
+        <tr class="hl-blue">
+          <td><b>Chế độ đêm hồng ngoại &amp; đa lửa</b><br>(Gói P10)</td>
+          <td>Tầng 1, 3 &amp; 4</td>
+          <td>Phát hiện lửa trên video đêm trắng đen (IR) đạt <b>100% (9/9)</b>; giảm hiện tượng "in hằn" ảnh nền tĩnh <b>95,2%</b>; 2 đám cháy cắt ngang nhau giữ nguyên ID (<b>0 lần tráo nhầm</b>).</td>
+          <td>Chạy được cả ngày lẫn đêm trên camera an ninh phổ thông, không bị loạn khi có nhiều điểm cháy.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout green">
+      <b>Tóm tắt ngắn gọn:</b> Toàn bộ hệ thống 4 tầng hiện chạy trơn tru chỉ bằng một camera thường và CPU laptop phổ thông. Trên dữ liệu mô phỏng có tọa độ thật, sai số trung bình đạt <b>0,156 m (đơn khung)</b> và <b>0,192 m (theo dõi nhiều khung)</b> — sát chuẩn khi biết trước toàn bộ bản vẽ 3D phòng (<b>0,146 m</b>). Trên 12 video CCTV thật, hệ thống bắt đúng <b>80%</b> sự kiện cháy và giữ <b>6/7</b> video nền sạch hoàn toàn.
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L · Báo cáo tuần 18/12–25/12/2026</span><span>1 / 7</span></div>
+</div>
+
+<!-- ==================== TRANG 2: KẾT QUẢ HỆ THỐNG & TỐC ĐỘ CPU ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 2 · Kết quả định lượng toàn hệ thống &amp; tốc độ CPU</div>
+  </div>
+  <div class="content">
+    <h2>Kết quả định lượng toàn hệ thống 4 tầng &amp; Tốc độ trên CPU</h2>
+    <div class="row">
+      <div class="col-52">
+        <h3>1. Độ chính xác định vị 3D (đơn khung &amp; theo dõi đa khung)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Kịch bản đánh giá</th>
+              <th class="num">Số mẫu</th>
+              <th class="num">Sai số TB</th>
+              <th class="num">Sàn / Trên cao</th>
+              <th class="num">P95</th>
+              <th class="num">Phủ 95%</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="hl">
+              <td><code>v3/test</code> · Đơn khung (<code>H_bg</code> chuẩn)</td>
+              <td class="num">91</td>
+              <td class="num"><b>0,156 m</b></td>
+              <td class="num">0,097 / 0,289 m</td>
+              <td class="num">0,556 m</td>
+              <td class="num"><b>97,8%</b></td>
+            </tr>
+            <tr>
+              <td><code>v3/test</code> · Đơn khung (<code>H_bg</code> từ DAv2)</td>
+              <td class="num">91</td>
+              <td class="num">0,173 m</td>
+              <td class="num">0,097 / 0,346 m</td>
+              <td class="num">0,606 m</td>
+              <td class="num">96,7%</td>
+            </tr>
+            <tr>
+              <td><code>v3/test</code> · Đơn khung (<code>H_bg</code> từ DepthART)</td>
+              <td class="num">91</td>
+              <td class="num">0,177 m</td>
+              <td class="num">0,097 / 0,357 m</td>
+              <td class="num">0,611 m</td>
+              <td class="num">96,7%</td>
+            </tr>
+            <tr class="hl-blue">
+              <td><code>XR-6</code> · 6 phòng lạ chưa từng thấy</td>
+              <td class="num">231</td>
+              <td class="num"><b>0,626 m</b></td>
+              <td class="num">0,295 / 0,865 m</td>
+              <td class="num">2,651 m</td>
+              <td class="num">87,9%</td>
+            </tr>
+            <tr class="hl">
+              <td><code>v3/test</code> · Đa khung Tầng 4 (Sạch)</td>
+              <td class="num">91</td>
+              <td class="num"><b>0,192 m</b></td>
+              <td class="num">0,081 / 0,440 m</td>
+              <td class="num">1,049 m</td>
+              <td class="num"><b>95,6%</b></td>
+            </tr>
+            <tr>
+              <td><code>v3/test</code> · Đa khung Tầng 4 (Có khói)</td>
+              <td class="num">91</td>
+              <td class="num">0,228 m</td>
+              <td class="num">0,092 / 0,534 m</td>
+              <td class="num">1,275 m</td>
+              <td class="num">95,6%</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="font-size:7.1pt; color:#475569; margin-bottom:1.6mm;"><i>Ghi chú:</i> Ở cả hai kịch bản đa khung (sạch và có khói), bộ lọc Tầng 4 giữ <b>0 lần nhảy nhầm tầng</b> giữa sàn và bàn kệ, phân loại đúng sàn/cao đạt <b>100%</b> trên <code>v3/test</code> và <b>97,8%</b> trên 6 phòng lạ <code>XR-6</code>.</p>
+
+        <h3>2. Thời gian xử lý từng bước trên CPU thường (không GPU)</h3>
+        <table>
+          <thead>
+            <tr><th>Bước xử lý</th><th class="num">Thời gian</th><th>Ý nghĩa</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Lọc vật thể tĩnh bằng ảnh nền (<code>I_bg</code>)</td><td class="num"><b>0,70 ms</b></td><td>Chặn đèn/vật đỏ đứng yên ngay khung đầu</td></tr>
+            <tr><td>Chấm chính xác gốc lửa (<code>DSNT v7</code>)</td><td class="num"><b>1,22 ms</b></td><td>Bám sát chân lửa, xuất kèm độ lệch 2D</td></tr>
+            <tr><td>Mạng ước lượng độ cao (<code>Het-2S</code>, 54 KB)</td><td class="num"><b>1,33 ms</b></td><td>Tự biết lửa nằm trên sàn hay trên bàn/kệ</td></tr>
+            <tr><td>Tra bản đồ độ cao phòng tĩnh (<code>H_bg</code>)</td><td class="num"><b>0,016 ms</b></td><td>Chạy depth AI đúng 1 lần lúc lắp camera</td></tr>
+            <tr><td>Làm mượt tọa độ 3D theo thời gian</td><td class="num"><b>0,162 ms</b></td><td>Chống rung tọa độ theo từng đám cháy</td></tr>
+            <tr><td>Tính vùng sai số tin cậy 95%</td><td class="num"><b>0,044 ms</b></td><td>Cảnh báo độ chắc chắn cho vòi phun</td></tr>
+            <tr><td>Kiểm chứng lại vùng lửa (<code>Stage-2</code>)</td><td class="num"><b>2,88 ms</b></td><td>Loại bỏ thêm báo nhầm khi còn nghi ngờ</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout green" style="font-size:7.25pt;">
+          <b>Tốc độ chạy thực tế trên video CCTV:</b><br>
+          • Video có cháy (<code>fire2</code>, 100 khung): <b>5,41 FPS</b>, bắt đúng <b>98/100 khung</b>.<br>
+          • Video không cháy (<code>nofire2</code>, 60 khung): <b>7,13 FPS</b>, <b>0 lần báo nhầm</b>.<br>
+          • Kiểm thử tự động toàn bộ mã nguồn: <b>22/22 file biên dịch sạch</b>, các bài kiểm tra hồi quy đều PASS.
+        </div>
+      </div>
+      <div class="col-48">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/paper_streamlined_4l.png" style="max-height:142mm;">
+          <div class="caption">Hình 1. Tổng hợp kết quả đo kiểm mới nhất của hệ thống 4 tầng (<code>paper_streamlined_4l.png</code>): sai số 3D đơn khung và đa khung, độ phủ vùng tin cậy 95%, khả năng bù sai số lắp đặt và tốc độ chạy trên video CCTV thực.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L · Kết quả định lượng &amp; tốc độ CPU</span><span>2 / 7</span></div>
+</div>
+
+<!-- ==================== TRANG 3: P5 & P8 ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 3 · Độ tin cậy vùng sai số 3D (P5) &amp; Tăng tốc theo dõi CPU (P8)</div>
+  </div>
+  <div class="content">
+    <h2>Kiểm soát sai số khi lắp đặt camera &amp; Tăng tốc độ theo dõi trên CPU</h2>
+    <div class="row">
+      <div class="col-50">
+        <h3>1. Tính kèm sai số lắp đặt &amp; khoanh vùng tin cậy 95% (P5)</h3>
+        <p style="font-size:7.4pt;">Ngoài thực tế, khi người dùng bấm 2 điểm trên sàn để hiệu chuẩn camera sẽ luôn có lệch tay vài pixel. Nhóm đã bổ sung cơ chế truyền trực tiếp độ lệch này sang không gian 3D, nhờ đó vùng sai số 95% phản ánh trung thực độ tin cậy của kết quả đo.</p>
+        <table>
+          <thead>
+            <tr><th>Chỉ số kiểm chứng</th><th class="num">Chưa tính sai số lắp</th><th class="num">Đã tích hợp P5</th></tr>
+          </thead>
+          <tbody>
+            <tr class="hl"><td>Độ phủ vùng 95% (909 thử nghiệm <code>Mode 3b</code>)</td><td class="num">24,6%</td><td class="num"><b>87,0%</b></td></tr>
+            <tr><td>Độ phủ vùng 95% (bài đo chuẩn 910 mẫu)</td><td class="num">23,9%</td><td class="num"><b>89,9%</b></td></tr>
+            <tr class="hl-blue"><td>Điểm chất lượng xác suất 3D (NLL, càng thấp càng tốt)</td><td class="num">+626,25</td><td class="num"><b>−1,95</b></td></tr>
+            <tr><td>Thể tích vùng sai số 95% trên <code>v3/test</code></td><td class="num">1,28 m³</td><td class="num"><b>0,18 m³ (gọn 7,1×)</b></td></tr>
+            <tr><td>Tỷ lệ lửa thật nằm gọn trong vùng 95%</td><td class="num">—</td><td class="num"><b>94,5%</b></td></tr>
+          </tbody>
+        </table>
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/paper_priority5_fullstack.png" style="max-height:94mm;">
+          <div class="caption">Hình 2. So sánh trước và sau khi đưa sai số lắp đặt vào vùng tin cậy 3D: vừa chính xác về xác suất, vừa thu gọn thể tích vùng ngắm xuống 7,1 lần.</div>
+        </div>
+      </div>
+      <div class="col-50">
+        <h3>2. Chỉ chạy mạng nhẹ khi đang bám lửa (P8)</h3>
+        <p style="font-size:7.4pt;">Thay vì quét toàn bộ ảnh 768px ở mọi khung hình, khi hệ thống đã khóa được đám cháy, các khung tiếp theo chỉ cần chạy mạng chấm gốc lửa <code>DSNT</code> siêu nhẹ (<b>1,22 ms</b>) quanh vùng cháy, đồng thời vẫn theo dõi tín hiệu chuyển động bên ngoài để không bỏ sót đám cháy thứ hai.</p>
+        <table>
+          <thead>
+            <tr><th>Chỉ số trên video CCTV thực</th><th class="num">Cách cũ</th><th class="num">Cách mới (P8)</th></tr>
+          </thead>
+          <tbody>
+            <tr class="hl"><td>Tốc độ xử lý video <code>fire2</code></td><td class="num">2,30 FPS</td><td class="num"><b>5,66 FPS (2,46×)</b></td></tr>
+            <tr><td>Tốc độ <code>fire2</code> (chạy kiểm định mới nhất)</td><td class="num">—</td><td class="num"><b>5,41 FPS · 98/100 khung</b></td></tr>
+            <tr><td>Số khung bắt đúng trên <code>fire4</code> (lửa nhỏ xa)</td><td class="num">47 / 71</td><td class="num"><b>58 / 71 (+11 khung)</b></td></tr>
+            <tr><td>Độ trễ khi lửa tắt / có đám cháy thứ 2</td><td class="num">—</td><td class="num"><b>0 khung hình</b></td></tr>
+            <tr><td>Thời gian 1 lần chạy mạng (<code>768 / 384 / DSNT</code>)</td><td class="num">331 / 84 / — ms</td><td class="num">331 / 84 / <b>1,22–2,53 ms</b></td></tr>
+          </tbody>
+        </table>
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/paper_priority8_dsnt_tracking.png" style="max-height:94mm;">
+          <div class="caption">Hình 3. Tỷ lệ chuyển tầng thông minh giữa quét toàn ảnh và bám nhẹ <code>DSNT</code> trên các video CCTV thực (<code>fire2</code>, <code>fire4</code>, <code>nofire2</code>).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L · Kiểm soát sai số 3D &amp; Tăng tốc theo dõi CPU</span><span>3 / 7</span></div>
+</div>
+
+<!-- ==================== TRANG 4: P9 & P10 ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 4 · Video CCTV thực (P9) &amp; Chế độ đêm hồng ngoại, đa đám cháy (P10)</div>
+  </div>
+  <div class="content">
+    <h2>Kiểm chứng trên video CCTV thực, camera ban đêm &amp; nhiều đám cháy</h2>
+    <div class="row">
+      <div class="col-50">
+        <h3>1. Thử nghiệm 12 video CCTV thực tế có khói (P9)</h3>
+        <p style="font-size:7.4pt;">Bổ sung cơ chế bám vết hai ngưỡng (giữ dấu vết khi khói che mờ tạm thời đám cháy) kết hợp bộ lọc <code>Stage-2</code> kiểm tra lại ngữ cảnh quanh ngọn lửa. Kết quả trên <b>12 video giám sát thực tế (1 khung/giây)</b> cải thiện rõ rệt khả năng phát hiện mà vẫn rất ít báo nhầm.</p>
+        <table>
+          <thead>
+            <tr><th>Chỉ số trên 12 video thực</th><th class="num">Trước</th><th class="num">Sau</th></tr>
+          </thead>
+          <tbody>
+            <tr class="hl"><td>Số video cháy bắt đúng (Recall)</td><td class="num">3/5 (60,0%)</td><td class="num"><b>4/5 (80,0%)</b></td></tr>
+            <tr><td>Số video không cháy sạch báo nhầm</td><td class="num">6 / 7</td><td class="num"><b>6 / 7</b></td></tr>
+            <tr><td>Tỷ lệ khung hình báo giả</td><td class="num">—</td><td class="num"><b>0,88%</b></td></tr>
+            <tr><td>Chi phí xử lý cộng thêm mỗi khung</td><td class="num">—</td><td class="num"><b>+0,66 ms</b></td></tr>
+          </tbody>
+        </table>
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/paper_priority9_recall_smoke.png" style="max-height:102mm;">
+          <div class="caption">Hình 4. Kết quả trên 12 video CCTV thực: bắt thêm được video cháy khó <code>fire1.mp4</code> trong khi giữ 6/7 video không lửa không báo giả lần nào.</div>
+        </div>
+      </div>
+      <div class="col-50">
+        <h3>2. Hoạt động ban đêm hồng ngoại &amp; đa đám cháy cắt nhau (P10)</h3>
+        <p style="font-size:7.4pt;">Ban đêm camera an ninh chuyển sang ảnh xám hồng ngoại (mất màu đỏ/cam của lửa). Hệ thống tự nhận diện chế độ ảnh xám để chuyển sang theo dõi độ nhấp nháy ánh sáng, chống "in hằn" lửa vào ảnh nền, đồng thời dùng khoảng cách 3D để không tráo nhầm mã số khi 2 đám cháy cắt ngang nhau.</p>
+        <table>
+          <thead>
+            <tr><th>Tình huống kiểm tra</th><th class="num">Trước</th><th class="num">Sau</th></tr>
+          </thead>
+          <tbody>
+            <tr class="hl"><td>Phát hiện lửa trên video đêm (IR)</td><td class="num">0% (0/9)</td><td class="num"><b>100% (9/9)</b></td></tr>
+            <tr class="hl"><td>Mức "in hằn" lửa vào nền ảnh IR</td><td class="num">117,75</td><td class="num"><b>5,65 (giảm 95,2%)</b></td></tr>
+            <tr><td>Ảnh ban ngày RGB có bị ảnh hưởng?</td><td class="num">—</td><td class="num"><b>Không đổi (0,000000)</b></td></tr>
+            <tr><td>2 đám cháy cắt ngang đường nhìn</td><td class="num">1 lần tráo ID</td><td class="num"><b>0 lần tráo ID</b></td></tr>
+          </tbody>
+        </table>
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/paper_priority10_ir_multifire.png" style="max-height:102mm;">
+          <div class="caption">Hình 5. Hệ thống tự thích nghi an toàn với camera đêm trắng đen (IR) và giữ ổn định mã theo dõi khi nhiều đám cháy ở gần hoặc cắt ngang nhau.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L · Video CCTV thực, ban đêm IR &amp; đa đám cháy</span><span>4 / 7</span></div>
+</div>
+
+<!-- ==================== TRANG 5: SO SÁNH VỚI CÁC BÀI BÁO SOTA ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 5 · So sánh kết quả với các bài báo quốc tế (2015–2026)</div>
+  </div>
+  <div class="content">
+    <h2>So sánh kết quả với các bài báo quốc tế (2015–2026)</h2>
+
+    <h3>Bảng 1. Đo trực tiếp trên cùng dữ liệu và cùng CPU laptop (<code>i3-1005G1 15W</code>)</h3>
+    <table style="font-size:7pt; margin-bottom:1.6mm;">
+      <thead>
+        <tr>
+          <th style="width:14%;">Tầng / Tập đo</th>
+          <th style="width:27%;">Phương pháp / Bài báo</th>
+          <th style="width:13%;">Nguồn / Năm</th>
+          <th class="num" style="width:12%;">Kích thước</th>
+          <th class="num" style="width:11%;">Tốc độ CPU</th>
+          <th style="width:23%;">Kết quả chính</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td rowspan="4"><b>Tầng 1 (2D)</b><br>541 ảnh thực trong nhà</td>
+          <td>YOLOv9s (chỉ hộp bao D-Fire)</td>
+          <td>ECCV 2024</td>
+          <td class="num">15,2 MB</td>
+          <td class="num">1.026 ms/f</td>
+          <td>F1 <code>37,61%</code> · lệch gốc <code>35,58 px</code></td>
+        </tr>
+        <tr>
+          <td>YOLOv12s (chỉ hộp bao D-Fire)</td>
+          <td>NeurIPS 2025</td>
+          <td class="num">18,9 MB</td>
+          <td class="num">466 ms/f</td>
+          <td>F1 <code>41,03%</code> · lệch gốc <code>41,64 px</code></td>
+        </tr>
+        <tr>
+          <td>RT-DETR-L (chỉ hộp bao D-Fire)</td>
+          <td>CVPR 2024</td>
+          <td class="num">66,2 MB</td>
+          <td class="num">2.450 ms/f</td>
+          <td>F1 <code>64,94%</code> · lệch gốc <code>39,33 px</code></td>
+        </tr>
+        <tr class="hl">
+          <td><b>FireGrounder-4L (V6-Soup + Stage-2)</b></td>
+          <td><b>12/2026</b></td>
+          <td class="num"><b>6,36 + 4,01 MB</b></td>
+          <td class="num"><b>5,41–7,13 FPS</b></td>
+          <td><b>F1 95,03% · FPR 0,45% · lệch 14,74 px</b></td>
+        </tr>
+        <tr>
+          <td rowspan="2"><b>Tầng 2 (Calib)</b><br><code>v3/test</code></td>
+          <td>GeoCalib (tự hiệu chuẩn 1 ảnh)</td>
+          <td>ECCV 2024</td>
+          <td class="num">Mô hình lớn</td>
+          <td class="num">~6.000 ms</td>
+          <td>Lệch góc <code>4,05–5,20°</code> · 3D <code>8,44–9,64 m</code></td>
+        </tr>
+        <tr class="hl">
+          <td><b>Bấm 2 điểm sàn (30 giây)</b></td>
+          <td><b>12/2026</b></td>
+          <td class="num">Thuần toán học</td>
+          <td class="num"><b>&lt; 5 ms</b></td>
+          <td><b>Lệch góc 0,20–0,25° · 3D 0,28–0,30 m (30×)</b></td>
+        </tr>
+        <tr>
+          <td rowspan="5"><b>Tầng 3 (3D)</b><br><code>v3/test</code> (91 mẫu)</td>
+          <td>Depth Anything V2 Metric-Indoor</td>
+          <td>NeurIPS 2024</td>
+          <td class="num">Metric Small</td>
+          <td class="num">3.142 ms/f</td>
+          <td>TB <code>7,493 m</code> (trôi tỷ lệ mét)</td>
+        </tr>
+        <tr>
+          <td>Chiếu tâm hộp lửa xuống sàn</td>
+          <td>Cơ sở</td>
+          <td class="num">Thuần toán học</td>
+          <td class="num">3,00 ms</td>
+          <td>TB <code>6,389 m</code> (lệch nặng lửa trên kệ)</td>
+        </tr>
+        <tr>
+          <td>Chỉ giả định mặt sàn phẳng (IPM)</td>
+          <td>Cổ điển</td>
+          <td class="num">Thuần toán học</td>
+          <td class="num">0,16 ms</td>
+          <td>TB <code>2,501 m</code> (riêng kệ <code>8,171 m</code>)</td>
+        </tr>
+        <tr class="hl">
+          <td><b>FireGrounder-4L (<code>Het-2S + H_bg</code>)</b></td>
+          <td><b>12/2026</b></td>
+          <td class="num"><b>54 KB MLP</b></td>
+          <td class="num"><b>~1,34 ms</b></td>
+          <td><b>Đơn: 0,156 m · Đa khung: 0,192 m</b></td>
+        </tr>
+        <tr class="hl-blue">
+          <td><i>Chuẩn trần có sẵn bản vẽ 3D phòng</i></td>
+          <td><i>Oracle CAD</i></td>
+          <td class="num"><i>Mesh đầy đủ</i></td>
+          <td class="num"><i>4,93 ms</i></td>
+          <td><i>TB 0,146 m (sàn 0,144 / kệ 0,149 m)</i></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Bảng 2. So sánh hướng tiếp cận với các công trình mới nhất (2024–10/2026)</h3>
+    <table style="font-size:6.95pt; margin-bottom:1.4mm;">
+      <thead>
+        <tr>
+          <th style="width:22%;">Bài báo &amp; Nguồn</th>
+          <th style="width:25%;">Cách làm &amp; kết quả tác giả công bố</th>
+          <th style="width:25%;">Điểm yếu khi áp vào CCTV 3D</th>
+          <th style="width:28%;">Lợi thế của FireGrounder-4L</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>DDAF</b> (Tao et al.)<br>PLOS ONE 2024</td>
+          <td>Phát hiện hộp lửa rồi lấy đáy hộp làm gốc lửa (AP50 <code>82,6%</code>; chạy lại trên Home-Fire: lệch <code>95,99 px</code>).</td>
+          <td>Không học trực tiếp điểm chân lửa; nhiều báo nhầm (<code>177</code> ảnh nền).</td>
+          <td>Học thẳng keypoint <code>FlameFoot</code> + lọc <code>DSNT</code> (<code>Gold-93</code> chỉ lệch <code>14,74 px</code>).</td>
+        </tr>
+        <tr>
+          <td><b>YOLOF-MLD</b> (10/2026)<br><b>CDU-YOLO</b> (09/2026)</td>
+          <td>Chưng cất nhẹ trên Pi 5 (<code>+62%</code> FPS) hoặc đạt <code>94,9%</code> mAP trên GPU RTX 3080 / Jetson.</td>
+          <td>Đều chỉ dừng ở phát hiện hộp 2D, chưa định vị được 3D theo mét.</td>
+          <td>Nhẹ, chạy CPU laptop thường, xuất đầy đủ tọa độ 3D mét &amp; vùng tin cậy.</td>
+        </tr>
+        <tr>
+          <td><b>AnyCalib</b><br>ICCV 2025</td>
+          <td>Tự suy thông số ống kính từ 1 ảnh bất kể loại camera.</td>
+          <td>Không tìm được <b>góc chúc camera (pitch)</b> và độ cao so với sàn.</td>
+          <td>Giải cả góc chúc, độ nghiêng và tiêu cự chỉ bằng 2 điểm sàn trong 30 giây.</td>
+        </tr>
+        <tr>
+          <td><b>RGB-D vs LiDAR</b> (Kim)<br>MDPI <i>JMSE</i>, 10/2026</td>
+          <td>Đo lửa thật buồng máy tàu: RGB-D lệch <code>7,5–51,8 cm</code> (2–5 m); LiDAR trung vị <code>1,12–1,81 m</code>.</td>
+          <td>RGB-D <b>mất tín hiệu trên 6 m</b>; tia laser LiDAR xuyên qua lửa trúng tường sau.</td>
+          <td>Chỉ cần 1 camera thường, <b>không mắc lỗi laser xuyên lửa</b>, đạt <code>0,156–0,192 m</code>.</td>
+        </tr>
+        <tr>
+          <td><b>Depth Pro</b> (ICLR 2025)<br><b>UniDepthV2 / MoGe</b> (2025)</td>
+          <td>Ước lượng độ sâu mét / đám mây điểm 3D rất nét từ 1 ảnh (~0,3 s GPU).</td>
+          <td>Mô hình rất nặng (~950M tham số), không thể chạy từng khung hình trên CPU.</td>
+          <td>Chỉ chạy depth AI <b>đúng 1 lần lúc lắp</b> để tạo bản đồ nền <code>H_bg</code>, sau đó tra <code>0,016 ms</code>.</td>
+        </tr>
+        <tr>
+          <td><b>NexFire Pro</b><br>MDPI <i>Fire</i>, 2026</td>
+          <td>Kết hợp YOLO11s + trừ nền MOG2 + vẽ tay vùng loại trừ: F1 <code>0,70</code> (10–20 FPS desktop).</td>
+          <td>Phải vẽ tay vùng loại trừ cho từng camera; không có định vị 3D.</td>
+          <td>Tự động lọc nền bằng <code>I_bg</code>, không cần vẽ tay vùng cấm, F1 đạt <b>95,03%</b> kèm 3D.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout" style="font-size:7.1pt;">
+      <b>Ghi chú minh bạch:</b> <b>Bảng 1</b> là số liệu đo trực tiếp trên cùng dữ liệu và cùng máy tính CPU của dự án. <b>Bảng 2</b> (trừ phép chạy lại DDAF nội bộ) trích từ kết quả công bố trên dữ liệu riêng của từng nhóm tác giả, nhằm làm rõ khoảng trống nghiên cứu và hướng đóng góp mới của dự án.
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L · So sánh với các bài báo quốc tế (2015–2026)</span><span>5 / 7</span></div>
+</div>
+
+<!-- ==================== TRANG 6: KHẲNG ĐỊNH & ĐỊNH VỊ GIÁ TRỊ ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 6 · Khẳng định cốt lõi &amp; đánh giá mức độ sẵn sàng</div>
+  </div>
+  <div class="content">
+    <h2>Các khẳng định đã có bằng chứng &amp; Mức độ sẵn sàng hiện tại</h2>
+
+    <table style="font-size:7.4pt; margin-bottom:2.4mm;">
+      <thead>
+        <tr>
+          <th style="width:24%;">Khẳng định</th>
+          <th style="width:42%;">Bằng chứng chính từ thực nghiệm</th>
+          <th style="width:34%;">Ý nghĩa thực tế</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hl">
+          <td><b>1. Một camera thường có thể thay thế LiDAR &amp; bản vẽ 3D phòng trong nhiều tình huống</b></td>
+          <td>Sai số 3D trung bình đạt <b>0,156 m</b> (đơn khung) và <b>0,192 m</b> (đa khung) trên tập <code>v3/test</code> — sát mức <b>0,146 m</b> khi có sẵn bản vẽ 3D đầy đủ, vượt xa <code>Depth Anything V2</code> (<code>7,493 m</code>) và tránh hoàn toàn lỗi tia laser xuyên qua lửa như LiDAR.</td>
+          <td>Giảm mạnh chi phí phần cứng và công sức quét 3D từng phòng khi lắp hệ thống cảnh báo hoặc ngắm vòi phun tự động.</td>
+        </tr>
+        <tr class="hl-blue">
+          <td><b>2. Hiệu chuẩn 2 điểm sàn (30 giây) vượt trội so với tự hiệu chuẩn 1 ảnh</b></td>
+          <td>Chỉ cần biết độ cao treo camera và bấm 2 điểm trên sàn, sai số góc chúc chỉ <b>0,20°</b> và sai số 3D đạt <b>0,28–0,30 m</b> — chính xác gấp <b>30 lần</b> so với <code>GeoCalib</code> (<code>8,44–9,64 m</code>). Vùng tin cậy 95% gọn hơn <b>7,1 lần</b> (<code>0,18 m³</code>).</td>
+          <td>Nhân viên kỹ thuật có thể triển khai nhanh hàng loạt camera CCTV sẵn có mà không cần mang bàn cờ chuẩn đi khắp tòa nhà.</td>
+        </tr>
+        <tr class="hl">
+          <td><b>3. Chạy tốt trên CPU phổ thông, hoạt động cả ngày lẫn đêm</b></td>
+          <td>Trên 12 video CCTV thật: bắt đúng <b>4/5 video cháy (80%)</b>, <b>6/7 video không lửa không báo nhầm</b>. Tốc độ đạt <b>5,41–7,13 FPS</b> trên CPU laptop; ban đêm hồng ngoại phát hiện lửa <b>100% (9/9)</b> và không tráo nhầm mã khi 2 đám cháy cắt ngang nhau.</td>
+          <td>Không bắt buộc đầu tư GPU/Jetson đắt tiền; phù hợp triển khai ở phòng máy, kho nhỏ, nhà ở và hành lang.</td>
+        </tr>
+        <tr class="hl-warn">
+          <td><b>4. Giữ ranh giới trung thực giữa mô phỏng và thực địa</b></td>
+          <td>Toàn bộ số liệu <b>2D, lọc báo giả và video</b> được đo trên ảnh/video thực (<code>Gold-93</code>, <code>12 CCTV</code>). Riêng số liệu <b>sai số mét 3D</b> hiện mới đo trên bộ mô phỏng <code>v3/test</code> và <code>XR-6</code> (chưa có bộ mốc đo laser phòng thật).</td>
+          <td>Không phóng đại kết quả trước khi hoàn tất đo kiểm phòng vật lý thật — đảm bảo tính tin cậy khoa học khi công bố.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Đánh giá mức độ sẵn sàng cho từng mục tiêu sắp tới</h3>
+    <div class="grid3">
+      <div class="mini-card c4">
+        <b>Công bố Hội nghị / Tạp chí Q2</b><br>
+        <span class="badge green">ĐÃ ĐỦ NỀN TẢNG</span>
+        <ul class="compact" style="margin-top:0.8mm;">
+          <li>Ý tưởng rõ ràng, khác biệt với các bài chỉ làm hộp 2D hoặc chỉ dựa vào cảm biến đắt tiền.</li>
+          <li>Có đủ bảng đối chứng trực tiếp trên cùng máy tính với <code>YOLOv9/12</code>, <code>RT-DETR</code>, <code>GeoCalib</code>, <code>DAv2</code> và <code>Oracle CAD</code>.</li>
+          <li>Có số liệu thực tế trên <code>Gold-93</code> và 12 video CCTV ngày/đêm.</li>
+        </ul>
+      </div>
+      <div class="mini-card c3">
+        <b>Nâng lên mục tiêu Tạp chí Q1</b><br>
+        <span class="badge blue">CẦN BỔ SUNG THỰC ĐỊA</span>
+        <ul class="compact" style="margin-top:0.8mm;">
+          <li>Cần thêm <b>1 bảng đo thực địa 3D trong phòng thật</b> (10–12 điểm đo bằng thước laser / AprilTag).</li>
+          <li>Bổ sung thử nghiệm trên thêm nhiều cảnh quay khói đặc và lửa bị che khuất một phần.</li>
+          <li>Đánh giá thêm độ bền khi camera hoạt động liên tục nhiều giờ trong điều kiện ánh sáng thay đổi.</li>
+        </ul>
+      </div>
+      <div class="mini-card c2">
+        <b>Triển khai thử nghiệm (Pilot)</b><br>
+        <span class="badge amber">SẴN SÀNG CHẠY THỬ</span>
+        <ul class="compact" style="margin-top:0.8mm;">
+          <li>Mã nguồn gọn, chạy thuần NumPy/OpenCV/ONNX, không phụ thuộc PyTorch lúc vận hành.</li>
+          <li>Đủ tốc độ thời gian thực cho cảnh báo sớm và theo dõi vị trí trên CPU biên.</li>
+          <li>Có sẵn giao diện demo trực quan (<code>demo_4layer_cctv.py</code>) để chạy thử ngay với webcam/CCTV.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout green" style="margin-top:1.6mm; font-size:7.6pt;">
+      <b>Điểm mạnh cốt lõi để nhấn mạnh khi viết bài / báo cáo:</b> Dự án không cố làm một mô hình AI khổng lồ nặng nề, mà giải đúng bài toán thực tế bằng <b>tư duy hình học kết hợp AI nhẹ</b>: tìm đúng điểm gốc lửa (<code>FlameFoot</code>), tận dụng mặt sàn phẳng (2 điểm hiệu chuẩn), tra bản đồ nền độ cao đúng 1 lần lúc lắp, và chỉ chạy mạng nhẹ theo dõi trên CPU.
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L · Khẳng định cốt lõi &amp; định vị giá trị</span><span>6 / 7</span></div>
+</div>
+
+<!-- ==================== TRANG 7: GIỚI HẠN & LỘ TRÌNH TƯƠNG LAI ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 7 · Giới hạn hiện tại &amp; lộ trình phát triển tương lai</div>
+  </div>
+  <div class="content">
+    <h2>Giới hạn hiện tại &amp; Lộ trình phát triển tương lai</h2>
+
+    <div class="grid4">
+      <div class="mini-card c1">
+        <b>1. Chưa đo 3D trong phòng thật</b><br>
+        Sai số mét 3D hiện mới kiểm chứng trên dữ liệu mô phỏng (<code>v3/test</code>, <code>XR-6</code>). Đây là mảnh ghép quan trọng nhất còn thiếu để chốt bằng chứng thực tế.
+      </div>
+      <div class="mini-card c2">
+        <b>2. Lửa bị khói đặc che kín</b><br>
+        Trên 12 video thực, 1/5 video lửa (<code>fire and smoke.mp4</code>) còn bị sót ở 1 FPS vì khói đặc che gần hết ngọn lửa — cần cải thiện dữ liệu huấn luyện Tầng 1.
+      </div>
+      <div class="mini-card c3">
+        <b>3. Khói cam ngược sáng</b><br>
+        Video không lửa <code>newsmoke2.mp4</code> còn 1 đợt báo nhầm ngắn (<code>FPR = 0,88%</code>) do ánh sáng cam hắt ngược vào khói; cần thêm mẫu âm dạng này cho <code>Stage-2</code>.
+      </div>
+      <div class="mini-card c4">
+        <b>4. Lửa trên kệ ở phòng lạ</b><br>
+        Khi sang 6 phòng hoàn toàn chưa từng thấy (<code>XR-6</code>), sai số trung bình tăng lên <b>0,626 m</b> (riêng lửa trên kệ <code>0,865 m</code>) — cần tăng đa dạng hình học phòng khi huấn luyện.
+      </div>
+    </div>
+
+    <h3>Lộ trình 3 chặng ưu tiên cho tương lai</h3>
+    <table style="font-size:7.35pt; margin-bottom:2mm;">
+      <thead>
+        <tr>
+          <th style="width:17%;">Chặng / Thời gian</th>
+          <th style="width:24%;">Mục tiêu chính</th>
+          <th style="width:37%;">Công việc cụ thể</th>
+          <th style="width:22%;">Kết quả mong đợi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hl">
+          <td><b>Chặng 1 · Ngay tuần tới</b><br>26/12–02/01/2027</td>
+          <td>Đo kiểm phòng thật &amp; hoàn tất bản thảo</td>
+          <td>
+            • Chụp 15–20 ảnh bàn cờ hiệu chuẩn camera thật (<code>RMSE &lt; 0,5 px</code>).<br>
+            • Gắn camera cố định, đo <b>10–12 điểm mốc sàn/bàn bằng thước laser</b> và chấm sai số 3D thật.<br>
+            • Cập nhật bảng so sánh quốc tế &amp; kết quả thực địa vào bản thảo bài báo.
+          </td>
+          <td>Bảng sai số 3D phòng thật đầu tiên; bản thảo hoàn chỉnh sẵn sàng gửi phản biện.</td>
+        </tr>
+        <tr class="hl-blue">
+          <td><b>Chặng 2 · Ngắn hạn</b><br>Tháng 01/2027</td>
+          <td>Củng cố độ bền trên video thực tế</td>
+          <td>
+            • Bổ sung ảnh khói cam ngược sáng (<code>newsmoke2</code>) và lửa bị khói che một phần (<code>fire and smoke</code>) để tinh chỉnh bộ lọc <code>Stage-2</code>.<br>
+            • Chạy thử nghiệm liên tục 30–60 phút với camera thật qua <code>demo_4layer_cctv.py</code> (cả ngày lẫn đêm IR).<br>
+            • Bổ sung thêm dữ liệu phòng nội thất đa dạng để kéo giảm sai số lửa trên kệ ở phòng lạ (<code>XR-6</code>).
+          </td>
+          <td><code>newsmoke2</code> về 0 báo nhầm; tăng bắt lửa khi khói dày; giữ tốc độ ổn định ≥ 5 FPS trên CPU.</td>
+        </tr>
+        <tr>
+          <td><b>Chặng 3 · Mở rộng</b><br>Q1–Q2/2027</td>
+          <td>Ứng dụng điều khiển vòi phun &amp; đa camera</td>
+          <td>
+            • <b>Ngắm vòi phun tự động:</b> chuyển tọa độ <code>(X, Y, Z)</code> thành góc xoay ngang (Yaw) và góc ngẩng (Pitch), có bù độ võng tia nước do trọng lực.<br>
+            • <b>Mở rộng đa camera CCTV:</b> ghép chéo 2–3 camera trong nhà xưởng để xử lý triệt để điểm mù/che khuất và đối chứng tọa độ 3D lẫn nhau.<br>
+            • Đóng gói nộp tạp chí quốc tế (mục tiêu <b>Q1/Q2</b>).
+          </td>
+          <td>Hệ thống khép kín từ phát hiện cháy → định vị 3D → ngắm dập lửa tự động, chi phí thấp.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Định hướng so sánh mở rộng trong các bài báo tiếp theo</h3>
+    <div class="callout" style="font-size:7.35pt;">
+      Khi mở rộng thực nghiệm ở Chặng 1–2, nên bổ sung đối chứng trên <b>cùng một bộ video phòng thật</b> với: (1) phương pháp chỉ dùng độ sâu AI theo từng khung hình (<code>Depth Pro</code> / <code>UniDepthV2</code>), (2) phương pháp cảm biến RGB-D giá rẻ ở cự ly 2–8 m (đối chiếu trực tiếp ngưỡng mất tín hiệu <code>&gt;6 m</code> như trong Kim 2026), và (3) bài toán tự động nhắm vòi phun theo độ chính xác góc (độ) thay vì chỉ đo sai số mét.
+    </div>
+
+    <div class="callout green" style="font-size:7.45pt; margin-top:1.4mm;">
+      <b>Kết luận:</b> Sau tuần 18/12–25/12/2026, hệ thống <b>FireGrounder-4L</b> đã sẵn sàng ở phiên bản gọn, dễ hiểu và hiệu năng cao trên CPU phổ thông. Việc quan trọng nhất ngay tuần tới là <b>đo kiểm 10–12 điểm mốc thực địa trong phòng thật</b> để hoàn thiện mảnh ghép cuối cùng cho bài báo khoa học và tiến sang giai đoạn ứng dụng thực tế.
+    </div>
+
+    <div class="card" style="margin-top:1.3mm; font-size:6.85pt; color:#475569; line-height:1.25;">
+      <b>Tài liệu &amp; dữ liệu đối chiếu:</b> <code>docs/ARCHITECTURE_STREAMLINED.md</code> · <code>docs/PAPER_DRAFT_FIREGROUNDER_4LAYER.md</code> · <code>experiments/cv_book_2d/output/{paper_streamlined_4l,paper_priority5_fullstack,paper_priority8_dsnt_tracking,paper_priority9_recall_smoke,paper_priority10_ir_multifire}.{json,png}</code> · commit <code>b6761e5</code> (23/12/2026).
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L · Giới hạn hiện tại &amp; lộ trình tương lai</span><span>7 / 7</span></div>
+</div>
+
+</body>
+</html>

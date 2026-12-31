@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import cv2
 import numpy as np
+from scipy.optimize import least_squares
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -300,6 +301,222 @@ def calibrate_4pt_pnp_room(K: np.ndarray, calib_markers: Sequence[Dict[str, Any]
     }
 
 
+def self_calibrate_from_floor_plane(
+    calib_markers: Sequence[Dict[str, Any]],
+    image_size: Tuple[int, int],
+    solve_k1: bool = True,
+) -> Tuple[np.ndarray, np.ndarray, Dict[str, Any]]:
+    """Recover (f, k1) and 6-DOF extrinsics directly from >=4 floor tile corners (0 checkerboard, 0 plumb line)."""
+    if len(calib_markers) < 4:
+        raise ValueError(f"Floor self-calibration requires >= 4 floor markers, got {len(calib_markers)}")
+
+    W, H = int(image_size[0]), int(image_size[1])
+    if W <= 0 or H <= 0:
+        raise ValueError(f"Invalid image_size: {image_size}")
+    cx, cy = W / 2.0, H / 2.0
+
+    def _make_K(f_val: float) -> np.ndarray:
+        return np.array([[f_val, 0.0, cx], [0.0, f_val, cy], [0.0, 0.0, 1.0]], dtype=np.float64)
+
+    obj_pts = np.array([m["gt_xyz_m"] for m in calib_markers], dtype=np.float64).reshape(-1, 3)
+    img_pts = np.array([m["uv_px"] for m in calib_markers], dtype=np.float64).reshape(-1, 2)
+    xy_w = obj_pts[:, :2].astype(np.float64)
+
+    H_mat, _ = cv2.findHomography(xy_w, img_pts, method=0)
+    if H_mat is None:
+        raise RuntimeError("cv2.findHomography failed on floor calibration markers (check collinearity).")
+
+    # Shift principal point to (W/2, H/2) and solve closed-form Zhang / Liebowitz-Zisserman IAC equation
+    T_shift = np.array([[1.0, 0.0, -cx], [0.0, 1.0, -cy], [0.0, 0.0, 1.0]], dtype=np.float64)
+    H_c = T_shift @ H_mat
+    h1x, h1y, h1z = float(H_c[0, 0]), float(H_c[1, 0]), float(H_c[2, 0])
+    h2x, h2y, h2z = float(H_c[0, 1]), float(H_c[1, 1]), float(H_c[2, 1])
+
+    a1 = h1x * h2x + h1y * h2y
+    b1 = h1z * h2z
+    a2 = (h1x * h1x + h1y * h1y) - (h2x * h2x + h2y * h2y)
+    b2 = h1z * h1z - h2z * h2z
+    u_hat = -(a1 * b1 + a2 * b2) / max(a1 * a1 + a2 * a2, 1e-18)
+
+    f_fallback = 0.85 * float(max(W, H))
+    f_init = f_fallback
+    iac_fallback = True
+    if u_hat > 0.0:
+        f_cand = 1.0 / math.sqrt(u_hat)
+        fov_h_cand = math.degrees(2.0 * math.atan(W / (2.0 * f_cand)))
+        if 35.0 <= fov_h_cand <= 120.0:
+            f_init = f_cand
+            iac_fallback = False
+
+    K_init = _make_K(f_init)
+    try:
+        calib_init = calibrate_4pt_pnp_room(K_init, calib_markers)
+    except RuntimeError:
+        f_init = f_fallback
+        iac_fallback = True
+        K_init = _make_K(f_init)
+        calib_init = calibrate_4pt_pnp_room(K_init, calib_markers)
+
+    f_est = f_init
+    k1_est = 0.0
+    refined_8dof = False
+
+    if len(calib_markers) >= 6 and solve_k1:
+        R_init = np.asarray(calib_init["R_c_from_w"], dtype=np.float64).reshape(3, 3)
+        t_init = np.asarray(calib_init["t_c_from_w"], dtype=np.float64).reshape(3)
+        rvec_init, _ = cv2.Rodrigues(R_init)
+
+        f_lo, f_hi = 0.3 * float(W), 3.0 * float(W)
+        k1_lo, k1_hi = -0.6, 0.3
+        f0 = float(np.clip(f_init, f_lo + 1e-3, f_hi - 1e-3))
+        x0 = np.array(
+            [f0, 0.0, float(rvec_init[0, 0]), float(rvec_init[1, 0]), float(rvec_init[2, 0]),
+             float(t_init[0]), float(t_init[1]), float(t_init[2])],
+            dtype=np.float64,
+        )
+        lb = np.array([f_lo, k1_lo, -np.inf, -np.inf, -np.inf, -np.inf, -np.inf, -np.inf], dtype=np.float64)
+        ub = np.array([f_hi, k1_hi, np.inf, np.inf, np.inf, np.inf, np.inf, np.inf], dtype=np.float64)
+        obj_3d = obj_pts.reshape(-1, 1, 3)
+
+        def _residuals(params: np.ndarray) -> np.ndarray:
+            K_p = _make_K(float(params[0]))
+            dist_p = np.array([float(params[1]), 0.0, 0.0, 0.0, 0.0], dtype=np.float64)
+            rvec_p = params[2:5].reshape(3, 1)
+            tvec_p = params[5:8].reshape(3, 1)
+            proj, _ = cv2.projectPoints(obj_3d, rvec_p, tvec_p, K_p, dist_p)
+            return (proj.reshape(-1, 2) - img_pts).reshape(-1)
+
+        res = least_squares(
+            _residuals,
+            x0,
+            bounds=(lb, ub),
+            method="trf",
+            loss="soft_l1",
+            f_scale=2.0,
+            x_scale="jac",
+            max_nfev=2000,
+        )
+        f_cand = float(res.x[0])
+        k1_cand = float(res.x[1])
+        R_cand = _rotation_c_from_w(res.x[2:5])
+        t_cand = np.asarray(res.x[5:8], dtype=np.float64).reshape(3)
+        C_w_cand = -R_cand.T @ t_cand
+        n_cand = _unit(R_cand[:, 2])
+        depths = (R_cand @ obj_pts.T).T[:, 2] + t_cand[2]
+        if C_w_cand[2] > 0.1 and n_cand[1] < 0.0 and bool(np.all(depths > 0.0)):
+            f_est = f_cand
+            k1_est = k1_cand
+            refined_8dof = True
+
+    K_est = _make_K(f_est)
+    dist_est = np.array([k1_est, 0.0, 0.0, 0.0, 0.0], dtype=np.float64)
+
+    calib_undist: List[Dict[str, Any]] = []
+    for m in calib_markers:
+        item = dict(m)
+        uv = [float(m["uv_px"][0]), float(m["uv_px"][1])]
+        if abs(k1_est) > 1e-12:
+            uv = undistort_uv(uv, K_est, dist_est)
+        item["uv_px"] = uv
+        calib_undist.append(item)
+
+    calib_4pt = calibrate_4pt_pnp_room(K_est, calib_undist)
+    fov_h_est = math.degrees(2.0 * math.atan(W / (2.0 * f_est)))
+    calib_4pt["self_calib"] = True
+    calib_4pt["self_calib_f_px"] = float(f_est)
+    calib_4pt["self_calib_k1"] = float(k1_est)
+    calib_4pt["self_calib_fov_h_deg"] = float(fov_h_est)
+    calib_4pt["self_calib_iac_f_init_px"] = float(f_init)
+    calib_4pt["self_calib_iac_fallback"] = bool(iac_fallback)
+    calib_4pt["self_calib_refined_8dof"] = bool(refined_8dof)
+    return K_est, dist_est, calib_4pt
+
+
+def trilaterate_elevated_xy(
+    a_xy: Sequence[float],
+    b_xy: Sequence[float],
+    s1_m: float,
+    s2_m: float,
+    z_meas_m: float,
+    side: int = 1,
+) -> Tuple[float, float]:
+    """2-anchor slant-tape trilateration from floor corners A, B to elevated marker at height z_meas_m."""
+    if side not in (1, -1):
+        raise ValueError(f"side must be +1 or -1, got {side}")
+    z = float(z_meas_m)
+    s1 = float(s1_m)
+    s2 = float(s2_m)
+    if z < 0.0:
+        raise ValueError(f"Marker height z_meas_m must be >= 0, got {z}")
+
+    tol_s = 1e-3
+    if s1 < z - tol_s:
+        raise ValueError(f"Slant distance s1 ({s1:.4f} m) cannot be shorter than height z ({z:.4f} m).")
+    if s2 < z - tol_s:
+        raise ValueError(f"Slant distance s2 ({s2:.4f} m) cannot be shorter than height z ({z:.4f} m).")
+
+    r1 = math.sqrt(max(0.0, s1 * s1 - z * z))
+    r2 = math.sqrt(max(0.0, s2 * s2 - z * z))
+
+    ax, ay = float(a_xy[0]), float(a_xy[1])
+    bx, by = float(b_xy[0]), float(b_xy[1])
+    dx, dy = bx - ax, by - ay
+    d = math.hypot(dx, dy)
+    if d < 1e-6:
+        raise ValueError("Anchor points A and B must be distinct (distance > 0).")
+
+    tol_tri = 5e-3
+    if r1 + r2 < d - tol_tri:
+        raise ValueError(
+            f"Impossible triangle: horizontal radii r1+r2 ({r1 + r2:.4f} m) < baseline AB ({d:.4f} m)."
+        )
+    if abs(r1 - r2) > d + tol_tri:
+        raise ValueError(
+            f"Impossible triangle: |r1-r2| ({abs(r1 - r2):.4f} m) > baseline AB ({d:.4f} m)."
+        )
+
+    ex, ey = dx / d, dy / d
+    nx, ny = -ey, ex
+    a = (r1 * r1 - r2 * r2 + d * d) / (2.0 * d)
+    h_sq = r1 * r1 - a * a
+    h = math.sqrt(max(0.0, h_sq))
+
+    px = ax + a * ex + float(side) * h * nx
+    py = ay + a * ey + float(side) * h * ny
+    return float(px), float(py)
+
+
+def save_intrinsics_json(
+    out_path: str | Path,
+    K: np.ndarray,
+    dist: np.ndarray,
+    image_size: Tuple[int, int],
+    extra: Optional[Dict[str, Any]] = None,
+) -> Path:
+    """Save camera intrinsics JSON compatible with calibrate_camera.py and load_intrinsics_and_dist()."""
+    K_mat = np.asarray(K, dtype=np.float64).reshape(3, 3)
+    dist_vec = np.asarray(dist, dtype=np.float64).reshape(-1)
+    w, h = int(image_size[0]), int(image_size[1])
+    payload: Dict[str, Any] = {
+        "fx": float(K_mat[0, 0]),
+        "fy": float(K_mat[1, 1]),
+        "cx": float(K_mat[0, 2]),
+        "cy": float(K_mat[1, 2]),
+        "width": w,
+        "height": h,
+        "dist_coeffs": [float(v) for v in dist_vec],
+        "K": K_mat.tolist(),
+        "dist": [float(v) for v in dist_vec],
+        "fov_h_deg": float(math.degrees(2.0 * math.atan(w / (2.0 * max(float(K_mat[0, 0]), 1e-9))))),
+    }
+    if extra:
+        payload.update(extra)
+    p = Path(out_path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    return p
+
+
 def _stats_from_errors(n_total: int, errors: Sequence[float]) -> Dict[str, Any]:
     n_loc = len(errors)
     n_unloc = n_total - n_loc
@@ -435,32 +652,35 @@ def _build_common_comparison(
     eval_2pt: Optional[Dict[str, Any]],
     eval_4pt: Optional[Dict[str, Any]],
 ) -> Dict[str, Any]:
-    if eval_2pt is None:
+    primary = eval_2pt if eval_2pt is not None else eval_4pt
+    if primary is None:
         return {}
-    rows2 = {r["id"]: r for r in eval_2pt["per_marker"]}
+    rows2 = {r["id"]: r for r in eval_2pt["per_marker"]} if eval_2pt is not None else None
     rows4 = {r["id"]: r for r in eval_4pt["per_marker"]} if eval_4pt is not None else None
+    rows_p = {r["id"]: r for r in primary["per_marker"]}
     out: Dict[str, Any] = {}
     for group in ("floor", "elevated", "all"):
         ids_g = [
             r["id"]
-            for r in eval_2pt["per_marker"]
+            for r in primary["per_marker"]
             if group == "all" or r["surface_group"] == group
         ]
         common_ids = [
             mid
             for mid in ids_g
-            if rows2[mid]["localized"]
-            and rows2[mid]["floor_baseline_localized"]
+            if rows_p[mid]["floor_baseline_localized"]
+            and (rows2 is None or rows2[mid]["localized"])
             and (rows4 is None or rows4[mid]["localized"])
         ]
         res_g: Dict[str, Any] = {
             "n_total": len(ids_g),
             "n_common": len(common_ids),
-            "2pt_floor": _stats_from_errors(len(common_ids), [rows2[i]["err_3d_m"] for i in common_ids]),
             "floor_Z0_baseline": _stats_from_errors(
-                len(common_ids), [rows2[i]["floor_baseline_err_3d_m"] for i in common_ids]
+                len(common_ids), [rows_p[i]["floor_baseline_err_3d_m"] for i in common_ids]
             ),
         }
+        if rows2 is not None:
+            res_g["2pt_floor"] = _stats_from_errors(len(common_ids), [rows2[i]["err_3d_m"] for i in common_ids])
         if rows4 is not None:
             res_g["4pt_pnp"] = _stats_from_errors(len(common_ids), [rows4[i]["err_3d_m"] for i in common_ids])
         out[group] = res_g
@@ -468,8 +688,8 @@ def _build_common_comparison(
 
 
 def run_verification_pipeline(
-    K: np.ndarray,
-    dist: np.ndarray,
+    K: Optional[np.ndarray],
+    dist: Optional[np.ndarray],
     image_size: Tuple[int, int],
     cam_xyz_m: Optional[Sequence[float]],
     calib_markers: Sequence[Dict[str, Any]],
@@ -477,17 +697,37 @@ def run_verification_pipeline(
     apply_undistort: bool = True,
     coords_are_undistorted: bool = True,
     pair_indices: Tuple[int, int] = (0, 1),
+    solve_k1: bool = True,
 ) -> Dict[str, Any]:
-    """Run full 2-pt vs 4-pt PnP verification pipeline on calibration + test markers."""
-    K_mat = np.asarray(K, dtype=np.float64).reshape(3, 3)
-    dist_vec = np.asarray(dist, dtype=np.float64).reshape(-1)
+    """Run full 2-pt vs 4-pt PnP verification pipeline (supports K=None fast floor self-calibration)."""
+    self_calibrated = K is None
+    calib_2pt: Optional[Dict[str, Any]] = None
+    eval_2pt: Optional[Dict[str, Any]] = None
+    calib_4pt: Optional[Dict[str, Any]] = None
+    eval_4pt: Optional[Dict[str, Any]] = None
+
+    if self_calibrated:
+        K_mat, dist_vec, calib_4pt = self_calibrate_from_floor_plane(
+            calib_markers,
+            image_size,
+            solve_k1=bool(solve_k1 and apply_undistort),
+        )
+        need_undist = bool(apply_undistort and float(np.linalg.norm(dist_vec)) > 1e-12)
+    else:
+        K_mat = np.asarray(K, dtype=np.float64).reshape(3, 3)
+        dist_vec = (
+            np.asarray(dist, dtype=np.float64).reshape(-1)
+            if dist is not None
+            else np.zeros(5, dtype=np.float64)
+        )
+        need_undist = bool(apply_undistort and not coords_are_undistorted)
 
     def _prep(markers: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
         prepped: List[Dict[str, Any]] = []
         for m in markers:
             item = dict(m)
             uv = [float(m["uv_px"][0]), float(m["uv_px"][1])]
-            if apply_undistort and not coords_are_undistorted:
+            if need_undist:
                 uv = undistort_uv(uv, K_mat, dist_vec)
             item["uv_px"] = uv
             prepped.append(item)
@@ -496,12 +736,9 @@ def run_verification_pipeline(
     c_prepped = _prep(calib_markers)
     t_prepped = _prep(test_markers)
 
-    calib_2pt: Optional[Dict[str, Any]] = None
-    eval_2pt: Optional[Dict[str, Any]] = None
-    calib_4pt: Optional[Dict[str, Any]] = None
-    eval_4pt: Optional[Dict[str, Any]] = None
-
-    if len(c_prepped) >= 4:
+    if self_calibrated:
+        eval_4pt = evaluate_calibration_on_markers(calib_4pt, K_mat, t_prepped)
+    elif len(c_prepped) >= 4:
         calib_4pt = calibrate_4pt_pnp_room(K_mat, c_prepped)
         eval_4pt = evaluate_calibration_on_markers(calib_4pt, K_mat, t_prepped)
 
@@ -522,6 +759,7 @@ def run_verification_pipeline(
 
     return {
         "apply_undistort": bool(apply_undistort),
+        "self_calibrated": bool(self_calibrated),
         "K": K_mat.tolist(),
         "dist": [float(v) for v in dist_vec],
         "image_size": [int(image_size[0]), int(image_size[1])],

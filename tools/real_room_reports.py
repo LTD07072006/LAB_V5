@@ -52,10 +52,22 @@ def write_supplementary_markdown(
     if primary_eval is None:
         raise ValueError("Report contains neither 2pt_floor nor 4pt_pnp evaluation.")
 
+    is_self_calib = bool(c4 and c4.get("self_calib"))
+    sec1_title = (
+        "## 1. Hiệu chuẩn nội tại & ngoại hướng từ mặt sàn (0 bàn cờ, 0 dây dọi)"
+        if (c2 is None and is_self_calib)
+        else "## 1. So sánh hiệu chuẩn ngoại hướng (2 dấu sàn vs 4 dấu sàn PnP)"
+    )
+    c4_label = (
+        "Tự hiệu chuẩn sàn PnP (0 bàn cờ, 0 dây dọi)"
+        if is_self_calib
+        else "4+ dấu sàn PnP (Feng & Zhang 2025)"
+    )
+
     lines: List[str] = [
         "# Bảng phụ kiểm chứng hình học phòng thật (Bước 4)",
         "",
-        "## 1. So sánh hiệu chuẩn ngoại hướng (2 dấu sàn vs 4 dấu sàn PnP)",
+        sec1_title,
         "",
         "| Phương pháp | Vị trí camera `C_w` (m) | Pitch (°) | Roll (°) | Reproj RMSE (px) | 3D Calib RMSE (m) |",
         "|---|---:|---:|---:|---:|---:|",
@@ -67,8 +79,20 @@ def write_supplementary_markdown(
         )
     if c4 is not None:
         lines.append(
-            f"| 4+ dấu sàn PnP (Feng & Zhang 2025) | `{_fmt_xyz(c4['C_w'])}` | {_fmt(c4['pitch_deg'], 2)} | "
+            f"| {c4_label} | `{_fmt_xyz(c4['C_w'])}` | {_fmt(c4['pitch_deg'], 2)} | "
             f"{_fmt(c4['roll_deg'], 2)} | {_fmt(c4['reproj_rmse_px'], 2)} | {_fmt(c4['calib_3d_rmse_m'], 4)} |"
+        )
+
+    if is_self_calib and c4 is not None:
+        K_rep = report.get("K") or [[0, 0, 0], [0, 0, 0], [0, 0, 1]]
+        lines.extend(
+            [
+                "",
+                f"- Nội tại tự khôi phục từ góc gạch sàn: `f = {_fmt(c4.get('self_calib_f_px'), 1)} px` "
+                f"(`FOV_h = {_fmt(c4.get('self_calib_fov_h_deg'), 1)}°`), "
+                f"`k1 = {_fmt(c4.get('self_calib_k1'), 4)}`, "
+                f"`(cx, cy) = ({float(K_rep[0][2]):.1f}, {float(K_rep[1][2]):.1f})`.",
+            ]
         )
 
     ext = report.get("extrinsic_comparison")
@@ -87,30 +111,55 @@ def write_supplementary_markdown(
             "",
             "## 2. Bảng phụ từng dấu kiểm thử (chiếu với độ cao đo `z_đo` vs chiếu sàn `Z=0`)",
             "",
-            "| Dấu | Mặt đỡ | `z_đo` (m) | Toạ độ đo bằng thước (m) | Tính 2-dấu (m) | Sai số 2-dấu (m) | Tính PnP 4-dấu (m) | Sai số PnP (m) | Chiếu sàn `Z=0` (m) | Sai số `Z=0` (m) |",
-            "|---|---|---:|---|---|---:|---|---:|---|---:|",
         ]
     )
 
     rows2 = {r["id"]: r for r in e2["per_marker"]} if e2 is not None else {}
     rows4 = {r["id"]: r for r in e4["per_marker"]} if e4 is not None else {}
 
-    for r in primary_eval["per_marker"]:
-        mid = r["id"]
-        r2 = rows2.get(mid)
-        r4 = rows4.get(mid)
-        c2_xyz = _fmt_xyz(r2["pred_xyz_m"]) if r2 else "—"
-        c2_err = _fmt(r2["err_3d_m"], 4) if r2 else "—"
-        c4_xyz = _fmt_xyz(r4["pred_xyz_m"]) if r4 else "—"
-        c4_err = _fmt(r4["err_3d_m"], 4) if r4 else "—"
-        fb_src = r2 or r4
-        fb_xyz = _fmt_xyz(fb_src["floor_baseline_xyz_m"]) if fb_src else "—"
-        fb_err = _fmt(fb_src["floor_baseline_err_3d_m"], 4) if fb_src else "—"
-        lines.append(
-            f"| `{mid}` | {r['surface_label']} ({r['surface_group']}) | {_fmt(r['z_meas_m'], 2)} | "
-            f"`{_fmt_xyz(r['gt_xyz_m'])}` | `{c2_xyz}` | {c2_err} | `{c4_xyz}` | {c4_err} | "
-            f"`{fb_xyz}` | {fb_err} |"
+    if e2 is not None:
+        lines.extend(
+            [
+                "| Dấu | Mặt đỡ | `z_đo` (m) | Toạ độ đo bằng thước (m) | Tính 2-dấu (m) | Sai số 2-dấu (m) | Tính PnP 4-dấu (m) | Sai số PnP (m) | Chiếu sàn `Z=0` (m) | Sai số `Z=0` (m) |",
+                "|---|---|---:|---|---|---:|---|---:|---|---:|",
+            ]
         )
+        for r in primary_eval["per_marker"]:
+            mid = r["id"]
+            r2 = rows2.get(mid)
+            r4 = rows4.get(mid)
+            c2_xyz = _fmt_xyz(r2["pred_xyz_m"]) if r2 else "—"
+            c2_err = _fmt(r2["err_3d_m"], 4) if r2 else "—"
+            c4_xyz = _fmt_xyz(r4["pred_xyz_m"]) if r4 else "—"
+            c4_err = _fmt(r4["err_3d_m"], 4) if r4 else "—"
+            fb_src = r2 or r4
+            fb_xyz = _fmt_xyz(fb_src["floor_baseline_xyz_m"]) if fb_src else "—"
+            fb_err = _fmt(fb_src["floor_baseline_err_3d_m"], 4) if fb_src else "—"
+            lines.append(
+                f"| `{mid}` | {r['surface_label']} ({r['surface_group']}) | {_fmt(r['z_meas_m'], 2)} | "
+                f"`{_fmt_xyz(r['gt_xyz_m'])}` | `{c2_xyz}` | {c2_err} | `{c4_xyz}` | {c4_err} | "
+                f"`{fb_xyz}` | {fb_err} |"
+            )
+    else:
+        pnp_col = "Tính PnP tự hiệu chuẩn (m)" if is_self_calib else "Tính PnP 4-dấu (m)"
+        lines.extend(
+            [
+                f"| Dấu | Mặt đỡ | `z_đo` (m) | Toạ độ đo bằng thước (m) | {pnp_col} | Sai số PnP (m) | Chiếu sàn `Z=0` (m) | Sai số `Z=0` (m) |",
+                "|---|---|---:|---|---|---:|---|---:|",
+            ]
+        )
+        for r in primary_eval["per_marker"]:
+            mid = r["id"]
+            r4 = rows4.get(mid)
+            c4_xyz = _fmt_xyz(r4["pred_xyz_m"]) if r4 else "—"
+            c4_err = _fmt(r4["err_3d_m"], 4) if r4 else "—"
+            fb_xyz = _fmt_xyz(r4["floor_baseline_xyz_m"]) if r4 else "—"
+            fb_err = _fmt(r4["floor_baseline_err_3d_m"], 4) if r4 else "—"
+            lines.append(
+                f"| `{mid}` | {r['surface_label']} ({r['surface_group']}) | {_fmt(r['z_meas_m'], 2)} | "
+                f"`{_fmt_xyz(r['gt_xyz_m'])}` | `{c4_xyz}` | {c4_err} | "
+                f"`{fb_xyz}` | {fb_err} |"
+            )
 
     lines.extend(
         [
@@ -122,6 +171,9 @@ def write_supplementary_markdown(
         ]
     )
 
+    pnp_summary_label = (
+        "Chiếu mặt đỡ (tự hiệu chuẩn sàn PnP)" if is_self_calib else "Chiếu mặt đỡ (4 dấu PnP)"
+    )
     group_labels = {"floor": "Sàn", "elevated": "Bàn/kệ", "all": "Tất cả"}
     common = report.get("common_comparison") or {}
     for gkey, glabel in group_labels.items():
@@ -129,7 +181,7 @@ def write_supplementary_markdown(
             cg = common[gkey]
             for mkey, mlabel in (
                 ("2pt_floor", "Chiếu mặt đỡ (2 dấu sàn)"),
-                ("4pt_pnp", "Chiếu mặt đỡ (4 dấu PnP)"),
+                ("4pt_pnp", pnp_summary_label),
                 ("floor_Z0_baseline", "Chiếu sàn `Z=0` (đối chứng)"),
             ):
                 if mkey not in cg:
@@ -145,6 +197,7 @@ def write_supplementary_markdown(
     if raw_comparison is not None:
         u_sum = raw_comparison["undistort_summary"]
         r_sum = raw_comparison["raw_summary"]
+        m_lbl = str(raw_comparison.get("method_label", "2 dấu sàn"))
         lines.extend(
             [
                 "",
@@ -152,9 +205,9 @@ def write_supplementary_markdown(
                 "",
                 "| Cấu hình ảnh | Phương pháp | MAE toàn bộ (m) | MAE Sàn (m) | MAE Bàn/kệ (m) | Max (m) |",
                 "|---|---|---:|---:|---:|---:|",
-                f"| Có `cv2.undistort` | 2 dấu sàn | {_fmt(u_sum['all']['mae_m'], 4)} | "
+                f"| Có `cv2.undistort` | {m_lbl} | {_fmt(u_sum['all']['mae_m'], 4)} | "
                 f"{_fmt(u_sum['floor']['mae_m'], 4)} | {_fmt(u_sum['elevated']['mae_m'], 4)} | {_fmt(u_sum['all']['max_m'], 4)} |",
-                f"| Không khử méo (raw) | 2 dấu sàn | {_fmt(r_sum['all']['mae_m'], 4)} | "
+                f"| Không khử méo (raw) | {m_lbl} | {_fmt(r_sum['all']['mae_m'], 4)} | "
                 f"{_fmt(r_sum['floor']['mae_m'], 4)} | {_fmt(r_sum['elevated']['mae_m'], 4)} | {_fmt(r_sum['all']['max_m'], 4)} |",
             ]
         )
@@ -260,7 +313,8 @@ def render_markers_overlay_png(
     if e4 is not None:
         p4 = np.array([r["pred_xyz_m"] for r in e4["per_marker"] if r["localized"]], dtype=np.float64)
         if p4.size:
-            ax_map.scatter(p4[:, 0], p4[:, 1], marker="x", s=75, c="#D95F02", linewidths=1.8, label="4 dấu PnP", zorder=5)
+            p4_lbl = "Tự hiệu chuẩn sàn PnP" if (c4 and c4.get("self_calib")) else "4 dấu PnP"
+            ax_map.scatter(p4[:, 0], p4[:, 1], marker="x", s=75, c="#D95F02", linewidths=1.8, label=p4_lbl, zorder=5)
 
     fb_label_added = False
     fb_pts: List[List[float]] = []

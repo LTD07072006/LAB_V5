@@ -6,7 +6,6 @@ import numpy as np
 
 
 _EYE3 = np.eye(3, dtype=np.float64)
-_EYE6 = np.eye(6, dtype=np.float64)
 
 
 @dataclass
@@ -17,7 +16,7 @@ class AnisotropicFilterConfig:
     sigma_n_elev_m: float = 0.16
     sigma_ray_elev_rel: float = 0.03
     mahal_huber_thr: float = 2.795
-    mahal_hard_gate: float = 4.03
+    mahal_hard_gate: float = 12.0
     max_huber_scale: float = 16.0
     min_cov_eig: float = 1e-6
     isotropic_r_ablation: bool = False
@@ -102,16 +101,73 @@ def build_anisotropic_process_cov(
     q_normal_m: float,
     dt_steps: float = 1.0,
 ) -> np.ndarray:
-    n = np.asarray(n_cam, dtype=np.float64).reshape(3)
-    norm = float(np.linalg.norm(n))
+    nx = float(n_cam[0])
+    ny = float(n_cam[1])
+    nz = float(n_cam[2])
+    norm = math.sqrt(nx * nx + ny * ny + nz * nz)
     if norm <= 1e-12:
-        n = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+        nx, ny, nz = 0.0, 0.0, 1.0
     else:
-        n = n / norm
-    nn = np.outer(n, n)
-    return float(dt_steps) * (
-        float(q_tangential_m) ** 2 * (_EYE3 - nn)
-        + float(q_normal_m) ** 2 * nn
+        inv = 1.0 / norm
+        nx *= inv
+        ny *= inv
+        nz *= inv
+    dt = float(dt_steps)
+    qt2 = dt * float(q_tangential_m) ** 2
+    diff = dt * float(q_normal_m) ** 2 - qt2
+    return np.array(
+        [
+            [qt2 + diff * nx * nx, diff * nx * ny, diff * nx * nz],
+            [diff * nx * ny, qt2 + diff * ny * ny, diff * ny * nz],
+            [diff * nx * nz, diff * ny * nz, qt2 + diff * nz * nz],
+        ],
+        dtype=np.float64,
+    )
+
+
+def _build_ray_basis(xyz: np.ndarray, n_cam: np.ndarray) -> np.ndarray:
+    """Build right-handed orthonormal ray basis B = [e_lat, e_up, r_hat] in SO(3),
+    anchored consistently to n_cam so e_up . n_cam >= 0."""
+    x0, x1, x2 = float(xyz[0]), float(xyz[1]), float(xyz[2])
+    r_norm = math.sqrt(x0 * x0 + x1 * x1 + x2 * x2)
+    if r_norm > 1e-12:
+        inv_r = 1.0 / r_norm
+        rx, ry, rz = x0 * inv_r, x1 * inv_r, x2 * inv_r
+    else:
+        rx, ry, rz = 0.0, 0.0, 1.0
+
+    nx, ny, nz = float(n_cam[0]), float(n_cam[1]), float(n_cam[2])
+    # e_lat = n_cam x r_hat
+    lx = ny * rz - nz * ry
+    ly = nz * rx - nx * rz
+    lz = nx * ry - ny * rx
+    lat_norm = math.sqrt(lx * lx + ly * ly + lz * lz)
+    if lat_norm <= 1e-8:
+        if abs(rx) > 0.9:
+            # ref = (0, 1, 0)
+            lx, ly, lz = -ry * rx, 1.0 - ry * ry, -ry * rz
+        else:
+            # ref = (1, 0, 0)
+            lx, ly, lz = 1.0 - rx * rx, -rx * ry, -rx * rz
+        lat_norm = math.sqrt(lx * lx + ly * ly + lz * lz)
+    inv_l = 1.0 / max(lat_norm, 1e-12)
+    lx *= inv_l
+    ly *= inv_l
+    lz *= inv_l
+
+    # e_up = r_hat x e_lat
+    ux = ry * lz - rz * ly
+    uy = rz * lx - rx * lz
+    uz = rx * ly - ry * lx
+    up_norm = math.sqrt(ux * ux + uy * uy + uz * uz)
+    if up_norm > 1e-12:
+        inv_u = 1.0 / up_norm
+        ux *= inv_u
+        uy *= inv_u
+        uz *= inv_u
+    return np.array(
+        [[lx, ux, rx], [ly, uy, ry], [lz, uz, rz]],
+        dtype=np.float64,
     )
 
 
@@ -125,6 +181,9 @@ def build_full_rank_measurement_cov(
     sigma_z_direct_m: Optional[float] = None,
     cov_calib_3d: Optional[np.ndarray] = None,
     elev_source: Optional[str] = None,
+    elev_prob: Optional[float] = None,
+    xyz_alt_diff: Optional[np.ndarray] = None,
+    extra_radial_sigma_m: float = 0.0,
 ) -> np.ndarray:
     if cfg is None:
         cfg = AnisotropicFilterConfig()
@@ -191,6 +250,27 @@ def build_full_rank_measurement_cov(
                     r_hat, r_hat
                 )
 
+    # Exact Law-of-Total-Variance mixture term across floor vs elevated hypotheses
+    if elev_prob is not None:
+        p = float(np.clip(elev_prob, 0.0, 1.0))
+        if 0.02 < p < 0.98 and xyz_alt_diff is not None:
+            diff = np.asarray(xyz_alt_diff, dtype=np.float64).reshape(3)
+            diff_norm = float(np.linalg.norm(diff))
+            if np.isfinite(diff_norm) and diff_norm > 1e-9:
+                if diff_norm > 6.0:
+                    diff = diff * (6.0 / diff_norm)
+                R = R + (p * (1.0 - p)) * np.outer(diff, diff)
+        elif xyz_alt_diff is None and (not is_elevated) and p > 0.02:
+            R = R + p * (0.35 ** 2) * nn
+
+    # Optional extra radial uncertainty (e.g., plane/direct disagreement or low prior confidence)
+    if extra_radial_sigma_m is not None and float(extra_radial_sigma_m) > 0.0:
+        r_norm_e = float(np.linalg.norm(xyz))
+        if r_norm_e > 1e-12:
+            r_hat_e = xyz / r_norm_e
+            s_rad = float(extra_radial_sigma_m)
+            R = R + (s_rad * s_rad) * np.outer(r_hat_e, r_hat_e)
+
     if cfg.isotropic_r_ablation:
         R = (float(np.trace(R)) / 3.0) * _EYE3
 
@@ -198,15 +278,22 @@ def build_full_rank_measurement_cov(
 
 
 class Anisotropic3DInformationFilter:
-    def __init__(self, cfg: Optional[AnisotropicFilterConfig] = None):
+    def __init__(
+        self,
+        cfg: Optional[AnisotropicFilterConfig] = None,
+        jump_gate_m: Optional[float] = None,
+    ):
         self.cfg = cfg if cfg is not None else AnisotropicFilterConfig()
+        self._legacy_jump_gate_m = jump_gate_m
         self.reset()
 
     def reset(self) -> None:
         self._x: Optional[np.ndarray] = None
         self._P: Optional[np.ndarray] = None
+        self._B_prev: Optional[np.ndarray] = None
         self._pending_count = 0
         self._pending_z: Optional[np.ndarray] = None
+        self._pending_R: Optional[np.ndarray] = None
 
     @property
     def state_xyz(self) -> Optional[np.ndarray]:
@@ -216,8 +303,8 @@ class Anisotropic3DInformationFilter:
     def state_cov(self) -> Optional[np.ndarray]:
         return None if self._P is None else self._P.copy()
 
-    @staticmethod
     def _output(
+        self,
         xyz: np.ndarray,
         cov: np.ndarray,
         mahal: float,
@@ -226,7 +313,6 @@ class Anisotropic3DInformationFilter:
         k_depth: float,
         source: str,
     ) -> AnisotropicFilterOutput:
-        cov = ensure_spd(cov)
         sigma = tuple(float(np.sqrt(max(cov[i, i], 0.0))) for i in range(3))
         return AnisotropicFilterOutput(
             xyz=xyz.copy(),
@@ -255,54 +341,83 @@ class Anisotropic3DInformationFilter:
             self.cfg.min_cov_eig,
         )
 
-        if self._x is None:
-            self._x = z.copy()
-            self._P = R.copy()
-            self._pending_count = 0
-            self._pending_z = None
-            return self._output(z, R, 0.0, 1.0, 1.0, 1.0, src)
-
         n = np.asarray(n_cam, dtype=np.float64).reshape(3)
         n_norm = float(np.linalg.norm(n))
         n = n / n_norm if n_norm > 1e-12 else np.array(
             [0.0, 0.0, 1.0], dtype=np.float64
         )
+        B_cur = _build_ray_basis(z, n)
+
+        if self._x is None:
+            self._x = z.copy()
+            self._P = R.copy()
+            self._B_prev = B_cur
+            self._pending_count = 0
+            self._pending_z = None
+            self._pending_R = None
+            return self._output(z, R, 0.0, 1.0, 1.0, 1.0, src)
 
         Q = build_anisotropic_process_cov(
             n, self.cfg.q_tangential_m, self.cfg.q_normal_m, dt_steps
         )
-        P_pred = 0.5 * (self._P + Q + self._P.T + Q.T)
+        # Ray-Basis Covariance Transport: align prior covariance P_prev to current
+        # ray basis B_cur (never rotating self._x) to eliminate phantom stereo-triangulation collapse.
+        if self._B_prev is not None:
+            Rot = B_cur @ self._B_prev.T
+            P_rot = Rot @ self._P @ Rot.T
+        else:
+            P_rot = self._P
+        P_pred = ensure_spd(P_rot + Q, self.cfg.min_cov_eig)
+
         y = z - self._x
         S = 0.5 * (P_pred + R + P_pred.T + R.T)
         S_inv = _inv_spd_3x3(S)
         d_mahal = float(np.sqrt(max(0.0, float(y @ (S_inv @ y)))))
 
-        jump = float(np.linalg.norm(y))
-        if jump_gate_m is not None and jump > float(jump_gate_m):
-            if (
-                self._pending_z is not None
-                and float(np.linalg.norm(z - self._pending_z))
-                <= float(jump_gate_m)
-            ):
+        # Mahalanobis hard gate (replaces brittle fixed Euclidean jump_gate_m=0.85;
+        # jump_gate_m=None disables hard gating for backward API compatibility).
+        hard_gate_enabled = (
+            jump_gate_m is not None
+            and self.cfg.mahal_hard_gate is not None
+            and float(self.cfg.mahal_hard_gate) > 0.0
+        )
+        if hard_gate_enabled and d_mahal > float(self.cfg.mahal_hard_gate):
+            if self._pending_z is not None and self._pending_R is not None:
+                y_pend = z - self._pending_z
+                S_pend = ensure_spd(self._pending_R + R + Q, self.cfg.min_cov_eig)
+                d_pend = float(
+                    np.sqrt(
+                        max(0.0, float(y_pend @ (_inv_spd_3x3(S_pend) @ y_pend)))
+                    )
+                )
+                consistent = d_pend <= float(self.cfg.mahal_hard_gate)
+            else:
+                consistent = False
+
+            if consistent:
                 self._pending_count += 1
             else:
                 self._pending_z = z.copy()
+                self._pending_R = R.copy()
                 self._pending_count = 1
 
             if self._pending_count >= max(1, int(confirm_frames)):
                 self._x = z.copy()
                 self._P = R.copy()
+                self._B_prev = B_cur
                 self._pending_count = 0
                 self._pending_z = None
+                self._pending_R = None
                 return self._output(z, R, d_mahal, 1.0, 1.0, 1.0, src)
 
-            self._P = P_pred
+            self._P = ensure_spd(self._P + Q, self.cfg.min_cov_eig)
             return self._output(
                 self._x, self._P, d_mahal, 1.0, 0.0, 0.0, "gated_hold"
             )
 
         self._pending_count = 0
         self._pending_z = None
+        self._pending_R = None
 
         if d_mahal > self.cfg.mahal_huber_thr:
             huber_scale = min(
@@ -313,13 +428,13 @@ class Anisotropic3DInformationFilter:
             huber_scale = 1.0
 
         if huber_scale == 1.0:
+            R_eff = R
             S_eff_inv = S_inv
         else:
             R_eff = huber_scale * R
             R_eff = 0.5 * (R_eff + R_eff.T)
             S_eff = 0.5 * (P_pred + R_eff + P_pred.T + R_eff.T)
             S_eff_inv = _inv_spd_3x3(S_eff)
-        R_eff = R if huber_scale == 1.0 else R_eff
 
         K = P_pred @ S_eff_inv
         x_new = self._x + K @ y
@@ -328,28 +443,14 @@ class Anisotropic3DInformationFilter:
         P_new = IK @ P_pred @ IK.T + K @ R_eff @ K.T
         P_new = ensure_spd(P_new, self.cfg.min_cov_eig)
 
-        e_depth = z - float(n @ z) * n
-        depth_norm = float(np.linalg.norm(e_depth))
-        if depth_norm <= 1e-12:
-            ref = np.array([1.0, 0.0, 0.0])
-            if abs(float(n @ ref)) > 0.9:
-                ref = np.array([0.0, 1.0, 0.0])
-            e_depth = ref - float(n @ ref) * n
-            depth_norm = float(np.linalg.norm(e_depth))
-        e_depth /= max(depth_norm, 1e-12)
-
-        e_lat = np.cross(n, e_depth)
-        lat_norm = float(np.linalg.norm(e_lat))
-        if lat_norm <= 1e-12:
-            e_lat = np.array([1.0, 0.0, 0.0])
-        else:
-            e_lat /= lat_norm
-
+        e_lat = B_cur[:, 0]
+        r_hat = B_cur[:, 2]
         k_lat = float(e_lat @ K @ e_lat)
-        k_depth = float(e_depth @ K @ e_depth)
+        k_depth = float(r_hat @ K @ r_hat)
 
         self._x = x_new
         self._P = P_new
+        self._B_prev = B_cur
         return self._output(
             x_new, P_new, d_mahal, huber_scale, k_lat, k_depth, src
         )

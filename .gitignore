@@ -52,6 +52,8 @@ kernel.errors.txt
 
 # Heavy local caches & Kaggle push/output bundles (>50MB)
 experiments/cv_book_2d/output/.cache_*
+experiments/cv_book_2d/output/_v8_dsnt_cache.npz
+experiments/cv_book_2d/output/compact_lifting_candidates/_feats_*.npz
 experiments/cv_book_2d/kaggle_*_out/
 experiments/cv_book_2d/kaggle_*_push/
 experiments/cv_book_2d/kaggle_*_dataset/

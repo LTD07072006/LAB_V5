@@ -4,14 +4,14 @@ import json
 import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Dict, Sequence, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 import numpy as np
 
 try:
-    from .anisotropic_3d_filter import ensure_spd, _inv_spd_3x3
+    from .anisotropic_3d_filter import _EYE3, ensure_spd, _inv_spd_3x3
 except ImportError:
-    from anisotropic_3d_filter import ensure_spd, _inv_spd_3x3
+    from anisotropic_3d_filter import _EYE3, ensure_spd, _inv_spd_3x3
 
 
 DEFAULT_CONFORMAL_CALIBRATOR_PATH = (
@@ -20,6 +20,54 @@ DEFAULT_CONFORMAL_CALIBRATOR_PATH = (
 DEFAULT_CONFORMAL_FULLSTACK_PATH = (
     Path(__file__).parent / "weights" / "mondrian_conformal_3d_p5_fullstack.json"
 )
+DEFAULT_REG_SIGMA_M = 0.015
+SMALL_SAMPLE_ELEV_N = 60
+
+_CHI2_3_EXACT = {
+    0.20: 4.64162767608745,
+    0.10: 6.251388631170325,
+    0.05: 7.814727903251179,
+    0.01: 11.344866730144373,
+}
+
+
+def chi2_3d_radius(alpha: float) -> float:
+    """Parametric 3-DOF chi-squared Mahalanobis radius sqrt(chi2.ppf(1 - alpha, 3))."""
+    a = float(alpha)
+    if a in _CHI2_3_EXACT:
+        return math.sqrt(_CHI2_3_EXACT[a])
+    try:
+        from scipy.stats import chi2
+
+        return float(math.sqrt(float(chi2.ppf(1.0 - a, 3))))
+    except Exception:
+        from statistics import NormalDist
+
+        z = NormalDist().inv_cdf(1.0 - a)
+        val = 3.0 * max(0.0, 1.0 - 2.0 / 9.0 + z * math.sqrt(2.0 / 9.0)) ** 3
+        return float(math.sqrt(val))
+
+
+def classify_conformal_stratum(
+    source: str,
+    z_elev_m: float = 0.0,
+    prior_confidence: Optional[float] = None,
+    elev_prob: Optional[float] = None,
+) -> str:
+    """Map observable Layer 3 diagnostics into 3-stratum Mondrian bins:
+    'floor' | 'elev_fused' | 'elev_direct_or_lowconf'.
+    """
+    src = str(source or "")
+    is_elev = (float(z_elev_m) > 0.05) or ("elev" in src) or (src == "depth_fallback")
+    if not is_elev:
+        return "floor"
+    if src in ("elev_plane_fused", "elev_static_prior"):
+        if prior_confidence is not None and float(prior_confidence) < 0.40:
+            return "elev_direct_or_lowconf"
+        if elev_prob is not None and float(elev_prob) < 0.65:
+            return "elev_direct_or_lowconf"
+        return "elev_fused"
+    return "elev_direct_or_lowconf"
 
 
 def split_conformal_quantile(
@@ -53,12 +101,17 @@ def mahalanobis_score(
     c = np.asarray(cov, dtype=np.float64)
     if c.shape != (e.size, e.size):
         raise ValueError("covariance shape does not match error vector")
-    c = ensure_spd(c + float(reg_sigma) ** 2 * np.eye(e.size), min_eig)
+    reg2 = float(reg_sigma) ** 2
+    if reg2 > 0.0:
+        eye = _EYE3 if e.size == 3 else np.eye(e.size, dtype=np.float64)
+        c = ensure_spd(c + reg2 * eye, min_eig)
+    else:
+        c = ensure_spd(c, min_eig)
     if e.size == 3:
         inv = _inv_spd_3x3(c)
     else:
         inv = np.linalg.inv(c)
-    return float(np.sqrt(max(0.0, float(e @ inv @ e))))
+    return float(math.sqrt(max(0.0, float(e @ inv @ e))))
 
 
 def euclidean_score(err_vec: np.ndarray) -> float:
@@ -67,7 +120,11 @@ def euclidean_score(err_vec: np.ndarray) -> float:
 
 def _spd(cov: np.ndarray, reg_sigma: float = 0.0, min_eig: float = 1e-6) -> np.ndarray:
     a = np.asarray(cov, dtype=np.float64)
-    return ensure_spd(a + float(reg_sigma) ** 2 * np.eye(a.shape[0]), min_eig)
+    reg2 = float(reg_sigma) ** 2
+    if reg2 > 0.0:
+        eye = _EYE3 if a.shape == (3, 3) else np.eye(a.shape[0], dtype=np.float64)
+        return ensure_spd(a + reg2 * eye, min_eig)
+    return ensure_spd(a, min_eig)
 
 
 def ellipsoid_volume_m3(
@@ -84,19 +141,6 @@ def ellipsoid_volume_m3(
 
 def sphere_volume_m3(radius_m: float) -> float:
     return float((4.0 / 3.0) * math.pi * float(radius_m) ** 3)
-
-
-def ellipse_area_px2(
-    cov_2d: np.ndarray, q_radius: float, reg_sigma: float = 0.0
-) -> float:
-    c = _spd(cov_2d, reg_sigma)
-    return float(
-        math.pi * float(q_radius) ** 2 * math.sqrt(max(0.0, float(np.linalg.det(c))))
-    )
-
-
-def disk_area_px2(radius_px: float) -> float:
-    return float(math.pi * float(radius_px) ** 2)
 
 
 @dataclass
@@ -130,28 +174,30 @@ def _make_ellipsoid(
         reg_sigma,
         min_eig,
     )
-    vals = np.linalg.eigvalsh(c)[::-1]
-    axes = tuple(float(max(0.0, q) * math.sqrt(max(v, min_eig))) for v in vals)
-    vol = float(
-        (4.0 / 3.0)
-        * math.pi
-        * q ** 3
-        * math.sqrt(max(0.0, float(np.linalg.det(c))))
-    )
+    vals = np.linalg.eigvalsh(c)
+    v2 = max(float(vals[2]), float(min_eig))
+    v1 = max(float(vals[1]), float(min_eig))
+    v0 = max(float(vals[0]), float(min_eig))
+    q_f = float(q)
+    q_pos = max(0.0, q_f)
+    axes = (q_pos * math.sqrt(v2), q_pos * math.sqrt(v1), q_pos * math.sqrt(v0))
+    vol = (4.0 / 3.0) * math.pi * (q_f ** 3) * math.sqrt(v2 * v1 * v0)
     return Conformal3DEllipsoid(
         np.asarray(center, dtype=np.float64).reshape(3).copy(),
         c,
-        float(q),
+        q_f,
         float(alpha),
         str(stratum),
         axes,
-        vol,
+        float(vol),
         float(axes[0] / max(axes[2], 1e-9)),
     )
 
 
 class SplitConformal3DCalibrator:
-    def __init__(self, reg_sigma_m: float = 0.10, min_eig: float = 1e-6):
+    def __init__(
+        self, reg_sigma_m: float = DEFAULT_REG_SIGMA_M, min_eig: float = 1e-6
+    ):
         self.reg_sigma_m = float(reg_sigma_m)
         self.min_eig = float(min_eig)
         self.alphas = ()
@@ -161,19 +207,19 @@ class SplitConformal3DCalibrator:
         self.sorted_aniso = None
         self.sorted_iso = None
 
-    def fit(self, errors_3d, covs_3d, alphas=(0.20, 0.10, 0.05)):
+    def _fit_with_scores(self, errors_3d, covs_3d, alphas=(0.20, 0.10, 0.05)):
         e = np.asarray(errors_3d, dtype=np.float64)
         c = np.asarray(covs_3d, dtype=np.float64)
         if e.ndim != 2 or e.shape[1] != 3 or c.shape != (e.shape[0], 3, 3):
             raise ValueError("errors_3d must be (n,3), covs_3d must be (n,3,3)")
-        self.sorted_aniso = np.sort(
-            np.array(
-                [
-                    mahalanobis_score(x, s, self.reg_sigma_m, self.min_eig)
-                    for x, s in zip(e, c)
-                ]
-            )
+        aniso_scores = np.array(
+            [
+                mahalanobis_score(x, s, self.reg_sigma_m, self.min_eig)
+                for x, s in zip(e, c)
+            ],
+            dtype=np.float64,
         )
+        self.sorted_aniso = np.sort(aniso_scores)
         self.sorted_iso = np.sort(np.linalg.norm(e, axis=1))
         self.alphas = tuple(float(a) for a in alphas)
         self.q_aniso = {
@@ -187,6 +233,10 @@ class SplitConformal3DCalibrator:
             a: min(int(math.ceil((n + 1) * (1 - a))), n) / (n + 1)
             for a in self.alphas
         }
+        return aniso_scores
+
+    def fit(self, errors_3d, covs_3d, alphas=(0.20, 0.10, 0.05)):
+        self._fit_with_scores(errors_3d, covs_3d, alphas)
         return self
 
     def _q(self, table, alpha):
@@ -215,7 +265,7 @@ class SplitConformal3DCalibrator:
     def predict_isotropic_ball_radius(self, alpha=0.05):
         return self._q(self.q_iso, alpha)
 
-    def evaluate(self, errors_3d, covs_3d, alpha=0.05):
+    def _evaluate_with_scores(self, errors_3d, covs_3d, alpha=0.05):
         e, c = np.asarray(errors_3d, float), np.asarray(covs_3d, float)
         qa, qi = self._q(self.q_aniso, alpha), self._q(self.q_iso, alpha)
         av = np.array(
@@ -232,37 +282,25 @@ class SplitConformal3DCalibrator:
         meanv = float(av.mean())
         medianv = float(np.median(av))
 
-        chi2_radii = {
-            0.20: math.sqrt(4.641628),
-            0.10: math.sqrt(6.251389),
-            0.05: math.sqrt(7.814728),
-        }
-        parametric_q = chi2_radii.get(float(alpha))
-        if parametric_q is None:
-            parametric_coverage = None
-            parametric_mean_volume = None
-            parametric_median_volume = None
-        else:
+        a_f = float(alpha)
+        if a_f in _CHI2_3_EXACT:
+            parametric_q = math.sqrt(_CHI2_3_EXACT[a_f])
             pv = np.array(
                 [
                     ellipsoid_volume_m3(x, parametric_q, self.reg_sigma_m)
                     for x in c
                 ]
             )
-            parametric_coverage = float(
-                100
-                * np.mean(
-                    [
-                        mahalanobis_score(x, s, self.reg_sigma_m, self.min_eig)
-                        <= parametric_q
-                        for x, s in zip(e, c)
-                    ]
-                )
-            )
+            parametric_coverage = float(100 * np.mean(sa <= parametric_q))
             parametric_mean_volume = float(pv.mean())
             parametric_median_volume = float(np.median(pv))
+        else:
+            parametric_q = None
+            parametric_coverage = None
+            parametric_mean_volume = None
+            parametric_median_volume = None
 
-        return {
+        out = {
             "coverage_pct": float(100 * np.mean(sa <= qa)),
             "mean_volume_m3": meanv,
             "median_volume_m3": medianv,
@@ -277,47 +315,97 @@ class SplitConformal3DCalibrator:
             "parametric_mean_volume_m3": parametric_mean_volume,
             "parametric_median_volume_m3": parametric_median_volume,
         }
+        return out, sa
+
+    def evaluate(self, errors_3d, covs_3d, alpha=0.05):
+        out, _ = self._evaluate_with_scores(errors_3d, covs_3d, alpha)
+        return out
 
 
 class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
-    def __init__(self, reg_sigma_m=0.10, min_eig=1e-6, min_group_size=8):
+    def __init__(
+        self,
+        reg_sigma_m: float = DEFAULT_REG_SIGMA_M,
+        min_eig: float = 1e-6,
+        min_group_size: int = 8,
+        small_sample_elev_n: int = SMALL_SAMPLE_ELEV_N,
+    ):
         super().__init__(reg_sigma_m, min_eig)
         self.min_group_size = int(min_group_size)
+        self.small_sample_elev_n = int(small_sample_elev_n)
         self.group_q = {}
         self.group_counts = {}
 
-    def fit(self, errors_3d, covs_3d, groups, alphas=(0.20, 0.10, 0.05)):
-        super().fit(errors_3d, covs_3d, alphas)
-        groups = np.asarray(groups).astype(str)
-        if len(groups) != len(errors_3d):
-            raise ValueError("groups length mismatch")
-        scores = np.array(
-            [
-                mahalanobis_score(x, s, self.reg_sigma_m, self.min_eig)
-                for x, s in zip(errors_3d, covs_3d)
-            ]
+    @staticmethod
+    def _is_elevated_stratum(group: str) -> bool:
+        g = str(group).lower()
+        return g != "floor" and (
+            g.startswith("elev") or "elev" in g or g == "depth_fallback"
         )
+
+    def _resolve_group(self, group: str) -> Optional[str]:
+        """Resolve 2-stratum ('floor'/'elevated') and 3-stratum
+        ('floor'/'elev_fused'/'elev_direct_or_lowconf') keys seamlessly."""
+        g = str(group)
+        if g in self.group_q:
+            return g
+        if self._is_elevated_stratum(g):
+            # 3-stratum query against legacy 2-stratum JSON
+            if "elevated" in self.group_q:
+                return "elevated"
+            # Legacy 'elevated' query against 3-stratum JSON: prefer conservative stratum
+            if "elev_direct_or_lowconf" in self.group_q:
+                return "elev_direct_or_lowconf"
+            if "elev_fused" in self.group_q:
+                return "elev_fused"
+            for k in self.group_q:
+                if self._is_elevated_stratum(k):
+                    return k
+        return None
+
+    def get_quantile(self, group: str, alpha: float = 0.05) -> float:
+        a = float(alpha)
+        resolved = self._resolve_group(str(group))
+        fallback = self.q_aniso.get(
+            a, split_conformal_quantile(self.sorted_aniso, a)
+        )
+        if resolved is None:
+            q = float(fallback)
+        else:
+            q = float(self.group_q.get(resolved, {}).get(a, fallback))
+            if (
+                self._is_elevated_stratum(resolved)
+                and int(self.group_counts.get(resolved, 0)) < self.small_sample_elev_n
+            ):
+                q = max(q, chi2_3d_radius(a))
+        return float(q)
+
+    def fit(self, errors_3d, covs_3d, groups, alphas=(0.20, 0.10, 0.05)):
+        scores = self._fit_with_scores(errors_3d, covs_3d, alphas)
+        groups = np.asarray(groups).astype(str)
+        if len(groups) != len(scores):
+            raise ValueError("groups length mismatch")
         self.group_q, self.group_counts = {}, {}
         for g in np.unique(groups):
             z = np.sort(scores[groups == g])
-            self.group_counts[g] = int(z.size)
-            self.group_q[g] = {
-                a: (
+            n_g = int(z.size)
+            self.group_counts[g] = n_g
+            is_elev = self._is_elevated_stratum(g)
+            q_map = {}
+            for a in self.alphas:
+                q_m = (
                     split_conformal_quantile(z, a)
-                    if z.size >= self.min_group_size
-                    else self.q_aniso[a]
+                    if n_g >= self.min_group_size
+                    else float(self.q_aniso[a])
                 )
-                for a in self.alphas
-            }
+                if is_elev and n_g < self.small_sample_elev_n:
+                    q_m = max(q_m, chi2_3d_radius(a))
+                q_map[a] = float(q_m)
+            self.group_q[g] = q_map
         return self
 
     def predict_ellipsoid(self, center_m, cov_3d_m, group, alpha=0.05):
-        q = self.group_q.get(str(group), {}).get(
-            float(alpha),
-            self.q_aniso.get(
-                float(alpha), split_conformal_quantile(self.sorted_aniso, alpha)
-            ),
-        )
+        q = self.get_quantile(str(group), alpha=alpha)
         return _make_ellipsoid(
             center_m,
             cov_3d_m,
@@ -332,19 +420,9 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
         groups = np.asarray(groups).astype(str)
         e = np.asarray(errors_3d, float)
         c = np.asarray(covs_3d, float)
-        out = super().evaluate(e, c, alpha)
-        scores = np.array(
-            [
-                mahalanobis_score(x, s, self.reg_sigma_m, self.min_eig)
-                for x, s in zip(e, c)
-            ]
-        )
-        sample_q = np.array(
-            [
-                self.group_q.get(g, {}).get(float(alpha), out["q_aniso"])
-                for g in groups
-            ]
-        )
+        out, scores = self._evaluate_with_scores(e, c, alpha)
+        q_cache = {g: self.get_quantile(g, alpha=alpha) for g in np.unique(groups)}
+        sample_q = np.array([q_cache[g] for g in groups], dtype=np.float64)
         mondrian_volumes = np.array(
             [
                 ellipsoid_volume_m3(s, q, self.reg_sigma_m)
@@ -368,13 +446,8 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
         out["per_group"] = {}
         for g in np.unique(groups):
             mask = groups == g
-            q = self.group_q.get(g, {}).get(float(alpha), out["q_aniso"])
-            vols = np.array(
-                [
-                    ellipsoid_volume_m3(cov, q, self.reg_sigma_m)
-                    for cov in c[mask]
-                ]
-            )
+            q = q_cache[g]
+            vols = mondrian_volumes[mask]
             out["per_group"][g] = {
                 "count": int(np.sum(mask)),
                 "coverage_pct": float(100 * np.mean(scores[mask] <= q)),
@@ -384,11 +457,12 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
             }
         return out
 
-    def save_json(self, path):
-        data = {
+    def to_dict(self) -> Dict[str, Any]:
+        return {
             "reg_sigma_m": self.reg_sigma_m,
             "min_eig": self.min_eig,
             "min_group_size": self.min_group_size,
+            "small_sample_elev_n": self.small_sample_elev_n,
             "alphas": list(self.alphas),
             "q_aniso": self.q_aniso,
             "q_iso": self.q_iso,
@@ -397,139 +471,37 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
             "sorted_aniso": self.sorted_aniso.tolist(),
             "sorted_iso": self.sorted_iso.tolist(),
         }
-        Path(path).write_text(json.dumps(data, indent=2))
 
     @classmethod
-    def load_json(cls, path):
-        d = json.loads(Path(path).read_text())
-        x = cls(d["reg_sigma_m"], d["min_eig"], d["min_group_size"])
-        x.alphas = tuple(d["alphas"])
-        x.q_aniso = {float(k): v for k, v in d["q_aniso"].items()}
-        x.q_iso = {float(k): v for k, v in d["q_iso"].items()}
+    def from_dict(cls, d: Dict[str, Any]) -> "MondrianConformal3DCalibrator":
+        x = cls(
+            reg_sigma_m=float(d.get("reg_sigma_m", DEFAULT_REG_SIGMA_M)),
+            min_eig=float(d.get("min_eig", 1e-6)),
+            min_group_size=int(d.get("min_group_size", 8)),
+            small_sample_elev_n=int(
+                d.get("small_sample_elev_n", SMALL_SAMPLE_ELEV_N)
+            ),
+        )
+        x.alphas = tuple(float(a) for a in d["alphas"])
+        x.q_aniso = {float(k): float(v) for k, v in d["q_aniso"].items()}
+        x.q_iso = {float(k): float(v) for k, v in d["q_iso"].items()}
         x.group_q = {
-            k: {float(a): q for a, q in v.items()}
+            str(k): {float(a): float(q) for a, q in v.items()}
             for k, v in d["group_q"].items()
         }
-        x.group_counts = d["group_counts"]
-        x.sorted_aniso = np.array(d["sorted_aniso"])
-        x.sorted_iso = np.array(d["sorted_iso"])
+        x.group_counts = {str(k): int(v) for k, v in d["group_counts"].items()}
+        x.sorted_aniso = np.array(d["sorted_aniso"], dtype=np.float64)
+        x.sorted_iso = np.array(d["sorted_iso"], dtype=np.float64)
         return x
 
+    def save_json(self, path) -> None:
+        Path(path).write_text(json.dumps(self.to_dict(), indent=2))
 
-class SplitConformal2DCalibrator:
-    def __init__(self, reg_sigma_px=0.0, min_eig=1e-6):
-        self.reg_sigma_px, self.min_eig = float(reg_sigma_px), float(min_eig)
+    @classmethod
+    def load_json(cls, path) -> "MondrianConformal3DCalibrator":
+        d = json.loads(Path(path).read_text())
+        return cls.from_dict(d)
 
-    def fit(self, errors_2d, covs_2d, alphas=(0.20, 0.10, 0.05)):
-        e, c = np.asarray(errors_2d, float), np.asarray(covs_2d, float)
-        self.alphas = tuple(float(a) for a in alphas)
-        self.sorted_aniso = np.sort(
-            [
-                mahalanobis_score(x, s, self.reg_sigma_px, self.min_eig)
-                for x, s in zip(e, c)
-            ]
-        )
-        self.sorted_iso = np.sort(np.linalg.norm(e, axis=1))
-        self.q_aniso = {
-            a: split_conformal_quantile(self.sorted_aniso, a) for a in self.alphas
-        }
-        self.q_iso = {
-            a: split_conformal_quantile(self.sorted_iso, a) for a in self.alphas
-        }
-        return self
-
-    def predict_ellipse(self, center_px, cov_2d, alpha=0.05):
-        c = _spd(cov_2d, self.reg_sigma_px, self.min_eig)
-        q = self.q_aniso.get(
-            float(alpha), split_conformal_quantile(self.sorted_aniso, alpha)
-        )
-        vals = np.linalg.eigvalsh(c)[::-1]
-        return {
-            "center_px": np.asarray(center_px, float).reshape(2),
-            "cov_2d": c,
-            "q_radius": q,
-            "semi_axes_px": tuple(float(q * math.sqrt(v)) for v in vals),
-            "area_px2": ellipse_area_px2(c, q),
-        }
-
-    def predict_isotropic_disk_radius(self, alpha=0.05):
-        return float(
-            self.q_iso.get(
-                float(alpha), split_conformal_quantile(self.sorted_iso, alpha)
-            )
-        )
-
-    def evaluate(self, errors_2d, covs_2d, alpha=0.05):
-        e, c = np.asarray(errors_2d, float), np.asarray(covs_2d, float)
-        qa = self.q_aniso.get(
-            float(alpha), split_conformal_quantile(self.sorted_aniso, alpha)
-        )
-        qi = self.predict_isotropic_disk_radius(alpha)
-        av = np.array(
-            [ellipse_area_px2(x, qa, self.reg_sigma_px) for x in c]
-        )
-        mean_area = float(av.mean())
-        median_area = float(np.median(av))
-        iso_area = disk_area_px2(qi)
-
-        parametric_radii = {
-            0.20: math.sqrt(3.218876),
-            0.10: math.sqrt(4.605170),
-            0.05: math.sqrt(5.991465),
-        }
-        parametric_q = parametric_radii.get(float(alpha))
-        if parametric_q is None:
-            parametric_coverage = None
-            parametric_mean_area = None
-        else:
-            pav = np.array(
-                [
-                    ellipse_area_px2(x, parametric_q, self.reg_sigma_px)
-                    for x in c
-                ]
-            )
-            parametric_coverage = float(
-                100
-                * np.mean(
-                    [
-                        mahalanobis_score(
-                            x, s, self.reg_sigma_px, self.min_eig
-                        )
-                        <= parametric_q
-                        for x, s in zip(e, c)
-                    ]
-                )
-            )
-            parametric_mean_area = float(pav.mean())
-
-        return {
-            "coverage_pct": float(
-                100
-                * np.mean(
-                    [
-                        mahalanobis_score(
-                            x, s, self.reg_sigma_px, self.min_eig
-                        )
-                        <= qa
-                        for x, s in zip(e, c)
-                    ]
-                )
-            ),
-            "mean_area_px2": mean_area,
-            "median_area_px2": median_area,
-            "iso_coverage_pct": float(
-                100 * np.mean(np.linalg.norm(e, axis=1) <= qi)
-            ),
-            "iso_area_px2": iso_area,
-            "area_reduction_ratio": float(
-                iso_area / max(mean_area, 1e-30)
-            ),
-            "median_area_reduction_ratio": float(
-                iso_area / max(median_area, 1e-30)
-            ),
-            "parametric_chi2_2_radius": math.sqrt(5.991),
-            "parametric_coverage_pct": parametric_coverage,
-            "parametric_mean_area_px2": parametric_mean_area,
-            "q_aniso": float(qa),
-            "q_iso": float(qi),
-        }
+    @classmethod
+    def load(cls, path) -> "MondrianConformal3DCalibrator":
+        return cls.load_json(path)
