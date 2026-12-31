@@ -553,5 +553,629 @@
         "max_m": 0.05828694615709131
       }
     }
+  },
+  "hbg_evaluations": {
+    "moge2_synth": {
+      "prior_quality": {
+        "backend_name": "Synth-MoGe2-ScaleShift3D",
+        "alignment_mode": "scaleshift3d_pointmap",
+        "floor_inlier_ratio": 0.9790206569196196,
+        "floor_rel_mae": 0.0017489216934002167,
+        "fit_scale_a": 1.3702837321900787,
+        "fit_shift_b": 0.0,
+        "fit_power_gamma": 1.0,
+        "floor_signed_bias": -0.0010200125272148287,
+        "has_clean_far_floor_alignment": true,
+        "n_plane_instances": 3,
+        "infer_time_sec": 0.05
+      },
+      "calib_cov_3x3": [
+        [
+          4.25884543315407e-06,
+          6.068266521081707e-07,
+          1.9219281845474212e-05
+        ],
+        [
+          6.068266521081707e-07,
+          6.980681282941724e-06,
+          4.708189691555969e-06
+        ],
+        [
+          1.9219281845474212e-05,
+          4.708189691555969e-06,
+          0.00014369097276092666
+        ]
+      ],
+      "calib_std_pitch_deg": 0.11824113003382831,
+      "calib_std_roll_deg": 0.15138105840246072,
+      "calib_std_h_m": 0.01198711694949735,
+      "conformal_file": "mondrian_conformal_3d_v2.json",
+      "per_marker": [
+        {
+          "id": "T1",
+          "surface_group": "floor",
+          "surface_label": "Sàn",
+          "z_meas_m": 0.0,
+          "gt_xyz_m": [
+            -0.35,
+            3.75,
+            0.0
+          ],
+          "localized": true,
+          "pred_xyz_hbg_m": [
+            -0.3529466404309042,
+            3.745790065428167,
+            0.0
+          ],
+          "err_3d_hbg_m": 0.0051387001204735985,
+          "z_elev_hbg_m": 0.0,
+          "abs_h_bg_err_m": 0.0,
+          "h_bg_raw_m": 0.0,
+          "prior_conf": 0.9768325015591134,
+          "plane_id": 1,
+          "horiz_cos": 1.0,
+          "snapped_up_px": 0,
+          "source": "floor_geom",
+          "is_elevated_pred": false,
+          "stratum_3bin": "floor",
+          "conformal_hit": true,
+          "conformal_volume_m3": 0.0001596593265459108,
+          "conformal_semi_axes_m": [
+            0.04726127658993344,
+            0.03311843001950747,
+            0.024351767831688017
+          ]
+        },
+        {
+          "id": "T2",
+          "surface_group": "floor",
+          "surface_label": "Sàn",
+          "z_meas_m": 0.0,
+          "gt_xyz_m": [
+            0.85,
+            4.3,
+            0.0
+          ],
+          "localized": true,
+          "pred_xyz_hbg_m": [
+            0.8519723917327656,
+            4.289111356655182,
+            0.0
+          ],
+          "err_3d_hbg_m": 0.011065843078506436,
+          "z_elev_hbg_m": 0.0,
+          "abs_h_bg_err_m": 0.0,
+          "h_bg_raw_m": 0.0,
+          "prior_conf": 0.9659621799829503,
+          "plane_id": 1,
+          "horiz_cos": 1.0,
+          "snapped_up_px": 0,
+          "source": "floor_geom",
+          "is_elevated_pred": false,
+          "stratum_3bin": "floor",
+          "conformal_hit": true,
+          "conformal_volume_m3": 0.00018403450907139918,
+          "conformal_semi_axes_m": [
+            0.04914470176816948,
+            0.03689412230951251,
+            0.0242313031300071
+          ]
+        },
+        {
+          "id": "T3",
+          "surface_group": "floor",
+          "surface_label": "Sàn",
+          "z_meas_m": 0.0,
+          "gt_xyz_m": [
+            0.15,
+            5.9,
+            0.0
+          ],
+          "localized": true,
+          "pred_xyz_hbg_m": [
+            0.15892018267130595,
+            5.91227818635947,
+            0.0
+          ],
+          "err_3d_hbg_m": 0.015176413251072468,
+          "z_elev_hbg_m": 0.0,
+          "abs_h_bg_err_m": 0.0,
+          "h_bg_raw_m": 0.279261976480484,
+          "prior_conf": 0.9668291857031798,
+          "plane_id": 0,
+          "horiz_cos": 0.0,
+          "snapped_up_px": 0,
+          "source": "floor_geom",
+          "is_elevated_pred": false,
+          "stratum_3bin": "floor",
+          "conformal_hit": true,
+          "conformal_volume_m3": 0.00025315666790534457,
+          "conformal_semi_axes_m": [
+            0.05507277142149303,
+            0.043405966298212674,
+            0.025282173106726345
+          ]
+        },
+        {
+          "id": "T4",
+          "surface_group": "elevated",
+          "surface_label": "Bàn",
+          "z_meas_m": 0.75,
+          "gt_xyz_m": [
+            -0.55,
+            4.1,
+            0.75
+          ],
+          "localized": true,
+          "pred_xyz_hbg_m": [
+            -0.5477347934399786,
+            4.105132710234286,
+            0.7442658744966775
+          ],
+          "err_3d_hbg_m": 0.008022223531949505,
+          "z_elev_hbg_m": 0.749188244342804,
+          "abs_h_bg_err_m": 0.0008117556571960449,
+          "h_bg_raw_m": 0.749188244342804,
+          "prior_conf": 0.936597958945941,
+          "plane_id": 2,
+          "horiz_cos": 0.99951171875,
+          "snapped_up_px": 0,
+          "source": "elev_static_prior",
+          "is_elevated_pred": true,
+          "stratum_3bin": "elev_fused",
+          "conformal_hit": true,
+          "conformal_volume_m3": 0.15659469432282833,
+          "conformal_semi_axes_m": [
+            1.639299184306521,
+            0.4637170513316034,
+            0.04917871147698933
+          ]
+        },
+        {
+          "id": "T5",
+          "surface_group": "elevated",
+          "surface_label": "Kệ",
+          "z_meas_m": 0.9,
+          "gt_xyz_m": [
+            1.05,
+            4.8,
+            0.9
+          ],
+          "localized": true,
+          "pred_xyz_hbg_m": [
+            1.066126167153659,
+            4.835206968343356,
+            0.8933765700844809
+          ],
+          "err_3d_hbg_m": 0.03928681344730866,
+          "z_elev_hbg_m": 0.8977387547492981,
+          "abs_h_bg_err_m": 0.0022612452507019265,
+          "h_bg_raw_m": 0.8977387547492981,
+          "prior_conf": 0.9535253978611764,
+          "plane_id": 3,
+          "horiz_cos": 1.0,
+          "snapped_up_px": 0,
+          "source": "elev_static_prior",
+          "is_elevated_pred": true,
+          "stratum_3bin": "elev_fused",
+          "conformal_hit": true,
+          "conformal_volume_m3": 0.20357860936316627,
+          "conformal_semi_axes_m": [
+            2.0844555541579823,
+            0.4774187404388738,
+            0.048837275982633925
+          ]
+        },
+        {
+          "id": "T6",
+          "surface_group": "elevated",
+          "surface_label": "Tủ",
+          "z_meas_m": 1.35,
+          "gt_xyz_m": [
+            0.25,
+            5.5,
+            1.35
+          ],
+          "localized": true,
+          "pred_xyz_hbg_m": [
+            0.24800735882499247,
+            5.590199439571428,
+            1.3439959918235316
+          ],
+          "err_3d_hbg_m": 0.09042100216230287,
+          "z_elev_hbg_m": 1.3472126722335815,
+          "abs_h_bg_err_m": 0.002787327766418546,
+          "h_bg_raw_m": 1.3472126722335815,
+          "prior_conf": 0.8988987268129068,
+          "plane_id": 4,
+          "horiz_cos": 1.0,
+          "snapped_up_px": 0,
+          "source": "elev_static_prior",
+          "is_elevated_pred": true,
+          "stratum_3bin": "elev_fused",
+          "conformal_hit": true,
+          "conformal_volume_m3": 0.580388774588341,
+          "conformal_semi_axes_m": [
+            5.650958759388022,
+            0.4913209973972496,
+            0.049904870404455064
+          ]
+        }
+      ],
+      "summary": {
+        "floor": {
+          "n": 3,
+          "n_localized": 3,
+          "n_unlocalized": 0,
+          "coverage_pct": 100.0,
+          "mae_m": 0.010460318816684168,
+          "median_m": 0.011065843078506436,
+          "p95_m": 0.014765356233815865,
+          "max_m": 0.015176413251072468
+        },
+        "elevated": {
+          "n": 3,
+          "n_localized": 3,
+          "n_unlocalized": 0,
+          "coverage_pct": 100.0,
+          "mae_m": 0.04591001304718701,
+          "median_m": 0.03928681344730866,
+          "p95_m": 0.08530758329080344,
+          "max_m": 0.09042100216230287
+        },
+        "all": {
+          "n": 6,
+          "n_localized": 6,
+          "n_unlocalized": 0,
+          "coverage_pct": 100.0,
+          "mae_m": 0.028185165931935586,
+          "median_m": 0.013121128164789452,
+          "p95_m": 0.07763745498355432,
+          "max_m": 0.09042100216230287
+        }
+      },
+      "h_bg_mae_m": {
+        "all": 0.0009767214457194195,
+        "floor": 0.0,
+        "elevated": 0.001953442891438839
+      },
+      "elev_cls_acc_pct": 100.0,
+      "conformal_summary": {
+        "alpha": 0.05,
+        "target_coverage_pct": 95.0,
+        "n": 6,
+        "n_hit": 6,
+        "coverage_pct": 100.0,
+        "mean_volume_m3": 0.1568598214629764,
+        "median_volume_m3": 0.07842392549536684,
+        "per_stratum": {
+          "elev_fused": {
+            "n": 3,
+            "n_hit": 3,
+            "coverage_pct": 100.0,
+            "mean_volume_m3": 0.31352069275811184,
+            "median_volume_m3": 0.20357860936316627
+          },
+          "floor": {
+            "n": 3,
+            "n_hit": 3,
+            "coverage_pct": 100.0,
+            "mean_volume_m3": 0.00019895016784088486,
+            "median_volume_m3": 0.00018403450907139918
+          }
+        }
+      }
+    },
+    "depthart_synth": {
+      "prior_quality": {
+        "backend_name": "Synth-DepthART-Disp",
+        "alignment_mode": "affine2",
+        "floor_inlier_ratio": 0.8607142857142858,
+        "floor_rel_mae": 0.010368987471671108,
+        "fit_scale_a": 0.4161561825275673,
+        "fit_shift_b": -0.07512057701268443,
+        "fit_power_gamma": 1.0,
+        "floor_signed_bias": -0.0014847908486751737,
+        "has_clean_far_floor_alignment": false,
+        "n_plane_instances": 3,
+        "infer_time_sec": 0.05
+      },
+      "calib_cov_3x3": [
+        [
+          4.25884543315407e-06,
+          6.068266521081707e-07,
+          1.9219281845474212e-05
+        ],
+        [
+          6.068266521081707e-07,
+          6.980681282941724e-06,
+          4.708189691555969e-06
+        ],
+        [
+          1.9219281845474212e-05,
+          4.708189691555969e-06,
+          0.00014369097276092666
+        ]
+      ],
+      "calib_std_pitch_deg": 0.11824113003382831,
+      "calib_std_roll_deg": 0.15138105840246072,
+      "calib_std_h_m": 0.01198711694949735,
+      "conformal_file": "mondrian_conformal_3d_v2.json",
+      "per_marker": [
+        {
+          "id": "T1",
+          "surface_group": "floor",
+          "surface_label": "Sàn",
+          "z_meas_m": 0.0,
+          "gt_xyz_m": [
+            -0.35,
+            3.75,
+            0.0
+          ],
+          "localized": true,
+          "pred_xyz_hbg_m": [
+            -0.3529466404309042,
+            3.745790065428167,
+            0.0
+          ],
+          "err_3d_hbg_m": 0.0051387001204735985,
+          "z_elev_hbg_m": 0.0,
+          "abs_h_bg_err_m": 0.0,
+          "h_bg_raw_m": 0.0,
+          "prior_conf": 0.9204504323392676,
+          "plane_id": 1,
+          "horiz_cos": 0.8642578125,
+          "snapped_up_px": 0,
+          "source": "floor_geom",
+          "is_elevated_pred": false,
+          "stratum_3bin": "floor",
+          "conformal_hit": true,
+          "conformal_volume_m3": 0.0001596593265459108,
+          "conformal_semi_axes_m": [
+            0.04726127658993344,
+            0.03311843001950747,
+            0.024351767831688017
+          ]
+        },
+        {
+          "id": "T2",
+          "surface_group": "floor",
+          "surface_label": "Sàn",
+          "z_meas_m": 0.0,
+          "gt_xyz_m": [
+            0.85,
+            4.3,
+            0.0
+          ],
+          "localized": true,
+          "pred_xyz_hbg_m": [
+            0.8519723917327656,
+            4.289111356655182,
+            0.0
+          ],
+          "err_3d_hbg_m": 0.011065843078506436,
+          "z_elev_hbg_m": 0.0,
+          "abs_h_bg_err_m": 0.0,
+          "h_bg_raw_m": 0.0,
+          "prior_conf": 0.9254530650851573,
+          "plane_id": 1,
+          "horiz_cos": 0.95703125,
+          "snapped_up_px": 0,
+          "source": "floor_geom",
+          "is_elevated_pred": false,
+          "stratum_3bin": "floor",
+          "conformal_hit": true,
+          "conformal_volume_m3": 0.00018403450907139918,
+          "conformal_semi_axes_m": [
+            0.04914470176816948,
+            0.03689412230951251,
+            0.0242313031300071
+          ]
+        },
+        {
+          "id": "T3",
+          "surface_group": "floor",
+          "surface_label": "Sàn",
+          "z_meas_m": 0.0,
+          "gt_xyz_m": [
+            0.15,
+            5.9,
+            0.0
+          ],
+          "localized": true,
+          "pred_xyz_hbg_m": [
+            0.17589931247185536,
+            5.2139147528405765,
+            0.278443623856619
+          ],
+          "err_3d_hbg_m": 0.740887705676595,
+          "z_elev_hbg_m": 0.28070083260536194,
+          "abs_h_bg_err_m": 0.28070083260536194,
+          "h_bg_raw_m": 0.28070083260536194,
+          "prior_conf": 0.9267766510476688,
+          "plane_id": 0,
+          "horiz_cos": 0.7041015625,
+          "snapped_up_px": 0,
+          "source": "elev_static_prior",
+          "is_elevated_pred": true,
+          "stratum_3bin": "elev_fused",
+          "conformal_hit": true,
+          "conformal_volume_m3": 0.07982289681019229,
+          "conformal_semi_axes_m": [
+            0.847821010333572,
+            0.44924744378220444,
+            0.0500321407512357
+          ]
+        },
+        {
+          "id": "T4",
+          "surface_group": "elevated",
+          "surface_label": "Bàn",
+          "z_meas_m": 0.75,
+          "gt_xyz_m": [
+            -0.55,
+            4.1,
+            0.75
+          ],
+          "localized": true,
+          "pred_xyz_hbg_m": [
+            -0.5478617422949508,
+            4.105768969014726,
+            0.7440157186315886
+          ],
+          "err_3d_hbg_m": 0.008582818476607074,
+          "z_elev_hbg_m": 0.747510552406311,
+          "abs_h_bg_err_m": 0.002489447593688965,
+          "h_bg_raw_m": 0.747510552406311,
+          "prior_conf": 0.8937888843354772,
+          "plane_id": 2,
+          "horiz_cos": 0.99755859375,
+          "snapped_up_px": 0,
+          "source": "elev_static_prior",
+          "is_elevated_pred": true,
+          "stratum_3bin": "elev_fused",
+          "conformal_hit": true,
+          "conformal_volume_m3": 0.19514803851322837,
+          "conformal_semi_axes_m": [
+            2.0379823936187007,
+            0.4648271576541828,
+            0.04917944909171904
+          ]
+        },
+        {
+          "id": "T5",
+          "surface_group": "elevated",
+          "surface_label": "Kệ",
+          "z_meas_m": 0.9,
+          "gt_xyz_m": [
+            1.05,
+            4.8,
+            0.9
+          ],
+          "localized": true,
+          "pred_xyz_hbg_m": [
+            1.0678560013018639,
+            4.846632619734927,
+            0.8898782633315521
+          ],
+          "err_3d_hbg_m": 0.050949853375842846,
+          "z_elev_hbg_m": 0.8951416015625,
+          "abs_h_bg_err_m": 0.004858398437500022,
+          "h_bg_raw_m": 0.8951416015625,
+          "prior_conf": 0.9171229803982921,
+          "plane_id": 3,
+          "horiz_cos": 0.994140625,
+          "snapped_up_px": 0,
+          "source": "elev_static_prior",
+          "is_elevated_pred": true,
+          "stratum_3bin": "elev_fused",
+          "conformal_hit": true,
+          "conformal_volume_m3": 0.26244365059956565,
+          "conformal_semi_axes_m": [
+            2.68390992736946,
+            0.477903909195777,
+            0.04884711753729509
+          ]
+        },
+        {
+          "id": "T6",
+          "surface_group": "elevated",
+          "surface_label": "Tủ",
+          "z_meas_m": 1.35,
+          "gt_xyz_m": [
+            0.25,
+            5.5,
+            1.35
+          ],
+          "localized": true,
+          "pred_xyz_hbg_m": [
+            0.24803702150483004,
+            5.587299206524632,
+            1.3445412340284777
+          ],
+          "err_3d_hbg_m": 0.08749173029683821,
+          "z_elev_hbg_m": 1.3490574359893799,
+          "abs_h_bg_err_m": 0.000942564010620206,
+          "h_bg_raw_m": 1.3490574359893799,
+          "prior_conf": 0.8675962797583447,
+          "plane_id": 4,
+          "horiz_cos": 0.99853515625,
+          "snapped_up_px": 0,
+          "source": "elev_static_prior",
+          "is_elevated_pred": true,
+          "stratum_3bin": "elev_fused",
+          "conformal_hit": true,
+          "conformal_volume_m3": 0.6518247260354297,
+          "conformal_semi_axes_m": [
+            6.346735558513205,
+            0.49133374503867855,
+            0.04990168670596559
+          ]
+        }
+      ],
+      "summary": {
+        "floor": {
+          "n": 3,
+          "n_localized": 3,
+          "n_unlocalized": 0,
+          "coverage_pct": 100.0,
+          "mae_m": 0.252364082958525,
+          "median_m": 0.011065843078506436,
+          "p95_m": 0.6679055194167861,
+          "max_m": 0.740887705676595
+        },
+        "elevated": {
+          "n": 3,
+          "n_localized": 3,
+          "n_unlocalized": 0,
+          "coverage_pct": 100.0,
+          "mae_m": 0.04900813404976271,
+          "median_m": 0.050949853375842846,
+          "p95_m": 0.08383754260473868,
+          "max_m": 0.08749173029683821
+        },
+        "all": {
+          "n": 6,
+          "n_localized": 6,
+          "n_unlocalized": 0,
+          "coverage_pct": 100.0,
+          "mae_m": 0.15068610850414385,
+          "median_m": 0.03100784822717464,
+          "p95_m": 0.5775387118316558,
+          "max_m": 0.740887705676595
+        }
+      },
+      "h_bg_mae_m": {
+        "all": 0.04816520710786185,
+        "floor": 0.09356694420178731,
+        "elevated": 0.0027634700139363977
+      },
+      "elev_cls_acc_pct": 83.33333333333333,
+      "conformal_summary": {
+        "alpha": 0.05,
+        "target_coverage_pct": 95.0,
+        "n": 6,
+        "n_hit": 6,
+        "coverage_pct": 100.0,
+        "mean_volume_m3": 0.19826383429900554,
+        "median_volume_m3": 0.13748546766171033,
+        "per_stratum": {
+          "elev_fused": {
+            "n": 4,
+            "n_hit": 4,
+            "coverage_pct": 100.0,
+            "mean_volume_m3": 0.29730982798960404,
+            "median_volume_m3": 0.228795844556397
+          },
+          "floor": {
+            "n": 2,
+            "n_hit": 2,
+            "coverage_pct": 100.0,
+            "mean_volume_m3": 0.000171846917808655,
+            "median_volume_m3": 0.000171846917808655
+          }
+        }
+      }
+    }
   }
 }

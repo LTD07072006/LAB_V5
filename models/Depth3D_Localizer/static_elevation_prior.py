@@ -1624,6 +1624,7 @@ class StaticRoomElevationPrior:
             pid_map, insts = cls._build_horizontal_plane_table(
                 h_bg32, z_bg32, hc, valid_surface_mask, Ka, n,
                 elev_floor_thr_m=elev_floor_thr_m, horiz_cos_thr=horiz_cos_thr,
+                grad_smooth_ksize=5,
             )
             return cls(
                 elevation_map_m=h_bg32,
@@ -1741,6 +1742,7 @@ class StaticRoomElevationPrior:
         pid_map, insts = cls._build_horizontal_plane_table(
             h_bg32, z_bg32, hc_all, valid_surface_mask, Ka, n,
             elev_floor_thr_m=elev_floor_thr_m, horiz_cos_thr=horiz_cos_thr,
+            grad_smooth_ksize=5,
         )
         return cls(
             elevation_map_m=h_bg32,

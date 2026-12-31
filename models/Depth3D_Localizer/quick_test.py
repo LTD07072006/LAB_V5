@@ -2566,6 +2566,56 @@ except Exception as e:
     check(False, f"Test 32 Layer 1 Fast Edge CPU Scheduler that bai: {e}")
 
 
+print("\n[33] Test DSNT Adaptive Close-Up Scale Gate (OOD Protection)")
+try:
+    from dsnt_uncertainty import DEFAULT_DSNT_PW_ONNX, DSNTUncertaintyEstimator
+
+    # 1. Pure scale-gate ramp checks on 640x360 frame
+    g_cctv = DSNTUncertaintyEstimator.compute_scale_gate([280.0, 150.0, 333.0, 215.0], 640, 360)   # max_frac=0.18, area=0.015
+    g_mid = DSNTUncertaintyEstimator.compute_scale_gate([280.0, 100.0, 335.0, 226.0], 640, 360)    # max_frac=0.35, area=0.030
+    g_ood = DSNTUncertaintyEstimator.compute_scale_gate([100.0, 30.0, 480.0, 330.0], 640, 360)     # max_frac=0.83, area=0.495
+    check(
+        g_cctv == 1.0 and 0.45 <= g_mid <= 0.55 and g_ood == 0.0,
+        f"scale_gate ramp: cctv={g_cctv:.2f}, mid={g_mid:.2f}, ood={g_ood:.2f}",
+    )
+
+    # 2. Live ONNX check with v8b compact refiner
+    if Path(DEFAULT_DSNT_PW_ONNX).exists():
+        import cv2 as _cv2_33
+        img33 = np.full((360, 640, 3), 25, dtype=np.uint8)
+        _cv2_33.circle(img33, (306, 185), 18, (40, 190, 255), -1)
+        est_on33 = DSNTUncertaintyEstimator(DEFAULT_DSNT_PW_ONNX, refine_blend=1.0, adaptive_scale_gate=True)
+        est_off33 = DSNTUncertaintyEstimator(DEFAULT_DSNT_PW_ONNX, refine_blend=1.0, adaptive_scale_gate=False)
+
+        r_cctv = est_on33.estimate(img33, [280.0, 150.0, 333.0, 215.0], 306.0, 210.0)
+        assert r_cctv is not None
+        check(
+            r_cctv.refinement_applied is True and r_cctv.effective_blend_xy == (1.0, 1.0),
+            f"CCTV-scale box keeps full blend: applied={r_cctv.refinement_applied}, eff={r_cctv.effective_blend_xy}",
+        )
+
+        ood_box33 = [100.0, 30.0, 480.0, 330.0]
+        kx33, ky33 = 290.0, 320.0
+        r_ood_on = est_on33.estimate(img33, ood_box33, kx33, ky33)
+        r_ood_off = est_off33.estimate(img33, ood_box33, kx33, ky33)
+        assert r_ood_on is not None and r_ood_off is not None
+        eigs33 = np.linalg.eigvalsh(r_ood_on.cov_2d_px)
+        check(
+            r_ood_on.refinement_applied is False
+            and r_ood_on.refined_xy == (kx33, ky33)
+            and r_ood_on.effective_blend_xy == (0.0, 0.0)
+            and np.all(np.isfinite(r_ood_on.cov_2d_px))
+            and float(eigs33.min()) >= -1e-9,
+            f"OOD close-up damped to raw: eff={r_ood_on.effective_blend_xy}, min_eig={eigs33.min():.3f}",
+        )
+        check(
+            r_ood_off.effective_blend_xy == (1.0, 1.0),
+            f"adaptive_scale_gate=False preserves legacy blend: eff={r_ood_off.effective_blend_xy}",
+        )
+except Exception as e:
+    check(False, f"Test 33 DSNT Adaptive Scale Gate that bai: {e}")
+
+
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")
 print("  [OK] localizer_3d + intrinsics + hop dong metric/relative")

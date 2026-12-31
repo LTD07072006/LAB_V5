@@ -36,3 +36,36 @@
 |---|---|---:|---:|---:|---:|
 | Có `cv2.undistort` | Tự hiệu chuẩn sàn PnP | 0.0199 | 0.0105 | 0.0293 | 0.0583 |
 | Không khử méo (raw) | Tự hiệu chuẩn sàn PnP | 0.1729 | 0.0832 | 0.2625 | 0.3745 |
+
+## 5. Định vị 3D tự động không cần z_đo bằng 1-Shot H_bg & Ellipsoid Conformal 3D (95%)
+
+### 5a. Tổng hợp theo backend H_bg
+
+| Backend | Align mode | Inlier sàn (%) | MAE 3D Tất cả (m) | MAE 3D Sàn (m) | MAE 3D Bàn/kệ (m) | MAE `H_bg` (m) | Acc phân lớp (%) | Phủ Conformal (%) | Thể tích TB (m³) | Thời gian 1-shot (s) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `moge2_synth` | `scaleshift3d_pointmap` | 97.9 | 0.0282 | 0.0105 | 0.0459 | 0.0010 | 100.0 | 100.0 | 0.1569 | 0.05 |
+| `depthart_synth` | `affine2` | 86.1 | 0.1507 | 0.2524 | 0.0490 | 0.0482 | 83.3 | 100.0 | 0.1983 | 0.05 |
+
+### 5b. Chi tiết từng dấu — `moge2_synth`
+
+| Dấu | Nhóm | `z_đo` (m) | `H_bg` (m) | `|ΔH_bg|` (m) | Nguồn Branch 1A | Sai số 3D (m) | Nhóm Conformal | Trong Ellipsoid? | Thể tích (m³) |
+|---|---|---:|---:|---:|---|---:|---|---:|---:|
+| `T1` | floor | 0.00 | 0.000 | 0.000 | `floor_geom` | 0.0051 | `floor` | Có | 0.0002 |
+| `T2` | floor | 0.00 | 0.000 | 0.000 | `floor_geom` | 0.0111 | `floor` | Có | 0.0002 |
+| `T3` | floor | 0.00 | 0.000 | 0.000 | `floor_geom` | 0.0152 | `floor` | Có | 0.0003 |
+| `T4` | elevated | 0.75 | 0.749 | 0.001 | `elev_static_prior` | 0.0080 | `elev_fused` | Có | 0.1566 |
+| `T5` | elevated | 0.90 | 0.898 | 0.002 | `elev_static_prior` | 0.0393 | `elev_fused` | Có | 0.2036 |
+| `T6` | elevated | 1.35 | 1.347 | 0.003 | `elev_static_prior` | 0.0904 | `elev_fused` | Có | 0.5804 |
+
+### 5b. Chi tiết từng dấu — `depthart_synth`
+
+| Dấu | Nhóm | `z_đo` (m) | `H_bg` (m) | `|ΔH_bg|` (m) | Nguồn Branch 1A | Sai số 3D (m) | Nhóm Conformal | Trong Ellipsoid? | Thể tích (m³) |
+|---|---|---:|---:|---:|---|---:|---|---:|---:|
+| `T1` | floor | 0.00 | 0.000 | 0.000 | `floor_geom` | 0.0051 | `floor` | Có | 0.0002 |
+| `T2` | floor | 0.00 | 0.000 | 0.000 | `floor_geom` | 0.0111 | `floor` | Có | 0.0002 |
+| `T3` | floor | 0.00 | 0.281 | 0.281 | `elev_static_prior` | 0.7409 | `elev_fused` | Có | 0.0798 |
+| `T4` | elevated | 0.75 | 0.748 | 0.002 | `elev_static_prior` | 0.0086 | `elev_fused` | Có | 0.1951 |
+| `T5` | elevated | 0.90 | 0.895 | 0.005 | `elev_static_prior` | 0.0509 | `elev_fused` | Có | 0.2624 |
+| `T6` | elevated | 1.35 | 1.349 | 0.001 | `elev_static_prior` | 0.0875 | `elev_fused` | Có | 0.6518 |
+
+- *Độ bất định hiệu chuẩn (`calib_cov` 3×3)*: `moge2_synth`: σ_pitch=0.118°, σ_roll=0.151°, σ_h=0.0120 m, conformal=`mondrian_conformal_3d_v2.json`; `depthart_synth`: σ_pitch=0.118°, σ_roll=0.151°, σ_h=0.0120 m, conformal=`mondrian_conformal_3d_v2.json`.

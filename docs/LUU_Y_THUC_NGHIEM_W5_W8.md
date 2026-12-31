@@ -1,87 +1,78 @@
 # Lưu ý Quan trọng Khi Thực nghiệm Phòng thật (W5 → W8) — FireGrounder-4L
 
-Tài liệu tóm tắt nhanh các lưu ý thực địa để **đo 1 lần ăn ngay trong 10–15 phút** (Chế độ Nhanh: **0 bàn cờ, 0 dây dọi, 6 góc gạch sàn**), tránh phải dọn phòng làm lại.  
-Xem hướng dẫn từng bước và câu lệnh đầy đủ tại: [HUONG_DAN_THUC_NGHIEM_PHONG_THAT_W5_W8.md](./HUONG_DAN_THUC_NGHIEM_PHONG_THAT_W5_W8.md).
+Tóm tắt thực địa để **đo 1 lần ăn ngay trong 5–10 phút** (Mode `[0]` mặc định: **chỉ đúng 4 phép đo thước dây**, 0 bàn cờ, 0 dây dọi, 0 thước xiên; hỗ trợ **2 tờ A4** cho nền không gạch).  
+Hướng dẫn đầy đủ & câu lệnh: [HUONG_DAN_THUC_NGHIEM_PHONG_THAT_W5_W8.md](./HUONG_DAN_THUC_NGHIEM_PHONG_THAT_W5_W8.md).
 
 ---
 
-## 1. Làm rõ Nhanh: Không cần ArUco, Không cần Bàn cờ, Không cần Dây dọi!
+## 1. Tóm tắt Nhanh 4 Nâng cấp W5–W8
 
-- **ArUco:** **KHÔNG cần.** Chỉ cần dấu băng dính vẽ `+` (hoặc giao điểm đường ron gạch rõ nét) rồi bấm chuột trong `--interactive`.
-- **Bàn cờ (Checkerboard):** **KHÔNG cần** ở **Chế độ Nhanh (`--fast-tile-calib`)**. Chỉ cần bấm **6 góc gạch sàn (`C1–C6`)** phủ rộng khung hình là công cụ tự giải đồng thời tiêu cự `f`, méo kính xuyên tâm `k1` và toàn bộ tư thế 6-DOF `(C_w, R)` của camera, xuất luôn `intrinsics_self_calib.json`.
-  - *(Chỉ dùng bàn cờ 25 ảnh khi bạn chủ động muốn làm bản đối chiếu chuẩn vàng 5 tham số méo `[k1, k2, p1, p2, k3]`; khi đó có thể mở bàn cờ toàn màn hình trên iPad/laptop với độ sáng `40–60%`, không cần máy in.)*
-- **Dây dọi (Plumb line):** **KHÔNG cần** ở **Chế độ Nhanh**:
-  - Vị trí camera `C_w` được **PnP tự giải** (nhấn `Enter` bỏ qua khi công cụ hỏi `camera_world_xyz`).
-  - Tọa độ ngang `(X_w, Y_w)` của dấu trên bàn/kệ (`T4–T6`) được tính tự động bằng **giao hội 2 góc gạch + 2 đoạn thước xiên `s1, s2` + độ cao `z_đo`** ngay trong chương trình!
+| Hạng mục | Quy ước mới | Lợi ích thực địa |
+|---|---|---|
+| **Mode `[0]` Siêu Tối Giản (mặc định)** | Đặt hộp/chân bàn vuông **khít góc gạch `(ix, iy)`**, chỉ đo **`z_đo`** | **Chỉ 4 phép đo thước dây** cho cả phòng (`L_gạch` + 3 `z_đo`), **5–10 phút**, 1 người. Mode `[2]` thước xiên chỉ còn là dự phòng cho bàn/kệ cố định. |
+| **2 tờ A4 (`--two-a4-offset DX DY`)** | Sàn gỗ/thảm/bê tông: 2 tờ A4 (`0,210×0,297 m`), **`\|Δyaw\| ≤ 2°`**, **`portrait`**, chéo **`≥ 1,5 m`** | Không cần gạch nền. Bấm đúng thứ tự `C1(BL)→C2(BR)→C3(TR)→C4(TL)` và `C5(BL)→C6(BR)→C7(TR)→C8(TL)` (tự kiểm tra *winding*). |
+| **Kính lúp `4×/8×` & `markers_simple.txt`** | Phím **`z`**: `4x → 8x → tắt`, `u`: hoàn tác, `Enter/Space`: xong. Dùng `--template-simple` / `--markers-file` | Giữ **`σ_click < 0,5 px`**, không cần gõ trả lời từng dòng trên terminal. |
+| **`--eval-hbg` & `--fire-image`** | `--eval-hbg moge2\|depthart\|both` trên 1 tấm `room_scene.jpg`; `--fire-image` + `--fire-gt-xyz X,Y,Z` | Tự so `Z=0` vs **`H_bg` tự đoán** vs Oracle `z_đo` kèm `PnP calib_cov` & ellipsoid Conformal 3D 95%. Kiểm chứng tùy chọn trọn bộ 4 tầng trên ảnh nến/màn hình lửa. |
 
 ---
 
 ## 2. 8 Lưu ý "Sống còn" Ngoài Hiện trường
 
-### Chụp ảnh & Thiết lập Camera
+### Camera & Ảnh gốc
+1. **Khóa ống kính `1.0x` & gửi file gốc *(lỗi hay gặp nhất)*:** tắt zoom, tắt Auto-Macro, tắt EIS; chụp **hẹn giờ 5 giây**; chép qua **cáp hoặc File gốc không nén** (không gửi ảnh thường qua Zalo/Messenger).
+2. **Không cần treo đúng `2,00 m`, nhưng camera phải đứng vững:** cao `1,60–2,80 m`, góc chúc xuống `15°–35°` (PnP tự giải `C_w`). Đảm bảo thấy rõ cả `C1–C6` (hoặc 2 tờ A4) lẫn tâm `+` của `T1–T6`.
 
-1. **Khóa cứng ống kính, độ phân giải & chép ảnh gốc *(lỗi hay gặp nhất)*:**
-   - Khóa ống kính chính **`1.0x`** (không zoom), **tắt Auto-Macro / tự chuyển góc siêu rộng** và **tắt chống rung điện tử (EIS)**.
-   - Chép `room_scene.jpg` sang laptop qua **dây cáp hoặc gửi dạng File gốc không nén** (tuyệt đối không gửi ảnh thường qua Zalo/Messenger vì bị resize/nén).
-   - Bấm chụp bằng **hẹn giờ 5 giây** hoặc nút chụp từ xa để ảnh sắc nét, không rung.
+### Đặt Mốc & Đo Đạc
+3. **Phủ rộng 6 góc gạch `C1–C6` ra sát 2 mép trái–phải:** bố trí 2 hàng × 3 cột (`~2,5–3,2 m` và `~4,5–6,0 m`). Không gom vào giữa ảnh kẻo sai `f` và `k1` (tối thiểu 6 điểm để giải `k1`).
+4. **Mode `[0]` — Đúng 4 phép đo thước dây:** kéo thước đo **5 viên gạch liền nhau chia 5** để lấy $L_{\text{gạch}}$ thật (ví dụ `0,602 m`). Chốt quy tắc bàn tay phải (`+X_w` sang PHẢI, `+Y_w` SÂU VÀO PHÒNG, `+Z_w` LÊN TRÊN). Đặt hộp/chân bàn vuông **khít giao điểm ron gạch `(ix, iy)`** và chỉ đo thêm 3 chiều cao `z_đo` của `T4–T6`.
+   - *Dự phòng Mode `[2]` thước xiên (chỉ cho bàn/kệ cố định):* chọn 2 mốc `A` (trái), `B` (phải) cách nhau **`≥ 1,2 m`**, đo `s1, s2 > z_đo`, kiểm tra kỹ `side = +1` (sâu hơn đường `A→B`) / `-1`.
+   - *Nếu chạy `--eval-hbg`:* mặt phẳng đặt dấu `T4–T6` nên rộng **`≥ 30×30 cm`** để mô hình depth tách rõ mặt đỡ khỏi sàn.
+5. **Chế độ 2 tờ A4 (khi không có gạch vuông):** dán phẳng sát sàn, ưu tiên **`--a4-orientation portrait`**, căn song song **`|Δyaw| ≤ 2°`**, khoảng cách chéo giữa hai tờ **`≥ 1,5 m`**. Bấm đúng thứ tự ngược chiều kim đồng hồ: Tờ 1 `C1(BL)→C2(BR)→C3(TR)→C4(TL)`, Tờ 2 `C5(BL)→C6(BR)→C7(TR)→C8(TL)`.
 
-2. **Không cần treo đúng `2,00 m`, nhưng camera phải đứng thật vững:**
-   - Mọi độ cao cố định **`1,60–2,80 m`**, góc chúc xuống **`15°–35°`** đều đạt chuẩn (đặt tripod thấp lên bàn, kê điện thoại trên nóc tủ hồ sơ, hoặc dùng kẹp cổ ngỗng).
-   - Nhớ chọn góc nhìn sao cho thấy rõ cả **hàng gạch gần (~2,5 m)** lẫn **hàng gạch xa (~5–6 m)** và **nhìn trực tiếp thấy tâm `+`** của 3 dấu trên bàn/kệ (không bị mép bàn che).
-
-### Chọn 6 Góc gạch & Đo Dấu Kiểm thử
-
-3. **Bố trí 6 góc gạch hiệu chuẩn `C1–C6` phủ rộng ra sát 2 bên khung hình *(quyết định độ chuẩn của `f` và `k1`)*:**
-   - Chọn **2 hàng × 3 cột** (gần-trái/giữa/phải ở `~2,5–3,2 m` và xa-trái/giữa/phải ở `~4,5–6,0 m`).
-   - **Tuyệt đối không** gom 6 góc vào giữa ảnh hoặc để 3 điểm gần thẳng hàng: phải có điểm gần **mép trái và mép phải** để ước lượng đúng méo kính `k1` (nếu chỉ có 4–5 điểm, công cụ chỉ giải được `f` mà không giải `k1`).
-   - Tránh đặt quá sát rìa ảnh `< 20 px` kẻo khó bấm tâm chính xác.
-
-4. **Đo bước gạch thật từ 5 viên gạch & giữ chặt quy tắc bàn tay phải:**
-   - Đừng đoán tròn `0,600 m`! Hãy kéo thước đo **5 viên gạch liền nhau rồi chia 5** để có bước gạch thật $L_{\text{gạch}}$ (tính cả khe ron, ví dụ `0,602 m`), rồi truyền thẳng vào `--tile-size-m 0.602` → chỉ cần gõ chỉ số ô gạch `ix iy`!
-   - Chốt cố định ngay từ đầu: gốc $O=(0,0)$ gần chân camera, **`+X_w` (`ix`) sang PHẢI**, **`+Y_w` (`iy`) SÂU VÀO PHÒNG**, **`+Z_w` LÊN TRÊN**.
-
-5. **Đo đúng 2 cạnh thước xiên cho dấu bàn/kệ (`T4–T6`) để giao hội không bị lật phía:**
-   - Chọn 2 góc gạch neo **`A` (bên trái)** và **`B` (bên phải)** cách nhau **`≥ 1,2 m`** (có thể gõ thẳng `C1`, `C2` trong chương trình!).
-   - Đo thẳng đứng từ sàn lên mặt bàn/kệ lấy `z_đo`, rồi căng thước thẳng từ góc `A` lên tâm `+` lấy `s1`, từ góc `B` lên tâm `+` lấy `s2` (luôn phải có $s_1, s_2 > z_{\text{đo}}$).
-   - Kiểm tra nhanh phía giao hội: nếu dấu trên bàn nằm **sâu hơn vào phòng (`+Y`)** so với đoạn nối `A→B` (đi từ trái sang phải) thì dùng **`side = +1`**; nằm về phía camera thì dùng **`side = -1`**.
-   - *(Nếu dùng Chế độ Cổ điển có dây dọi: nhớ thả dây dọi thẳng từ tâm dấu hoặc mép bàn xuống sàn, tuyệt đối không kéo chéo thước rồi nhập thẳng làm `X_w, Y_w`!)*
-
-### Kiểm tra Ngay Tại Phòng & Báo cáo
-
-6. **Chạy W7 NGAY TẠI PHÒNG trước khi dọn (3 phút):**
-   - Chạy ngay `verify_real_room_markers.py --interactive --fast-tile-calib --tile-size-m <L>` và kiểm tra 4 điều kiện:
-     - [ ] `[Self-Calib]`: `FOV_h` nằm trong `50°–105°`, độ cao `C_w[2]` hợp lý với thực tế (`±10 cm`), `reproj_rmse_px < 2,0 px`.
-     - [ ] Sai số 3D của `T1–T3` (sàn) quanh **`0,03–0,15 m`**.
-     - [ ] Sai số 3D của `T4–T6` (bàn/kệ, dùng `z_đo`) quanh **`0,04–0,18 m`** (rất nhỏ so với chiếu sàn `Z=0` thường sai `1,0–4,0+ m`).
-     - [ ] Mở `real_room_markers_overlay.png`: các điểm chiếu lại `x` nằm khít tâm dấu `+`, đường ron gạch thẳng đều.
-   - Nếu 1 điểm bị sai `> 0,30 m`, còn giữ nguyên hiện trường để đo kiểm tra lại, sửa đúng 1 dòng trong `real_room_session.json` rồi chạy lại `--config` trong 1 giây!
-
-7. **Thêm Góc camera thứ 2 (Run 2) chỉ mất +10 phút nhưng cực đáng giá cho bài báo:**
-   - Giữ nguyên 6 góc gạch và 6 dấu kiểm thử (không phải đo lại thước gì cả!), chỉ di chuyển camera sang góc khác (đổi độ cao `~30–40 cm`), chụp `room_scene_cam2.jpg` và chạy lại `--fast-tile-calib` → có ngay **12 điểm kiểm thử độc lập trên 2 góc CCTV**.
-   - Nhớ chụp thêm **1 ảnh toàn cảnh phòng** bằng điện thoại thứ 2 làm hình *Experimental Setup*.
-
-8. **Giữ đúng ranh giới kết luận khoa học (W8):**
-   - **Bảng chính (Mô phỏng — `v3/test`, `XR-6`):** chứng minh pipeline 4 tầng **tự phân loại mặt đỡ và tự ước lượng $z_{\text{elev}}$** khi phát hiện lửa.
-   - **Bảng phụ (Phòng thật — W5–W8):** chứng minh **độ chính xác hình học ngoài đời thực** (tự hiệu chuẩn `(f, k1)` + PnP + chiếu tia–mặt phẳng với $z_{\text{đo}}$ bằng số đo thước độc lập). Không gộp thành tuyên bố *"đã đo lửa thật ngoài trời"*.
+### Bấm Chuột, Kiểm tra Tại Phòng & Báo cáo
+6. **Dùng `--markers-file markers_simple.txt` + Kính lúp `8×`:** tạo mẫu bằng `--template-simple markers_simple.txt`, điền sẵn trước khi chạy `--interactive`. Trong cửa sổ click, bấm **`z`** lên **`8x`** cho các điểm xa để giữ **`σ_click < 0,5 px`** (`u` hoàn tác, `Enter/Space` xong).
+7. **Chạy W7 ngay tại phòng trước khi dọn (3 phút) — kiểm tra 4 mốc:**
+   - [ ] `[Self-Calib]`: `FOV_h` trong `50°–105°`, `C_w[2]` hợp lý (`±10 cm`), `reproj_rmse_px < 2,0 px`.
+   - [ ] `T1–T3` (sàn): MAE 3D **`0,03–0,15 m`**.
+   - [ ] `T4–T6` (Oracle `z_đo`): MAE 3D **`0,04–0,18 m`** (rất nhỏ so với `Z=0` sai `1,0–4,0+ m`).
+   - [ ] Bảng `--eval-hbg` (nếu bật) so rõ `Z=0` vs `H_bg` tự đoán vs Oracle `z_đo` kèm `PnP calib_cov` & độ phủ ellipsoid Conformal 3D 95%; overlay `x` khít `+`.
+   - *(Tùy chọn)* Thêm `fire_scene.jpg` (`--fire-image` + `--fire-gt-xyz X,Y,Z`) ngay khi chưa dời camera để có thêm ca kiểm chứng 4 tầng.
+8. **Giữ đúng ranh giới kết luận khoa học (W8):** Bảng chính mô phỏng (`v3/test`, `XR-6`) đánh giá toàn bộ pipeline tự ước lượng mặt đỡ; Bảng phụ phòng thật kiểm chứng hình học `z_đo`, `H_bg` tự đoán (`--eval-hbg`) và ca thử lửa nhỏ tùy chọn (`--fire-image`). Không gộp thành tuyên bố đã thử lửa quy mô lớn ngoài trời.
 
 ---
 
-## 3. Bảng Tra cứu Nhanh Khi Gặp Lỗi Bất thường
+## 3. Phiếu Bỏ túi Ghi Nhanh (Chép Tay hoặc Điền `markers_simple.txt`)
 
-| Dấu hiệu lỗi gặp phải | Nguyên nhân hay gặp nhất | Xử lý nhanh |
+```text
+Mode [0] (4 phép đo): (1) L_gạch = (5 viên)/5 = ..... m  |  (2-4) z_đo: T4=.... T5=.... T6=.... m
+C1–C6 (ix,iy): C1(...,...) C2(...,...) C3(...,...) | C4(...,...) C5(...,...) C6(...,...)
+T1–T3 (ix,iy): T1(...,...) T2(...,...) T3(...,...) | T4–T6 (ix,iy,z_đo): T4(...,...,...) T5(...,...,...) T6(...,...,...)
+Mode [2] dự phòng: z_đo=... | A=... B=... | s1=... s2=... | side=+1/-1
+2 tờ A4 (portrait, |Δyaw|≤2°, chéo ≥1,5 m): DX=..... m, DY=..... m
+Tùy chọn --fire-image: --fire-gt-xyz X,Y,Z = ..., ..., ...
+```
+
+---
+
+## 4. Bảng Tra cứu Nhanh Khi Gặp Lỗi
+
+| Dấu hiệu lỗi | Nguyên nhân hay gặp nhất | Xử lý nhanh |
 |---|---|---|
-| `[Self-Calib]` ra `FOV_h` lạ hoặc `C_w[2]` sai `> 20 cm` | 6 góc `C1–C6` quá chụm ở giữa ảnh, hoặc gõ nhầm thứ tự `ix iy` so với lúc click | Chọn lại 6 góc phủ rộng 2 mép trái–phải và gần–xa; kiểm tra `uv_px` của `C1..C6` trong `real_room_session.json` (`C1–C3` gần có `v` lớn hơn `C4–C6` xa) |
-| Mọi dấu `T1–T6` đều lệch `> 0,5 m` theo chiều trái–phải | Đếm trục `+X_w` (`ix`) từ phải sang trái | Đổi dấu hoặc lấy `X_max - X` cho toàn bộ điểm trong `real_room_session.json` rồi chạy lại `--config` |
-| Chỉ 1 dấu bàn/kệ (`T4`/`T5`/`T6`) lệch lớn theo chiều sâu | Nhập ngược `side` (`+1` ↔ `-1`) khi giao hội thước xiên | Đổi dấu `side`, cập nhật `(X_w, Y_w)` của dấu đó trong JSON và chạy lại `--config` |
-| Báo `[Loi giao hoi]` khi nhập `T4–T6` | $s_1$ hoặc $s_2$ nhỏ hơn $z_{\text{đo}}$, hoặc 2 mốc `A, B` chọn sai/quá gần nhau | Kiểm tra lại cặp mốc `A, B` (cách nhau `≥ 1,2 m`) và đo thẳng thước từ góc gạch lên đúng tâm `+` |
-| Dấu giữa ảnh rất chuẩn, dấu gần rìa hơi lệch | Chỉ dùng 4–5 điểm (chưa bật `solve_k1`), hoặc ống kính góc siêu rộng méo bậc cao | Tăng lên `≥ 6` góc phủ 2 mép ảnh; nếu ống kính mắt cá, dùng Chế độ Cổ điển 25 ảnh bàn cờ (`calibrate_camera.py`) |
-| *(Chế độ Cổ điển)* `2pt_floor` lệch nhưng `4pt_pnp` rất chuẩn | Đo chiều cao camera `Z_c` bằng dây dọi sai `> 5 cm` hoặc `C1–C2` quá gần nhau | Đo lại `Z_c` từ tâm ống kính và tách `C1–C2` ngang `≥ 1,5 m` |
+| `[Self-Calib]` ra `FOV_h` lạ hoặc `C_w[2]` lệch `> 20 cm` | `C1–C6` gom quá chụm ở giữa ảnh, hoặc lệch thứ tự click vs `markers_simple.txt` | Phủ rộng `C1–C6` sát 2 mép, bật kính lúp `8x` (`z`), kiểm tra `uv_px` trong `real_room_session.json` |
+| Cảnh báo *winding* (2 tờ A4) | Bấm ngược/chéo góc trên tờ A4 | Bấm lại `C1(BL)→C2(BR)→C3(TR)→C4(TL)` rồi `C5(BL)→C6(BR)→C7(TR)→C8(TL)` |
+| Sai số A4 lớn (`reproj_rmse_px > 2,0 px`) | `|Δyaw| > 2°`, giấy cong, hoặc chéo `< 1,5 m` | Dán phẳng song song, tách chéo `≥ 1,5 m`, ưu tiên `--a4-orientation portrait` |
+| `T1–T6` đồng loạt lệch `> 0,5 m` trái–phải | Đếm ngược `+X_w` (`ix` từ phải sang trái) | Đổi dấu / lấy `X_max - X` rồi chạy lại `--config` |
+| `--eval-hbg` cho `H_bg ≈ 0` trên `T4–T6` | Mặt đặt dấu quá hẹp (`< 30×30 cm`) | Đổi sang mặt bàn/hộp rộng `≥ 30×30 cm`, tách biệt rõ khỏi nền sàn |
+| Lỗi / lật chiều sâu ở Mode `[2]` thước xiên | `side` ngược (`+1↔-1`), `s1/s2 < z_đo`, hoặc `A, B` `< 1 m` | Chọn `A, B` cách `≥ 1,2 m`, đổi dấu `side`, hoặc chuyển về Mode `[0]` |
+| Dấu mép ảnh lệch dù giữa ảnh chuẩn | Chỉ có 4–5 điểm (chưa giải `k1`) hoặc ống kính mắt cá | Dùng `≥ 6` góc phủ 2 mép, hoặc chạy Chế độ Cổ điển 25 ảnh bàn cờ |
 
 ---
 
-## 4. Checklist 1 Phút Trước Khi Rời Phòng Thí nghiệm
+## 5. Checklist 1 Phút Trước Khi Rời Phòng & Nộp W8
 
-- [ ] Đã lưu **ảnh gốc** `room_scene.jpg` (chưa bị app nhắn tin nén) + **1 ảnh toàn cảnh phòng**.
-- [ ] Đã chạy xong W7 ra đủ 4 file: `intrinsics_self_calib.json`, `real_room_verification.json`, `real_room_supplementary_table.md`, `real_room_markers_overlay.png` với sai số đạt chuẩn (`0,03–0,18 m`).
-- [ ] Đã lưu `real_room_session.json` và bản chụp phiếu ghi số đo (để tái lập bằng `--config` bất kỳ lúc nào).
-- [ ] *(Nếu làm thêm Chế độ Cổ điển)* Đã lưu `calib_frames/` (20–25 ảnh) và `intrinsics.json` với `RMSE < 0,80 px`.
+- [ ] Ảnh gốc `room_scene.jpg` (chưa nén) + ảnh toàn cảnh phòng (+ `fire_scene.jpg` nếu kiểm chứng `--fire-image`).
+- [ ] File `markers_simple.txt` + `real_room_session.json` (tái lập tức thì bằng `--config`).
+- [ ] Đủ kết quả W7: `intrinsics_self_calib.json`, `real_room_verification.json`, `real_room_supplementary_table.md`, `real_room_markers_overlay.png`.
+- [ ] Nếu chạy `--eval-hbg`: đã kiểm tra bảng 3 mốc (`Z=0` vs `H_bg` vs Oracle `z_đo`), `PnP calib_cov` và ellipsoid Conformal 3D 95%.
+- [ ] *(Khuyên làm +5–10 phút)* Đã chụp thêm góc camera thứ 2 (`room_scene_cam2.jpg`, giữ nguyên `markers_simple.txt`) cho Run 2.
+- [ ] *(Nếu làm bản Cổ điển)* Đã lưu `calib_frames/` (20–25 ảnh) và `intrinsics.json` (`RMSE < 0,80 px`).

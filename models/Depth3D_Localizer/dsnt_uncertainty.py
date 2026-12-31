@@ -53,6 +53,7 @@ class DSNTUncertaintyResult:
     disagreement_px: float         # ||(mu_u, mu_v) - (kx, ky)||
     refined_xy: Tuple[float, float]
     refinement_applied: bool
+    effective_blend_xy: Tuple[float, float] = (0.0, 0.0)
 
 
 def compute_heatmap_covariance_px(
@@ -208,6 +209,11 @@ class DSNTUncertaintyEstimator:
         num_threads: int = 2,
         refine_blend_y: Optional[float] = None,
         clamp_to_box: bool = False,
+        adaptive_scale_gate: bool = True,
+        scale_gate_max_frac_lo: float = 0.28,
+        scale_gate_max_frac_hi: float = 0.42,
+        scale_gate_area_frac_lo: float = 0.045,
+        scale_gate_area_frac_hi: float = 0.080,
     ):
         opts = ort.SessionOptions()
         opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
@@ -244,8 +250,35 @@ class DSNTUncertaintyEstimator:
         self.refine_blend = float(refine_blend)
         self.refine_blend_y = None if refine_blend_y is None else float(refine_blend_y)
         self.clamp_to_box = bool(clamp_to_box)
+        self.adaptive_scale_gate = bool(adaptive_scale_gate)
+        self.scale_gate_max_frac_lo = float(scale_gate_max_frac_lo)
+        self.scale_gate_max_frac_hi = float(scale_gate_max_frac_hi)
+        self.scale_gate_area_frac_lo = float(scale_gate_area_frac_lo)
+        self.scale_gate_area_frac_hi = float(scale_gate_area_frac_hi)
         self.min_peak_for_refine = float(min_peak_for_refine)
         self.max_shift_for_refine_px = float(max_shift_for_refine_px)
+
+    @staticmethod
+    def compute_scale_gate(
+        box_xyxy: Sequence[float],
+        width: int,
+        height: int,
+        max_frac_lo: float = 0.28,
+        max_frac_hi: float = 0.42,
+        area_frac_lo: float = 0.045,
+        area_frac_hi: float = 0.080,
+    ) -> float:
+        """Smooth [0, 1] scale gate damping DSNT blend on close-up / OOD boxes where 32x32 heatmap cells lose resolution."""
+        x1, y1, x2, y2 = [float(v) for v in box_xyxy]
+        bw = max(1.0, abs(x2 - x1))
+        bh = max(1.0, abs(y2 - y1))
+        w_f = max(1.0, float(width))
+        h_f = max(1.0, float(height))
+        max_frac = max(bw / w_f, bh / h_f)
+        area_frac = (bw * bh) / (w_f * h_f)
+        g_max = float(np.clip((float(max_frac_hi) - max_frac) / max(float(max_frac_hi) - float(max_frac_lo), 1e-6), 0.0, 1.0))
+        g_area = float(np.clip((float(area_frac_hi) - area_frac) / max(float(area_frac_hi) - float(area_frac_lo), 1e-6), 0.0, 1.0))
+        return min(g_max, g_area)
 
     @staticmethod
     def roi_bounds(
@@ -308,8 +341,21 @@ class DSNTUncertaintyEstimator:
         sv = float(math.sqrt(max(cov_2d[1, 1], 1e-9)))
         corr = float(cov_2d[0, 1] / max(su * sv, 1e-9))
 
-        bx = self.refine_blend
-        by = self.refine_blend if self.refine_blend_y is None else self.refine_blend_y
+        scale_gate = (
+            self.compute_scale_gate(
+                box_xyxy,
+                W,
+                H,
+                max_frac_lo=self.scale_gate_max_frac_lo,
+                max_frac_hi=self.scale_gate_max_frac_hi,
+                area_frac_lo=self.scale_gate_area_frac_lo,
+                area_frac_hi=self.scale_gate_area_frac_hi,
+            )
+            if self.adaptive_scale_gate
+            else 1.0
+        )
+        bx = self.refine_blend * scale_gate
+        by = (self.refine_blend if self.refine_blend_y is None else self.refine_blend_y) * scale_gate
         applied = False
         out_x, out_y = float(kx), float(ky)
         if (
@@ -337,4 +383,5 @@ class DSNTUncertaintyEstimator:
             disagreement_px=dis_px,
             refined_xy=(out_x, out_y),
             refinement_applied=applied,
+            effective_blend_xy=(float(bx), float(by)) if applied else (0.0, 0.0),
         )

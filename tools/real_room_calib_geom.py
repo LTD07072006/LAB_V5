@@ -53,6 +53,89 @@ def _project_points_zero_dist(
     return proj.reshape(-1, 2)
 
 
+A4_SHORT_M: float = 0.210
+A4_LONG_M: float = 0.297
+
+
+def elevated_xyz_from_tile_corner(
+    ix: float,
+    iy: float,
+    z_meas_m: float,
+    tile_size_m: float,
+) -> List[float]:
+    """Compute world XYZ [m] of an elevated point above tile-grid corner (ix, iy)."""
+    ts = float(tile_size_m)
+    z = float(z_meas_m)
+    if ts <= 0.0:
+        raise ValueError(f"tile_size_m must be > 0.0, got {ts}")
+    if z < 0.0:
+        raise ValueError(f"z_meas_m must be >= 0.0, got {z}")
+    return [float(ix) * ts, float(iy) * ts, z]
+
+
+def build_planar_rect_points(
+    origin_xy: Tuple[float, float],
+    width_x_m: float,
+    depth_y_m: float,
+    z_m: float = 0.0,
+) -> List[List[float]]:
+    """Return 4 rectangle corners [BL, BR, TR, TL] in right-handed frame (+X right, +Y deep, +Z up)."""
+    w = float(width_x_m)
+    d = float(depth_y_m)
+    if w <= 0.0:
+        raise ValueError(f"width_x_m must be > 0.0, got {w}")
+    if d <= 0.0:
+        raise ValueError(f"depth_y_m must be > 0.0, got {d}")
+    ox, oy = float(origin_xy[0]), float(origin_xy[1])
+    z = float(z_m)
+    return [
+        [ox, oy, z],
+        [ox + w, oy, z],
+        [ox + w, oy + d, z],
+        [ox, oy + d, z],
+    ]
+
+
+def build_two_a4_floor_points(
+    dx_m: float,
+    dy_m: float,
+    orientation: str = "landscape",
+    origin_xy: Tuple[float, float] = (0.0, 0.0),
+    rect_wh_m: Optional[Tuple[float, float]] = None,
+) -> List[List[float]]:
+    """Return 8 floor corners [C1..C4 Sheet 1, C5..C8 Sheet 2] for two A4 (or custom) sheets."""
+    if rect_wh_m is not None:
+        w, d = float(rect_wh_m[0]), float(rect_wh_m[1])
+    else:
+        orient = str(orientation).strip().lower()
+        if orient == "landscape":
+            w, d = A4_LONG_M, A4_SHORT_M
+        elif orient == "portrait":
+            w, d = A4_SHORT_M, A4_LONG_M
+        else:
+            raise ValueError(f"Unknown orientation {orientation!r}; expected 'landscape' or 'portrait'.")
+
+    dx, dy = float(dx_m), float(dy_m)
+    if math.hypot(dx, dy) < 1e-3:
+        raise ValueError(f"Sheet offset hypot(dx_m, dy_m) must be >= 1e-3 m, got {math.hypot(dx, dy):.6f}")
+
+    ox, oy = float(origin_xy[0]), float(origin_xy[1])
+    sheet1 = build_planar_rect_points((ox, oy), w, d, z_m=0.0)
+    sheet2 = build_planar_rect_points((ox + dx, oy + dy), w, d, z_m=0.0)
+    return sheet1 + sheet2
+
+
+def validate_floor_quad_winding_uv(uv_quad: Sequence[Sequence[float]]) -> bool:
+    """Return True iff world-CCW floor quad BL->BR->TR->TL projects with valid OpenCV (+u,+v) winding."""
+    pts = np.asarray(uv_quad, dtype=np.float64)
+    if pts.ndim != 2 or pts.shape != (4, 2):
+        return False
+    x = pts[:, 0]
+    y = pts[:, 1]
+    signed_area = float(np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y))
+    return signed_area < -1.0
+
+
 def load_intrinsics_and_dist(
     path: str | Path,
     dist_override: Optional[str] = None,

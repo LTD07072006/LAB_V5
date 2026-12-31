@@ -212,6 +212,95 @@ def write_supplementary_markdown(
             ]
         )
 
+    hbg_evals = report.get("hbg_evaluations")
+    if hbg_evals:
+        lines.extend(
+            [
+                "",
+                "## 5. Định vị 3D tự động không cần z_đo bằng 1-Shot H_bg & Ellipsoid Conformal 3D (95%)",
+                "",
+                "### 5a. Tổng hợp theo backend H_bg",
+                "",
+                "| Backend | Align mode | Inlier sàn (%) | MAE 3D Tất cả (m) | MAE 3D Sàn (m) | MAE 3D Bàn/kệ (m) | MAE `H_bg` (m) | Acc phân lớp (%) | Phủ Conformal (%) | Thể tích TB (m³) | Thời gian 1-shot (s) |",
+                "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+            ]
+        )
+        calib_notes: List[str] = []
+        for bname, he in hbg_evals.items():
+            pq = he.get("prior_quality") or {}
+            sm = he.get("summary") or {}
+            hm = he.get("h_bg_mae_m") or {}
+            cs = he.get("conformal_summary") or {}
+            inl_pct = (100.0 * float(pq["floor_inlier_ratio"])) if pq.get("floor_inlier_ratio") is not None else None
+            lines.append(
+                f"| `{bname}` | `{pq.get('alignment_mode', 'n/a')}` | {_fmt(inl_pct, 1)} | "
+                f"{_fmt((sm.get('all') or {}).get('mae_m'), 4)} | "
+                f"{_fmt((sm.get('floor') or {}).get('mae_m'), 4)} | "
+                f"{_fmt((sm.get('elevated') or {}).get('mae_m'), 4)} | "
+                f"{_fmt(hm.get('all'), 4)} | {_fmt(he.get('elev_cls_acc_pct'), 1)} | "
+                f"{_fmt(cs.get('coverage_pct'), 1)} | {_fmt(cs.get('mean_volume_m3'), 4)} | "
+                f"{_fmt(pq.get('infer_time_sec'), 2)} |"
+            )
+            calib_notes.append(
+                f"`{bname}`: σ_pitch={_fmt(he.get('calib_std_pitch_deg'), 3)}°, "
+                f"σ_roll={_fmt(he.get('calib_std_roll_deg'), 3)}°, "
+                f"σ_h={_fmt(he.get('calib_std_h_m'), 4)} m, "
+                f"conformal=`{he.get('conformal_file', 'n/a')}`"
+            )
+
+        for bname, he in hbg_evals.items():
+            lines.extend(
+                [
+                    "",
+                    f"### 5b. Chi tiết từng dấu — `{bname}`",
+                    "",
+                    "| Dấu | Nhóm | `z_đo` (m) | `H_bg` (m) | `|ΔH_bg|` (m) | Nguồn Branch 1A | Sai số 3D (m) | Nhóm Conformal | Trong Ellipsoid? | Thể tích (m³) |",
+                    "|---|---|---:|---:|---:|---|---:|---|---:|---:|",
+                ]
+            )
+            for row in he.get("per_marker") or []:
+                hit_val = row.get("conformal_hit")
+                hit_txt = "Có" if hit_val is True else ("Không" if hit_val is False else "n/a")
+                lines.append(
+                    f"| `{row['id']}` | {row.get('surface_group', 'n/a')} | {_fmt(row.get('z_meas_m'), 2)} | "
+                    f"{_fmt(row.get('z_elev_hbg_m'), 3)} | {_fmt(row.get('abs_h_bg_err_m'), 3)} | "
+                    f"`{row.get('source', 'n/a')}` | {_fmt(row.get('err_3d_hbg_m'), 4)} | "
+                    f"`{row.get('stratum_3bin') or 'n/a'}` | {hit_txt} | "
+                    f"{_fmt(row.get('conformal_volume_m3'), 4)} |"
+                )
+
+        if calib_notes:
+            lines.extend(["", f"- *Độ bất định hiệu chuẩn (`calib_cov` 3×3)*: " + "; ".join(calib_notes) + "."])
+
+    fire4 = report.get("fire_frame_4layer")
+    if fire4:
+        lines.extend(
+            [
+                "",
+                "## 6. Kiểm chứng trọn bộ 4 Tầng trên ảnh lửa thật (--fire-image)",
+                "",
+                f"- Model Tầng 1: `{fire4.get('layer1_onnx', 'n/a')}`, Conformal: `{fire4.get('conformal_file', 'n/a')}`, "
+                f"có `H_bg`: `{'Có' if fire4.get('has_elevation_prior') else 'Không'}`, "
+                f"thời gian xử lý: {_fmt(fire4.get('infer_ms'), 1)} ms, "
+                f"số track: {int(fire4.get('n_tracks', 0))}.",
+                "",
+                "| Track | Route | Alert | Conf | Keypoint (u, v) | Toạ độ 3D (m) | Nguồn | `z_elev` (m) | Sai số 3D (m) | Sai số `Z=0` (m) | Trong Ellipsoid? |",
+                "|---:|---|---:|---:|---|---|---|---:|---:|---:|---:|",
+            ]
+        )
+        for tr in fire4.get("tracks") or []:
+            kpt = tr.get("kpt_uv")
+            kpt_txt = f"({kpt[0]:.1f}, {kpt[1]:.1f})" if kpt else "n/a"
+            hit_val = tr.get("conformal_hit")
+            hit_txt = "Có" if hit_val is True else ("Không" if hit_val is False else "n/a")
+            lines.append(
+                f"| {int(tr.get('track_id', 0))} | `{tr.get('route', 'n/a')}` | "
+                f"{'Có' if tr.get('alert') else 'Không'} | {_fmt(tr.get('conf'), 3)} | "
+                f"`{kpt_txt}` | `{_fmt_xyz(tr.get('xyz_world_m'))}` | `{tr.get('source') or 'n/a'}` | "
+                f"{_fmt(tr.get('z_elev_m'), 3)} | {_fmt(tr.get('err_3d_m'), 4)} | "
+                f"{_fmt(tr.get('err_3d_floor_Z0_m'), 4)} | {hit_txt} |"
+            )
+
     p.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return p
 
