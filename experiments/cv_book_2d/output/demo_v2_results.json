@@ -1,0 +1,202 @@
+{
+  "results": [
+    {
+      "index": 1,
+      "tag": "v3_floor",
+      "title": "v3/test (S1) | Floor",
+      "sample_id": "scene_00234_frame_000",
+      "image_size": [
+        640,
+        640
+      ],
+      "box_max_frac": 0.104,
+      "stage2_p_fire": 0.9761,
+      "stage2_ms": 7.37,
+      "dsnt_ms": 4.71,
+      "l2_raw_px": 4.727,
+      "l2_v8b_px": 0.649,
+      "effective_blend": [
+        1.0,
+        1.0
+      ],
+      "sigma_uv_px": [
+        3.36,
+        3.65
+      ],
+      "l3_l4_ms": 88.38,
+      "gt_surface": "floor",
+      "pred_surface": "floor",
+      "gt_z_elev_m": 0.0,
+      "pred_z_elev_m": 0.0,
+      "elev_prob": 0.0,
+      "gt_depth_z_m": 11.175,
+      "pred_depth_z_m": 11.189,
+      "err_3d_m": 0.0198,
+      "err_z0_m": 0.0198,
+      "conformal_hit_95": true,
+      "conformal_vol_m3": 0.0066,
+      "image_out": "D:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\demo_v2\\1_v3_floor_scene_00234_frame_000.png"
+    },
+    {
+      "index": 2,
+      "tag": "v3_elev",
+      "title": "v3/test (S1) | Elevated",
+      "sample_id": "scene_00232_frame_003",
+      "image_size": [
+        640,
+        640
+      ],
+      "box_max_frac": 0.0876,
+      "stage2_p_fire": 0.9787,
+      "stage2_ms": 8.0,
+      "dsnt_ms": 4.17,
+      "l2_raw_px": 4.39,
+      "l2_v8b_px": 1.355,
+      "effective_blend": [
+        1.0,
+        1.0
+      ],
+      "sigma_uv_px": [
+        2.83,
+        2.95
+      ],
+      "l3_l4_ms": 8.3,
+      "gt_surface": "elevated",
+      "pred_surface": "elev",
+      "gt_z_elev_m": 1.35,
+      "pred_z_elev_m": 1.343,
+      "elev_prob": 0.999,
+      "gt_depth_z_m": 11.141,
+      "pred_depth_z_m": 11.102,
+      "err_3d_m": 0.0464,
+      "err_z0_m": 8.3426,
+      "conformal_hit_95": true,
+      "conformal_vol_m3": 0.1597,
+      "image_out": "D:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\demo_v2\\2_v3_elev_scene_00232_frame_003.png"
+    },
+    {
+      "index": 3,
+      "tag": "xr6_floor",
+      "title": "XR-6 Unseen (DepthART) | Floor",
+      "sample_id": "L24_scene_0013_f00",
+      "image_size": [
+        640,
+        640
+      ],
+      "box_max_frac": 0.175,
+      "stage2_p_fire": 0.9825,
+      "stage2_ms": 2.78,
+      "dsnt_ms": 1.29,
+      "l2_raw_px": 6.166,
+      "l2_v8b_px": 0.575,
+      "effective_blend": [
+        1.0,
+        1.0
+      ],
+      "sigma_uv_px": [
+        4.83,
+        5.39
+      ],
+      "l3_l4_ms": 2.36,
+      "gt_surface": "floor",
+      "pred_surface": "floor",
+      "gt_z_elev_m": 0.0,
+      "pred_z_elev_m": 0.0,
+      "elev_prob": 0.0,
+      "gt_depth_z_m": 11.944,
+      "pred_depth_z_m": 11.927,
+      "err_3d_m": 0.0203,
+      "err_z0_m": 0.0203,
+      "conformal_hit_95": true,
+      "conformal_vol_m3": 0.0182,
+      "image_out": "D:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\demo_v2\\3_xr6_floor_L24_scene_0013_f00.png"
+    },
+    {
+      "index": 4,
+      "tag": "xr6_elev",
+      "title": "XR-6 Unseen (DepthART) | Elevated",
+      "sample_id": "L28_scene_0114_f00",
+      "image_size": [
+        640,
+        640
+      ],
+      "box_max_frac": 0.1746,
+      "stage2_p_fire": 0.9887,
+      "stage2_ms": 2.99,
+      "dsnt_ms": 1.39,
+      "l2_raw_px": 4.973,
+      "l2_v8b_px": 2.693,
+      "effective_blend": [
+        1.0,
+        1.0
+      ],
+      "sigma_uv_px": [
+        5.07,
+        4.8
+      ],
+      "l3_l4_ms": 2.84,
+      "gt_surface": "elevated",
+      "pred_surface": "elev",
+      "gt_z_elev_m": 0.864,
+      "pred_z_elev_m": 0.841,
+      "elev_prob": 0.994,
+      "gt_depth_z_m": 12.266,
+      "pred_depth_z_m": 12.318,
+      "err_3d_m": 0.0737,
+      "err_z0_m": 7.0141,
+      "conformal_hit_95": true,
+      "conformal_vol_m3": 1.8596,
+      "image_out": "D:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\demo_v2\\4_xr6_elev_L28_scene_0114_f00.png"
+    },
+    {
+      "index": 5,
+      "tag": "gold_cctv",
+      "title": "gold93 Real | CCTV-scale",
+      "sample_id": "test_240.jpg",
+      "image_size": [
+        1280,
+        720
+      ],
+      "box_max_frac": 0.1077,
+      "stage2_p_fire": 0.9697,
+      "stage2_ms": 2.52,
+      "dsnt_ms": 1.43,
+      "l2_raw_px": 6.325,
+      "l2_v8b_px": 4.777,
+      "effective_blend": [
+        1.0,
+        1.0
+      ],
+      "sigma_uv_px": [
+        3.43,
+        3.53
+      ],
+      "image_out": "D:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\demo_v2\\5_gold_cctv_test_240.png"
+    },
+    {
+      "index": 6,
+      "tag": "gold_ood",
+      "title": "gold93 Real | Close-up OOD",
+      "sample_id": "test_50.jpg",
+      "image_size": [
+        1920,
+        1080
+      ],
+      "box_max_frac": 0.5349,
+      "stage2_p_fire": 0.9893,
+      "stage2_ms": 5.67,
+      "dsnt_ms": 1.24,
+      "l2_raw_px": 5.346,
+      "l2_v8b_px": 5.346,
+      "effective_blend": [
+        0.0,
+        0.0
+      ],
+      "sigma_uv_px": [
+        34.05,
+        24.73
+      ],
+      "image_out": "D:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\output\\demo_v2\\6_gold_ood_test_50.png"
+    }
+  ]
+}

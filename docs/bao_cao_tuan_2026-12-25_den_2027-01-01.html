@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Báo cáo tuần 25/12/2026–01/01/2027 (Bản chi tiết 14 trang) · FireGrounder-4L v2</title>
+<style>
+  @page {
+    size: 297mm 210mm;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    color: #1e293b;
+    background: #ffffff;
+    font-size: 7.9pt;
+    line-height: 1.25;
+  }
+  .page {
+    width: 297mm;
+    height: 210mm;
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    page-break-after: always;
+    background: #ffffff;
+  }
+  .page:last-child { page-break-after: auto; }
+  .topbar {
+    height: 8.6mm;
+    background: #0d2235;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 9.5mm;
+    font-size: 7.45pt;
+    letter-spacing: 0.2px;
+  }
+  .topbar .left { font-weight: 700; color: #ffffff; }
+  .topbar .right { color: #cbd5e1; }
+  .content { padding: 3.3mm 9.5mm 7.8mm 9.5mm; }
+  .kicker { font-size: 7.15pt; color: #475569; margin-bottom: 0.7mm; font-weight: 600; }
+  h1 { font-size: 13.8pt; color: #0f2537; margin: 0 0 0.8mm 0; font-weight: 700; line-height: 1.15; }
+  .subtitle {
+    font-size: 7.45pt; color: #475569; margin: 0 0 1.6mm 0;
+    padding-bottom: 1.1mm; border-bottom: 1.5px solid #1d4e78;
+  }
+  h2 { font-size: 10.4pt; color: #0f2537; margin: 0 0 1.2mm 0; font-weight: 700; }
+  h3 { font-size: 8.15pt; color: #164e78; margin: 1.35mm 0 0.65mm 0; font-weight: 700; }
+  p { margin: 0 0 0.95mm 0; }
+  table {
+    width: 100%; border-collapse: collapse; margin-bottom: 1.3mm; font-size: 6.75pt;
+  }
+  table.tight { font-size: 6.35pt; }
+  table.tight th, table.tight td { padding: 0.75mm 1.15mm; }
+  th {
+    background: #102a42; color: #ffffff; text-align: left;
+    padding: 0.9mm 1.3mm; font-weight: 600; border: 0.5px solid #102a42;
+  }
+  td {
+    padding: 0.82mm 1.3mm; border-bottom: 0.5px solid #cbd5e1;
+    border-left: 0.5px solid #e2e8f0; border-right: 0.5px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr.hl td { background: #e6f4ea !important; font-weight: 600; }
+  tr.hl-blue td { background: #e8f3fa !important; font-weight: 600; }
+  tr.hl-warn td { background: #fef2f2 !important; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ctr { text-align: center; white-space: nowrap; }
+  .callout {
+    background: #e8f3fa; border-left: 3.5px solid #1d6fa5;
+    padding: 1.3mm 2.2mm; margin: 1.0mm 0 1.2mm 0; font-size: 7.0pt;
+    color: #0f2537; border-radius: 0 3px 3px 0; line-height: 1.28;
+  }
+  .callout.warn {
+    background: #fef2f2; border-left-color: #b91c1c; color: #450a0a;
+  }
+  .callout.green {
+    background: #e6f4ea; border-left-color: #15803d; color: #052e16;
+  }
+  .row { display: flex; gap: 3.0mm; align-items: stretch; }
+  .col-50 { flex: 1; min-width: 0; }
+  .col-44 { flex: 0.88; min-width: 0; }
+  .col-56 { flex: 1.12; min-width: 0; }
+  .col-42 { flex: 0.84; min-width: 0; }
+  .col-58 { flex: 1.16; min-width: 0; }
+  .col-46 { flex: 0.92; min-width: 0; }
+  .col-54 { flex: 1.08; min-width: 0; }
+  .col-45 { flex: 0.90; min-width: 0; }
+  .col-55 { flex: 1.10; min-width: 0; }
+  .col-48 { flex: 0.96; min-width: 0; }
+  .col-52 { flex: 1.04; min-width: 0; }
+  .img-box { text-align: center; margin-bottom: 0.75mm; }
+  .img-box img {
+    max-width: 100%; border: 0.6px solid #cbd5e1; border-radius: 3px; display: block; margin: 0 auto; object-fit: contain;
+  }
+  .caption {
+    font-size: 6.45pt; color: #475569; font-style: italic; margin-top: 0.4mm; text-align: center; line-height: 1.18;
+  }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.2mm; margin-top: 1.0mm; margin-bottom: 1.3mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5mm; margin-top: 1.0mm; margin-bottom: 1.2mm; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.6mm; margin-top: 0.6mm; margin-bottom: 1.0mm; }
+  .mini-card {
+    border: 0.8px solid #cbd5e1; border-top: 3px solid #102a42; border-radius: 4px;
+    padding: 1.35mm 1.9mm; background: #ffffff; font-size: 6.85pt; line-height: 1.24;
+  }
+  .mini-card.c1 { border-top-color: #b91c1c; }
+  .mini-card.c2 { border-top-color: #d97706; }
+  .mini-card.c3 { border-top-color: #0284c7; }
+  .mini-card.c4 { border-top-color: #15803d; }
+  .badge {
+    display: inline-block; padding: 0.12mm 1.2mm; border-radius: 2px;
+    font-size: 6.0pt; font-weight: 700; color: #fff; background: #102a42;
+  }
+  .badge.green { background: #15803d; }
+  .badge.blue { background: #0369a1; }
+  .badge.amber { background: #b45309; }
+  .badge.red { background: #b91c1c; }
+  ul.compact { margin: 0.3mm 0 0.5mm 0; padding-left: 3.4mm; font-size: 6.85pt; }
+  ul.compact li { margin-bottom: 0.38mm; }
+  code { background: #f1f5f9; padding: 0.05mm 0.5mm; border-radius: 2px; font-size: 6.35pt; font-family: Consolas, monospace; color: #0f2537; }
+  th code { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+  .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.2mm; margin: 1.0mm 0 1.4mm 0; }
+  .kpi {
+    background: #f8fafc; border: 0.8px solid #cbd5e1; border-left: 3px solid #1d4e78;
+    border-radius: 3px; padding: 1.0mm 1.6mm;
+  }
+  .kpi .val { font-size: 10.6pt; font-weight: 700; color: #0f2537; line-height: 1.1; }
+  .kpi .lbl { font-size: 6.3pt; color: #475569; margin-top: 0.25mm; }
+  .svg-wrap { border: 0.8px solid #cbd5e1; border-radius: 4px; background: #f8fafc; padding: 1.1mm 1.4mm; margin-bottom: 1.4mm; }
+  .eq-mini {
+    background: #f1f5f9; border-radius: 3px; padding: 0.9mm 1.4mm; margin: 0.6mm 0;
+    font-family: "Cambria Math", "Times New Roman", serif; font-size: 7.4pt; color: #0f2537; text-align: center;
+  }
+  .footer {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 6.2mm;
+    border-top: 0.5px solid #cbd5e1; padding: 0 9.5mm;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 6.65pt; color: #64748b; background: #ffffff;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== TRANG 1: TỔNG QUAN & SƠ ĐỒ KIẾN TRÚC VECTOR ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">BÁO CÁO TUẦN CHI TIẾT (14 TRANG) · 25/12/2026 – 01/01/2027</div>
+  </div>
+  <div class="content">
+    <div class="kicker">Nhánh <code>lab_v5/train</code> · Commits: <code>5c296bc</code> → <code>c63cb3d</code> → <code>f250287</code> (+ demo 2D/3D ngày 31/12/2026) · Chạy 100% CPU laptop <code>i3-1005G1 15W</code></div>
+    <h1>Báo cáo tuần 25/12–01/01: Kiến trúc FireGrounder-4L v2, 18 Hình minh họa, Benchmark đầy đủ &amp; Bộ đo W5–W8</h1>
+    <div class="subtitle">Chỉ dùng <b>1 camera giám sát cố định</b> để xác định tọa độ mét 3D <code>(X, Y, Z)</code> của gốc lửa — không LiDAR, không RGB-D, không bản vẽ 3D phòng.</div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="val">-95,25%</div><div class="lbl">Nén 3 mạng phụ (sidecar)<br><code>1,04M → 49,4K</code> params / <code>225 KB</code></div></div>
+      <div class="kpi"><div class="val">0,1209 m</div><div class="lbl"><code>v3/test</code> đơn khung (S1)<br>Đa khung Clean: <code>0,1135 m</code></div></div>
+      <div class="kpi"><div class="val">0,5572 m</div><div class="lbl"><code>XR-6</code> 6 phòng lạ (<code>DepthART</code>)<br>Recall trên cao: <code>100%</code> (0 FN)</div></div>
+      <div class="kpi"><div class="val">16,4–23,4 FPS</div><div class="lbl">CPU <code>fast_edge_cpu()</code><br>Tăng tốc <code>2,18–2,59×</code>, 0 FP</div></div>
+      <div class="kpi"><div class="val">4 lần đo</div><div class="lbl">Phòng thật W5–W8 tối giản<br>0 bàn cờ · 0 dây dọi · 5–10 phút</div></div>
+    </div>
+
+    <h3>Sơ đồ minh họa kiến trúc 4 tầng đóng băng <code>FireGrounder-4L v2</code> (~3,24M params tổng · 49.427 sidecar)</h3>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 1040 248" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;font-family:'Segoe UI',Arial,sans-serif;">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+          </marker>
+          <marker id="arrG" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+          </marker>
+        </defs>
+
+        <rect x="6" y="10" width="272" height="172" rx="7" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.6"/>
+        <rect x="6" y="10" width="272" height="23" rx="6" fill="#b91c1c"/>
+        <text x="142" y="25.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">TẦNG 1 · Phát hiện 2D &amp; Gốc lửa (CPU 16–23 FPS)</text>
+
+        <rect x="294" y="10" width="218" height="172" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+        <rect x="294" y="10" width="218" height="23" rx="6" fill="#d97706"/>
+        <text x="403" y="25.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">TẦNG 2 · Tự hiệu chuẩn &amp; Tia 3D</text>
+
+        <rect x="528" y="10" width="248" height="172" rx="7" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+        <rect x="528" y="10" width="248" height="23" rx="6" fill="#0284c7"/>
+        <text x="652" y="25.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">TẦNG 3 · Nâng 2D→3D &amp; Mặt đỡ H_bg</text>
+
+        <rect x="792" y="10" width="242" height="172" rx="7" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+        <rect x="792" y="10" width="242" height="23" rx="6" fill="#15803d"/>
+        <text x="913" y="25.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">TẦNG 4 · Lọc Thời gian &amp; Conformal 3D</text>
+
+        <rect x="18" y="42" width="248" height="28" rx="4" fill="#ffffff" stroke="#fca5a5" stroke-width="1.1"/>
+        <text x="142" y="54.5" font-size="9.5" font-weight="700" fill="#7f1d1d" text-anchor="middle">Tier-0 Scheduler + Static Bg Gate (thuần CV)</text>
+        <text x="142" y="65.5" font-size="8" fill="#475569" text-anchor="middle">EMA nền I_bg · Motion · NCC · RGB/IR · 0,88 ms</text>
+
+        <rect x="18" y="77" width="248" height="29" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="1.2"/>
+        <text x="142" y="89.5" font-size="9.5" font-weight="700" fill="#7f1d1d" text-anchor="middle">YOLO26n-Pose (3,19M · đóng băng)</text>
+        <text x="142" y="101" font-size="8" fill="#475569" text-anchor="middle">Backbone C3k2+SPPF+C2PSA · FPN/PAN P2–P5 · 768/384px</text>
+
+        <rect x="18" y="113" width="248" height="28" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="1.2"/>
+        <text x="142" y="125" font-size="9.2" font-weight="700" fill="#7f1d1d" text-anchor="middle">Stage-2 MicroContextVerifierV2 (31,6K / 140 KB)</text>
+        <text x="142" y="136" font-size="8" fill="#475569" text-anchor="middle">DW-Sep+SE/4+KD · AUC 0,9933 · F1 97,85% · 0,95 ms</text>
+
+        <rect x="18" y="148" width="248" height="28" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="1.2"/>
+        <text x="142" y="160" font-size="9.2" font-weight="700" fill="#7f1d1d" text-anchor="middle">DSNT v8b + adaptive_scale_gate (13,5K / 64 KB)</text>
+        <text x="142" y="171" font-size="8" fill="#475569" text-anchor="middle">CoordConv+FPN+Spatial Softmax · 1,77–1,96 px · 0,43 ms</text>
+
+        <rect x="306" y="46" width="194" height="39" rx="4" fill="#ffffff" stroke="#f59e0b" stroke-width="1.2"/>
+        <text x="403" y="60" font-size="9.5" font-weight="700" fill="#78350f" text-anchor="middle">6 Góc Gạch / 2 Tờ A4</text>
+        <text x="403" y="71.5" font-size="8" fill="#475569" text-anchor="middle">0 bàn cờ · 0 dây dọi · tự giải</text>
+        <text x="403" y="81" font-size="8" fill="#475569" text-anchor="middle">(f, k1, R, t) · IPPE-PnP / 8-DOF BA</text>
+
+        <rect x="306" y="95" width="194" height="36" rx="4" fill="#ffffff" stroke="#f59e0b" stroke-width="1.2"/>
+        <text x="403" y="109" font-size="9.4" font-weight="700" fill="#78350f" text-anchor="middle">Khử méo &amp; Dựng tia nhìn 3D</text>
+        <text x="403" y="121.5" font-size="8" fill="#475569" text-anchor="middle">cv2.undistort + Jacobian J = ∂P/∂(u,v)</text>
+
+        <rect x="306" y="140" width="194" height="35" rx="4" fill="#ffffff" stroke="#f59e0b" stroke-width="1.2"/>
+        <text x="403" y="153.5" font-size="9.4" font-weight="700" fill="#78350f" text-anchor="middle">IFT / PnP calib_cov (3×3 SPD)</text>
+        <text x="403" y="166" font-size="8" fill="#475569" text-anchor="middle">Lan truyền sai số (pitch, roll, h_cam)</text>
+
+        <rect x="540" y="46" width="224" height="39" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.2"/>
+        <text x="652" y="60" font-size="9.4" font-weight="700" fill="#0c4a6e" text-anchor="middle">Het-2S compact_64_32 (4,36K / 20,7 KB)</text>
+        <text x="652" y="71.5" font-size="8" fill="#475569" text-anchor="middle">MLP 32→64→32→5 · 6-fold Leave-Rooms-Out</text>
+        <text x="652" y="81" font-size="8" fill="#475569" text-anchor="middle">Xuất (p_elev, z_elev, σ_z, log Z, σ_Z)</text>
+
+        <rect x="540" y="95" width="224" height="36" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.2"/>
+        <text x="652" y="109" font-size="9.4" font-weight="700" fill="#0c4a6e" text-anchor="middle">Bayesian Joint MoP Fusion</text>
+        <text x="652" y="121.5" font-size="8" fill="#475569" text-anchor="middle">Hợp nhất H_bg + Het-2S + Clean-Floor Veto</text>
+
+        <rect x="540" y="140" width="224" height="35" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.2"/>
+        <text x="652" y="153.5" font-size="9.4" font-weight="700" fill="#0c4a6e" text-anchor="middle">Giao tia–mặt phẳng &amp; Σ_3D</text>
+        <text x="652" y="166" font-size="8" fill="#475569" text-anchor="middle">P_cam = (-h_eff / n·r)·r  +  Cov_3D (3×3)</text>
+
+        <rect x="804" y="46" width="218" height="39" rx="4" fill="#ffffff" stroke="#16a34a" stroke-width="1.2"/>
+        <text x="913" y="60" font-size="9.4" font-weight="700" fill="#14532d" text-anchor="middle">Đa lửa &amp; Lọc Khói Mờ</text>
+        <text x="913" y="71.5" font-size="8" fill="#475569" text-anchor="middle">ByteTrack 2 ngưỡng · 3D Mahal Match</text>
+        <text x="913" y="81" font-size="8" fill="#475569" text-anchor="middle">0 ID-switch khi cắt nhau · 0,40 ms</text>
+
+        <rect x="804" y="95" width="218" height="36" rx="4" fill="#ffffff" stroke="#16a34a" stroke-width="1.2"/>
+        <text x="913" y="109" font-size="9.4" font-weight="700" fill="#14532d" text-anchor="middle">Ray-Basis Anisotropic Kalman</text>
+        <text x="913" y="121.5" font-size="8" fill="#475569" text-anchor="middle">Tách trục dọc tia / ngang tia · 0,094 ms</text>
+
+        <rect x="804" y="140" width="218" height="35" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+        <text x="913" y="153.5" font-size="9.4" font-weight="700" fill="#14532d" text-anchor="middle">Mondrian Conformal 3D v2 (9,8 KB)</text>
+        <text x="913" y="166" font-size="8" fill="#166534" text-anchor="middle">Tọa độ (X,Y,Z) + Ellipsoid 95% (97,4–98,9%)</text>
+
+        <line x1="142" y1="70" x2="142" y2="76" stroke="#334155" stroke-width="1.3" marker-end="url(#arr)"/>
+        <line x1="142" y1="106" x2="142" y2="112" stroke="#334155" stroke-width="1.3" marker-end="url(#arr)"/>
+        <line x1="142" y1="141" x2="142" y2="147" stroke="#334155" stroke-width="1.3" marker-end="url(#arr)"/>
+        <line x1="403" y1="85" x2="403" y2="94" stroke="#334155" stroke-width="1.3" marker-end="url(#arr)"/>
+        <line x1="403" y1="131" x2="403" y2="139" stroke="#334155" stroke-width="1.3" marker-end="url(#arr)"/>
+        <line x1="652" y1="85" x2="652" y2="94" stroke="#334155" stroke-width="1.3" marker-end="url(#arr)"/>
+        <line x1="652" y1="131" x2="652" y2="139" stroke="#334155" stroke-width="1.3" marker-end="url(#arr)"/>
+        <line x1="913" y1="85" x2="913" y2="94" stroke="#334155" stroke-width="1.3" marker-end="url(#arr)"/>
+        <line x1="913" y1="131" x2="913" y2="139" stroke="#334155" stroke-width="1.3" marker-end="url(#arr)"/>
+
+        <line x1="278" y1="112" x2="293" y2="112" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+        <text x="285.5" y="106" font-size="6.8" font-weight="700" fill="#0f2537" text-anchor="middle">u,v,Σ</text>
+        <line x1="512" y1="112" x2="527" y2="112" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+        <text x="519.5" y="106" font-size="6.8" font-weight="700" fill="#0f2537" text-anchor="middle">r,n,h</text>
+        <line x1="776" y1="112" x2="791" y2="112" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+        <text x="783.5" y="106" font-size="6.8" font-weight="700" fill="#0f2537" text-anchor="middle">P,Σ₃D</text>
+
+        <rect x="6" y="194" width="1028" height="44" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="5,3"/>
+        <text x="24" y="213" font-size="9.5" font-weight="700" fill="#134e4a">NHÁNH NGOẠI TUYẾN 1-SHOT (chạy đúng 1 lần lúc lắp đặt camera · 0 ms GPU lúc vận hành):</text>
+        <text x="24" y="227" font-size="8.3" fill="#0f766e">Ảnh nền tĩnh phòng trống → MoGe-2 (ViT-S / ViT-B / ViT-L) hoặc DepthART → Căn ScaleShift3D + R_nrm + grad_smooth_ksize=5 → Bản đồ độ cao mặt đỡ H_bg (.npz)</text>
+        <path d="M 652 194 L 652 183" stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arrG)"/>
+        <text x="660" y="190" font-size="7.5" font-weight="700" fill="#0f766e">Tra cứu &lt; 0,06 ms/khung</text>
+        <rect x="868" y="201" width="152" height="30" rx="4" fill="#0f766e"/>
+        <text x="944" y="214" font-size="8.3" font-weight="700" fill="#ffffff" text-anchor="middle">RUNTIME ĐẦU RA</text>
+        <text x="944" y="225" font-size="7.8" fill="#ccfbf1" text-anchor="middle">(X,Y,Z) + Ellipsoid 95% + ID</text>
+      </svg>
+    </div>
+
+    <h3>Tổng hợp 5 nhóm kết quả hoàn thành trong tuần 25/12/2026 – 01/01/2027</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">Nhóm công việc</th>
+          <th style="width:12%;">Tầng / Commit</th>
+          <th style="width:42%;">Kết quả định lượng nổi bật</th>
+          <th style="width:24%;">Giá trị đóng góp</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hl">
+          <td><b>1. Nén &amp; nâng cấp sidecar v2</b></td>
+          <td>T1, T3 · <code>c63cb3d</code></td>
+          <td>3 mạng phụ giảm <b>-95,25%</b> tham số (<code>1,04M → 49,4K</code>), <code>4,11 MB → 225,1 KB</code> (<b>21,05×</b>); giữ <code>Stage-2</code> F1 <b>97,85%</b>, AUC <b>0,9933</b>.</td>
+          <td>Hệ thống cực gọn, nạp tức thì trên CPU biên.</td>
+        </tr>
+        <tr class="hl-blue">
+          <td><b>2. Khử bias <code>v8b</code> + <code>scale_gate</code></b></td>
+          <td>T1 → T3 · <code>f250287</code></td>
+          <td><code>dy_bias +0,810 → +0,368 px</code>; <code>v3/test</code> S1 đạt <b>0,1209 m</b> (đa khung <b>0,1135 m</b>); cổng OOD cắt <code>gold93</code> <code>15,60 → 14,97 px</code>, <code>0,000 px</code> lệch CCTV.</td>
+          <td>Vượt cả mốc Oracle CAD cũ (<code>0,146 m</code>) ở đơn &amp; đa khung.</td>
+        </tr>
+        <tr class="hl">
+          <td><b>3. Tăng tốc CPU <code>fast_edge_cpu()</code></b></td>
+          <td>T1 · <code>c63cb3d</code></td>
+          <td><code>fire2_active</code> <b>16,41 FPS</b> (2,18×); <code>nofire2_idle</code> <b>23,41 FPS</b> (2,59×, <b>0 FP</b>); <code>smoke1</code> <b>11,51 FPS</b> (2,33×, <b>0 FP</b>).</td>
+          <td>Chạy thời gian thực mượt trên laptop không GPU.</td>
+        </tr>
+        <tr class="hl-blue">
+          <td><b>4. Stress-test &amp; Kiểm toán vật lý</b></td>
+          <td>T2, T3 · <code>f250287</code></td>
+          <td><code>IFT calib_cov</code> giữ NLL âm mọi mức nhiễu; chứng minh 4–5 FP <code>L27</code> là <b>T-junction</b>; sửa <code>grad_smooth_ksize=5</code>; notebook Kaggle <code>ViT-L</code>.</td>
+          <td>Đủ bằng chứng cho mục <i>Robustness</i> &amp; <i>Failure Analysis</i>.</td>
+        </tr>
+        <tr class="hl">
+          <td><b>5. Bộ đo phòng thật W5–W8 siêu gọn</b></td>
+          <td>T2–T4 · <code>f250287</code></td>
+          <td><b>4 lần đo thước</b> (Mode <code>[0]</code>), <b>2 tờ A4</b>, kính lúp <b>4×/8×</b>, <code>markers_simple.txt</code>, <code>--eval-hbg</code> (<code>MoGe-2 vits/b/l</code>), Checks A–G <code>PASS</code>.</td>
+          <td>Giảm thời gian đo từ 60–90 phút xuống <b>5–10 phút</b>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Báo cáo tuần chi tiết 25/12/2026–01/01/2027 (14 trang, 18 hình)</span><span>1 / 14</span></div>
+</div>
+
+<!-- ==================== TRANG 2: NÉN SIDECAR v1 -> v2 & TIẾN TRÌNH 2D ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 2 · Nén sidecar (-95,25%), Chưng cất Stage-2 &amp; Tiến trình 2D (v7 → v8b + scale_gate)</div>
+  </div>
+  <div class="content">
+    <h2>Nén sidecar <code>v1 → v2</code> (-95,25%), Chưng cất Stage-2 &amp; Tiến trình 2D</h2>
+    <div class="row">
+      <div class="col-48">
+        <h3>1. Kiểm toán tham số &amp; trễ ORT (<code>paper_v2_4l.json</code>)</h3>
+        <table class="tight">
+          <thead>
+            <tr>
+              <th>Mạng phụ (sidecar)</th>
+              <th class="num">v1 (params / KB)</th>
+              <th class="num">v2 (params / KB)</th>
+              <th class="num">Tỷ lệ nén</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Stage-2 Verifier</code></td><td class="num">995.081 / 3.920,1</td><td class="num"><b>31.581 / 140,3</b></td><td class="num"><b>31,51× (-96,8%)</b></td></tr>
+            <tr><td><code>DSNT Refiner</code> (<code>v8b</code>)</td><td class="num">32.385 / 136,2</td><td class="num"><b>13.489 / 64,1</b></td><td class="num"><b>2,40× (-58,4%)</b></td></tr>
+            <tr><td><code>Het-2S Lifting</code></td><td class="num">12.965 / 54,3</td><td class="num"><b>4.357 / 20,7</b></td><td class="num"><b>2,98× (-66,4%)</b></td></tr>
+            <tr class="hl"><td><b>Tổng 3 sidecar</b></td><td class="num"><b>1.040.431 / 4.110,6</b></td><td class="num"><b>49.427 / 225,1</b></td><td class="num"><b>21,05× (-95,25%)</b></td></tr>
+          </tbody>
+        </table>
+
+        <h3>2. Chưng cất Stage-2: Teacher vs Student (<code>stage2_micro_v2_report.json</code>)</h3>
+        <table class="tight">
+          <thead>
+            <tr><th>Mô hình (4×160×160)</th><th class="num">AUC</th><th class="num">F1</th><th class="num">Prec / Rec</th><th class="num">FPR</th><th class="num">ORT med</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Teacher <code>mnv3s</code> (995K)</td><td class="num">0,9958</td><td class="num">97,88%</td><td class="num">96,7 / 99,1%</td><td class="num">3,43%</td><td class="num">1,747 ms</td></tr>
+            <tr class="hl"><td>Student <code>micro_v2</code> (31,6K)</td><td class="num"><b>0,9933</b></td><td class="num"><b>97,85%</b></td><td class="num"><b>98,0</b> / 97,7%</td><td class="num"><b>2,00%</b></td><td class="num"><b>0,945 ms</b></td></tr>
+          </tbody>
+        </table>
+
+        <h3>3. Tiến trình 2D: <code>Raw → v7 → v8 → v8b → +scale_gate</code></h3>
+        <table class="tight">
+          <thead>
+            <tr><th>Cấu hình</th><th class="num"><code>v3</code> L2 / P95</th><th class="num"><code>v3</code> bias</th><th class="num"><code>XR-6</code> L2 / bias</th><th class="num"><code>gold93</code> L2 / dy</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Raw YOLO26n-Pose</td><td class="num">6,33 / 12,69 px</td><td class="num">+3,698</td><td class="num">5,32 / +3,092</td><td class="num">14,72 / 3,99 px</td></tr>
+            <tr><td><code>v7_pw</code> (<code>b=0,75</code>)</td><td class="num">3,36 / 8,20 px</td><td class="num">+1,198</td><td class="num">2,91 / +1,164</td><td class="num">14,59 / 4,42 px</td></tr>
+            <tr><td><code>v7_pw</code> (<code>b=1,00</code>)</td><td class="num">2,61 / 6,85 px</td><td class="num">+0,365</td><td class="num">2,34 / +0,521</td><td class="num">14,74 / 4,64 px</td></tr>
+            <tr class="hl-warn"><td><code>v8</code> pre-debias (26/12)</td><td class="num">S1: 0,1673 m</td><td class="num">+0,810</td><td class="num">DA: 0,595 / +0,768</td><td class="num">—</td></tr>
+            <tr><td><code>v8b</code> (<code>b=0,75</code>)</td><td class="num">2,83 / 6,40 px</td><td class="num">+1,200</td><td class="num">2,43 / +0,968</td><td class="num">15,29 / 4,32 px</td></tr>
+            <tr class="hl-blue"><td><code>v8b</code> (<code>b=1,00</code>)</td><td class="num"><b>1,96 / 4,55 px</b></td><td class="num"><b>+0,368</b></td><td class="num"><b>1,77 / +0,260</b></td><td class="num">15,60 / 4,54 px</td></tr>
+            <tr class="hl"><td><b><code>v8b + scale_gate</code></b></td><td class="num"><b>1,96 / 4,55 px</b></td><td class="num"><b>+0,368</b></td><td class="num"><b>1,77 / +0,260</b></td><td class="num"><b>14,97 / 4,14 px</b></td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:6.45pt; color:#475569;">Độ trễ đo riêng từng module (CPU <code>i3-1005G1</code>): <code>static_bg_veto</code> <b>0,88 ms</b> · <code>stage2_micro_v2</code> <b>0,95 ms</b> med · <code>dsnt_v8_compact</code> <b>0,43 ms</b> med · <code>het2s_compact</code> <b>1,40 ms</b> · <code>joint_mop</code> <b>14,1 µs</b> · <code>aniso_filter</code> <b>94,2 µs</b> · <code>conformal</code> <b>62,4 µs</b>.</p>
+      </div>
+      <div class="col-52">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/paper_v2_4l.png" style="max-height:110mm;" alt="FireGrounder-4L v2 compression and benchmark overview">
+          <div class="caption">Hình 1. Tổng hợp nén mô hình <code>v1 → v2</code> (-95,25% sidecar), độ phủ Conformal v2, hiệu quả <code>calib_cov</code> Tầng 2 và độ trễ từng khối.</div>
+        </div>
+        <div class="callout" style="font-size:6.85pt;">
+          <b>Ghi chú mốc số liệu:</b> <code>paper_v2_4l.json</code> (26/12) đo <code>v8</code> trước khi khử bias (<code>v3/test S1 = 0,1673 m</code>, <code>XR-6 DA = 0,5950 m</code>). Bản đóng băng cuối ngày 29/12 thay bằng <code>v8b_debias_5part_leak_free</code> (<code>lambda_bias=1,5</code>, <code>wy_floor=0,75</code>, lọc <code>2.029/2.763</code> mẫu thực <code>rel_y∈[0,70;1,02]</code>) kéo <code>v3/test S1</code> về <b>0,1209 m</b> và <code>XR-6</code> về <b>0,5572 m</b>.
+        </div>
+        <div class="callout green" style="font-size:6.8pt;">
+          <b><code>adaptive_scale_gate</code> (không cần train lại):</b> Ramp mượt theo <code>max_frac∈[0,28;0,42]</code> và <code>area_frac∈[0,045;0,080]</code>. Thay đổi trên CCTV đúng bằng <b>0,000 px</b>, còn trên <code>gold93</code> (<code>avg_blend = 0,872</code>) cắt lệch cận cảnh <b>-0,636 px</b> (<code>dy: 4,536 → 4,137 px</code>).
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Nén sidecar, chưng cất Stage-2 &amp; tiến trình 2D</span><span>2 / 14</span></div>
+</div>
+
+<!-- ==================== TRANG 3: TỐC ĐỘ CPU FAST_EDGE_CPU & DSNT TRACKING / UNCERTAINTY ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 3 · Tăng tốc CPU fast_edge_cpu() (5 clip CCTV), bám vết DSNT &amp; bất định 2D→3D</div>
+  </div>
+  <div class="content">
+    <h2>Tăng tốc CPU thực chiến Tầng 1, bám vết <code>DSNT</code> &amp; lan truyền bất định <code>Σ_2D → Σ_3D</code></h2>
+    <div class="row" style="margin-bottom:1.4mm;">
+      <div class="col-50">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/paper_priority8_dsnt_tracking.png" style="max-height:66mm;" alt="DSNT inter-frame tracking benchmark">
+          <div class="caption">Hình 2. So sánh lập lịch <code>Tier-2 Track-ROI</code> &amp; <code>Tier-2.5 DSNT</code> giữa khung hình trên CPU (tăng tốc <code>2,46×</code> trên <code>fire2</code>, 0 báo giả trên <code>nofire2</code>).</div>
+        </div>
+      </div>
+      <div class="col-50">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/paper_dsnt_uncertainty_3d.png" style="max-height:66mm;" alt="Closed-loop 2D to 3D uncertainty propagation">
+          <div class="caption">Hình 3. Lan truyền bất định khép kín <code>Σ_2D → J Σ_2D Jᵀ</code>: (a) đường cong risk-coverage trên <code>gold93</code> (<code>ρ = 0,52</code> vs <code>0,04</code>), (b) kháng nhiễu khói mờ trên <code>v3/test</code>.</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Bảng đầy đủ 5 clip CCTV thực chiến: <code>baseline_v2</code> vs <code>fast_edge_cpu()</code> (<code>paper_layer1_fast_cpu.json</code>)</h3>
+    <table class="tight">
+      <thead>
+        <tr>
+          <th style="width:17%;">Clip (loại, số khung)</th>
+          <th style="width:13%;">Chế độ</th>
+          <th class="num" style="width:13%;">FPS (ms/f)</th>
+          <th class="num" style="width:7%;">Tăng</th>
+          <th class="ctr" style="width:11%;">Alert / FP</th>
+          <th class="ctr" style="width:7%;">Onset</th>
+          <th class="num" style="width:7%;">T0_skip</th>
+          <th class="num" style="width:7%;">T1_384</th>
+          <th class="num" style="width:7%;">T2_768</th>
+          <th class="num" style="width:11%;">T2_roi / T2.5</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td rowspan="2"><code>fire2_active</code><br>(cháy, 100f)</td><td><code>baseline_v2</code></td><td class="num">7,52 (133,0)</td><td class="num">1,00×</td><td class="ctr">98 / 100</td><td class="ctr">idx 2</td><td class="num">0 (0%)</td><td class="num">0 (0%)</td><td class="num">17 (17%)</td><td class="num">12 / 71 (71%)</td></tr>
+        <tr class="hl"><td><b><code>fast_edge_cpu</code></b></td><td class="num"><b>16,41 (60,9)</b></td><td class="num"><b>2,18×</b></td><td class="ctr"><b>98 / 100</b></td><td class="ctr"><b>idx 2</b></td><td class="num">0 (0%)</td><td class="num">0 (0%)</td><td class="num"><b>4 (4%)</b></td><td class="num">10 / <b>86 (86%)</b></td></tr>
+        <tr><td rowspan="2"><code>nofire2_idle</code><br>(trống, 60f)</td><td><code>baseline_v2</code></td><td class="num">9,03 (110,8)</td><td class="num">1,00×</td><td class="ctr">0 FP</td><td class="ctr">—</td><td class="num">10 (16,7%)</td><td class="num">44 (73,3%)</td><td class="num">6 (10,0%)</td><td class="num">0 / 0</td></tr>
+        <tr class="hl"><td><b><code>fast_edge_cpu</code></b></td><td class="num"><b>23,41 (42,7)</b></td><td class="num"><b>2,59×</b></td><td class="ctr"><b>0 FP</b></td><td class="ctr">—</td><td class="num"><b>26 (43,3%)</b></td><td class="num">34 (56,7%)</td><td class="num"><b>0 (0%)</b></td><td class="num">0 / 0</td></tr>
+        <tr><td rowspan="2"><code>smoke1</code><br>(khói, 54f)</td><td><code>baseline_v2</code></td><td class="num">4,95 (201,9)</td><td class="num">1,00×</td><td class="ctr">0 FP</td><td class="ctr">—</td><td class="num">3 (5,6%)</td><td class="num">36 (66,7%)</td><td class="num">15 (27,8%)</td><td class="num">0 / 0</td></tr>
+        <tr class="hl"><td><b><code>fast_edge_cpu</code></b></td><td class="num"><b>11,51 (86,9)</b></td><td class="num"><b>2,33×</b></td><td class="ctr"><b>0 FP</b></td><td class="ctr">—</td><td class="num"><b>18 (33,3%)</b></td><td class="num">34 (63,0%)</td><td class="num"><b>2 (3,7%)</b></td><td class="num">0 / 0</td></tr>
+        <tr><td rowspan="2"><code>nofire1</code><br>(trống, 66f)</td><td><code>baseline_v2</code></td><td class="num">20,09 (49,8)</td><td class="num">1,00×</td><td class="ctr">0 FP</td><td class="ctr">—</td><td class="num">25 (37,9%)</td><td class="num">41 (62,1%)</td><td class="num">0 (0%)</td><td class="num">0 / 0</td></tr>
+        <tr class="hl-warn"><td><code>fast_edge_cpu</code></td><td class="num">17,22 (58,1)</td><td class="num">0,86×</td><td class="ctr"><b>0 FP</b></td><td class="ctr">—</td><td class="num">28 (42,4%)</td><td class="num">38 (57,6%)</td><td class="num">0 (0%)</td><td class="num">0 / 0</td></tr>
+        <tr><td rowspan="2"><code>fire4</code><br>(cháy xa, 125f)</td><td><code>baseline_v2</code></td><td class="num">3,31 (301,8)</td><td class="num">1,00×</td><td class="ctr">16 ev</td><td class="ctr">idx 82</td><td class="num">0 (0%)</td><td class="num">39 (31,2%)</td><td class="num">80 (64,0%)</td><td class="num">2 / 4 (3,2%)</td></tr>
+        <tr class="hl-blue"><td><code>fast_edge_cpu</code></td><td class="num"><b>4,39 (227,8)</b></td><td class="num"><b>1,33×</b></td><td class="ctr">15 ev</td><td class="ctr">idx 106</td><td class="num">2 (1,6%)</td><td class="num">57 (45,6%)</td><td class="num"><b>53 (42,4%)</b></td><td class="num">5 / 8 (6,4%)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout green" style="font-size:6.95pt;">
+      <b>Cơ chế tăng tốc trên CPU Intel Ice Lake (2 nhân / 4 luồng):</b> tách phiên ONNX riêng (<code>YOLO 768px @ 2 threads</code> tránh nghẽn HyperThreading, nhanh hơn <b>2,38×</b> so với <code>4t</code>; <code>YOLO 384px @ 4 threads</code>), đưa <code>outside_cue</code> &amp; <code>flashover</code> qua nhánh <code>384px</code> trước khi leo thang <code>768px</code>, và tăng <code>dsnt_track_max_streak = 10</code>. <b>Ghi nhận đánh đổi thực tế:</b> trên <code>nofire1</code> (vốn 0 lần gọi 768px), chi phí kiểm <code>warm_cue</code> (31 khung) làm chậm nhẹ <code>20,09 → 17,22 FPS</code> (0,86×); trên <code>fire4</code> (cháy nhỏ chập chờn xa), khởi phát lùi từ khung <code>82 → 106</code> (+24f).
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Tăng tốc CPU thực chiến &amp; bám vết bất định DSNT</span><span>3 / 14</span></div>
+</div>
+
+<!-- ==================== TRANG 4: BENCHMARK 3D MOGE-2 SCALESHIFT3D+RNRM ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 4 · Định vị 3D đóng băng &amp; Căn chỉnh 1-Shot MoGe-2 ScaleShift3D + R_nrm</div>
+  </div>
+  <div class="content">
+    <h2>Benchmark 3D đóng băng (<code>v8b + compact_64_32 + Conformal v2</code>)</h2>
+    <div class="img-box" style="margin-bottom:1.2mm;">
+      <img src="../experiments/cv_book_2d/output/paper_p1_moge2_hbg.png" style="max-height:80mm;" alt="Priority-1 MoGe-2 ScaleShift3D + R_nrm benchmark">
+      <div class="caption">Hình 4. So sánh trực tiếp <code>NoPrior</code>, <code>DAv2</code>, <code>DepthART</code>, <code>MoGe-2 1-DOF scale1</code>, <code>MoGe-2 ScaleShift3D + R_nrm</code> và <code>S1</code> trên đúng stack sống <code>v8b</code> (<code>v3/test N=91</code> và <code>XR-6 N=231</code>).</div>
+    </div>
+
+    <div class="row">
+      <div class="col-58">
+        <h3>Bảng kết quả 3D đầu cuối đầy đủ (<code>paper_p1_moge2_hbg.json</code> &amp; đối chiếu v1)</h3>
+        <table class="tight">
+          <thead>
+            <tr>
+              <th>Tập / Cấu hình <code>H_bg</code></th>
+              <th class="num">All</th>
+              <th class="num">Sàn</th>
+              <th class="num">Bàn/kệ</th>
+              <th class="num">P95</th>
+              <th class="ctr">Cls (FP/FN)</th>
+              <th class="num">NLL</th>
+              <th class="num">Conf@95</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="hl-warn"><td>v1 · <code>XR-6</code> <code>DepthART</code> (cũ)</td><td class="num">0,6257 m</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="ctr">—</td><td class="num"><b>+1089,5</b></td><td class="num">86,6%</td></tr>
+            <tr><td>v1 · <code>v3/test</code> S1 (cũ)</td><td class="num">0,1558 m</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="ctr">—</td><td class="num">-5,926</td><td class="num">94,5%</td></tr>
+            <tr class="hl"><td><b><code>v3/test</code> · S1 (đơn)</b></td><td class="num"><b>0,1209 m</b></td><td class="num"><b>0,0819 m</b></td><td class="num"><b>0,2088 m</b></td><td class="num">0,530 m</td><td class="ctr"><b>100%</b> (0/0)</td><td class="num"><b>-3,970</b></td><td class="num"><b>98,9%</b></td></tr>
+            <tr class="hl-blue"><td><code>v3/test</code> · Temporal Clean</td><td class="num"><b>0,1135 m</b></td><td class="num"><b>0,0734 m</b></td><td class="num"><b>0,2037 m</b></td><td class="num"><b>0,292 m</b></td><td class="ctr"><b>100%</b> (0 flip)</td><td class="num">—</td><td class="num">Smoke: 0,154 m</td></tr>
+            <tr><td><code>v3/test</code> · <code>MoGe-2 SS3D+R_nrm</code></td><td class="num">0,1853 m</td><td class="num">0,0819 m</td><td class="num">0,4179 m</td><td class="num">0,833 m</td><td class="ctr">100% (0/0)</td><td class="num">-3,496</td><td class="num">98,9% (<code>0,247 m³</code>)</td></tr>
+            <tr><td><code>v3/test</code> · <code>NoPrior/DAv2/DepthART</code></td><td class="num">0,1868 m</td><td class="num">0,0819 m</td><td class="num">0,4231 m</td><td class="num">0,833 m</td><td class="ctr">100% (0/0)</td><td class="num">-3,48</td><td class="num">98,9%</td></tr>
+            <tr class="hl"><td><b><code>XR-6</code> · <code>DepthART</code> (6 phòng lạ)</b></td><td class="num"><b>0,5572 m</b></td><td class="num">0,3356 m</td><td class="num"><b>0,7176 m</b></td><td class="num"><b>2,063 m</b></td><td class="ctr"><b>98,3%</b> (4/<b>0</b>)</td><td class="num"><b>-2,391</b></td><td class="num"><b>97,4%</b></td></tr>
+            <tr class="hl-blue"><td><code>XR-6</code> · <code>MoGe-2 SS3D+R_nrm</code></td><td class="num">0,5679 m</td><td class="num"><b>0,3140 m</b></td><td class="num">0,7518 m</td><td class="num">2,213 m</td><td class="ctr">97,8% (4/1)</td><td class="num">-2,383</td><td class="num">96,1% (<code>0,503 m³</code>)</td></tr>
+            <tr><td><code>XR-6</code> · <code>NoPrior</code></td><td class="num">0,5818 m</td><td class="num">0,3356 m</td><td class="num">0,7600 m</td><td class="num">2,213 m</td><td class="ctr">97,8% (4/1)</td><td class="num">-2,365</td><td class="num">96,5%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-42">
+        <h3>Audit bản đồ nền <code>H_bg / Z_bg</code> thô</h3>
+        <table class="tight">
+          <thead><tr><th>Tập / Prior</th><th class="num"><code>clean_far</code></th><th class="num">inlier</th><th class="num"><code>|H_bg−z|</code></th><th class="num">Build/Q</th></tr></thead>
+          <tbody>
+            <tr><td><code>v3</code> <code>MoGe-2 1DOF</code></td><td class="num">8,70%</td><td class="num">0,226</td><td class="num">1,051 m</td><td class="num">306ms/46µs</td></tr>
+            <tr class="hl-blue"><td><code>v3</code> <code>SS3D+R_nrm</code></td><td class="num"><b>86,96%</b></td><td class="num"><b>0,720</b></td><td class="num"><b>0,510 m</b></td><td class="num">423ms/43µs</td></tr>
+            <tr><td><code>XR-6</code> <code>MoGe-2 1DOF</code></td><td class="num">6,03%</td><td class="num">0,290</td><td class="num">1,034 m</td><td class="num">339ms/41µs</td></tr>
+            <tr class="hl-blue"><td><code>XR-6</code> <code>SS3D+R_nrm</code></td><td class="num"><b>77,59%</b></td><td class="num"><b>0,705</b></td><td class="num">0,585 m</td><td class="num">571ms/31µs</td></tr>
+          </tbody>
+        </table>
+        <h3>Trần Oracle <code>H_bg</code> trên <code>XR-6</code></h3>
+        <table class="tight">
+          <thead><tr><th>Cấu hình prior</th><th class="num">All</th><th class="num">Bàn/kệ</th><th class="ctr"><code>inst</code></th></tr></thead>
+          <tbody>
+            <tr><td><code>MoGe-2 ViT-S</code> (hộp trơn)</td><td class="num">0,5679 m</td><td class="num">0,7518 m</td><td class="ctr">0,95</td></tr>
+            <tr class="hl-blue"><td>Giả lập <code>ViT-L</code> (2%, 3 cm)</td><td class="num"><b>0,4188 m</b></td><td class="num"><b>0,5332 m</b></td><td class="ctr">2,1</td></tr>
+            <tr class="hl"><td><b>Oracle <code>H_bg</code> (0 nhiễu)</b></td><td class="num"><b>0,2833 m</b></td><td class="num"><b>0,3412 m</b></td><td class="ctr">3,6</td></tr>
+          </tbody>
+        </table>
+        <div class="callout" style="font-size:6.45pt;">
+          <b>Phát hiện &amp; sửa lỗi:</b> hộp trơn màu làm <code>ViT-S</code> nhầm mặt bàn thành tường (<code>horiz_cos=0,088</code>, <code>0/134</code> hit). Đã sửa <code>grad_smooth_ksize=5</code> (khôi phục <code>z=0,853 m</code> dưới nhiễu 5%) &amp; tạo <code>Extract_MoGe2_ViTL_Kaggle.ipynb</code> (~4 phút GPU).
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Định vị 3D đơn/đa khung &amp; MoGe-2 ScaleShift3D+R_nrm</span><span>4 / 14</span></div>
+</div>
+
+<!-- ==================== TRANG 5: ABLATION TOÀN CHUỖI A0-A7 & CROSS-ROOM XR-6 ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 5 · Cắt bỏ toàn chuỗi 4 tầng (A0 → A7), Tổng quát hóa XR-6 &amp; Phân rã nguồn sai số</div>
+  </div>
+  <div class="content">
+    <h2>Cắt bỏ toàn chuỗi 4 tầng (<code>A0 → A7</code>), Tổng quát hóa 6 phòng lạ &amp; Phân rã sai số</h2>
+    <div class="row" style="margin-bottom:1.6mm;">
+      <div class="col-50">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/paper_full_4layer_ablation.png" style="max-height:86mm;" alt="Full 4-layer ablation A0 to A7">
+          <div class="caption">Hình 5. Nghiên cứu cắt bỏ từng tầng từ <code>A0</code> (chiếu tâm hộp <code>Z=0</code>: 6,39 m) đến <code>A7</code> (Edge INT8 5 MB: 0,23 m) trên <code>v3/test</code> và 6 phòng chưa từng thấy <code>XR-6</code> (thang log).</div>
+        </div>
+      </div>
+      <div class="col-50">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/paper_item4_cross_room_comparison.png" style="max-height:86mm;" alt="Cross-room 6 unseen layouts comparison">
+          <div class="caption">Hình 6. So sánh đặc trưng 22-D cũ (1 phòng) vs 32-D hình học Criminisi (huấn luyện 24 phòng) trên 6 phòng lạ và tập <code>v3/test</code>.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-50">
+        <h3>Phân rã nguồn sai số (<code>direction_b_error_attribution.json</code>, <code>N=91</code>)</h3>
+        <table class="tight">
+          <thead><tr><th>Mốc / Thành phần đóng góp lỗi</th><th class="num">MAE All</th><th class="num">MAE Elev</th><th class="ctr">Tỷ trọng / Ghi chú</th></tr></thead>
+          <tbody>
+            <tr><td><code>B0_floor_baseline</code> (<code>Z=0</code>, N=87)</td><td class="num">2,5103 m</td><td class="num">8,1269 m</td><td class="ctr">4 khung 1,92°: 64,37 m</td></tr>
+            <tr><td><code>B0_floor_uncapped</code></td><td class="num">5,2293 m</td><td class="num">16,1614 m</td><td class="ctr">Δ sàn giả = <b>+2,1571 m</b></td></tr>
+            <tr class="hl-blue"><td><code>B1_direction_b</code> (lớp gốc trước DSNT)</td><td class="num">0,3596 m</td><td class="num">0,3346 m</td><td class="ctr">Cls 100% (0 FP, 0 FN)</td></tr>
+            <tr><td><code>B2_oracle_surface</code> (nhãn mặt đúng)</td><td class="num">0,3596 m</td><td class="num">0,3346 m</td><td class="ctr">Δ surface = <b>0,0000 m</b></td></tr>
+            <tr><td><code>B3_oracle_z_plane</code> / <code>z_fused</code></td><td class="num">0,3385 / 0,3268</td><td class="num">—</td><td class="ctr">Δ z_pred = +0,0328 m</td></tr>
+            <tr class="hl"><td><b><code>Δ_2d</code> (phần lỗi do điểm gốc 2D)</b></td><td class="num"><b>+0,3385 m</b></td><td class="num">—</td><td class="ctr"><b>94,1% tổng sai số!</b></td></tr>
+            <tr><td><code>B4_oracle_2d_and_z</code></td><td class="num">2,41e-15 m</td><td class="num">—</td><td class="ctr">Khớp hình học tuyệt đối</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-50">
+        <h3>Tiến trình chính xác hóa toàn hệ thống <code>A0 → v2 Temporal</code> (<code>v3/test</code>)</h3>
+        <table class="tight">
+          <thead><tr><th>Mốc phát triển</th><th class="num">All MAE</th><th class="num">Sàn</th><th class="num">Bàn/kệ</th><th class="ctr">Giảm so với A0</th></tr></thead>
+          <tbody>
+            <tr><td><code>A0</code>: Tâm hộp <code>p_fire</code> (<code>Z=0</code>)</td><td class="num">6,389 m</td><td class="num">2,941 m</td><td class="num">15,440 m</td><td class="ctr">1,0×</td></tr>
+            <tr><td><code>A1</code>: + <code>FlameFoot</code> (IPM sàn)</td><td class="num">2,501 m</td><td class="num">0,341 m</td><td class="num">8,171 m</td><td class="ctr">2,55×</td></tr>
+            <tr><td><code>A2–A4</code>: + Lifting 32-D + Tầng 4</td><td class="num">0,366 m</td><td class="num">0,310 m</td><td class="num">0,491 m</td><td class="ctr">17,5×</td></tr>
+            <tr><td><code>v1</code> (+ <code>p_fire</code> Bridge, FP32)</td><td class="num">0,231 m</td><td class="num">0,098 m</td><td class="num">0,532 m</td><td class="ctr">27,7×</td></tr>
+            <tr class="hl-blue"><td><code>v2</code> Mesh-Free (<code>MoGe-2 SS3D</code>)</td><td class="num"><b>0,1853 m</b></td><td class="num">0,0819 m</td><td class="num">0,4179 m</td><td class="ctr"><b>34,5×</b></td></tr>
+            <tr class="hl"><td><b><code>v2</code> <code>v8b + 4,4K + S1</code> (đơn)</b></td><td class="num"><b>0,1209 m</b></td><td class="num"><b>0,0819 m</b></td><td class="num"><b>0,2088 m</b></td><td class="ctr"><b>52,8×</b></td></tr>
+            <tr class="hl"><td><b><code>v2</code> Temporal Clean (Kalman)</b></td><td class="num"><b>0,1135 m</b></td><td class="num"><b>0,0734 m</b></td><td class="num"><b>0,2037 m</b></td><td class="ctr"><b>56,3×</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Ablation toàn chuỗi A0–A7 &amp; tổng quát hóa XR-6</span><span>5 / 14</span></div>
+</div>
+
+<!-- ==================== TRANG 6: TẦNG 2 CALIB MODES, TẦNG 4 ANISO FILTER & IR/MULTIFIRE ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 6 · Hiệu chuẩn Tầng 2, Lọc bất đẳng phương Tầng 4, Chế độ IR ban đêm &amp; Đa đám cháy</div>
+  </div>
+  <div class="content">
+    <h2>Kiểm chứng chuyên sâu Tầng 2 (Calibration) &amp; Tầng 4 (Anisotropic KF, IR, Multi-Fire)</h2>
+    <div class="row" style="margin-bottom:1.2mm;">
+      <div class="col-50">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/paper_layer2_calib_modes.png" style="max-height:74mm;" alt="Layer 2 calibration modes comparison">
+          <div class="caption">Hình 7. So sánh chế độ hiệu chuẩn Tầng 2: <code>GeoCalib 1-shot</code> lệch <code>8,44–9,64 m</code> (góc <code>pitch</code> sai 4,05–5,20°), trong khi <code>2-Pt Field</code> đạt <code>0,23–0,30 m</code>.</div>
+        </div>
+      </div>
+      <div class="col-50">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/paper_anisotropic_3d_filter.png" style="max-height:74mm;" alt="Anisotropic 3D filter benchmark">
+          <div class="caption">Hình 8. Bộ lọc <code>M3 Anisotropic Info</code> tách trục dọc/ngang tia (tỷ lệ độ lợi <code>k_lat / k_depth = 35,5×</code>), khử mạnh gai độ sâu <code>Z</code> mà vẫn bám sát chuyển động ngang <code>X</code>.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="img-box" style="margin-bottom:1.1mm;">
+      <img src="../experiments/cv_book_2d/output/paper_priority10_ir_multifire.png" style="max-height:61mm;" alt="IR night mode and multi-fire 3D association">
+      <div class="caption">Hình 9. Chế độ hồng ngoại ban đêm (IR) và ghép vết đa đám cháy 3D: (A) khôi phục phát hiện nhấp nháy IR <code>0 → 100%</code> và chống cháy nền <code>35 → 97%</code>, (B) 3 đám cháy cắt nhau 60 khung đạt <b>0 ID-switch / IDF1 100%</b>, (C) kiểm chứng không hồi quy RGB (<code>Δ = 0,000</code>).</div>
+    </div>
+
+    <div class="callout green" style="font-size:6.9pt;">
+      <b>Tổng kết 3 bảo đảm thực chiến từ Hình 7–9:</b> (1) Tự hiệu chuẩn hình học theo mốc sàn thật vượt trội hoàn toàn phương pháp đoán góc từ 1 ảnh (<code>0,23–0,30 m</code> vs <code>8,44–9,64 m</code>); (2) Lọc bất đẳng phương theo hệ cơ sở tia <code>B_k</code> ngăn ngừa việc làm mờ chuyển động ngang trong khi triệt tiêu gai sâu dọc tia; (3) Khi chuyển sang ban đêm (IR xám) hoặc có nhiều đám cháy cắt chéo nhau, hệ thống giữ nguyên <b>100% IDF1 / 0 ID-switch</b> và <b>0,000 m</b> hồi quy trên chế độ RGB ban ngày.
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Hiệu chuẩn Tầng 2, lọc bất đẳng phương, IR &amp; đa đám cháy</span><span>6 / 14</span></div>
+</div>
+
+<!-- ==================== TRANG 7: STRESS-TEST HIỆU CHUẨN & T-JUNCTION ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 7 · Stress-test độ bền hiệu chuẩn (M=3 seeds) &amp; giới hạn vật lý T-junction</div>
+  </div>
+  <div class="content">
+    <h2>Độ bền sai số hiệu chuẩn (<code>M=3</code> seeds) &amp; Kiểm toán vật lý T-junction</h2>
+    <div class="row">
+      <div class="col-55">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/paper_calib_robustness.png" style="max-height:138mm;" alt="Calibration robustness stress test">
+          <div class="caption">Hình 10. Quét nhiễu hệ thống trên 4 trục hiệu chuẩn: (A) góc chúc <code>pitch</code>, (B) góc nghiêng <code>roll</code>, (C) độ cao <code>h_cam</code>, (D) sai số bấm <code>2-pt click</code>. Nét liền (<b>bật <code>IFT calib_cov</code></b>) bám sát mục tiêu phủ 95%, trong khi nét đứt (tắt <code>calib_cov</code>) sụp đổ mạnh.</div>
+        </div>
+      </div>
+      <div class="col-45">
+        <h3>Độ dốc độ nhạy &amp; đối chiếu <code>NoCov → IFT calib_cov</code></h3>
+        <table class="tight">
+          <thead>
+            <tr><th>Nhiễu / Độ dốc MAE</th><th class="num">Mức</th><th class="ctr"><code>v3</code> Conf@95</th><th class="ctr"><code>XR-6</code> Conf@95</th><th class="ctr"><code>XR-6</code> NLL</th></tr>
+          </thead>
+          <tbody>
+            <tr class="hl-blue"><td>Baseline</td><td class="num">0</td><td class="ctr">98,9 → <b>98,9%</b></td><td class="ctr">97,4 → <b>97,4%</b></td><td class="ctr">-2,39 → <b>-2,39</b></td></tr>
+            <tr><td>Pitch (<code>+0,703 m/°</code>)</td><td class="num">0,50°</td><td class="ctr">48,7 → <b>94,1%</b></td><td class="ctr">66,5 → <b>91,1%</b></td><td class="ctr">+2,47 → <b>-1,52</b></td></tr>
+            <tr><td>Pitch (<code>+0,703 m/°</code>)</td><td class="num">1,00°</td><td class="ctr">28,9 → <b>89,7%</b></td><td class="ctr">56,6 → <b>88,6%</b></td><td class="ctr">+16,7 → <b>-1,11</b></td></tr>
+            <tr><td>Pitch (<code>+0,703 m/°</code>)</td><td class="num">2,00°</td><td class="ctr">15,4 → <b>79,9%</b></td><td class="ctr">49,4 → <b>83,7%</b></td><td class="ctr">+68,4 → <b>-0,51</b></td></tr>
+            <tr><td>Roll (<code>+0,104 m/°</code>)</td><td class="num">3,00°</td><td class="ctr">50,5 → <b>91,2%</b></td><td class="ctr">68,0 → <b>90,9%</b></td><td class="ctr">+3,09 → <b>-1,53</b></td></tr>
+            <tr><td>Height (<code>+0,303 m/10cm</code>)</td><td class="num">0,10 m</td><td class="ctr">49,5 → <b>89,4%</b></td><td class="ctr">66,8 → <b>93,1%</b></td><td class="ctr">+0,72 → <b>-1,59</b></td></tr>
+            <tr><td>Height (<code>+0,303 m/10cm</code>)</td><td class="num">0,20 m</td><td class="ctr">37,7 → <b>87,9%</b></td><td class="ctr">60,8 → <b>90,5%</b></td><td class="ctr">+10,1 → <b>-1,22</b></td></tr>
+            <tr class="hl"><td>2-Pt (<code>+0,055 m/px</code>)</td><td class="num">2,0 px</td><td class="ctr">81,7 → <b>93,4%</b></td><td class="ctr">85,7 → <b>95,4%</b></td><td class="ctr">-1,85 → <b>-1,98</b></td></tr>
+            <tr class="hl"><td>2-Pt (<code>+0,055 m/px</code>)</td><td class="num">5,0 px</td><td class="ctr">55,3 → <b>89,4%</b></td><td class="ctr">72,4 → <b>92,1%</b></td><td class="ctr">+0,62 → <b>-1,61</b></td></tr>
+          </tbody>
+        </table>
+
+        <h3>Kiểm toán vật lý T-junction (<code>XR-6 L27</code>)</h3>
+        <div class="callout warn" style="font-size:6.8pt;">
+          <b>Kết luận chốt (đã ghi vào <code>AGENTS.md</code>):</b> 5 ca FP sàn xa trên GT keypoint (<code>L27_scene_0075_f00/f01</code>, <code>0083_f00</code>, <code>0089_f00/f01</code>, <code>gt_Z = 18,0–20,6 m</code>) <b>không phải</b> lỗi thảm tối mà là lửa sàn cháy <b>phía sau tủ/bàn tiền cảnh</b> (<code>obs0/1/4</code> ở <code>10,3–14,8 m</code>) bị chạm mép <code>0,0–1,8 px</code>.
+          <ul class="compact" style="margin-top:0.5mm;">
+            <li>Khi <code>has_fac == 1</code> trong tập train, tỷ lệ bàn/kệ:sàn bị lệch <b>37,3:1</b> (<code>634:17</code>).</li>
+            <li><code>compact_64_32</code> đạt <b>AUC = 0,9981</b>, FP <code>5/161</code> (<code>3,1%</code>), Recall <b>98,8%</b> (<code>2/162</code> FN).</li>
+            <li>Ép <code>FP=0</code> (<code>thr=0,94</code>) đẩy FN <code>2 → 16/162</code>; upweight <code>w_hn=8..20</code> hoặc <code>x37</code> đều tăng tổng lỗi (<code>7 → 8..9</code>).</li>
+            <li><b>Giữ nguyên trọng số, KHÔNG overfit <code>L27</code></b> — trình bày là <i>T-junction Bayes error</i>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Stress-test hiệu chuẩn &amp; giới hạn vật lý T-junction</span><span>7 / 14</span></div>
+</div>
+
+<!-- ==================== TRANG 8: ẢNH TEST TRỰC QUAN 2D & 4 TẦNG ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 8 · Ảnh test trực quan kiến trúc 4 tầng (6 ảnh đại diện)</div>
+  </div>
+  <div class="content">
+    <h2>Kết quả test trực quan <code>FireGrounder-4L v2</code> trên 6 ảnh đại diện</h2>
+    <div class="img-box" style="margin-bottom:1.2mm;">
+      <img src="../experiments/cv_book_2d/output/demo_v2_gallery.png" style="max-height:120mm;" alt="FireGrounder-4L v2 live inference gallery">
+      <div class="caption">Hình 11. Chạy thực tế stack đóng băng <code>v2</code> (<code>Stage-2 Micro + DSNT v8b + adaptive_scale_gate + compact_64_32 + Conformal v2</code>). Hộp xanh lá: lửa đã xác minh · <code>+</code> vàng: YOLO thô · Chấm đỏ: <code>DSNT v8b</code> · Vòng xanh ngọc: GT 2D · Elip cam: bất định <code>2σ_2D</code>.</div>
+    </div>
+    <table style="font-size:6.85pt;">
+      <thead>
+        <tr>
+          <th style="width:4%;">#</th>
+          <th style="width:24%;">Ảnh &amp; miền kiểm thử</th>
+          <th class="num" style="width:8%;"><code>Stage-2 p</code></th>
+          <th class="ctr" style="width:14%;">2D L2 (<code>YOLO → v8b</code>)</th>
+          <th class="ctr" style="width:7%;"><code>blend</code></th>
+          <th style="width:18%;">Phân loại &amp; <code>z_elev</code> (GT)</th>
+          <th class="num" style="width:9%;">Sai số <b>4L v2</b></th>
+          <th class="num" style="width:7%;">Sai số <code>Z=0</code></th>
+          <th class="ctr" style="width:9%;">Conf@95</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td><code>v3/test</code> Sàn · <code>scene_00234_f000</code></td><td class="num">0,976</td><td class="ctr">4,73 → <b>0,65 px</b></td><td class="ctr">1,00</td><td><code>FLOOR</code> 0,00 m (0,00)</td><td class="num"><b>0,0198 m</b></td><td class="num">0,020 m</td><td class="ctr"><b>HIT</b> (0,007 m³)</td></tr>
+        <tr class="hl"><td>2</td><td><code>v3/test</code> Bàn/kệ · <code>scene_00232_f003</code></td><td class="num">0,979</td><td class="ctr">4,39 → <b>1,35 px</b></td><td class="ctr">1,00</td><td><code>ELEV</code> <b>1,343 m</b> (1,350)</td><td class="num"><b>0,0464 m</b></td><td class="num">8,343 m</td><td class="ctr"><b>HIT</b> (0,160 m³)</td></tr>
+        <tr><td>3</td><td><code>XR-6</code> lạ · Sàn · <code>L24_0013_f00</code></td><td class="num">0,983</td><td class="ctr">6,17 → <b>0,57 px</b></td><td class="ctr">1,00</td><td><code>FLOOR</code> 0,00 m (0,00)</td><td class="num"><b>0,0203 m</b></td><td class="num">0,020 m</td><td class="ctr"><b>HIT</b> (0,018 m³)</td></tr>
+        <tr class="hl"><td>4</td><td><code>XR-6</code> lạ · Bàn/kệ · <code>L28_0114_f00</code></td><td class="num">0,989</td><td class="ctr">4,97 → <b>2,69 px</b></td><td class="ctr">1,00</td><td><code>ELEV</code> <b>0,841 m</b> (0,864)</td><td class="num"><b>0,0737 m</b></td><td class="num">7,014 m</td><td class="ctr"><b>HIT</b> (1,860 m³)</td></tr>
+        <tr><td>5</td><td><code>gold93</code> thật (CCTV) · <code>test_240.jpg</code></td><td class="num">0,970</td><td class="ctr">6,33 → <b>4,78 px</b></td><td class="ctr">1,00</td><td><i>Chỉ đánh giá 2D</i></td><td class="num">—</td><td class="num">—</td><td class="ctr">—</td></tr>
+        <tr class="hl-blue"><td>6</td><td><code>gold93</code> thật (OOD) · <code>test_50.jpg</code></td><td class="num">0,989</td><td class="ctr"><b>5,35 → 5,35 px</b></td><td class="ctr"><b>0,00</b></td><td><i>Cổng scale chặn lệch cận cảnh</i></td><td class="num">—</td><td class="num">—</td><td class="ctr">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Ảnh test trực quan 2D &amp; 4 tầng</span><span>8 / 14</span></div>
+</div>
+
+<!-- ==================== TRANG 9: KHÔNG GIAN 3D & MONDRIAN CONFORMAL ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 9 · Không gian 3D thế giới thực &amp; Ellipsoid tin cậy Mondrian Conformal v2</div>
+  </div>
+  <div class="content">
+    <h2>Không gian 3D phòng (<code>X_w, Y_w, Z_w</code>) &amp; Phân vị Mondrian Conformal 3D v2</h2>
+    <div class="row">
+      <div class="col-54">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/demo_v2_3d_scenes.png" style="max-height:138mm;" alt="3D world space scenes and conformal ellipsoids">
+          <div class="caption">Hình 12. 4 cảnh kiểm thử trong hệ tọa độ phòng <code>(X_w, Y_w, Z_w)</code>: tam giác đen (camera <code>C_w</code>), tia nét đứt cam (giao điểm sàn <code>Z=0</code> lệch <code>7,01–8,34 m</code>), mặt phẳng xanh lá (bàn/kệ thật), sao xanh (<code>GT</code>), chấm đỏ (<code>4L v2</code>) và ellipsoid Conformal 95% (<b>4/4 HIT</b>).</div>
+        </div>
+      </div>
+      <div class="col-46">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/paper_theory_and_conformal_3d.png" style="max-height:92mm;" alt="Monocular ray-plane theory and Mondrian Conformal 3D">
+          <div class="caption">Hình 13. Lý thuyết định vị tia–mặt phẳng đơn mắt và hiệu quả thu gọn thể tích vùng tin cậy của <code>Mondrian Conformal 3D</code> so với ellipsoid cầu đẳng hướng.</div>
+        </div>
+        <h3>Phân vị <code>mondrian_conformal_3d_v2.json</code> (<code>N=179</code>, <code>reg=0,015 m</code>)</h3>
+        <table class="tight">
+          <thead><tr><th>Nhóm phân tầng</th><th class="ctr"><code>n</code></th><th class="num"><code>q(α=0,05)</code></th><th class="num"><code>q(0,10)</code></th><th class="num"><code>q(0,20)</code></th></tr></thead>
+          <tbody>
+            <tr class="hl"><td><code>floor</code></td><td class="ctr">76</td><td class="num"><b>1,5432</b></td><td class="num">1,3612</td><td class="num">0,9262</td></tr>
+            <tr class="hl-blue"><td><code>elev_fused</code></td><td class="ctr">86</td><td class="num"><b>1,9063</b></td><td class="num">1,4856</td><td class="num">1,0833</td></tr>
+            <tr><td><code>elev_direct_or_lowconf</code></td><td class="ctr">17</td><td class="num"><b>3,1087</b></td><td class="num">3,1087</td><td class="num">2,1544</td></tr>
+            <tr><td><i>Global pooled (aniso)</i></td><td class="ctr"><i>179</i></td><td class="num"><i>1,7533</i></td><td class="num"><i>1,4421</i></td><td class="num"><i>1,0358</i></td></tr>
+          </tbody>
+        </table>
+        <div class="callout green" style="font-size:6.75pt;">
+          <b>Ý nghĩa hình học:</b> Vùng bất định Conformal tự kéo dài đúng dọc theo <b>tia nhìn camera</b> (trục sâu kém chắc chắn hơn trục ngang), bao trọn <code>100%</code> (4/4) điểm thật ở cự ly <code>11,1–12,3 m</code> với thể tích sàn siêu nhỏ (<code>0,007–0,018 m³</code>).
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Không gian 3D &amp; Ellipsoid tin cậy Conformal 95%</span><span>9 / 14</span></div>
+</div>
+
+<!-- ==================== TRANG 10: LƯỚI 2×2 ẢNH THỰC TẾ, LỌC BÁO GIẢ & TOP CA LỖI ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 10 · Kiểm chứng trực quan: Video CCTV, Lọc báo giả, 6 cảnh thực &amp; Top 6 ca lỗi trên cao</div>
+  </div>
+  <div class="content">
+    <h2>Lưới kiểm chứng trực quan đa kịch bản (Video CCTV · Báo giả · Ảnh thực · Top 6 ca lỗi)</h2>
+    <div class="row" style="margin-bottom:1.6mm;">
+      <div class="col-50">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/demo_fire2_4layer_preview.png" style="max-height:70mm;" alt="Real CCTV fire2 4-layer preview">
+          <div class="caption">Hình 14. Chạy 4 tầng trên video CCTV lửa thật <code>fire2</code>: phát hiện sớm (khung 2), bám ổn định tâm chân lửa và chiếu 3D liên tục trên CPU.</div>
+        </div>
+      </div>
+      <div class="col-50">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/report_stage2_veto_showcase.png" style="max-height:70mm;" alt="Stage-2 false-positive veto showcase">
+          <div class="caption">Hình 15. Các ca báo giả điển hình (đèn LED trắng, phản xạ cam, ánh sáng mạnh) bị mạng <code>Stage-2 MicroContextVerifierV2</code> phủ quyết chính xác.</div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-50">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/report_visual_verification_grid.png" style="max-height:70mm;" alt="Visual verification grid on real fire and indoor negative images">
+          <div class="caption">Hình 16. Kiểm chứng trên 3 ảnh lửa thực (<code>test_491</code>, <code>test_240</code>, <code>test_837</code>: Stage-2 giữ <code>p_fire = 0,98–0,99</code>) và 3 ảnh âm trong nhà (0 phát hiện, 0 ms Stage-2).</div>
+        </div>
+      </div>
+      <div class="col-50">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/direction_b_top_errors.png" style="max-height:70mm;" alt="Top 6 elevated scene errors in Direction-B W3">
+          <div class="caption">Hình 17. Top 6 ca sai số lớn nhất nhóm bàn/kệ (<code>direction_b_top_errors.png</code>): phần lớn do lệch điểm gốc 2D ở góc nhìn hẹp (<code>scene_00208</code> lệch 12,8 px, trong khi <code>z_elev</code> dự đoán 2,17 m vs 2,15 m).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Lưới 4 ảnh kiểm chứng trực quan đa kịch bản</span><span>10 / 14</span></div>
+</div>
+
+<!-- ==================== TRANG 11: H_BG PHÒNG THẬT & BENCHMARK 2D SOTA (10 CẤU HÌNH) ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 11 · Bản đồ H_bg trên phòng thật &amp; Benchmark 2D SOTA trực tiếp (10 cấu hình)</div>
+  </div>
+  <div class="content">
+    <h2>Bản đồ <code>H_bg</code> phòng thật &amp; So sánh 2D SOTA trực tiếp trên cùng CPU (<code>i3-1005G1</code>)</h2>
+    <div class="row">
+      <div class="col-44">
+        <div class="img-box">
+          <img src="../experiments/cv_book_2d/output/paper_static_elevation_prior_real_rooms.png" style="max-height:132mm;" alt="1-Shot H_bg elevation prior on real indoor rooms">
+          <div class="caption">Hình 18. Bản đồ độ cao nền tĩnh 1-shot <code>H_bg</code> trên ảnh phòng thật có kết cấu tường/bàn/ghế rõ ràng: tách sạch sàn (<code>≈0 m</code>) và bàn/kệ (<code>0,5–1,4 m</code>) chỉ từ <b>1 ảnh nền duy nhất</b>.</div>
+        </div>
+      </div>
+      <div class="col-56">
+        <h3>Bảng 1. Benchmark 2D SOTA (93 ảnh lửa + 448 ảnh âm trong nhà, <code>paper_2d_sota_comparison.json</code>)</h3>
+        <table class="tight">
+          <thead>
+            <tr>
+              <th style="width:27%;">Mô hình</th>
+              <th style="width:14%;">Giao thức</th>
+              <th class="num" style="width:9%;">Params</th>
+              <th class="num" style="width:9%;">Size</th>
+              <th class="num" style="width:10%;">CPU ms/f</th>
+              <th class="num" style="width:9%;">Rec@0,5</th>
+              <th class="num" style="width:8%;">F1@0,5</th>
+              <th class="num" style="width:14%;">BASE MAE / Med</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>YOLOv9s (D-Fire, 640)</td><td>Cross-domain Box</td><td class="num">7,29M</td><td class="num">15,2 MB</td><td class="num">1.026,2</td><td class="num">23,66%</td><td class="num">37,61%</td><td class="num">35,58 / 20,10 px</td></tr>
+            <tr><td>YOLO12s (D-Fire, 640)</td><td>Cross-domain Box</td><td class="num">9,25M</td><td class="num">18,9 MB</td><td class="num">465,6</td><td class="num">25,81%</td><td class="num">41,03%</td><td class="num">41,64 / 22,58 px</td></tr>
+            <tr><td>RT-DETR-L (D-Fire, 640)</td><td>Cross-domain Box</td><td class="num">32,81M</td><td class="num">66,2 MB</td><td class="num">2.449,9</td><td class="num">53,76%</td><td class="num">64,94%</td><td class="num">39,33 / 14,90 px</td></tr>
+            <tr><td>Teacher YOLO26s-Pose (FP32)</td><td>Same-domain Pose</td><td class="num">10,19M</td><td class="num">21,0 MB</td><td class="num">683,2</td><td class="num">97,85%</td><td class="num">89,22%</td><td class="num">12,61 / 4,77 px</td></tr>
+            <tr><td>V4 Baseline (YOLO26n-Pose)</td><td>Same-domain Pose</td><td class="num">2,86M</td><td class="num">12,9 MB</td><td class="num">366,0</td><td class="num">90,32%</td><td class="num">86,60%</td><td class="num">15,96 / 7,97 px</td></tr>
+            <tr><td>V5 Hard-Neg (FP32)</td><td>Same-domain Pose</td><td class="num">2,86M</td><td class="num">12,9 MB</td><td class="num">463,2</td><td class="num">93,55%</td><td class="num">88,32%</td><td class="num">14,77 / 6,66 px</td></tr>
+            <tr><td>V5 Hard-Neg (INT8)</td><td>Same-domain Pose</td><td class="num">2,86M</td><td class="num">5,0 MB</td><td class="num">559,1</td><td class="num">91,40%</td><td class="num">89,01%</td><td class="num">15,34 / 7,00 px</td></tr>
+            <tr><td>Ours V6-KD 3ep (INT8)</td><td>Same-domain Pose</td><td class="num">2,86M</td><td class="num">5,0 MB</td><td class="num">286,8</td><td class="num">94,62%</td><td class="num"><b>93,12%</b></td><td class="num">18,36 / 11,18 px</td></tr>
+            <tr><td>Ours V6-KD 12ep (FP32)</td><td>Same-domain Pose</td><td class="num">2,86M</td><td class="num">12,9 MB</td><td class="num">366,0</td><td class="num">94,62%</td><td class="num">91,67%</td><td class="num">14,72 / 6,95 px</td></tr>
+            <tr><td>Ours V6-KD 12ep (INT8)</td><td>Same-domain Pose</td><td class="num">2,86M</td><td class="num">5,0 MB</td><td class="num"><b>177,4</b></td><td class="num">93,55%</td><td class="num">90,16%</td><td class="num">16,09 / 7,73 px</td></tr>
+            <tr class="hl"><td><b>4L v2 (CCTV + <code>v8b + gate</code>)</b></td><td><b>Pose + DSNT</b></td><td class="num"><b>3,19M+45K</b></td><td class="num"><b>6,1+0,2 MB</b></td><td class="num"><b>16–23 FPS*</b></td><td class="num"><b>95,03% F1†</b></td><td class="num"><b>0,45% FPR†</b></td><td class="num"><b>1,96 / 14,97 px</b></td></tr>
+          </tbody>
+        </table>
+        <div class="callout green" style="font-size:6.8pt; margin-top:1.2mm;">
+          <b>Kết luận 2D:</b> Các bộ dò hộp <code>YOLOv9s</code> / <code>YOLO12s</code> / <code>RT-DETR-L</code> lệch gốc lửa <b>35,6–41,6 px</b> và chậm <code>466–2.450 ms</code> trên CPU. Bản <code>4L v2</code> kết hợp <code>DSNT v8b + adaptive_scale_gate</code> giảm lệch gốc xuống <b>1,96 px</b> trên <code>v3/test</code> (<code>XR-6: 1,77 px</code>) và <b>14,97 px</b> trên <code>gold93</code>, đồng thời đạt tốc độ <code>16,4–23,4 FPS</code> qua <code>fast_edge_cpu()</code>.
+        </div>
+        <p style="font-size:6.35pt; color:#475569; margin-top:0.8mm;"><i>†Chỉ số <code>95,03% F1 / 0,45% FPR</code> kế thừa từ bản <code>V6-Soup + Stage-2</code> trên 541 ảnh thực trong nhà. *Tốc độ <code>fast_edge_cpu()</code> đo trên <code>fire2_active</code> (16,41 FPS) &amp; <code>nofire2_idle</code> (23,41 FPS).</i></p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · H_bg phòng thật &amp; benchmark 2D SOTA trực tiếp</span><span>11 / 14</span></div>
+</div>
+
+<!-- ==================== TRANG 12: BENCHMARK 3D SOTA & TÓM TẮT CÔNG THỨC LÕI ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 12 · Benchmark 3D đo trực tiếp trên cùng dữ liệu &amp; CPU + Tóm tắt công thức lõi 4 tầng</div>
+  </div>
+  <div class="content">
+    <h2>Bảng 2. So sánh trực tiếp 3D SOTA trên <code>v3/test</code> (<code>paper_3d_sota_comparison.json</code> + v2 cuối)</h2>
+    <table class="tight">
+      <thead>
+        <tr>
+          <th style="width:28%;">Phương pháp / Baseline</th>
+          <th style="width:20%;">Yêu cầu đầu vào</th>
+          <th class="num" style="width:6%;">N</th>
+          <th class="num" style="width:9%;">All MAE</th>
+          <th class="num" style="width:8%;">Sàn</th>
+          <th class="num" style="width:8%;">Bàn/kệ</th>
+          <th class="num" style="width:7%;">≤0,5 m</th>
+          <th class="num" style="width:7%;">≤1,0 m</th>
+          <th class="num" style="width:7%;">T3–4 ms</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>DAv2 Metric-Indoor (Zero-Shot, 24,8M)</td><td>Chỉ <code>K</code></td><td class="num">92</td><td class="num">7,493 m</td><td class="num">7,135 m</td><td class="num">8,313 m</td><td class="num">0,0%</td><td class="num">0,0%</td><td class="num">3.142,5</td></tr>
+        <tr><td>Chiếu tâm hộp lửa xuống sàn (<code>Z=0</code>)</td><td><code>h + tilt + K</code> (no FlameFoot)</td><td class="num">87</td><td class="num">6,389 m</td><td class="num">2,941 m</td><td class="num">15,440 m</td><td class="num">0,0%</td><td class="num">8,0%</td><td class="num">3,00</td></tr>
+        <tr><td>Chỉ giả định mặt sàn phẳng (IPM)</td><td><code>h + tilt + K</code> (no lifting)</td><td class="num">87</td><td class="num">2,501 m</td><td class="num">0,341 m</td><td class="num">8,171 m</td><td class="num">60,9%</td><td class="num">71,3%</td><td class="num">0,16</td></tr>
+        <tr><td>FireGrounder-4L v1 (FP32, Zero-Calib)</td><td><code>h + tilt + K</code> (no mesh)</td><td class="num">91</td><td class="num">0,366 m</td><td class="num">0,310 m</td><td class="num">0,491 m</td><td class="num">75,8%</td><td class="num">98,9%</td><td class="num">4,43</td></tr>
+        <tr><td>FireGrounder-4L v1 (+<code>p_fire</code> Bridge FP32)</td><td><code>h + tilt + K + residual</code></td><td class="num">91</td><td class="num">0,231 m</td><td class="num">0,098 m</td><td class="num">0,532 m</td><td class="num">82,4%</td><td class="num">97,8%</td><td class="num">5,92</td></tr>
+        <tr><td>FireGrounder-4L v1 (+<code>p_fire</code> Bridge INT8)</td><td><code>h + tilt + K + residual</code></td><td class="num">92</td><td class="num">0,250 m</td><td class="num">0,137 m</td><td class="num">0,508 m</td><td class="num">80,4%</td><td class="num">98,9%</td><td class="num">6,10</td></tr>
+        <tr class="hl-blue"><td><i>Oracle CAD Mesh RayCast (Raw V6-FP32)</i></td><td><i>Bản vẽ 3D CAD + exact pose</i></td><td class="num">89</td><td class="num"><i>0,304 m</i></td><td class="num"><i>0,341 m</i></td><td class="num"><i>0,215 m</i></td><td class="num"><i>87,6%</i></td><td class="num"><i>98,9%</i></td><td class="num"><i>14,02</i></td></tr>
+        <tr class="hl-blue"><td><i>Oracle CAD Mesh RayCast (+<code>p_fire</code> Bridge)</i></td><td><i>Bản vẽ 3D CAD + exact pose</i></td><td class="num">88</td><td class="num"><i>0,146 m</i></td><td class="num"><i>0,144 m</i></td><td class="num"><i>0,149 m</i></td><td class="num"><i>95,5%</i></td><td class="num"><i>98,9%</i></td><td class="num"><i>4,93</i></td></tr>
+        <tr class="hl-blue"><td><b>FireGrounder-4L v2 (<code>MoGe-2 SS3D</code>)</b></td><td><b><code>h + tilt + K</code> + 1-shot <code>H_bg</code></b></td><td class="num">91</td><td class="num"><b>0,1853 m</b></td><td class="num"><b>0,0819 m</b></td><td class="num">0,4179 m</td><td class="num">—</td><td class="num"><b>100,0%</b></td><td class="num"><b>~1,45</b></td></tr>
+        <tr class="hl"><td><b>FireGrounder-4L v2 (<code>v8b + 4,4K + S1</code>)</b></td><td><b><code>h + tilt + K + S1</code></b></td><td class="num">91</td><td class="num"><b>0,1209 m</b></td><td class="num"><b>0,0819 m</b></td><td class="num"><b>0,2088 m</b></td><td class="num">—</td><td class="num"><b>100,0%</b></td><td class="num"><b>~1,40</b></td></tr>
+        <tr class="hl"><td><b>FireGrounder-4L v2 Temporal (Clean)</b></td><td><b>+ Ray-Basis Kalman</b></td><td class="num">91</td><td class="num"><b>0,1135 m</b></td><td class="num"><b>0,0734 m</b></td><td class="num"><b>0,2037 m</b></td><td class="num">—</td><td class="num"><b>100,0%</b></td><td class="num"><b>~1,56</b></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout green" style="font-size:7.05pt; margin-bottom:2.0mm;">
+      <b>So sánh nổi bật trên cùng dữ liệu <code>v3/test</code>:</b> <code>FireGrounder-4L v2</code> chính xác hơn <b>62×</b> so với <code>Depth Anything V2 Metric-Indoor</code> (<code>0,1209 m</code> vs <code>7,493 m</code>), chính xác hơn <b>20,7×</b> so với chiếu sàn <code>IPM Z=0</code> (<code>0,1209 m</code> vs <code>2,501 m</code>; riêng lửa bàn/kệ giảm <b>39×</b> từ <code>8,171 → 0,2088 m</code>), nhanh hơn <b>2.200×</b> ở nhánh 3D–4 (<code>1,4 ms</code> vs <code>3.142 ms</code>), và vượt mốc <i>Oracle CAD Mesh + p_fire</i> cũ (<code>0,146 m</code>).
+    </div>
+
+    <h3>Tóm tắt hệ công thức toán học lõi của 4 tầng <code>FireGrounder-4L v2</code></h3>
+    <div class="grid2">
+      <div class="mini-card c1">
+        <b>Tầng 1 · Bất định 2D &amp; Cổng <code>adaptive_scale_gate</code></b>
+        <div class="eq-mini">Σ<sub>2D</sub> = <i>s</i><sub>cal</sub><sup>2</sup> Cov<sub><i>P</i></sub>(<i>u</i>,<i>v</i>) + <i>λ</i><sub>dis</sub> <b>d</b><b>d</b><sup>T</sup> + <i>σ</i><sub>min</sub><sup>2</sup> <b>I</b><sub>2</sub></div>
+        <div class="eq-mini"><i>g</i><sub>scale</sub> = min(clip((0,42−<i>f</i><sub>max</sub>)/0,14), clip((0,080−<i>f</i><sub>area</sub>)/0,035))</div>
+        <span style="font-size:6.35pt; color:#475569;"><code>s_cal=0,60</code>, <code>λ_dis=0,25</code>, <code>σ_min=1,5 px</code>; <code>β_x = β_ref · g_scale</code> giữ nguyên <code>0,000 px</code> trên CCTV.</span>
+      </div>
+      <div class="mini-card c2">
+        <b>Tầng 2 · Tự hiệu chuẩn IAC 8-DOF &amp; Hiệp phương sai IFT</b>
+        <div class="eq-mini"><i>û</i> = −(<i>a</i><sub>1</sub><i>b</i><sub>1</sub> + <i>a</i><sub>2</sub><i>b</i><sub>2</sub>) / (<i>a</i><sub>1</sub><sup>2</sup> + <i>a</i><sub>2</sub><sup>2</sup>), &nbsp; <i>f</i><sub>cand</sub> = <i>û</i><sup>−1/2</sup></div>
+        <div class="eq-mini">Σ<sub><i>θ</i></sub> = <i>σ</i><sub>eff</sub><sup>2</sup>(<b>J</b><sub><i>r</i></sub><sup>T</sup><b>J</b><sub><i>r</i></sub>+10<sup>−8</sup><b>I</b>)<sup>−1</sup>, &nbsp; Σ<sub>calib</sub> = <b>G</b>Σ<sub><i>θ</i></sub><b>G</b><sup>T</sup></div>
+        <span style="font-size:6.35pt; color:#475569;">Winding guard 2 tờ A4: <code>2A_signed &lt; -1,0 px²</code>; TRF <code>soft_l1 (f_scale=2,0)</code>; <code>n_cam = [sin r cos p, -cos r cos p, -sin p]ᵀ</code>.</span>
+      </div>
+      <div class="mini-card c3">
+        <b>Tầng 3 · Giao tia, Criminisi 10-D &amp; <code>ScaleShift3D + R_nrm</code></b>
+        <div class="eq-mini"><i>Z</i> = −<i>h</i><sub>eff</sub> / (<b>n</b><sub>cam</sub><sup>T</sup><b>r</b>), &nbsp; <i>z</i><sub>elev,svm</sub> = <i>h</i><sub>cam</sub>(1 − <b>n</b><sup>T</sup><b>r</b><sub>top</sub> / <b>n</b><sup>T</sup><b>r</b><sub>bot</sub>)</div>
+        <div class="eq-mini"><i>H</i><sub>bg</sub> = clip(<i>h</i><sub>cam</sub> + <b>n</b><sup>T</sup>(<i>s</i><b>P</b>+<b>t</b>), 0, <i>h</i><sub>cam</sub>−0,10)</div>
+        <span style="font-size:6.35pt; color:#475569;"><code>compact_64_32</code> (4.357 params), Rodrigues <code>R_nrm</code> + 3 vòng Huber-IRLS (<code>δ=0,05</code>) + <code>grad_smooth_ksize=5</code>.</span>
+      </div>
+      <div class="mini-card c4">
+        <b>Tầng 4 · Ray-Basis Kalman &amp; Mondrian Conformal 3D</b>
+        <div class="eq-mini"><b>P</b><sub>pred</sub> = <b>R</b><sub>rot</sub><b>P</b><sub><i>k</i>−1</sub><b>R</b><sub>rot</sub><sup>T</sup> + <b>Q</b>(Δ<i>t</i>), &nbsp; <b>R</b><sub>rot</sub> = <b>B</b><sub><i>k</i></sub><b>B</b><sub><i>k</i>−1</sub><sup>T</sup></div>
+        <div class="eq-mini"><i>V</i>(<i>E</i><sub><i>α</i></sub>) = (4/3)<i>π</i> <i>q</i><sub><i>g</i></sub><sup>3</sup> √(det <b>Σ̃</b>)</div>
+        <span style="font-size:6.35pt; color:#475569;">Mahal gate <code>τ_hard=12,0</code>, Huber <code>τ_H=2,795</code>, Joseph update; <code>q(0,05)={1,543; 1,906; 3,109}</code>.</span>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Benchmark 3D trực tiếp &amp; tóm tắt công thức lõi 4 tầng</span><span>12 / 14</span></div>
+</div>
+
+<!-- ==================== TRANG 13: ĐỐI CHIẾU BÀI BÁO 2024–2026 & 3 MẠNG GIÁO TRÌNH ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 13 · Đối chiếu công trình quốc tế (2024–2026) &amp; nền tảng giáo trình DL</div>
+  </div>
+  <div class="content">
+    <h2>Đối chiếu 7 nhóm bài báo quốc tế (2024–2026) &amp; 3 Mạng giáo trình ở Tầng 1</h2>
+    <table style="font-size:6.85pt; margin-bottom:2.0mm;">
+      <thead>
+        <tr>
+          <th style="width:21%;">Bài báo &amp; Nguồn</th>
+          <th style="width:26%;">Phương pháp &amp; số liệu công bố</th>
+          <th style="width:25%;">Hạn chế khi áp vào CCTV 3D</th>
+          <th style="width:28%;">Lợi thế của FireGrounder-4L v2</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>DDAF</b> (Tao et al.)<br><i>PLOS ONE</i> 2024</td>
+          <td>Phát hiện hộp lửa rồi lấy đáy hộp làm gốc lửa (chạy lại nội bộ Home-Fire: lệch <code>95,99 px</code>).</td>
+          <td>Không học trực tiếp keypoint gốc lửa; dễ báo nhầm nền phức tạp.</td>
+          <td>Học thẳng <code>FlameFoot</code> + <code>DSNT v8b</code> có cổng OOD (<code>gold93: 14,97 px</code>, <code>CCTV: 1,77–1,96 px</code>).</td>
+        </tr>
+        <tr>
+          <td><b>Xie et al. (2024)</b> &amp;<br><b>Feng &amp; Zhang (2025)</b></td>
+          <td>Định vị 2D/3D trên mặt phẳng đỡ đã biết trước (sàn / bàn cố định).</td>
+          <td>Phụ thuộc nhãn độ cao mặt đỡ biết sẵn; sai hàng mét khi cháy khác sàn.</td>
+          <td>Tự phân loại sàn/bàn-kệ (<b>98,3–100%</b>) + ước lượng <code>z_elev</code> bất đẳng phương &amp; <code>H_bg</code>.</td>
+        </tr>
+        <tr>
+          <td><b>GeoCalib</b> (ECCV 2024)<br><b>AnyCalib</b> (ICCV 2025)</td>
+          <td>Tự suy thông số nội tại ống kính và góc nghiêng sơ bộ từ 1 ảnh bất kỳ.</td>
+          <td>Không xác định được độ cao <code>h_cam</code> và bất định pose; mô hình nặng (~6,0 s).</td>
+          <td>6 góc gạch / 2 tờ A4 tự giải đồng thời <code>(f, k1, R, t)</code> + <code>IFT calib_cov</code>.</td>
+        </tr>
+        <tr>
+          <td><b>RGB-D vs LiDAR</b> (Kim)<br>MDPI <i>JMSE</i>, 10/2026</td>
+          <td>Đo lửa buồng máy tàu: RGB-D lệch <code>7,5–51,8 cm</code> (2–5 m); LiDAR trung vị <code>1,12–1,81 m</code>.</td>
+          <td>RGB-D <b>mất tín hiệu &gt; 6 m</b>; tia laser LiDAR xuyên qua lửa trúng tường sau.</td>
+          <td>1 camera CCTV thường, <b>không bị lỗi laser xuyên lửa</b>, đạt <b>0,1135–0,1209 m</b> (<code>v3/test</code>).</td>
+        </tr>
+        <tr>
+          <td><b>Depth Pro</b> (ICLR 2025)<br><b>MoGe-2</b> (2025)</td>
+          <td>Độ sâu mét / point-map + pháp tuyến nét từ 1 ảnh (~0,3 s GPU).</td>
+          <td>Rất nặng (<code>331–952M</code> params), không chạy từng khung trên CPU.</td>
+          <td>Chỉ chạy <b>1 lần lúc lắp</b> tạo <code>H_bg</code> (<code>--moge-model vitl</code>); lúc chạy chỉ tra <code>&lt;0,06 ms</code>.</td>
+        </tr>
+        <tr>
+          <td><b>NexFire Pro</b><br>MDPI <i>Fire</i>, 2026</td>
+          <td>YOLO11s + trừ nền MOG2 + vẽ tay vùng loại trừ: F1 <code>0,70</code> (10–20 FPS desktop).</td>
+          <td>Phải vẽ tay vùng cấm từng camera; không xuất tọa độ 3D mét.</td>
+          <td>Tự lọc nền tĩnh <code>I_bg</code>, chạy <b>16,4–23,4 FPS CPU</b>, xuất đủ 3D + Conformal 95%.</td>
+        </tr>
+        <tr>
+          <td><b>YOLOF-MLD / CDU-YOLO</b><br>(09–10/2026)</td>
+          <td>Chưng cất nhẹ trên Pi 5 (<code>+62%</code> FPS) hoặc <code>94,9%</code> mAP trên RTX 3080.</td>
+          <td>Chỉ phát hiện hộp 2D, chưa định vị được điểm gốc hay tọa độ 3D mét.</td>
+          <td>Nén 3 mạng phụ <b>-95,25%</b>, chạy CPU laptop không GPU, đầy đủ 3D + độ tin cậy.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>3 mạng học sâu từ giáo trình Deep Learning / Thị giác máy tính ở Tầng 1</h3>
+    <div class="grid3">
+      <div class="mini-card c1">
+        <b>1. FireBase-YOLO26n-Pose</b> <span class="badge red">3,19M</span>
+        <ul class="compact" style="margin-top:0.5mm;">
+          <li><b>One-Stage Detector (YOLO)</b> + <b>Keypoint Head</b></li>
+          <li>Backbone <b>CSP / ResNet-style</b> (<code>C3k2</code>) + <b>SPPF</b> + <b>Self-Attention</b> (<code>C2PSA</code>)</li>
+          <li><b>FPN + PANet</b> mở rộng xuống nhánh <b><code>P2</code> (stride 4)</b> bắt lửa nhỏ ở xa.</li>
+        </ul>
+      </div>
+      <div class="mini-card c2">
+        <b>2. MicroContextVerifierV2</b> <span class="badge amber">31,6K</span>
+        <ul class="compact" style="margin-top:0.5mm;">
+          <li><b>MobileNet-style CNN:</b> Depthwise-Separable Conv + <b>Residual</b> + <code>Hardswish</code></li>
+          <li><b>SENet</b> (<i>Squeeze-and-Excitation</i> channel attention)</li>
+          <li><b>Dilated Conv</b> + <b>Masked Context Pooling</b>, học qua <b>KD</b> từ MNV3-S.</li>
+        </ul>
+      </div>
+      <div class="mini-card c3">
+        <b>3. AdditiveFPN_CoordDSNT (<code>v8b</code>)</b> <span class="badge blue">13,5K</span>
+        <ul class="compact" style="margin-top:0.5mm;">
+          <li><b>Encoder–Decoder + FPN cộng</b> (<code>1×1</code> lateral + bilinear upsample)</li>
+          <li><b>CoordConv</b> (ghép kênh tọa độ <code>x, y</code> vào crop <code>64×64</code>)</li>
+          <li><b>DSNT / Spatial Softmax</b> <code>32×32</code> → tọa độ sub-pixel + bất định <code>Σ_2D</code> khả vi.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout" style="font-size:7.0pt;">
+      <b>Ghi chú minh bạch:</b> Bảng Trang 11–12 là số liệu <b>đo trực tiếp</b> trên cùng dữ liệu &amp; CPU. Bảng Trang 13 (trừ phép chạy lại DDAF nội bộ) trích từ kết quả công bố trên tập dữ liệu riêng của từng nhóm tác giả nhằm đối chiếu khách quan về yêu cầu phần cứng và khoảng trống nghiên cứu.
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Đối chiếu bài báo quốc tế &amp; mạng giáo trình</span><span>13 / 14</span></div>
+</div>
+
+<!-- ==================== TRANG 14: BỘ CÔNG CỤ W5–W8 & LỘ TRÌNH TUẦN TỚI ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Định vị lửa 3D bằng một camera CCTV thường</div>
+    <div class="right">Trang 14 · Thực nghiệm phòng thật W5–W8 tối giản (4 lần đo), Checks A–G &amp; lộ trình tuần tới</div>
+  </div>
+  <div class="content">
+    <h2>Bộ công cụ đo phòng thật W5–W8 siêu tối giản &amp; Lộ trình tuần tới</h2>
+    <div class="row">
+      <div class="col-44">
+        <div class="row" style="gap:1.8mm; margin-bottom:1.0mm;">
+          <div class="col-50">
+            <div class="img-box">
+              <img src="../experiments/cv_book_2d/output/w4_selftest/real_room_markers_overlay_fast.png" style="max-height:46mm;" alt="Fast 6-corner self-calib overlay">
+              <div class="caption">Fast 6 góc gạch (<code>k1=-0,22</code>, <code>1,0 px</code>)</div>
+            </div>
+          </div>
+          <div class="col-50">
+            <div class="img-box">
+              <img src="../experiments/cv_book_2d/output/w4_selftest/real_room_markers_overlay.png" style="max-height:46mm;" alt="Classic chessboard reference overlay">
+              <div class="caption">Bản cổ điển (biết trước <code>K</code>)</div>
+            </div>
+          </div>
+        </div>
+        <h3>Kết quả <code>--self-test</code> (Checks A–G <code>PASS</code>)</h3>
+        <table class="tight">
+          <thead><tr><th>Chế độ / Kiểm tra</th><th class="num">All MAE</th><th class="num">Bỏ méo / Ghi chú</th></tr></thead>
+          <tbody>
+            <tr><td>Classic 2-pt (biết <code>K</code>)</td><td class="num">0,0197 m</td><td class="num">0,1280 m</td></tr>
+            <tr><td>Classic 4-pt PnP (biết <code>K</code>)</td><td class="num">0,0251 m</td><td class="num">Reproj 0,36 px</td></tr>
+            <tr class="hl"><td>Fast 6 góc gạch (<code>1,0 px</code>)</td><td class="num"><b>0,0199 m</b></td><td class="num"><b>0,1729 m</b> (<code>f</code> 0,34%)</td></tr>
+            <tr class="hl-blue"><td>2 tờ A4 (<code>land/port @0,5 px</code>)</td><td class="num"><b>0,0127 / 0,0149</b></td><td class="num">Exact <code>5,2e-14</code></td></tr>
+            <tr><td>Loupe + <code>markers_simple.txt</code></td><td class="num">1,09e-8 m</td><td class="num">Round-trip exact</td></tr>
+            <tr class="hl"><td><code>H_bg moge2_synth</code> (0 <code>z_đo</code>)</td><td class="num"><b>0,0282 m</b></td><td class="num">Cls/Conf <b>100%</b></td></tr>
+            <tr><td><code>H_bg depthart_synth</code> (0 <code>z_đo</code>)</td><td class="num">0,1507 m</td><td class="num">Conf <b>100%</b> (FP T3)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-56">
+        <h3>4 nâng cấp W5–W8 rút xuống còn đúng <b>4 lần đo thước</b> (<code>5–10 phút</code>)</h3>
+        <div class="grid2">
+          <div class="mini-card c4"><b>1. Mode <code>[0]</code> hộp vuông góc gạch:</b> đặt chân/hộp khít <code>(ix, iy)</code> → chỉ đo <code>L_gạch</code> + 3 <code>z_đo</code>, bỏ hẳn dây dọi &amp; thước xiên.</div>
+          <div class="mini-card c3"><b>2. Chế độ 2 tờ A4:</b> cho sàn gỗ/thảm/bê tông (<code>--two-a4-offset</code>, khuyến nghị <code>portrait</code>, chống bấm ngược <i>winding</i>).</div>
+          <div class="mini-card c2"><b>3. Kính lúp <code>4×/8×</code> + <code>markers_simple.txt</code>:</b> phím <code>z</code> đổi zoom giữ <code>σ_click &lt; 0,5 px</code>; bỏ hỏi đáp terminal.</div>
+          <div class="mini-card c1"><b>4. <code>--eval-hbg</code> + <code>--moge-model vitl</code>:</b> so <code>Z=0</code> vs <code>H_bg</code> tự đoán vs Oracle <code>z_đo</code> + Conformal 95% (+ <code>--fire-image</code>).</div>
+        </div>
+
+        <h3>Giới hạn đã biết &amp; Kế hoạch tuần 01/01–08/01/2027</h3>
+        <table class="tight">
+          <thead>
+            <tr><th style="width:18%;">Ưu tiên</th><th style="width:31%;">Đầu việc / Vấn đề</th><th style="width:51%;">Hành động cụ thể &amp; Đầu ra</th></tr>
+          </thead>
+          <tbody>
+            <tr class="hl">
+              <td><b>#1 · Bắt buộc</b><br>01–05/01</td>
+              <td>Thực nghiệm phòng thật <b>W5–W8</b><br><i>(mảnh ghép cuối nộp báo)</i></td>
+              <td>Chụp <code>room_scene.jpg</code> + 4 lần đo thước (<code>T4–T6 ≥ 30×30 cm</code>) → chạy <code>verify_real_room_markers.py --markers-file markers_simple.txt --eval-hbg both --moge-model vitl</code>.</td>
+            </tr>
+            <tr class="hl-blue">
+              <td><b>#2 · Tùy chọn</b><br>~4 phút GPU</td>
+              <td>Ablation <code>MoGe-2 ViT-L</code> trên <code>v3/test</code> &amp; <code>XR-6</code></td>
+              <td>Chạy <code>Extract_MoGe2_ViTL_Kaggle.ipynb</code> trên Kaggle T4/P100 lấy <code>.cache_moge2_vitl_*.npz</code> so trực tiếp với <code>ViT-S</code>.</td>
+            </tr>
+            <tr>
+              <td><b>#3 · Tinh chỉnh</b><br>05–08/01</td>
+              <td>Ngưỡng <code>warm_cue</code> (<code>fire4</code>) &amp; Bản thảo LaTeX</td>
+              <td>Khắc phục độ trễ khởi phát <code>+24f</code> ở <code>fire4</code>, ghép bảng W5–W8 &amp; mục <i>Failure Mode T-junction</i> vào bản thảo nộp hội nghị.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout green" style="font-size:6.85pt;">
+          <b>Trạng thái kho mã nguồn:</b> Commit <code>5c296bc</code> → <code>c63cb3d</code> → <code>f250287</code> đã đẩy sạch lên <code>lab_v5/train</code>. Tài liệu đi kèm: <code>docs/thong_ke_tuan_2026-12-25_den_2027-01-01.md</code> · <code>docs/HUONG_DAN_THUC_NGHIEM_PHONG_THAT_W5_W8.md</code> · <code>docs/LUU_Y_THUC_NGHIEM_W5_W8.md</code>.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Thực nghiệm phòng thật W5–W8 &amp; lộ trình tuần tới</span><span>14 / 14</span></div>
+</div>
+
+</body>
+</html>
