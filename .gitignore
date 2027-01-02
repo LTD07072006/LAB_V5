@@ -93,3 +93,5 @@ experiments/real_room_w5_w8/phong1_full/05_bao_cao_ban_kia/
 experiments/ibims1_public_3d_eval/data/
 experiments/ibims1_public_3d_eval/cache_*/
 experiments/bowfire_public_2d_eval/data/
+experiments/phase_a_eval/phase_a_firesense_ckpt.json
+experiments/cv_book_2d/v7_pipeline/kaggle_v7_assets/

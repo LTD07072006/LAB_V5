@@ -1,0 +1,19 @@
+{
+  "id": "tdl070706/flamefoot-v7-b0-homographic-prep",
+  "title": "FlameFoot V7 B0 Homographic Adaptation & RT-DETR Screening",
+  "code_file": "Prepare_V7_Homographic_DFire_Kaggle.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "sayedgamal99/smoke-fire-detection-yolo",
+    "tdl070706/v6-teacher-weight",
+    "tdl070706/flamefoot-v7-assets"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

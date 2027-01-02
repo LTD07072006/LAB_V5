@@ -1,0 +1,38 @@
+{
+  "bundle_dir": "d:\\LAB\\FireGrounder-V3\\experiments\\cv_book_2d\\v7_pipeline\\kaggle_v7_assets",
+  "total_size_mb": 235.32,
+  "files": {
+    "dataset-metadata.json": 0.0,
+    "fasdd_cv_hn_600.zip": 71.764,
+    "firebase_yolo26n_pose_v7.yaml": 0.002,
+    "firebase_yolo26s_pose_v7.yaml": 0.002,
+    "rtdetr_l_best.pt": 63.153,
+    "synth_cctv_3d_v7.zip": 100.279,
+    "test_phash_blocklist.json": 0.055,
+    "v8_dsnt_pw_compact.onnx": 0.063
+  },
+  "phash_blocklist_counts": {
+    "hfd_test": 1300,
+    "bowfire_test": 226,
+    "bowfire_train_excluded": 240,
+    "firesense_27videos_kf": 360,
+    "phong1_full_kf": 129,
+    "synth_3d_v3test_xr6": 375
+  },
+  "phash_unique": 2302,
+  "synth_cctv_3d": {
+    "train": {
+      "pos": 1134,
+      "neg": 150
+    },
+    "val": {
+      "pos": 240,
+      "neg": 40
+    }
+  },
+  "fasdd_cv_hn": {
+    "kept": 599,
+    "phash_dropped": 1
+  },
+  "elapsed_s": 203.3
+}
