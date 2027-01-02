@@ -1131,10 +1131,10 @@ class CCTVGroundPlaneLocalizer:
             J_logf = dz_dlogf * ray + z * dr_dlogf
             sf = float(min(self.sigma_f_rel, 0.35))
             cov_c += (sf * sf) * np.outer(J_logf, J_logf)
-            # Transverse uncalibrated-intrinsics pointing floor (principal-point / k1 residual)
+            # Bounded transverse uncalibrated-intrinsics pointing floor (principal-point / k1 residual)
             r_hat = ray / max(float(np.linalg.norm(ray)), 1e-9)
             P_perp = np.eye(3, dtype=np.float64) - np.outer(r_hat, r_hat)
-            sig_trans = z * 0.25 * sf
+            sig_trans = z * min(0.015, 0.12 * sf)
             cov_c += (sig_trans * sig_trans) * P_perp
         return 0.5 * (cov_c + cov_c.T)
 
@@ -1755,7 +1755,8 @@ class CCTVGroundPlaneLocalizer:
                     r_d = np.array([rx_d, ry_d, 1.0], dtype=np.float64)
                     r_hat_d = r_d / max(float(np.linalg.norm(r_d)), 1e-9)
                     P_perp_d = np.eye(3, dtype=np.float64) - np.outer(r_hat_d, r_hat_d)
-                    cov_f_rem = (sf_d * sf_d) * np.outer(J_fd, J_fd) + ((z_rem * 0.25 * sf_d) ** 2) * P_perp_d
+                    sig_trans_d = z_rem * min(0.015, 0.12 * sf_d)
+                    cov_f_rem = (sf_d * sf_d) * np.outer(J_fd, J_fd) + (sig_trans_d * sig_trans_d) * P_perp_d
                     cov_calib_3d = cov_f_rem if cov_calib_3d is None else (cov_calib_3d + cov_f_rem)
         except Exception:
             sigma_xyz = None
@@ -1866,10 +1867,16 @@ class CCTVGroundPlaneLocalizer:
                 prior_confidence=prior_conf,
                 elev_prob=elev_prob_cov,
             )
+            eff_dof = 3 if self.sigma_f_rel > 0.0 else None
             if hasattr(self.conformal_calibrator, "group_q"):
-                conformal_ell = self.conformal_calibrator.predict_ellipsoid(
-                    xyz, cov_3d, group=stratum, alpha=alpha_eff
-                )
+                try:
+                    conformal_ell = self.conformal_calibrator.predict_ellipsoid(
+                        xyz, cov_3d, group=stratum, alpha=alpha_eff, effective_dof=eff_dof
+                    )
+                except TypeError:
+                    conformal_ell = self.conformal_calibrator.predict_ellipsoid(
+                        xyz, cov_3d, group=stratum, alpha=alpha_eff
+                    )
             elif hasattr(self.conformal_calibrator, "predict_ellipsoid"):
                 conformal_ell = self.conformal_calibrator.predict_ellipsoid(
                     xyz, cov_3d, alpha=alpha_eff

@@ -68,6 +68,38 @@ def _clip_diag_preserve_corr(
     return 0.5 * (c + c.T)
 
 
+def calibrate_geocalib_uncertainties(
+    sigma_pitch_rad: float,
+    sigma_roll_rad: float,
+    sigma_f_px: float,
+    f_px: float,
+    camera_model: str = "simple_radial",
+    k1: float = 0.0,
+) -> Tuple[float, float, float]:
+    """Physics-balanced GeoCalib LM Hessian uncertainty regularization (Phase Q3 SR-AC3D).
+
+    - `pinhole`: LM Hessian omits `k1` and under-estimates `sigma_f_rel` and `sigma_pitch`;
+      adds quadrature unmodeled-distortion floors (`0.06` focal rel, `1.5 deg` pitch).
+    - `simple_radial` / distorted: `f-k1` collinearity inflates marginal `sigma_f` on
+      near-pinhole scenes (`|k1| ~ 0`); applies `min(sf, 0.12 + 0.5 * |k1|, 0.35)`.
+    """
+    sp = float(max(abs(sigma_pitch_rad), 1e-5))
+    sr = float(max(abs(sigma_roll_rad), 1e-5))
+    sf_raw = (
+        float(np.clip(float(sigma_f_px) / max(float(f_px), 1e-3), 0.0, 0.35))
+        if float(f_px) > 1e-3 and float(sigma_f_px) > 0.0
+        else 0.0
+    )
+    if str(camera_model).lower() == "pinhole":
+        sf_eff = float(min(math.hypot(sf_raw, 0.06), 0.35))
+        sp_eff = float(math.hypot(sp, math.radians(1.5)))
+    else:
+        sf_cap = float(min(0.12 + 0.5 * abs(float(k1)), 0.35))
+        sf_eff = float(min(sf_raw, sf_cap))
+        sp_eff = sp
+    return sp_eff, sr, sf_eff
+
+
 def build_geocalib_cov_3x3(
     sigma_pitch_rad: float,
     sigma_roll_rad: float,
@@ -79,6 +111,8 @@ def build_geocalib_cov_3x3(
     fold_focal_into_h: bool = True,
     max_angle_std_deg: float = 8.0,
     max_h_std_m: float = 0.65,
+    camera_model: Optional[str] = None,
+    k1: float = 0.0,
 ) -> np.ndarray:
     """Map GeoCalib LM Hessian uncertainties into (3, 3) SPD `calib_cov` in `(pitch_rad, roll_rad, height_m)`.
 
@@ -87,8 +121,23 @@ def build_geocalib_cov_3x3(
     folded into `var_h` via first-order radial scaling equivalence (`dZ/Z ~ df/f ~ dh/h`),
     preserving full API compatibility with Layer 4 and Conformal 3D ellipsoids.
     """
-    sp = float(max(abs(sigma_pitch_rad), 1e-5))
-    sr = float(max(abs(sigma_roll_rad), 1e-5))
+    if camera_model is not None:
+        sp, sr, rel_f = calibrate_geocalib_uncertainties(
+            sigma_pitch_rad=sigma_pitch_rad,
+            sigma_roll_rad=sigma_roll_rad,
+            sigma_f_px=sigma_f_px,
+            f_px=f_px,
+            camera_model=camera_model,
+            k1=k1,
+        )
+    else:
+        sp = float(max(abs(sigma_pitch_rad), 1e-5))
+        sr = float(max(abs(sigma_roll_rad), 1e-5))
+        rel_f = (
+            float(np.clip(float(sigma_f_px) / float(f_px), 0.0, 0.35))
+            if f_px > 1e-3 and sigma_f_px > 0.0
+            else 0.0
+        )
     sh = float(max(abs(sigma_height_m), 1e-4))
     h_safe = float(max(abs(height_m), 0.25))
 
@@ -96,8 +145,7 @@ def build_geocalib_cov_3x3(
     var_r = sr * sr
     var_h = sh * sh
 
-    if fold_focal_into_h and f_px > 1e-3 and sigma_f_px > 0.0:
-        rel_f = float(np.clip(float(sigma_f_px) / float(f_px), 0.0, 0.35))
+    if fold_focal_into_h and rel_f > 0.0:
         var_h += (h_safe * rel_f) ** 2
 
     cov = np.diag([var_p, var_r, var_h]).astype(np.float64)
@@ -384,16 +432,24 @@ def calibrate_from_geocalib(
         h_sanity_rel_diff = float(abs(h_final - auto_h_est) / h_final)
         h_sanity_warn = bool(h_sanity_rel_diff > 0.25)
 
-    calib_cov = build_geocalib_cov_3x3(
+    sigma_pitch_eff, sigma_roll_eff, sigma_f_rel = calibrate_geocalib_uncertainties(
         sigma_pitch_rad=sigma_pitch_rad,
         sigma_roll_rad=sigma_roll_rad,
+        sigma_f_px=sigma_f_px,
+        f_px=fx,
+        camera_model=str(camera_model),
+        k1=k1,
+    )
+    calib_cov = build_geocalib_cov_3x3(
+        sigma_pitch_rad=sigma_pitch_eff,
+        sigma_roll_rad=sigma_roll_eff,
         sigma_f_px=sigma_f_px,
         f_px=fx,
         height_m=h_final,
         sigma_height_m=sh_final,
         fold_focal_into_h=False,
     )
-    sigma_f_rel = float(np.clip(sigma_f_px / max(fx, 1e-3), 0.0, 0.35))
+    sigma_f_rel_raw = float(np.clip(sigma_f_px / max(fx, 1e-3), 0.0, 0.35))
 
     fov_h_deg = float(math.degrees(2.0 * math.atan(W / (2.0 * max(fx, 1e-6)))))
     return {
@@ -415,12 +471,14 @@ def calibrate_from_geocalib(
         "roll_deg": float(roll_deg),
         "height_m": h_final,
         "C_w": [0.0, 0.0, h_final],
-        "sigma_pitch_rad": float(sigma_pitch_rad),
-        "sigma_roll_rad": float(sigma_roll_rad),
-        "sigma_pitch_deg": float(math.degrees(sigma_pitch_rad)),
-        "sigma_roll_deg": float(math.degrees(sigma_roll_rad)),
+        "sigma_pitch_rad": float(sigma_pitch_eff),
+        "sigma_pitch_raw_rad": float(sigma_pitch_rad),
+        "sigma_roll_rad": float(sigma_roll_eff),
+        "sigma_pitch_deg": float(math.degrees(sigma_pitch_eff)),
+        "sigma_roll_deg": float(math.degrees(sigma_roll_eff)),
         "sigma_f_px": float(sigma_f_px),
         "sigma_f_rel": float(sigma_f_rel),
+        "sigma_f_rel_raw": float(sigma_f_rel_raw),
         "sigma_vfov_rad": float(sigma_vfov_rad),
         "sigma_height_m": float(sh_final),
         "calib_cov": [[float(x) for x in row] for row in calib_cov],

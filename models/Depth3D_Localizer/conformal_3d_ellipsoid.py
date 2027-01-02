@@ -4,9 +4,12 @@ import json
 import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from statistics import NormalDist
+from typing import Any, Dict, Optional, Sequence, Tuple
 
 import numpy as np
+
+_STD_NORMAL = NormalDist()
 
 try:
     from .anisotropic_3d_filter import _EYE3, ensure_spd, _inv_spd_3x3
@@ -31,20 +34,34 @@ _CHI2_3_EXACT = {
 
 
 def chi2_3d_radius(alpha: float) -> float:
-    """Parametric 3-DOF chi-squared Mahalanobis radius sqrt(chi2.ppf(1 - alpha, 3))."""
+    """Parametric 3-DOF chi-squared Mahalanobis radius sqrt(chi2.ppf(1 - alpha, 3)).
+    Pure-Python Wilson-Hilferty (d=3) + Newton refinement (< 3 us, < 1e-12 error).
+    """
     a = float(alpha)
     if a in _CHI2_3_EXACT:
         return math.sqrt(_CHI2_3_EXACT[a])
-    try:
-        from scipy.stats import chi2
-
-        return float(math.sqrt(float(chi2.ppf(1.0 - a, 3))))
-    except Exception:
-        from statistics import NormalDist
-
-        z = NormalDist().inv_cdf(1.0 - a)
-        val = 3.0 * max(0.0, 1.0 - 2.0 / 9.0 + z * math.sqrt(2.0 / 9.0)) ** 3
-        return float(math.sqrt(val))
+    if not 0.0 < a < 1.0:
+        raise ValueError("alpha must lie strictly between 0 and 1")
+    z = _STD_NORMAL.inv_cdf(1.0 - a)
+    # Wilson-Hilferty for dof=3: 2/(9*d) = 2/27
+    w = 1.0 - (2.0 / 27.0) + z * 0.2721655269759087  # sqrt(2/27)
+    x = 3.0 * (w * w * w) if w > 0.05 else max(1e-6, 0.5 * a)
+    # Newton steps on S(x) - a = 0 where S'(x) = -pdf_chi2_3(x) = -sqrt(x/(2*pi)) * exp(-x/2)
+    inv_sqrt_2pi = 0.3989422804014327
+    for _ in range(4):
+        if x <= 1e-12:
+            x = 1e-12
+            break
+        s_val = math.erfc(math.sqrt(0.5 * x)) + math.sqrt(2.0 * x / math.pi) * math.exp(-0.5 * x)
+        pdf = inv_sqrt_2pi * math.sqrt(x) * math.exp(-0.5 * x)
+        if pdf <= 1e-30:
+            break
+        dx = (s_val - a) / pdf
+        x_next = x + dx
+        x = x_next if x_next > 1e-12 else 0.5 * x
+        if abs(dx) <= 1e-11 * max(1.0, x):
+            break
+    return float(math.sqrt(x))
 
 
 def chi2_2d_radius(alpha: float) -> float:
@@ -53,6 +70,66 @@ def chi2_2d_radius(alpha: float) -> float:
     if not 0.0 < a < 1.0:
         raise ValueError("alpha must lie strictly between 0 and 1")
     return float(math.sqrt(-2.0 * math.log(a)))
+
+
+def chi2_sf(x: float, dof: int = 3) -> float:
+    """Exact pure-Python chi-squared survival function P(chi2_dof >= x) for dof in {1, 2, 3}."""
+    xv = float(x)
+    if xv <= 0.0:
+        return 1.0
+    d = int(dof)
+    if d == 2:
+        return float(math.exp(-0.5 * xv))
+    if d == 3:
+        s = math.sqrt(0.5 * xv)
+        return float(
+            min(1.0, max(0.0, math.erfc(s) + math.sqrt(2.0 * xv / math.pi) * math.exp(-0.5 * xv)))
+        )
+    if d == 1:
+        return float(min(1.0, max(0.0, math.erfc(math.sqrt(0.5 * xv)))))
+    # Wilson-Hilferty fallback for general dof > 3
+    from statistics import NormalDist
+
+    z = ((xv / d) ** (1.0 / 3.0) - (1.0 - 2.0 / (9.0 * d))) / math.sqrt(2.0 / (9.0 * d))
+    return float(min(1.0, max(0.0, 1.0 - NormalDist().cdf(z))))
+
+
+def weighted_conformal_quantile(
+    scores: np.ndarray,
+    weights: np.ndarray,
+    alpha: float,
+    allow_finite_cap: bool = True,
+) -> float:
+    """Non-exchangeable / weighted conformal quantile (Barber et al., AoS 2023).
+
+    Assigns normalized weights w_tilde_i = w_i / (sum_j w_j + 1) to calibration scores s_i
+    with point mass 1 / (sum_j w_j + 1) at +infinity. Reduces identically to
+    `split_conformal_quantile` when all weights equal 1.0.
+    """
+    a = float(alpha)
+    if not 0.0 < a < 1.0:
+        raise ValueError("alpha must lie strictly between 0 and 1")
+    vals = np.asarray(scores, dtype=np.float64).reshape(-1)
+    wts = np.asarray(weights, dtype=np.float64).reshape(-1)
+    if vals.size < 1 or wts.size != vals.size:
+        raise ValueError("scores and weights must be non-empty 1D arrays of equal length")
+    if not (np.all(np.isfinite(vals)) and np.all(np.isfinite(wts))):
+        raise ValueError("scores and weights must be finite")
+    if np.any(wts < 0.0) or float(np.sum(wts)) <= 0.0:
+        raise ValueError("weights must be non-negative with positive sum")
+
+    order = np.argsort(vals, kind="mergesort")
+    s_ord = vals[order]
+    w_ord = wts[order]
+    total_w = float(np.sum(w_ord)) + 1.0
+    cdf = np.cumsum(w_ord) / total_w
+    target = 1.0 - a - 1e-12
+    idx = int(np.searchsorted(cdf, target, side="left"))
+    if idx >= s_ord.size:
+        if not allow_finite_cap:
+            return float("inf")
+        return float(s_ord[-1])
+    return float(s_ord[idx])
 
 
 def classify_conformal_stratum(
@@ -337,13 +414,28 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
         min_group_size: int = 8,
         small_sample_elev_n: int = SMALL_SAMPLE_ELEV_N,
         floor_chi2_2d_safeguard: bool = True,
+        shift_robust_chi2: bool = False,
+        shift_tv_delta: float = 0.0,
     ):
         super().__init__(reg_sigma_m, min_eig)
         self.min_group_size = int(min_group_size)
         self.small_sample_elev_n = int(small_sample_elev_n)
         self.floor_chi2_2d_safeguard = bool(floor_chi2_2d_safeguard)
+        self.shift_robust_chi2 = bool(shift_robust_chi2)
+        self.shift_tv_delta = float(max(0.0, shift_tv_delta))
         self.group_q = {}
         self.group_counts = {}
+
+    def with_sr_ac3d(
+        self,
+        shift_robust_chi2: bool = True,
+        shift_tv_delta: float = 0.0,
+    ) -> "MondrianConformal3DCalibrator":
+        """Return a shallow copy configured with Shift-Robust AC3D safeguards."""
+        d = self.to_dict()
+        d["shift_robust_chi2"] = bool(shift_robust_chi2)
+        d["shift_tv_delta"] = float(max(0.0, shift_tv_delta))
+        return MondrianConformal3DCalibrator.from_dict(d)
 
     @staticmethod
     def _is_elevated_stratum(group: str) -> bool:
@@ -372,8 +464,18 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
                     return k
         return None
 
-    def get_quantile(self, group: str, alpha: float = 0.05) -> float:
-        a = float(alpha)
+    def get_quantile(
+        self,
+        group: str,
+        alpha: float = 0.05,
+        effective_dof: Optional[int] = None,
+    ) -> float:
+        a_req = float(alpha)
+        a = (
+            float(np.clip(a_req - self.shift_tv_delta, 1e-4, 1.0 - 1e-6))
+            if self.shift_tv_delta > 0.0
+            else a_req
+        )
         resolved = self._resolve_group(str(group))
         fallback = self.q_aniso.get(
             a, split_conformal_quantile(self.sorted_aniso, a)
@@ -382,34 +484,62 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
             q = float(fallback)
         else:
             q = float(self.group_q.get(resolved, {}).get(a, fallback))
-            if (
-                self._is_elevated_stratum(resolved)
-                and int(self.group_counts.get(resolved, 0)) < self.small_sample_elev_n
-            ):
-                q = max(q, chi2_3d_radius(a))
-            elif self.floor_chi2_2d_safeguard and str(resolved).lower() == "floor":
-                q = max(q, chi2_2d_radius(a))
+            is_elev = self._is_elevated_stratum(resolved)
+            if effective_dof is not None:
+                dof_i = int(effective_dof)
+                if dof_i >= 3:
+                    q = max(q, chi2_3d_radius(a))
+                elif dof_i == 2:
+                    q = max(q, chi2_2d_radius(a))
+            else:
+                if is_elev and (
+                    self.shift_robust_chi2
+                    or int(self.group_counts.get(resolved, 0)) < self.small_sample_elev_n
+                ):
+                    q = max(q, chi2_3d_radius(a))
+                elif self.floor_chi2_2d_safeguard and str(resolved).lower() == "floor":
+                    q = max(q, chi2_2d_radius(a))
         return float(q)
 
-    def fit(self, errors_3d, covs_3d, groups, alphas=(0.20, 0.10, 0.05)):
+    def fit(
+        self,
+        errors_3d,
+        covs_3d,
+        groups,
+        alphas=(0.20, 0.10, 0.05),
+        weights: Optional[np.ndarray] = None,
+    ):
         scores = self._fit_with_scores(errors_3d, covs_3d, alphas)
         groups = np.asarray(groups).astype(str)
         if len(groups) != len(scores):
             raise ValueError("groups length mismatch")
+        w_arr = None
+        if weights is not None:
+            w_arr = np.asarray(weights, dtype=np.float64).reshape(-1)
+            if w_arr.size != len(scores):
+                raise ValueError("weights length mismatch")
+            self.q_aniso = {
+                a: weighted_conformal_quantile(scores, w_arr, a) for a in self.alphas
+            }
         self.group_q, self.group_counts = {}, {}
         for g in np.unique(groups):
-            z = np.sort(scores[groups == g])
-            n_g = int(z.size)
+            mask = groups == g
+            z_raw = scores[mask]
+            n_g = int(z_raw.size)
             self.group_counts[g] = n_g
             is_elev = self._is_elevated_stratum(g)
             q_map = {}
             for a in self.alphas:
-                q_m = (
-                    split_conformal_quantile(z, a)
-                    if n_g >= self.min_group_size
-                    else float(self.q_aniso[a])
-                )
-                if is_elev and n_g < self.small_sample_elev_n:
+                if n_g >= self.min_group_size:
+                    if w_arr is not None:
+                        q_m = weighted_conformal_quantile(z_raw, w_arr[mask], a)
+                    else:
+                        q_m = split_conformal_quantile(np.sort(z_raw), a)
+                else:
+                    q_m = float(self.q_aniso[a])
+                if is_elev and (
+                    self.shift_robust_chi2 or n_g < self.small_sample_elev_n
+                ):
                     q_m = max(q_m, chi2_3d_radius(a))
                 elif self.floor_chi2_2d_safeguard and str(g).lower() == "floor":
                     q_m = max(q_m, chi2_2d_radius(a))
@@ -417,8 +547,15 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
             self.group_q[g] = q_map
         return self
 
-    def predict_ellipsoid(self, center_m, cov_3d_m, group, alpha=0.05):
-        q = self.get_quantile(str(group), alpha=alpha)
+    def predict_ellipsoid(
+        self,
+        center_m,
+        cov_3d_m,
+        group,
+        alpha=0.05,
+        effective_dof: Optional[int] = None,
+    ):
+        q = self.get_quantile(str(group), alpha=alpha, effective_dof=effective_dof)
         return _make_ellipsoid(
             center_m,
             cov_3d_m,
@@ -477,6 +614,8 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
             "min_group_size": self.min_group_size,
             "small_sample_elev_n": self.small_sample_elev_n,
             "floor_chi2_2d_safeguard": self.floor_chi2_2d_safeguard,
+            "shift_robust_chi2": self.shift_robust_chi2,
+            "shift_tv_delta": self.shift_tv_delta,
             "alphas": list(self.alphas),
             "q_aniso": self.q_aniso,
             "q_iso": self.q_iso,
@@ -498,6 +637,8 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
             floor_chi2_2d_safeguard=bool(
                 d.get("floor_chi2_2d_safeguard", True)
             ),
+            shift_robust_chi2=bool(d.get("shift_robust_chi2", False)),
+            shift_tv_delta=float(d.get("shift_tv_delta", 0.0)),
         )
         x.alphas = tuple(float(a) for a in d["alphas"])
         x.q_aniso = {float(k): float(v) for k, v in d["q_aniso"].items()}
@@ -522,3 +663,204 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
     @classmethod
     def load(cls, path) -> "MondrianConformal3DCalibrator":
         return cls.load_json(path)
+
+
+class DtACIConformal3D:
+    """Dynamically-Tuned Adaptive Conformal Inference for 3D Ellipsoids
+    (Gibbs & Candes, JMLR 2024, Algorithm 1).
+
+    Maintains K parallel ACI experts with candidate learning rates `gammas`
+    and aggregates them via Fixed-Share exponential weighting on the pinball loss:
+        l_alpha(beta_t, alpha_k) = alpha * (beta_t - alpha_k) - min(0, beta_t - alpha_k)
+        w_bar_k = p_k * exp(-eta * l_alpha(beta_t, alpha_k))
+        p_k'    = (1 - sigma) * (w_bar_k / sum_j w_bar_j) + sigma / K
+        alpha_k' = clip(alpha_k + gamma_k * (alpha - 1{beta_t < alpha_k}), alpha_min, alpha_max)
+
+    Supports two feedback modes:
+      1. Supervised / delayed GT: `update(score, group=..., effective_dof=...)`
+      2. Unsupervised live-CCTV Kalman NIS: `update_unsupervised_nis(mahal_dist, dof=3, group=...)`
+    """
+
+    def __init__(
+        self,
+        base_calibrator: SplitConformal3DCalibrator,
+        alpha: float = 0.05,
+        gammas: Sequence[float] = (0.005, 0.02, 0.05, 0.12),
+        eta: float = 2.0,
+        sigma: float = 0.01,
+        alpha_min: float = 1e-4,
+        alpha_max: float = 0.45,
+        max_q_scale: float = 3.5,
+        min_q_scale: float = 0.40,
+        per_stratum: bool = True,
+    ):
+        a = float(alpha)
+        if not 0.0 < a < 1.0:
+            raise ValueError("alpha must lie strictly between 0 and 1")
+        g_arr = np.asarray(gammas, dtype=np.float64).reshape(-1)
+        if g_arr.size < 1 or np.any(g_arr <= 0.0):
+            raise ValueError("gammas must be non-empty positive floats")
+        self.base_calibrator = base_calibrator
+        self.alpha = a
+        self.gammas = tuple(float(g) for g in g_arr)
+        self.eta = float(max(0.0, eta))
+        self.sigma = float(np.clip(sigma, 0.0, 1.0))
+        self.alpha_min = float(max(1e-6, alpha_min))
+        self.alpha_max = float(min(0.95, alpha_max))
+        self.max_q_scale = float(max(1.0, max_q_scale))
+        self.min_q_scale = float(np.clip(min_q_scale, 0.1, 1.0))
+        self.per_stratum = bool(per_stratum)
+        self._state: Dict[str, Tuple[list, list, int]] = {}
+
+    def reset(self) -> None:
+        self._state.clear()
+
+    def _key(self, group: Optional[str]) -> str:
+        if not self.per_stratum or group is None:
+            return "__global__"
+        return str(group)
+
+    def _get_state(self, group: Optional[str]) -> Tuple[list, list, int]:
+        k = self._key(group)
+        st = self._state.get(k)
+        if st is None:
+            n_exp = len(self.gammas)
+            w0 = 1.0 / float(n_exp)
+            st = ([self.alpha] * n_exp, [w0] * n_exp, 0)
+            self._state[k] = st
+        return st
+
+    def _base_quantile(
+        self,
+        group: Optional[str],
+        effective_dof: Optional[int] = None,
+    ) -> float:
+        if isinstance(self.base_calibrator, MondrianConformal3DCalibrator):
+            return float(
+                self.base_calibrator.get_quantile(
+                    str(group or "floor"),
+                    alpha=self.alpha,
+                    effective_dof=effective_dof,
+                )
+            )
+        return float(
+            self.base_calibrator._q(self.base_calibrator.q_aniso, self.alpha)
+        )
+
+    @staticmethod
+    def _chi2_radius(a: float, dof: int) -> float:
+        a_c = float(np.clip(a, 1e-6, 1.0 - 1e-6))
+        if int(dof) == 2:
+            return chi2_2d_radius(a_c)
+        return chi2_3d_radius(a_c)
+
+    def current_alpha(self, group: Optional[str] = None) -> float:
+        alphas_k, weights_k, _ = self._get_state(group)
+        return float(sum(w * a for w, a in zip(weights_k, alphas_k)))
+
+    def expert_weights(self, group: Optional[str] = None) -> np.ndarray:
+        _, weights_k, _ = self._get_state(group)
+        return np.asarray(weights_k, dtype=np.float64)
+
+    def get_quantile(
+        self,
+        group: Optional[str] = None,
+        alpha: Optional[float] = None,
+        effective_dof: Optional[int] = None,
+    ) -> float:
+        dof = int(effective_dof) if effective_dof is not None else 3
+        q0 = self._base_quantile(group, effective_dof=effective_dof)
+        a_t = self.current_alpha(group) if alpha is None else float(alpha)
+        r0 = self._chi2_radius(self.alpha, dof)
+        rt = self._chi2_radius(a_t, dof)
+        scale = float(np.clip(rt / max(r0, 1e-9), self.min_q_scale, self.max_q_scale))
+        return float(q0 * scale)
+
+    def predict_ellipsoid(
+        self,
+        center_m: np.ndarray,
+        cov_3d_m: np.ndarray,
+        group: str = "global",
+        alpha: Optional[float] = None,
+        effective_dof: Optional[int] = None,
+    ) -> Conformal3DEllipsoid:
+        q = self.get_quantile(group=group, alpha=alpha, effective_dof=effective_dof)
+        return _make_ellipsoid(
+            center_m,
+            cov_3d_m,
+            q,
+            self.current_alpha(group) if alpha is None else float(alpha),
+            str(group),
+            reg_sigma=self.base_calibrator.reg_sigma_m,
+            min_eig=self.base_calibrator.min_eig,
+        )
+
+    def _step_experts(self, beta_t: float, group: Optional[str]) -> float:
+        alphas_k, weights_k, step = self._get_state(group)
+        b = 0.0 if beta_t <= 0.0 else (1.0 if beta_t >= 1.0 else float(beta_t))
+        a_target = self.alpha
+        eta = self.eta
+        sig = self.sigma
+        a_min = self.alpha_min
+        a_max = self.alpha_max
+        gammas = self.gammas
+        n_exp = len(gammas)
+
+        log_w = [0.0] * n_exp
+        max_lw = -1e300
+        for i in range(n_exp):
+            ak = alphas_k[i]
+            diff = b - ak
+            pinball = a_target * diff - (diff if diff < 0.0 else 0.0)
+            wk = weights_k[i]
+            lw = math.log(wk if wk > 1e-30 else 1e-30) - eta * pinball
+            log_w[i] = lw
+            if lw > max_lw:
+                max_lw = lw
+
+        w_bar = [math.exp(lw - max_lw) for lw in log_w]
+        w_sum = sum(w_bar)
+        inv_sum = (1.0 - sig) / (w_sum if w_sum > 1e-30 else 1e-30)
+        unif = sig / float(n_exp)
+
+        agg = 0.0
+        for i in range(n_exp):
+            wn = w_bar[i] * inv_sum + unif
+            weights_k[i] = wn
+            ak = alphas_k[i]
+            err = 1.0 if b < ak else 0.0
+            an = ak + gammas[i] * (a_target - err)
+            if an < a_min:
+                an = a_min
+            elif an > a_max:
+                an = a_max
+            alphas_k[i] = an
+            agg += wn * an
+
+        self._state[self._key(group)] = (alphas_k, weights_k, step + 1)
+        return float(agg)
+
+    def update(
+        self,
+        score: float,
+        group: Optional[str] = None,
+        effective_dof: Optional[int] = None,
+    ) -> float:
+        """Supervised / delayed-GT DtACI update from realized Mahalanobis score `s_t`."""
+        dof = int(effective_dof) if effective_dof is not None else 3
+        q0 = self._base_quantile(group, effective_dof=effective_dof)
+        r0 = self._chi2_radius(self.alpha, dof)
+        r_eff = (float(max(0.0, score)) / max(q0, 1e-9)) * r0
+        beta_t = chi2_sf(r_eff * r_eff, dof=dof)
+        return self._step_experts(beta_t, group)
+
+    def update_unsupervised_nis(
+        self,
+        mahal_dist: float,
+        dof: int = 3,
+        group: Optional[str] = None,
+    ) -> float:
+        """Unsupervised live-CCTV DtACI update from Kalman normalized innovation `d_mahal`."""
+        d_val = float(max(0.0, mahal_dist))
+        beta_t = chi2_sf(d_val * d_val, dof=int(dof))
+        return self._step_experts(beta_t, group)

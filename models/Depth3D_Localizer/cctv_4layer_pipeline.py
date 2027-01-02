@@ -691,6 +691,7 @@ class FireCCTV4LayerPipeline:
             default_dist_coeffs=camera.dist_coeffs,
             conformal_calibrator=self.conformal_calibrator,
             calib_cov=camera.calib_cov,
+            sigma_f_rel=camera.sigma_f_rel,
         )
 
     @classmethod
@@ -729,6 +730,7 @@ class FireCCTV4LayerPipeline:
             if "layer4_cfg" not in kwargs:
                 kwargs["layer4_cfg"] = Layer4Config.production_cctv(
                     calib_cov=camera.calib_cov,
+                    sigma_f_rel=camera.sigma_f_rel,
                     enable_p9_smoke_recall=True,
                 )
             if "roi_verifier" not in kwargs and "roi_verifier_path" not in kwargs:
@@ -746,6 +748,7 @@ class FireCCTV4LayerPipeline:
         elif "layer4_cfg" not in kwargs:
             kwargs["layer4_cfg"] = Layer4Config.production_cctv(
                 calib_cov=camera.calib_cov,
+                sigma_f_rel=camera.sigma_f_rel,
                 enable_p9_smoke_recall=False,
             )
         if "adaptive_cfg" not in kwargs:

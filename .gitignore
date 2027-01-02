@@ -82,3 +82,5 @@ experiments/sunrgbd_public_3d_eval/checkpoints/
 experiments/real_room_w5_w8/phong1/priors/
 experiments/real_room_w5_w8/phong1/*.jpg
 experiments/q2_geocalib_eval/cache_phong1/*.npz
+experiments/q3_conformal_3d_eval/*.npz
+experiments/q3_conformal_3d_eval/cache_nyuv2_n30_rooms.json

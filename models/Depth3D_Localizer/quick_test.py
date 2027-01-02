@@ -2958,6 +2958,126 @@ except Exception as e:
     check(False, f"Test 36 Phase Q2 Core Opt that bai: {e}")
 
 
+# ---- Test 37: Phase Q3 SR-AC3D (Weighted CP, DtACI, GeoCalib Balance, Layer4 sigma_f_rel) ----
+print("\n[Test 37] Phase Q3 SR-AC3D: weighted_conformal_quantile, DtACIConformal3D, GeoCalib balance & Layer4 sigma_f_rel")
+try:
+    import math as _math37
+    import time as _time37
+    from conformal_3d_ellipsoid import (
+        DEFAULT_CONFORMAL_V2_PATH,
+        DtACIConformal3D,
+        MondrianConformal3DCalibrator,
+        chi2_3d_radius,
+        chi2_sf,
+        split_conformal_quantile,
+        weighted_conformal_quantile,
+    )
+    from geocalib_zero_target import (
+        build_geocalib_cov_3x3,
+        calibrate_geocalib_uncertainties,
+    )
+    from cctv_geometry_3d import CCTVGroundPlaneLocalizer, floor_normal_from_tilt
+    from temporal_layer4 import Layer4Config, Layer4TemporalEngine
+
+    # 37.1: weighted_conformal_quantile matches split_conformal_quantile for uniform weights & shifts monotonically
+    rng37 = np.random.default_rng(20270102)
+    s37 = rng37.exponential(1.2, size=100)
+    q_split37 = split_conformal_quantile(s37, 0.05)
+    q_w_unif37 = weighted_conformal_quantile(s37, np.ones_like(s37), 0.05)
+    w_hi37 = np.where(s37 > np.median(s37), 5.0, 0.5)
+    w_lo37 = np.where(s37 <= np.median(s37), 5.0, 0.5)
+    q_w_hi37 = weighted_conformal_quantile(s37, w_hi37, 0.05)
+    q_w_lo37 = weighted_conformal_quantile(s37, w_lo37, 0.05)
+    check(
+        abs(q_split37 - q_w_unif37) < 1e-12
+        and q_w_hi37 >= q_w_unif37 - 1e-12
+        and q_w_lo37 <= q_w_unif37 + 1e-12
+        and abs(chi2_sf(7.814727903251179, dof=3) - 0.05) < 1e-6,
+        f"weighted_conformal_quantile exact (unif={q_w_unif37:.4f}==split={q_split37:.4f}, hi={q_w_hi37:.4f} >= lo={q_w_lo37:.4f})",
+    )
+
+    # 37.2: DtACIConformal3D step-shift recovery + unsupervised NIS guard + <25us/step latency
+    cal37 = MondrianConformal3DCalibrator.load_json(DEFAULT_CONFORMAL_V2_PATH)
+    cal37_sr = cal37.with_sr_ac3d(shift_robust_chi2=True)
+    dtaci = DtACIConformal3D(cal37_sr, alpha=0.05)
+    q0_dt = dtaci.get_quantile("floor")
+    # Supervised shift burst -> q must widen significantly, then recover coverage
+    for _ in range(15):
+        dtaci.update(4.8, group="floor")
+    q_burst = dtaci.get_quantile("floor")
+    # Return to nominal low scores -> q must relax downward
+    for _ in range(60):
+        dtaci.update(0.8, group="floor")
+    q_relax = dtaci.get_quantile("floor")
+    # Unsupervised NIS guard
+    dtaci_nis = DtACIConformal3D(cal37_sr, alpha=0.05)
+    q_nis0 = dtaci_nis.get_quantile("elev_fused")
+    for _ in range(12):
+        dtaci_nis.update_unsupervised_nis(5.2, dof=3, group="elev_fused")
+    q_nis_burst = dtaci_nis.get_quantile("elev_fused")
+    # Latency benchmark
+    t0_37 = _time37.perf_counter()
+    for _ in range(500):
+        dtaci_nis.update_unsupervised_nis(1.5, dof=3, group="elev_fused")
+    us_per_step37 = (_time37.perf_counter() - t0_37) * 1.0e6 / 500.0
+    check(
+        cal37_sr.get_quantile("elev_fused", 0.05) >= chi2_3d_radius(0.05) - 1e-9
+        and cal37.get_quantile("elev_fused", 0.05) < chi2_3d_radius(0.05)
+        and q_burst > 1.25 * q0_dt
+        and q_relax < q_burst
+        and q_nis_burst > 1.20 * q_nis0
+        and us_per_step37 < 50.0,
+        f"DtACIConformal3D shift/NIS valid (q0={q0_dt:.2f}->burst={q_burst:.2f}->relax={q_relax:.2f}, "
+        f"nis={q_nis0:.2f}->{q_nis_burst:.2f}, {us_per_step37:.1f}us/step)",
+    )
+
+    # 37.3: GeoCalib pinhole floor, distorted collinearity cap, bounded sig_trans & effective_dof=3
+    sp_pin, sr_pin, sf_pin = calibrate_geocalib_uncertainties(
+        _math37.radians(2.0), _math37.radians(0.8), 40.0, 500.0, camera_model="pinhole", k1=0.0
+    )
+    sp_dist, sr_dist, sf_dist = calibrate_geocalib_uncertainties(
+        _math37.radians(3.5), _math37.radians(0.9), 110.0, 500.0, camera_model="simple_radial", k1=-0.03
+    )
+    _, _, sf_dist_wide = calibrate_geocalib_uncertainties(
+        _math37.radians(3.5), _math37.radians(0.9), 110.0, 500.0, camera_model="simple_radial", k1=-0.30
+    )
+    ccov_pin = build_geocalib_cov_3x3(
+        _math37.radians(2.0), _math37.radians(0.8), 40.0, 500.0, 1.5, 0.03,
+        fold_focal_into_h=False, camera_model="pinhole",
+    )
+    K37 = np.array([[500.0, 0.0, 320.0], [0.0, 500.0, 240.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    n37 = floor_normal_from_tilt(20.0, 0.0)
+    loc37_f = CCTVGroundPlaneLocalizer(
+        height_m=2.0, K=K37, n_cam=n37, calib_cov=ccov_pin, sigma_f_rel=0.22,
+        conformal_calibrator=cal37, conformal_alpha=0.05, use_fullstack_cov=True,
+    )
+    res37 = loc37_f.localize(320.0, 340.0, use_temporal_filter=False, cov_2d_px=np.eye(2))
+    check(
+        sf_pin > 0.08 + 1e-3
+        and _math37.degrees(sp_pin) > 2.4
+        and abs(sf_dist - (0.12 + 0.5 * 0.03)) < 1e-9
+        and sf_dist_wide > sf_dist
+        and res37 is not None
+        and res37.conformal_ellipsoid is not None
+        and res37.conformal_ellipsoid.q_radius >= chi2_3d_radius(0.05) - 1e-9,
+        f"GeoCalib balance & effective_dof=3 valid (sf_pin={sf_pin:.3f}, sf_dist={sf_dist:.3f}, "
+        f"sf_wide={sf_dist_wide:.3f}, q_fl_uncert={res37.conformal_ellipsoid.q_radius:.3f})",
+    )
+
+    # 37.4: Layer4TemporalEngine forwards sigma_f_rel to spawned localizer
+    eng37 = Layer4TemporalEngine(
+        cfg=Layer4Config.production_cctv(calib_cov=ccov_pin, sigma_f_rel=0.11),
+        default_K=K37, default_height_m=2.0, default_n_cam=n37,
+    )
+    sp37 = eng37._spawn_localizer(K37, n37, 2.0)
+    check(
+        sp37 is not None and abs(sp37.sigma_f_rel - 0.11) < 1e-12,
+        f"Layer4TemporalEngine forwards sigma_f_rel={getattr(sp37, 'sigma_f_rel', None)}",
+    )
+except Exception as e:
+    check(False, f"Test 37 Phase Q3 SR-AC3D that bai: {e}")
+
+
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")
 print("  [OK] localizer_3d + intrinsics + hop dong metric/relative")

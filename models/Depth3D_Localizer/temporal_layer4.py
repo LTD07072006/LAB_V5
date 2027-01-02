@@ -145,6 +145,7 @@ class Layer4Config:
     aniso_filter_cfg: Optional[object] = None
     conformal_alpha: float = 0.05
     calib_cov: Optional[np.ndarray] = None
+    sigma_f_rel: float = 0.0
     # SAM_Experiment p_fire bridge options
     enable_pfire_footprint_clamp: bool = True
     pfire_bottom_ratio: float = 0.35
@@ -178,11 +179,13 @@ class Layer4Config:
         cls,
         calib_cov: Optional[np.ndarray] = None,
         enable_p9_smoke_recall: bool = True,
+        sigma_f_rel: float = 0.0,
         **overrides,
     ) -> "Layer4Config":
         """Recommended production preset enabling 3D Mahalanobis matching (and optional P9 guards)."""
         kw = dict(
             calib_cov=calib_cov,
+            sigma_f_rel=float(max(0.0, sigma_f_rel)),
             enable_3d_mahal_matching=True,
             enable_dual_threshold=bool(enable_p9_smoke_recall),
             enable_smoke_core_veto=bool(enable_p9_smoke_recall),
@@ -838,6 +841,7 @@ class Layer4TemporalEngine:
         default_dist_coeffs: Optional[Sequence[float]] = None,
         conformal_calibrator=None,
         calib_cov: Optional[np.ndarray] = None,
+        sigma_f_rel: Optional[float] = None,
     ):
         self.cfg = cfg or Layer4Config()
         self.lifting_head = lifting_head
@@ -862,6 +866,9 @@ class Layer4TemporalEngine:
             np.asarray(calib_cov_use, dtype=np.float64).reshape(3, 3)
             if calib_cov_use is not None
             else None
+        )
+        self.sigma_f_rel = float(
+            max(0.0, sigma_f_rel if sigma_f_rel is not None else self.cfg.sigma_f_rel)
         )
 
         self.tracks: List[_FireTrack] = []
@@ -903,6 +910,7 @@ class Layer4TemporalEngine:
             conformal_calibrator=self.conformal_calibrator,
             conformal_alpha=self.cfg.conformal_alpha,
             calib_cov=self.calib_cov,
+            sigma_f_rel=self.sigma_f_rel,
             elev_median_window=self.cfg.elev_median_window,
         )
 
