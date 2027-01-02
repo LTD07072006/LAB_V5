@@ -3078,6 +3078,198 @@ except Exception as e:
     check(False, f"Test 37 Phase Q3 SR-AC3D that bai: {e}")
 
 
+# ---- Test 38: Phase Q4 Edge Layer-1 Warm-ROI Zoom & Live Layer-4 SR-AC3D + DtACI ----
+print("\n[Test 38] Phase Q4: edge_q4 warm-hotspot ROI-zoom, candidate Track-ROI & Layer4 live DtACI + SR-AC3D")
+try:
+    from cctv_4layer_pipeline import (
+        AdaptiveLayer1Config,
+        FireCCTV4LayerPipeline,
+        MotionGatedLayer1Gate,
+    )
+    from conformal_3d_ellipsoid import (
+        DEFAULT_CONFORMAL_V2_PATH,
+        MondrianConformal3DCalibrator,
+    )
+    from cctv_geometry_3d import floor_normal_from_tilt
+    from temporal_layer4 import Layer1Detection, Layer4Config, Layer4TemporalEngine
+
+    # 38.1: Default backward compatibility + edge_q4() preset fields
+    cfg_def38 = AdaptiveLayer1Config()
+    cfg_q4_38 = AdaptiveLayer1Config.edge_q4()
+    l4_def38 = Layer4Config()
+    l4_q4_38 = Layer4Config.production_cctv_q4(dtaci_alpha=0.05)
+    check(
+        (not cfg_def38.enable_warm_roi_zoom)
+        and (not cfg_def38.tier1_confirm_via_roi)
+        and (not cfg_def38.roi_include_candidates)
+        and cfg_q4_38.enable_warm_roi_zoom
+        and cfg_q4_38.tier1_confirm_via_roi
+        and cfg_q4_38.roi_include_candidates
+        and (not l4_def38.enable_sr_ac3d)
+        and (not l4_def38.enable_dtaci)
+        and l4_q4_38.enable_sr_ac3d
+        and l4_q4_38.enable_dtaci
+        and abs(l4_q4_38.dtaci_alpha - 0.05) < 1e-12
+        and hasattr(FireCCTV4LayerPipeline, "from_q4_production_defaults"),
+        "Q4 opt-in defaults preserved & edge_q4/production_cctv_q4 presets valid",
+    )
+
+    # 38.2: Warm-hotspot ROI-zoom detects small flame on 1920x1080 crop with 0 full-frame 768px calls
+    pipe38 = object.__new__(FireCCTV4LayerPipeline)
+    pipe38.sess = "main768"
+    pipe38.input_name = "images"
+    pipe38.imgsz = 768
+    pipe38.fast_sess = "fast384"
+    pipe38.fast_input_name = "images"
+    pipe38.fast_imgsz = 384
+    pipe38.conf_thr = 0.50
+    pipe38.iou_thr = 0.45
+    pipe38.camera = None
+    pipe38.adaptive_cfg = AdaptiveLayer1Config.edge_q4()
+    pipe38.adaptive_gate = MotionGatedLayer1Gate(pipe38.adaptive_cfg)
+    pipe38.foreground_gate = None
+    pipe38._roi_streak = 0
+    pipe38._dsnt_streak = 0
+    pipe38._last_detect_fg_checked = False
+    pipe38._last_detect_gncc = None
+    pipe38._last_scan_skipped = False
+
+    # Synthetic 1080p RGB indoor frame pair: small warm flame at (1280, 490) (44x44px)
+    bg38 = np.full((1080, 1920, 3), (60, 75, 90), dtype=np.uint8)
+    fire38 = bg38.copy()
+    fire38[468:512, 1258:1302] = (20, 165, 250)  # BGR bright orange flame
+    calls38 = []
+
+    def _mock_run38(sess, in_name, imgsz, img_bgr, thr):
+        h_in, w_in = img_bgr.shape[:2]
+        calls38.append((sess, w_in, h_in))
+        # Simulate Tier-1 384px full-frame missing the tiny 44px flame,
+        # while 480x480 zoomed crop around the warm hotspot detects it cleanly!
+        if sess == "fast384" and w_in <= 512 and h_in <= 512:
+            # Find warm centroid inside crop
+            warm = (img_bgr[..., 2] >= 200) & (img_bgr[..., 0] <= 60)
+            ys, xs = np.where(warm)
+            if xs.size >= 20:
+                x1, x2 = float(xs.min()), float(xs.max())
+                y1, y2 = float(ys.min()), float(ys.max())
+                return [
+                    Layer1Detection(
+                        box_xyxy=[x1, y1, x2, y2],
+                        conf=0.82,
+                        kx=0.5 * (x1 + x2),
+                        ky=y2 - 2.0,
+                        kpt_vis=1.0,
+                    )
+                ]
+        return []
+
+    pipe38._run_session = _mock_run38
+    # Frame 1 (bg): initializes Tier-0 prev_gray
+    _ = pipe38.detect_layer1_adaptive(bg38, has_active_track=False)
+    # Frame 2 (small flame appears): Tier-0 warm_cue -> Tier-1 misses -> Warm-ROI zoom catches it!
+    dets38 = pipe38.detect_layer1_adaptive(fire38, has_active_track=False)
+    check(
+        len(dets38) == 1
+        and abs(dets38[0].kx - 1280.0) <= 5.0
+        and abs(dets38[0].ky - 510.0) <= 5.0
+        and pipe38.adaptive_gate.stats["tier2_warm_roi_zoom"] == 1
+        and pipe38.adaptive_gate.stats["tier2_highres"] == 0,
+        f"Warm-hotspot ROI-zoom caught small flame (kx={dets38[0].kx:.1f}, ky={dets38[0].ky:.1f}) "
+        f"with 0 full-frame 768px calls (zoom_calls={pipe38.adaptive_gate.stats['tier2_warm_roi_zoom']})",
+    )
+
+    # 38.3: Layer4TemporalEngine with enable_sr_ac3d=True + enable_dtaci=True adapts q_t under NIS shift & relaxes
+    cal38_orig = MondrianConformal3DCalibrator.load_json(DEFAULT_CONFORMAL_V2_PATH)
+    orig_sr_flag = bool(cal38_orig.shift_robust_chi2)
+    K38 = np.array([[800.0, 0.0, 640.0], [0.0, 800.0, 360.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    n38 = floor_normal_from_tilt(25.0, 0.0)
+    cfg38_l4 = Layer4Config.production_cctv_q4(
+        enable_p9_smoke_recall=False,
+        enable_static_filter=False,
+        enable_pfire_2d_jump_guard=False,
+        enable_pfire_footprint_clamp=False,
+        enable_parallel_pfire_branch=False,
+        jump_gate_m=None,
+        dtaci_alpha=0.05,
+    )
+    eng38 = Layer4TemporalEngine(
+        cfg=cfg38_l4,
+        default_K=K38,
+        default_height_m=2.5,
+        default_n_cam=n38,
+        conformal_calibrator=cal38_orig,
+    )
+    # Verify non-mutating SR-AC3D copy
+    check(
+        bool(cal38_orig.shift_robust_chi2) == orig_sr_flag
+        and bool(eng38.conformal_calibrator.shift_robust_chi2) is True,
+        "enable_sr_ac3d=True creates non-mutating SR-AC3D calibrator copy",
+    )
+
+    cov_tight38 = np.diag([1.0, 1.0])
+    # Warm up confirmed track on steady floor fire at (640, 520)
+    q_steady0 = None
+    alpha_steady0 = None
+    out_last = None
+    for _ in range(4):
+        d_st = Layer1Detection(
+            box_xyxy=[620.0, 480.0, 660.0, 522.0],
+            conf=0.90,
+            kx=640.0,
+            ky=520.0,
+            cov_2d_px=cov_tight38,
+        )
+        outs = eng38.step([d_st], image_size=(1280, 720))
+        out_last = outs[0]
+    q_steady0 = out_last.dtaci_q_t
+    alpha_steady0 = out_last.dtaci_alpha_t
+
+    # Inject synthetic innovation shift (oscillating +/-28px in y -> high Kalman NIS every step)
+    for k_sh in range(12):
+        dy_sh = 28.0 if (k_sh % 2 == 0) else -28.0
+        ky_sh = 520.0 + dy_sh
+        d_sh = Layer1Detection(
+            box_xyxy=[620.0, ky_sh - 40.0, 660.0, ky_sh + 2.0],
+            conf=0.90,
+            kx=640.0,
+            ky=ky_sh,
+            cov_2d_px=cov_tight38,
+        )
+        outs = eng38.step([d_sh], image_size=(1280, 720))
+        out_last = outs[0]
+    q_shift38 = out_last.dtaci_q_t
+    alpha_shift38 = out_last.dtaci_alpha_t
+
+    # Return to steady observations -> DtACI must relax q_t downward
+    for _ in range(45):
+        d_rx = Layer1Detection(
+            box_xyxy=[620.0, 480.0, 660.0, 522.0],
+            conf=0.90,
+            kx=640.0,
+            ky=520.0,
+            cov_2d_px=cov_tight38,
+        )
+        outs = eng38.step([d_rx], image_size=(1280, 720))
+        out_last = outs[0]
+    q_relax38 = out_last.dtaci_q_t
+    check(
+        q_steady0 is not None
+        and q_shift38 is not None
+        and q_relax38 is not None
+        and out_last.ellipsoid_radii_m is not None
+        and out_last.ellipsoid_vol_m3 is not None
+        and out_last.ellipsoid_vol_m3 > 0.0
+        and q_shift38 > 1.15 * q_steady0
+        and alpha_shift38 < alpha_steady0
+        and q_relax38 < q_shift38,
+        f"Live Layer4 DtACI adapts under NIS shift & relaxes "
+        f"(q: {q_steady0:.3f}->{q_shift38:.3f}->{q_relax38:.3f}, "
+        f"alpha: {alpha_steady0:.4f}->{alpha_shift38:.4f}, vol={out_last.ellipsoid_vol_m3:.5f}m3)",
+    )
+except Exception as e:
+    check(False, f"Test 38 Phase Q4 that bai: {e}")
+
+
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")
 print("  [OK] localizer_3d + intrinsics + hop dong metric/relative")

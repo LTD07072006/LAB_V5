@@ -84,3 +84,9 @@ experiments/real_room_w5_w8/phong1/*.jpg
 experiments/q2_geocalib_eval/cache_phong1/*.npz
 experiments/q3_conformal_3d_eval/*.npz
 experiments/q3_conformal_3d_eval/cache_nyuv2_n30_rooms.json
+experiments/real_room_w5_w8/phong1_full/01_8_canh_lua_va_clip_am/
+experiments/real_room_w5_w8/phong1_full/02_14_anh_ban_co_gold_K/
+experiments/q4_phong1_full_comparison/_old_f250287_src/
+experiments/q4_phong1_full_comparison/priors_cache/
+experiments/q4_phong1_full_comparison/priors_cache_q4/
+experiments/real_room_w5_w8/phong1_full/05_bao_cao_ban_kia/

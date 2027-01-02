@@ -1,0 +1,341 @@
+{
+  "manifest": "D:\\LAB\\FireGrounder-V3\\experiments\\q4_multiscene_eval\\phong1_manifest.json",
+  "preset": "q4_edge_dtaci",
+  "calib_mode": "auto",
+  "elapsed_s": 205.6,
+  "scenes": [
+    {
+      "scene_id": "phong1_imou_1080p",
+      "calibration": {
+        "mode": "floor_tiles",
+        "image_size": [
+          1920,
+          1080
+        ],
+        "h_cam_m": 1.929579386963852,
+        "h_cam_gt_m": 1.905,
+        "h_cam_err_cm": 2.46,
+        "pitch_deg": 44.39889639322484,
+        "roll_deg": -0.1545129457564532,
+        "f_px": 1449.5113428920204,
+        "k1": -0.23850566895928604,
+        "reproj_rmse_px": 0.8531185296873112,
+        "floor_mae_cm": 0.159,
+        "floor_max_cm": 0.235,
+        "sigma_f_rel": 0.0,
+        "extra_diag": {
+          "fast_subset_calib": {
+            "n_corners": 6,
+            "n_held_out": 3,
+            "f_px": 1464.29,
+            "k1": -0.20177,
+            "h_cam_m": 1.9554,
+            "reproj_rmse_px": 0.909,
+            "held_out_floor_mae_cm": 0.159,
+            "held_out_floor_max_cm": 0.235
+          }
+        },
+        "C_w": [
+          0.6075,
+          -0.9732,
+          1.9296
+        ]
+      },
+      "prior_load_info": {
+        "dav2_rel": {
+          "source": "cached:dav2_rel_pre_fire_bg.npz",
+          "load_or_build_s": 0.171
+        },
+        "moge2_vitl": {
+          "source": "cached:moge2_vitl_pre_fire_bg.npz",
+          "load_or_build_s": 0.16
+        }
+      },
+      "idle_eval": {
+        "video": "phong1_20270101_005907.mp4",
+        "preset_meta": {
+          "requested_preset": "q4_edge_dtaci",
+          "q4_features_active": true,
+          "adaptive_preset": "edge_q4",
+          "layer4_preset": "production_cctv_q4"
+        },
+        "idle_total_frames": 1014,
+        "idle_fp_count": 0,
+        "candidate_only_frames": 0,
+        "max_conf_seen": 0.0,
+        "idle_cpu_fps": 16.0,
+        "avg_ms_per_frame": 62.51,
+        "adaptive_gate_stats": {
+          "total_frames": 1014,
+          "tier0_skip": 707,
+          "tier1_fast_only": 147,
+          "tier2_highres": 0,
+          "tier2_roi_zoom": 0,
+          "tier2_warm_roi_zoom": 160,
+          "tier2_track_roi": 0,
+          "tier25_dsnt": 0,
+          "reasons": {
+            "first_frame": 1,
+            "warm_cue": 171,
+            "skip_idle": 707,
+            "heartbeat": 84,
+            "warm_roi_zoom": 97,
+            "motion": 51,
+            "tier1_roi_confirm": 63
+          }
+        }
+      },
+      "fire_eval_by_prior": {
+        "dav2_rel": {
+          "preset_meta": {
+            "requested_preset": "q4_edge_dtaci",
+            "q4_features_active": true,
+            "adaptive_preset": "edge_q4",
+            "layer4_preset": "production_cctv_q4"
+          },
+          "total_frames": 667,
+          "active_window_frames": 667,
+          "detected_frames": 233,
+          "alert_frames": 220,
+          "first_alert_s": 7.56,
+          "frame_recall_pct": 34.9,
+          "alert_rate_pct": 33.0,
+          "active_cpu_fps": 14.36,
+          "avg_ms_per_frame": 69.66,
+          "med_base_px_err": 11.2,
+          "mae_3d_cm": 8.99,
+          "med_3d_cm": 3.59,
+          "p95_3d_cm": 44.67,
+          "steady_mae_3d_cm": 3.67,
+          "height_mae_cm": 3.72,
+          "conf95_cov_pct": 85.5,
+          "steady_conf95_cov_pct": 94.0,
+          "med_vol_m3": 0.00096,
+          "steady_med_vol_m3": 0.00093,
+          "dtaci_q_mean": 2.1106,
+          "sources": {
+            "floor_geom": 20,
+            "elev_static_prior": 200
+          },
+          "strata": {
+            "floor": 20,
+            "elev_fused": 200
+          },
+          "adaptive_gate_stats": {
+            "total_frames": 667,
+            "tier0_skip": 272,
+            "tier1_fast_only": 49,
+            "tier2_highres": 24,
+            "tier2_roi_zoom": 0,
+            "tier2_warm_roi_zoom": 112,
+            "tier2_track_roi": 16,
+            "tier25_dsnt": 194,
+            "reasons": {
+              "first_frame": 1,
+              "warm_cue": 92,
+              "skip_idle": 272,
+              "warm_roi_zoom": 43,
+              "heartbeat": 37,
+              "motion": 31,
+              "tier1_roi_confirm": 69,
+              "cooldown_tier2": 5,
+              "active_track": 229,
+              "tier2_track_roi": 16,
+              "tier25_dsnt": 194
+            }
+          }
+        },
+        "moge2_vitl": {
+          "preset_meta": {
+            "requested_preset": "q4_edge_dtaci",
+            "q4_features_active": true,
+            "adaptive_preset": "edge_q4",
+            "layer4_preset": "production_cctv_q4"
+          },
+          "total_frames": 667,
+          "active_window_frames": 667,
+          "detected_frames": 233,
+          "alert_frames": 220,
+          "first_alert_s": 7.56,
+          "frame_recall_pct": 34.9,
+          "alert_rate_pct": 33.0,
+          "active_cpu_fps": 14.37,
+          "avg_ms_per_frame": 69.61,
+          "med_base_px_err": 11.2,
+          "mae_3d_cm": 7.9,
+          "med_3d_cm": 2.2,
+          "p95_3d_cm": 44.67,
+          "steady_mae_3d_cm": 2.47,
+          "height_mae_cm": 3.61,
+          "conf95_cov_pct": 85.9,
+          "steady_conf95_cov_pct": 94.5,
+          "med_vol_m3": 0.00081,
+          "steady_med_vol_m3": 0.00077,
+          "dtaci_q_mean": 2.1106,
+          "sources": {
+            "floor_geom": 20,
+            "elev_static_prior": 200
+          },
+          "strata": {
+            "floor": 20,
+            "elev_fused": 200
+          },
+          "adaptive_gate_stats": {
+            "total_frames": 667,
+            "tier0_skip": 272,
+            "tier1_fast_only": 49,
+            "tier2_highres": 24,
+            "tier2_roi_zoom": 0,
+            "tier2_warm_roi_zoom": 112,
+            "tier2_track_roi": 16,
+            "tier25_dsnt": 194,
+            "reasons": {
+              "first_frame": 1,
+              "warm_cue": 92,
+              "skip_idle": 272,
+              "warm_roi_zoom": 43,
+              "heartbeat": 37,
+              "motion": 31,
+              "tier1_roi_confirm": 69,
+              "cooldown_tier2": 5,
+              "active_track": 229,
+              "tier2_track_roi": 16,
+              "tier25_dsnt": 194
+            }
+          }
+        }
+      },
+      "aruco_eval_by_prior": {
+        "dav2_rel": {
+          "n_markers": 3,
+          "mae_3d_cm": 72.96,
+          "height_mae_cm": 46.8,
+          "conf95_cov_pct": 33.3,
+          "med_vol_m3": 0.00166,
+          "markers": [
+            {
+              "label": "blue_stool_fire_pos",
+              "z_gt_m": 0.3,
+              "z_pred_m": 0.2961,
+              "abs_dh_cm": 0.39,
+              "err_3d_cm": 2.03,
+              "conf95_hit": true,
+              "vol_m3": 0.01185
+            },
+            {
+              "label": "metal_stool_back",
+              "z_gt_m": 0.7,
+              "z_pred_m": 0.0,
+              "abs_dh_cm": 70.0,
+              "err_3d_cm": 124.98,
+              "conf95_hit": false,
+              "vol_m3": 0.00166
+            },
+            {
+              "label": "metal_stool_front",
+              "z_gt_m": 0.7,
+              "z_pred_m": 0.0,
+              "abs_dh_cm": 70.0,
+              "err_3d_cm": 91.88,
+              "conf95_hit": false,
+              "vol_m3": 0.00109
+            }
+          ]
+        },
+        "moge2_vitl": {
+          "n_markers": 3,
+          "mae_3d_cm": 72.85,
+          "height_mae_cm": 47.72,
+          "conf95_cov_pct": 33.3,
+          "med_vol_m3": 0.00166,
+          "markers": [
+            {
+              "label": "blue_stool_fire_pos",
+              "z_gt_m": 0.3,
+              "z_pred_m": 0.2685,
+              "abs_dh_cm": 3.15,
+              "err_3d_cm": 1.67,
+              "conf95_hit": true,
+              "vol_m3": 0.00873
+            },
+            {
+              "label": "metal_stool_back",
+              "z_gt_m": 0.7,
+              "z_pred_m": 0.0,
+              "abs_dh_cm": 70.0,
+              "err_3d_cm": 124.98,
+              "conf95_hit": false,
+              "vol_m3": 0.00166
+            },
+            {
+              "label": "metal_stool_front",
+              "z_gt_m": 0.7,
+              "z_pred_m": 0.0,
+              "abs_dh_cm": 70.0,
+              "err_3d_cm": 91.88,
+              "conf95_hit": false,
+              "vol_m3": 0.00109
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "tables": {
+    "table1_calibration": [
+      {
+        "scene_id": "phong1_imou_1080p",
+        "calib_mode": "floor_tiles",
+        "h_cam_m": 1.9296,
+        "h_cam_err_cm": 2.46,
+        "pitch_deg": 44.4,
+        "reproj_rmse_px": 0.853,
+        "floor_mae_cm": 0.159,
+        "floor_max_cm": 0.235
+      }
+    ],
+    "table2_2d_edge_efficiency": [
+      {
+        "scene_id": "phong1_imou_1080p",
+        "preset": "q4_edge_dtaci",
+        "recall_pct": 34.9,
+        "alert_rate_pct": 33.0,
+        "idle_fp_count": 0,
+        "idle_total_frames": 1014,
+        "med_base_px_err": 11.2,
+        "active_cpu_fps": 14.36,
+        "idle_cpu_fps": 16.0
+      }
+    ],
+    "table3_3d_full_4layer": [
+      {
+        "scene_id": "phong1_imou_1080p",
+        "prior_backend": "dav2_rel",
+        "preset": "q4_edge_dtaci",
+        "alert_rate_pct": 33.0,
+        "mae_3d_cm": 8.99,
+        "med_3d_cm": 3.59,
+        "p95_3d_cm": 44.67,
+        "steady_mae_3d_cm": 3.67,
+        "height_mae_cm": 3.72,
+        "conf95_cov_pct": 85.5,
+        "steady_conf95_cov_pct": 94.0,
+        "med_vol_m3": 0.00096
+      },
+      {
+        "scene_id": "phong1_imou_1080p",
+        "prior_backend": "moge2_vitl",
+        "preset": "q4_edge_dtaci",
+        "alert_rate_pct": 33.0,
+        "mae_3d_cm": 7.9,
+        "med_3d_cm": 2.2,
+        "p95_3d_cm": 44.67,
+        "steady_mae_3d_cm": 2.47,
+        "height_mae_cm": 3.61,
+        "conf95_cov_pct": 85.9,
+        "steady_conf95_cov_pct": 94.5,
+        "med_vol_m3": 0.00081
+      }
+    ]
+  }
+}

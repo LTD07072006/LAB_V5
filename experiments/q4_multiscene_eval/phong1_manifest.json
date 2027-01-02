@@ -1,0 +1,103 @@
+{
+  "_schema_and_usage": {
+    "description": "Plug-and-play multi-scene W5-W8 real-room evaluation manifest for tools/eval_real_room_suite.py.",
+    "how_to_run_one_command": "D:\\LAB\\.venv\\Scripts\\python.exe tools/eval_real_room_suite.py --manifest experiments/q4_multiscene_eval/phong1_manifest.json --out experiments/q4_multiscene_eval/phong1_suite_out.json --preset q4_edge_dtaci",
+    "how_to_add_new_scenes": "Append a new object to the `scenes` array for each of your upcoming 7 real fire rooms. Each scene supports 4 calibration modes (`floor_tiles`, `checkerboard`, `saved`, `geocalib`), 1-shot H_bg prior caching (`prior_cache_dir` + optional `prior_cache_map`), optional `idle_video`, `fire_video`, `fire_gt_xyz_m`, and `aruco_markers`.",
+    "example_extra_scene_template": {
+      "scene_id": "phong2_kitchen_stove",
+      "description": "Template for upcoming real scene #2..#8 — copy into `scenes` array and fill paths.",
+      "bg_image": "experiments/real_room_w5_w8/phong2/bg_clean.jpg",
+      "prefire_bg_image": "experiments/real_room_w5_w8/phong2/prefire_bg.jpg",
+      "prefire_bg_already_undistorted": false,
+      "fire_video": "experiments/real_room_w5_w8/phong2/fire_01.mp4",
+      "idle_video": "experiments/real_room_w5_w8/phong2/idle_01.mp4",
+      "fire_gt_xyz_m": [1.20, 1.60, 0.75],
+      "active_fire_start_s": 0.0,
+      "steady_start_s": 3.0,
+      "prior_cache_dir": "experiments/real_room_w5_w8/phong2/priors",
+      "prior_backends": ["dav2_rel", "moge2_vitl"],
+      "calibration": {
+        "mode": "checkerboard",
+        "checkerboard_dir": "experiments/real_room_w5_w8/phong2/checkerboard_14imgs",
+        "checkerboard_pattern": "9x6",
+        "checkerboard_square_m": 0.03,
+        "camera_height_gt_m": 2.20,
+        "tile_size_m": 0.60,
+        "solve_k1": true,
+        "floor_corners": [
+          {"id": "C1", "grid_xy": [0, 0], "uv_px": [400.0, 900.0]},
+          {"id": "C2", "grid_xy": [2, 0], "uv_px": [900.0, 900.0]},
+          {"id": "C3", "grid_xy": [0, 2], "uv_px": [500.0, 650.0]},
+          {"id": "C4", "grid_xy": [2, 2], "uv_px": [850.0, 650.0]}
+        ]
+      }
+    }
+  },
+  "base_dir": "experiments/real_room_w5_w8/phong1",
+  "default_prior_backends": ["dav2_rel", "moge2_vitl"],
+  "scenes": [
+    {
+      "scene_id": "phong1_imou_1080p",
+      "description": "Real IMOU 1080p CCTV room (pitch=44.4 deg, h_cam_gt=1.905 m, 5 tiles = 201 cm -> L_tile=0.402 m, elevated fire on 0.30 m blue stool).",
+      "bg_image": "phong1_bg_clean.jpg",
+      "prefire_bg_image": "phong1_fire_prefire_bg.jpg",
+      "prefire_bg_already_undistorted": true,
+      "fire_video": "phong1_20270101_010831.mp4",
+      "idle_video": "phong1_20270101_005907.mp4",
+      "fire_gt_xyz_m": [1.2064, 0.8, 0.2834],
+      "active_fire_start_s": 0.0,
+      "steady_start_s": 14.0,
+      "prior_cache_dir": "priors",
+      "prior_cache_map": {
+        "dav2_rel": "priors/dav2_rel_pre_fire_bg.npz",
+        "moge2_vitl": "priors/moge2_vitl_pre_fire_bg.npz",
+        "moge2_vits": "priors/moge2_vits_pre_fire_bg.npz",
+        "depthart": "priors/depthart_pre_fire_bg.npz"
+      },
+      "prior_backends": ["dav2_rel", "moge2_vitl"],
+      "calibration": {
+        "mode": "floor_tiles",
+        "tile_size_m": 0.402,
+        "camera_height_gt_m": 1.905,
+        "solve_k1": true,
+        "refine_dark_grout": true,
+        "grout_refine_rad": 8,
+        "fast_subset_ids": ["C3", "C6", "C1", "C2", "C7", "C9"],
+        "floor_corners": [
+          {"id": "C1", "grid_xy": [1, 0], "uv_px": [804.0, 1022.0]},
+          {"id": "C2", "grid_xy": [2, 0], "uv_px": [1071.0, 1018.0]},
+          {"id": "C3", "grid_xy": [0, 1], "uv_px": [562.0, 804.0]},
+          {"id": "C4", "grid_xy": [1, 1], "uv_px": [811.0, 802.0]},
+          {"id": "C5", "grid_xy": [2, 1], "uv_px": [1055.0, 796.0]},
+          {"id": "C6", "grid_xy": [3, 1], "uv_px": [1298.0, 789.0]},
+          {"id": "C7", "grid_xy": [1, 2], "uv_px": [815.0, 615.0]},
+          {"id": "C8", "grid_xy": [2, 2], "uv_px": [1038.0, 611.0]},
+          {"id": "C9", "grid_xy": [3, 2], "uv_px": [1258.0, 603.0]}
+        ]
+      },
+      "aruco_markers": [
+        {
+          "file": "phong1_20270101_010619.jpg",
+          "label": "blue_stool_fire_pos",
+          "z_gt_m": 0.30,
+          "uv_ctr": [1279.6, 494.46],
+          "P_w_aruco": [1.2064, 0.8, 0.2834]
+        },
+        {
+          "file": "phong1_20270101_015754.jpg",
+          "label": "metal_stool_back",
+          "z_gt_m": 0.70,
+          "uv_ctr": [1267.63, 284.16],
+          "P_w_aruco": [1.1358, 0.837, 0.6886]
+        },
+        {
+          "file": "phong1_20270101_021940.jpg",
+          "label": "metal_stool_front",
+          "z_gt_m": 0.70,
+          "uv_ctr": [686.8, 738.0],
+          "P_w_aruco": [0.3452, -0.0222, 0.7147]
+        }
+      ]
+    }
+  ]
+}

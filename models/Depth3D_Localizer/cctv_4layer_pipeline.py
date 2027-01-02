@@ -320,6 +320,13 @@ class AdaptiveLayer1Config:
     outside_cue_via_tier1: bool = False    # Run 384px full-frame sweep before escalating outside-ROI cue to 768px
     flashover_to_tier1: bool = False       # Route flashover_direct through 384px Tier-1 instead of direct 768px
     nonwarm_motion_subsample: int = 1      # 1 = legacy (every frame); >1 = check cool RGB motion 1/N frames
+    # Phase Q4: Warm-Hotspot ROI-Zoom Recall & Track-ROI Candidate Confirmation (opt-in)
+    enable_warm_roi_zoom: bool = False     # When Tier-1 misses despite warm/flicker cue, zoom 384px on top hotspot
+    warm_roi_size_px: int = 480            # Crop side in full-frame px (resized to fast_imgsz=384px)
+    warm_roi_min_cc_px: int = 2            # Min connected-component area on 160x90 dynamic warm mask
+    warm_roi_conf_thr: Optional[float] = None  # Detection conf inside warm ROI crop (None -> thr)
+    tier1_confirm_via_roi: bool = False    # Confirm small Tier-1 candidates via 384px ROI crop instead of 768px
+    roi_include_candidates: bool = False   # Allow CANDIDATE tracks to confirm via tier2_track_roi (384px crop)
 
     @classmethod
     def fast_edge_cpu(cls) -> "AdaptiveLayer1Config":
@@ -335,6 +342,29 @@ class AdaptiveLayer1Config:
             outside_cue_via_tier1=True,
             flashover_to_tier1=True,
             nonwarm_motion_subsample=2,
+        )
+
+    @classmethod
+    def edge_q4(cls) -> "AdaptiveLayer1Config":
+        """Phase Q4 edge CPU preset: Warm-Hotspot ROI-Zoom + Candidate Track-ROI + DSNT."""
+        return cls(
+            enabled=True,
+            warm_cue_area_thr=0.0004,
+            heartbeat_interval=12,
+            escalate_cooldown_frames=1,
+            enable_track_roi=True,
+            roi_allow_miss_frames=1,
+            roi_track_conf=0.30,
+            roi_fullframe_interval=16,
+            roi_include_candidates=True,
+            enable_dsnt_track=True,
+            dsnt_track_max_streak=12,
+            outside_cue_via_tier1=True,
+            flashover_to_tier1=True,
+            nonwarm_motion_subsample=2,
+            enable_warm_roi_zoom=True,
+            warm_roi_size_px=480,
+            tier1_confirm_via_roi=True,
         )
 
 
@@ -359,6 +389,7 @@ class MotionGatedLayer1Gate:
             "tier1_fast_only": 0,
             "tier2_highres": 0,
             "tier2_roi_zoom": 0,
+            "tier2_warm_roi_zoom": 0,
             "tier2_track_roi": 0,
             "tier25_dsnt": 0,
             "reasons": {},
@@ -381,6 +412,7 @@ class MotionGatedLayer1Gate:
             "tier1_fast_only": 0,
             "tier2_highres": 0,
             "tier2_roi_zoom": 0,
+            "tier2_warm_roi_zoom": 0,
             "tier2_track_roi": 0,
             "tier25_dsnt": 0,
             "reasons": {},
@@ -549,6 +581,78 @@ class MotionGatedLayer1Gate:
         if cache is not None:
             cache[cache_key] = False
         return False
+
+    def find_warm_hotspot_roi(
+        self,
+        frame_wh: Tuple[int, int],
+        side_px: int = 480,
+        min_cc_px: int = 2,
+        excluded_boxes: Optional[Sequence[Sequence[float]]] = None,
+    ) -> Optional[Tuple[int, int, int, int]]:
+        """Locate top dynamic warm+motion hotspot from Tier-0 buffers and return a full-frame crop box."""
+        if self.last_small is None or self.last_gray is None or self.last_diff is None:
+            return None
+        sh, sw = self.last_small.shape[:2]
+        fw, fh = max(1, int(frame_wh[0])), max(1, int(frame_wh[1]))
+
+        b_ch = self.last_small[..., 0].astype(np.int16)
+        g_ch = self.last_small[..., 1].astype(np.int16)
+        r_ch = self.last_small[..., 2].astype(np.int16)
+        is_ir = float(np.mean(np.abs(r_ch - g_ch) + np.abs(g_ch - b_ch))) < 8.0
+        flash_map = (self.last_gray >= 242) & (self.last_diff >= 25)
+        w_thr = float(self.cfg.warm_diff_thr)
+        if is_ir:
+            warm_dyn = ((self.last_gray >= 205) & (self.last_diff >= w_thr)) | flash_map
+        else:
+            warm_dyn = (
+                (r_ch >= 185)
+                & ((r_ch - b_ch) >= 40)
+                & (r_ch >= (g_ch - 10))
+                & (self.last_diff >= w_thr)
+            ) | flash_map
+
+        if excluded_boxes:
+            mask = warm_dyn.copy()
+            for eb in excluded_boxes:
+                sx1 = max(0, int(np.floor(float(eb[0]) * sw / fw)))
+                sy1 = max(0, int(np.floor(float(eb[1]) * sh / fh)))
+                sx2 = min(sw, int(np.ceil(float(eb[2]) * sw / fw)))
+                sy2 = min(sh, int(np.ceil(float(eb[3]) * sh / fh)))
+                if sx2 > sx1 and sy2 > sy1:
+                    mask[sy1:sy2, sx1:sx2] = False
+            warm_dyn = mask
+
+        masked = warm_dyn.astype(np.uint8)
+        if not np.any(masked):
+            return None
+        num_labels, labels, stats, centroids = cv2.connectedComponentsWithStats(masked, connectivity=8)
+        best_score = -1.0
+        best_xy: Optional[Tuple[float, float]] = None
+        min_area = max(1, int(min_cc_px))
+        for lbl in range(1, num_labels):
+            area = int(stats[lbl, cv2.CC_STAT_AREA])
+            if area < min_area:
+                continue
+            comp_diff = float(np.mean(self.last_diff[labels == lbl]))
+            score = float(area) * max(1.0, comp_diff)
+            if score > best_score:
+                best_score = score
+                best_xy = (float(centroids[lbl, 0]), float(centroids[lbl, 1]))
+        if best_xy is None:
+            return None
+
+        cx = (best_xy[0] + 0.5) * float(fw) / float(sw)
+        cy = (best_xy[1] + 0.5) * float(fh) / float(sh)
+        eff_side = int(min(max(128, int(side_px)), fw, fh))
+        rx1 = int(round(cx - 0.5 * eff_side))
+        ry1 = int(round(cy - 0.5 * eff_side))
+        rx1 = max(0, min(fw - eff_side, rx1))
+        ry1 = max(0, min(fh - eff_side, ry1))
+        rx2 = min(fw, rx1 + eff_side)
+        ry2 = min(fh, ry1 + eff_side)
+        if (rx2 - rx1) < 64 or (ry2 - ry1) < 64:
+            return None
+        return (rx1, ry1, rx2, ry2)
 
 
 class FireCCTV4LayerPipeline:
@@ -754,6 +858,30 @@ class FireCCTV4LayerPipeline:
         if "adaptive_cfg" not in kwargs:
             kwargs["adaptive_cfg"] = AdaptiveLayer1Config.fast_edge_cpu()
         return cls(onnx_path=onnx_path, camera=camera, **kwargs)
+
+    @classmethod
+    def from_q4_production_defaults(
+        cls,
+        onnx_path: Path | str,
+        camera: CameraCalibrationProfile,
+        enable_p9_smoke_recall: bool = False,
+        **kwargs,
+    ) -> "FireCCTV4LayerPipeline":
+        """Construct pipeline pre-wired with Phase Q4 defaults (edge_q4 + SR-AC3D + live DtACI)."""
+        if "layer4_cfg" not in kwargs:
+            kwargs["layer4_cfg"] = Layer4Config.production_cctv_q4(
+                calib_cov=camera.calib_cov,
+                sigma_f_rel=camera.sigma_f_rel,
+                enable_p9_smoke_recall=bool(enable_p9_smoke_recall),
+            )
+        if "adaptive_cfg" not in kwargs:
+            kwargs["adaptive_cfg"] = AdaptiveLayer1Config.edge_q4()
+        return cls.from_p5_production_defaults(
+            onnx_path=onnx_path,
+            camera=camera,
+            enable_p9_smoke_recall=enable_p9_smoke_recall,
+            **kwargs,
+        )
 
     def set_static_background_reference(
         self,
@@ -986,6 +1114,136 @@ class FireCCTV4LayerPipeline:
         if self.adaptive_gate is not None:
             self.adaptive_gate.stats["tier2_track_roi"] += 1
             self.adaptive_gate._bump_reason("tier2_track_roi")
+        return merged
+
+    def _run_warm_hotspot_roi_zoom(
+        self,
+        img_bgr: np.ndarray,
+        thr: float,
+        rejected_static_boxes: Optional[Sequence[Sequence[float]]] = None,
+    ) -> Optional[List[Layer1Detection]]:
+        """Zoom fast_sess (384px) on top Tier-0 dynamic warm hotspot when Tier-1 full-frame misses small flames."""
+        cfg = self.adaptive_cfg
+        if (
+            self.fast_sess is None
+            or self.adaptive_gate is None
+            or cfg is None
+            or not cfg.enable_warm_roi_zoom
+        ):
+            return None
+        H, W = img_bgr.shape[:2]
+        crop_box = self.adaptive_gate.find_warm_hotspot_roi(
+            (W, H),
+            side_px=int(cfg.warm_roi_size_px),
+            min_cc_px=int(cfg.warm_roi_min_cc_px),
+            excluded_boxes=rejected_static_boxes,
+        )
+        if crop_box is None:
+            return None
+        rx1, ry1, rx2, ry2 = crop_box
+        eff_thr = float(cfg.warm_roi_conf_thr) if cfg.warm_roi_conf_thr is not None else float(thr)
+        sub = self._run_session(
+            self.fast_sess, self.fast_input_name, self.fast_imgsz, img_bgr[ry1:ry2, rx1:rx2], eff_thr
+        )
+        mapped: List[Layer1Detection] = [
+            Layer1Detection(
+                box_xyxy=[
+                    float(d.box_xyxy[0] + rx1),
+                    float(d.box_xyxy[1] + ry1),
+                    float(d.box_xyxy[2] + rx1),
+                    float(d.box_xyxy[3] + ry1),
+                ],
+                conf=float(d.conf),
+                kx=float(d.kx + rx1),
+                ky=float(d.ky + ry1),
+                kpt_vis=float(d.kpt_vis),
+            )
+            for d in sub
+        ]
+        self.adaptive_gate.stats["tier2_warm_roi_zoom"] += 1
+        self.adaptive_gate._bump_reason("warm_roi_zoom")
+        return mapped
+
+    def _confirm_tier1_cands_via_roi(
+        self,
+        img_bgr: np.ndarray,
+        fast_cands: Sequence[Layer1Detection],
+        thr: float,
+    ) -> Optional[List[Layer1Detection]]:
+        """Confirm Tier-1 candidates via cropped fast_sess (384px) ROI zoom instead of 768px full-frame."""
+        cfg = self.adaptive_cfg
+        if (
+            self.fast_sess is None
+            or cfg is None
+            or not cfg.tier1_confirm_via_roi
+            or not (1 <= len(fast_cands) <= int(cfg.roi_max_tracks))
+        ):
+            return None
+        H, W = img_bgr.shape[:2]
+        max_dim = float(max(W, H))
+        min_side = float(max(int(cfg.roi_min_side_px), int(cfg.warm_roi_size_px)))
+        crops: List[Tuple[int, int, int, int]] = []
+        for c in fast_cands:
+            x1, y1, x2, y2 = [float(v) for v in c.box_xyxy]
+            bw, bh = max(1.0, x2 - x1), max(1.0, y2 - y1)
+            bmax = max(bw, bh)
+            if bmax >= 0.50 * max_dim:
+                return None
+            cx, cy = 0.5 * (x1 + x2), 0.5 * (y1 + y2)
+            side = int(
+                round(
+                    min(
+                        float(cfg.roi_max_side_ratio) * max_dim,
+                        float(min(W, H)),
+                        max(min_side, float(cfg.roi_expand_scale) * bmax),
+                    )
+                )
+            )
+            side = max(128, min(side, W, H))
+            rx1 = max(0, min(W - side, int(round(cx - 0.5 * side))))
+            ry1 = max(0, min(H - side, int(round(cy - 0.5 * side))))
+            rx2 = min(W, rx1 + side)
+            ry2 = min(H, ry1 + side)
+            if (rx2 - rx1) < 64 or (ry2 - ry1) < 64:
+                return None
+            crops.append((rx1, ry1, rx2, ry2))
+
+        merged: List[Layer1Detection] = []
+        for rx1, ry1, rx2, ry2 in crops:
+            sub = self._run_session(
+                self.fast_sess, self.fast_input_name, self.fast_imgsz, img_bgr[ry1:ry2, rx1:rx2], thr
+            )
+            for d in sub:
+                merged.append(
+                    Layer1Detection(
+                        box_xyxy=[
+                            float(d.box_xyxy[0] + rx1),
+                            float(d.box_xyxy[1] + ry1),
+                            float(d.box_xyxy[2] + rx1),
+                            float(d.box_xyxy[3] + ry1),
+                        ],
+                        conf=float(d.conf),
+                        kx=float(d.kx + rx1),
+                        ky=float(d.ky + ry1),
+                        kpt_vis=float(d.kpt_vis),
+                    )
+                )
+        if len(merged) > 1:
+            boxes_np = np.array([d.box_xyxy for d in merged], dtype=np.float64)
+            scores_np = np.array([d.conf for d in merged], dtype=np.float64)
+            keep = _nms(boxes_np, scores_np, iou_thr=self.iou_thr)
+            merged = [merged[i] for i in keep]
+
+        if self.adaptive_gate is not None:
+            self.adaptive_gate.stats["tier2_warm_roi_zoom"] += 1
+            self.adaptive_gate._bump_reason("tier1_roi_confirm")
+            if merged:
+                self.adaptive_gate.cooldown_left = max(
+                    self.adaptive_gate.cooldown_left,
+                    int(cfg.escalate_cooldown_frames),
+                )
+            else:
+                self.adaptive_gate.cooldown_left = 0
         return merged
 
     def _run_tier25_dsnt_track(
@@ -1240,8 +1498,26 @@ class FireCCTV4LayerPipeline:
                         kept_t1.append(d)
                 fast_cands = kept_t1
             if not fast_cands:
+                if (
+                    self.adaptive_cfg.enable_warm_roi_zoom
+                    and reason in ("warm_cue", "flashover_direct", "motion", "heartbeat")
+                ):
+                    zoom_dets = self._run_warm_hotspot_roi_zoom(
+                        img_bgr, thr, rejected_static_boxes=rejected_static_boxes
+                    )
+                    if zoom_dets is not None:
+                        if zoom_dets:
+                            self.adaptive_gate.cooldown_left = max(
+                                self.adaptive_gate.cooldown_left,
+                                int(self.adaptive_cfg.escalate_cooldown_frames),
+                            )
+                        return zoom_dets
                 self.adaptive_gate.stats["tier1_fast_only"] += 1
                 return []
+            if self.adaptive_cfg.tier1_confirm_via_roi:
+                roi_confirmed = self._confirm_tier1_cands_via_roi(img_bgr, fast_cands, thr)
+                if roi_confirmed is not None:
+                    return roi_confirmed
             # Defer cooldown arming until AFTER Tier-2 confirms non-empty detections
             escalated_from_tier1 = True
 
@@ -1338,14 +1614,23 @@ class FireCCTV4LayerPipeline:
         camera_override: Optional[CameraCalibrationProfile] = None,
     ) -> List[Layer4TrackOutput]:
         cam = camera_override or self.camera
-        has_active = any(t.state in (TrackState.CANDIDATE, TrackState.CONFIRMED) for t in self.layer4.tracks)
+        has_active = any(
+            t.state in (TrackState.CANDIDATE, TrackState.CONFIRMED, TrackState.STATIC_SUSPECT)
+            for t in self.layer4.tracks
+        )
         H, W = img_bgr.shape[:2]
         allow_miss = int(self.adaptive_cfg.roi_allow_miss_frames) if self.adaptive_cfg is not None else 0
         dsnt_min_hits = int(self.adaptive_cfg.dsnt_track_min_hits) if self.adaptive_cfg is not None else 3
+        roi_inc_cand = bool(self.adaptive_cfg.roi_include_candidates) if self.adaptive_cfg is not None else False
         roi_boxes: List[List[float]] = []
         dsnt_tracks: List[Tuple[List[float], float, float, float]] = []
         for t in self.layer4.tracks:
-            if t.state != TrackState.CONFIRMED or t.last_det is None:
+            if t.last_det is None:
+                continue
+            is_conf = t.state == TrackState.CONFIRMED
+            if (not is_conf) and not (
+                roi_inc_cand and t.state in (TrackState.CANDIDATE, TrackState.STATIC_SUSPECT)
+            ):
                 continue
             if t.misses <= allow_miss:
                 b = [float(v) for v in t.last_det.box_xyxy]
@@ -1365,7 +1650,7 @@ class FireCCTV4LayerPipeline:
                         float(np.clip(b[3], 0.0, H)),
                     ]
                 roi_boxes.append(b)
-            if t.misses == 0 and t.hits >= dsnt_min_hits:
+            if is_conf and t.misses == 0 and t.hits >= dsnt_min_hits:
                 dsnt_tracks.append(
                     (
                         list(t.last_det.box_xyxy),

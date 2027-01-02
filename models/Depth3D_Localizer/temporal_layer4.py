@@ -41,6 +41,12 @@ from cctv_geometry_3d import (
     _undistort_pixel,
     floor_normal_from_tilt,
 )
+from conformal_3d_ellipsoid import (
+    DEFAULT_CONFORMAL_V2_PATH,
+    DtACIConformal3D,
+    MondrianConformal3DCalibrator,
+    classify_conformal_stratum,
+)
 from pfire_bridge import (
     DualBranchFireSemantics,
     PFire2DOutlierGuard,
@@ -107,6 +113,10 @@ class Layer4TrackOutput:
     misses: int
     velocity_3d_mps: Optional[np.ndarray] = None
     dual_branch: Optional[DualBranchFireSemantics] = None
+    dtaci_alpha_t: Optional[float] = None
+    dtaci_q_t: Optional[float] = None
+    ellipsoid_radii_m: Optional[Tuple[float, float, float]] = None
+    ellipsoid_vol_m3: Optional[float] = None
 
 
 @dataclass
@@ -173,6 +183,10 @@ class Layer4Config:
     mahal_3d_hard_reject: float = 8.0
     mahal_3d_reg_m: float = 0.20
     mahal_3d_miss_q_m: float = 0.15
+    # Phase Q4: Live SR-AC3D + Unsupervised NIS DtACI
+    enable_sr_ac3d: bool = False
+    enable_dtaci: bool = False
+    dtaci_alpha: float = 0.05
 
     @classmethod
     def production_cctv(
@@ -189,6 +203,30 @@ class Layer4Config:
             enable_3d_mahal_matching=True,
             enable_dual_threshold=bool(enable_p9_smoke_recall),
             enable_smoke_core_veto=bool(enable_p9_smoke_recall),
+        )
+        kw.update(overrides)
+        return cls(**kw)
+
+    @classmethod
+    def production_cctv_q4(
+        cls,
+        calib_cov: Optional[np.ndarray] = None,
+        enable_p9_smoke_recall: bool = True,
+        sigma_f_rel: float = 0.0,
+        dtaci_alpha: float = 0.05,
+        **overrides,
+    ) -> "Layer4Config":
+        """Phase Q4 production preset enabling 3D Mahalanobis matching + SR-AC3D + live DtACI."""
+        kw = dict(
+            calib_cov=calib_cov,
+            sigma_f_rel=float(max(0.0, sigma_f_rel)),
+            enable_3d_mahal_matching=True,
+            enable_dual_threshold=bool(enable_p9_smoke_recall),
+            enable_smoke_core_veto=bool(enable_p9_smoke_recall),
+            enable_sr_ac3d=True,
+            enable_dtaci=True,
+            dtaci_alpha=float(dtaci_alpha),
+            conformal_alpha=float(dtaci_alpha),
         )
         kw.update(overrides)
         return cls(**kw)
@@ -457,6 +495,20 @@ class _FireTrack:
         self.last_xyz_world: Optional[np.ndarray] = None
         self.velocity_3d_mps: Optional[np.ndarray] = None
         self._provisional_obs: Optional[tuple] = None
+        self.dtaci: Optional[DtACIConformal3D] = (
+            DtACIConformal3D(
+                localizer.conformal_calibrator,
+                alpha=float(cfg.dtaci_alpha),
+            )
+            if (
+                cfg.enable_dtaci
+                and localizer is not None
+                and localizer.conformal_calibrator is not None
+            )
+            else None
+        )
+        self.last_dtaci_alpha_t: Optional[float] = None
+        self.last_dtaci_q_t: Optional[float] = None
 
     def _compute_flicker_metrics(self) -> FlickerMetrics:
         n_det = len(self.det_hist)
@@ -545,6 +597,11 @@ class _FireTrack:
             self.localizer.dist_coeffs = np.asarray(dist_coeffs, dtype=np.float64).reshape(-1)
 
         # Step 1: Run Layer 3 localization (with closed-loop Sigma_2D if provided by DSNT!)
+        had_kalman_state = (
+            use_temporal_filter
+            and self.localizer._aniso_filter is not None
+            and self.localizer._aniso_filter.state_xyz is not None
+        )
         steps = max(1, int(dt_frames)) if dt_frames is not None else max(1, self.misses + 1)
         dt_sec = steps / max(self.cfg.fps, 1e-3)
         res = self.localizer.localize(
@@ -559,6 +616,40 @@ class _FireTrack:
         )
         if res is None:
             return None, None
+
+        # Step 1b: Live unsupervised NIS DtACI adaptation (zero GT required at runtime)
+        if self.dtaci is not None and res.cov_3d_m is not None:
+            stratum = (
+                res.conformal_ellipsoid.stratum
+                if res.conformal_ellipsoid is not None
+                else classify_conformal_stratum(
+                    res.source, z_elev_m=res.z_elev_m, elev_prob=res.elev_prob
+                )
+            )
+            eff_dof = (
+                3
+                if (self.localizer.sigma_f_rel > 0.0 or stratum != "floor")
+                else 2
+            )
+            if (
+                had_kalman_state
+                and res.mahal_dist is not None
+                and np.isfinite(res.mahal_dist)
+            ):
+                alpha_t = self.dtaci.update_unsupervised_nis(
+                    float(res.mahal_dist), dof=eff_dof, group=stratum
+                )
+            else:
+                alpha_t = self.dtaci.current_alpha(group=stratum)
+            ell_live = self.dtaci.predict_ellipsoid(
+                res.xyz_cam,
+                res.cov_3d_m,
+                group=stratum,
+                effective_dof=eff_dof,
+            )
+            res.conformal_ellipsoid = ell_live
+            self.last_dtaci_alpha_t = float(alpha_t)
+            self.last_dtaci_q_t = float(ell_live.q_radius)
 
         xyz_world = None
         if R_world_to_camera is not None and camera_position is not None:
@@ -703,6 +794,8 @@ class _FireTrack:
             p_det, p_sz, p_K, p_n, p_h, p_R, p_C, p_bgr, p_dist = self._provisional_obs
             if self.localizer is not None:
                 self.localizer.reset_track()
+            if self.dtaci is not None:
+                self.dtaci.reset()
             self._localize_3d(
                 p_det, p_sz, p_K, p_n, p_h, p_R, p_C,
                 use_temporal_filter=True, frame_bgr=p_bgr, dist_coeffs=p_dist, dt_frames=1,
@@ -768,6 +861,7 @@ class _FireTrack:
         else:
             self.last_dual_branch = None
 
+        ell_out = loc_3d.conformal_ellipsoid if loc_3d is not None else None
         return Layer4TrackOutput(
             track_id=self.track_id,
             state=self.state,
@@ -782,6 +876,10 @@ class _FireTrack:
             misses=self.misses,
             velocity_3d_mps=self.velocity_3d_mps,
             dual_branch=dual,
+            dtaci_alpha_t=self.last_dtaci_alpha_t,
+            dtaci_q_t=self.last_dtaci_q_t,
+            ellipsoid_radii_m=ell_out.semi_axes_m if ell_out is not None else None,
+            ellipsoid_vol_m3=float(ell_out.volume_m3) if ell_out is not None else None,
         )
 
     def mark_missed(self) -> Optional[Layer4TrackOutput]:
@@ -802,6 +900,11 @@ class _FireTrack:
                 self.hits >= self.cfg.coast_min_hits
                 and self.misses <= self.cfg.max_coast_alert_frames
             )
+            ell_last = (
+                self.last_loc_3d.conformal_ellipsoid
+                if self.last_loc_3d is not None
+                else None
+            )
             return Layer4TrackOutput(
                 track_id=self.track_id,
                 state=self.state,
@@ -816,6 +919,10 @@ class _FireTrack:
                 misses=self.misses,
                 velocity_3d_mps=self.velocity_3d_mps,
                 dual_branch=self.last_dual_branch,
+                dtaci_alpha_t=self.last_dtaci_alpha_t,
+                dtaci_q_t=self.last_dtaci_q_t,
+                ellipsoid_radii_m=ell_last.semi_axes_m if ell_last is not None else None,
+                ellipsoid_vol_m3=float(ell_last.volume_m3) if ell_last is not None else None,
             )
         return None
 
@@ -860,7 +967,13 @@ class Layer4TemporalEngine:
             if default_dist_coeffs is not None
             else None
         )
-        self.conformal_calibrator = conformal_calibrator
+        cal_use = conformal_calibrator
+        if cal_use is None and (self.cfg.enable_sr_ac3d or self.cfg.enable_dtaci):
+            if DEFAULT_CONFORMAL_V2_PATH.exists():
+                cal_use = MondrianConformal3DCalibrator.load_json(DEFAULT_CONFORMAL_V2_PATH)
+        if self.cfg.enable_sr_ac3d and cal_use is not None and hasattr(cal_use, "with_sr_ac3d"):
+            cal_use = cal_use.with_sr_ac3d(True)
+        self.conformal_calibrator = cal_use
         calib_cov_use = calib_cov if calib_cov is not None else self.cfg.calib_cov
         self.calib_cov = (
             np.asarray(calib_cov_use, dtype=np.float64).reshape(3, 3)
@@ -908,7 +1021,11 @@ class Layer4TemporalEngine:
             fps=self.cfg.fps,
             dist_coeffs=dist_use,
             conformal_calibrator=self.conformal_calibrator,
-            conformal_alpha=self.cfg.conformal_alpha,
+            conformal_alpha=(
+                float(self.cfg.dtaci_alpha)
+                if self.cfg.enable_dtaci
+                else float(self.cfg.conformal_alpha)
+            ),
             calib_cov=self.calib_cov,
             sigma_f_rel=self.sigma_f_rel,
             elev_median_window=self.cfg.elev_median_window,
