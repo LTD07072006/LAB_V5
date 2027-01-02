@@ -3270,6 +3270,221 @@ except Exception as e:
     check(False, f"Test 38 Phase Q4 that bai: {e}")
 
 
+# ---- Test 39: Phase Q5 Dynamic H_bg Auto-Refresh (Trigger 1 Idle + Trigger 2 Fire Under-Base + Pipeline Hot-Swap) ----
+print("\n[Test 39] Phase Q5: Dynamic H_bg Auto-Refresh (Trigger 1 Idle, Trigger 2 Fire Under-Base & Pipeline Hot-Swap)")
+try:
+    from cctv_4layer_pipeline import (
+        CameraCalibrationProfile as _Cam39,
+        FireCCTV4LayerPipeline as _Pipe39,
+    )
+    from cctv_geometry_3d import floor_normal_from_tilt as _fn39
+    from dynamic_hbg_updater import (
+        DynamicHbgConfig as _DynCfg39,
+        DynamicHbgUpdater as _DynUp39,
+        _fill_flame_mask_holes as _fill_holes39,
+    )
+    from static_elevation_prior import StaticRoomElevationPrior as _Prior39
+    from temporal_layer4 import (
+        Layer1Detection as _Det39,
+        Layer4Config as _L4Cfg39,
+        Layer4TemporalEngine as _L4Eng39,
+    )
+
+    H39, W39 = 360, 640
+    # Textured synthetic room background (floor tiles + subtle grid so NCC is meaningful)
+    yy39, xx39 = np.meshgrid(np.arange(H39), np.arange(W39), indexing="ij")
+    bg39 = np.zeros((H39, W39, 3), dtype=np.uint8)
+    tile39 = ((xx39 // 32 + yy39 // 32) % 2 == 0).astype(np.int16) * 18
+    grad39 = (120 + (yy39 * 30) // H39 + tile39).clip(0, 255).astype(np.uint8)
+    bg39[..., 0] = np.clip(grad39.astype(np.int16) - 8, 0, 255).astype(np.uint8)
+    bg39[..., 1] = grad39
+    bg39[..., 2] = np.clip(grad39.astype(np.int16) + 6, 0, 255).astype(np.uint8)
+
+    def _make_prior39(elev_val: float, tag: str) -> _Prior39:
+        h_map = np.full((H39, W39), float(elev_val), dtype=np.float32)
+        z_map = np.full((H39, W39), 2.2, dtype=np.float32)
+        return _Prior39(
+            elevation_map_m=h_map,
+            depth_map_m=z_map,
+            fit_scale_a=1.0,
+            fit_shift_b=0.0,
+            floor_inlier_ratio=0.85,
+            floor_rel_mae=0.015,
+            backend_name=tag,
+            camera_height_m=2.0,
+        )
+
+    prior_floor39 = _make_prior39(0.0, "init_floor")
+    prior_refreshed39 = _make_prior39(0.70, "refreshed_70cm")
+
+    # 39.1: Trigger 1 — rejects +25% pure lighting change, fires ONCE after synthetic new object settles
+    t1_calls39 = []
+
+    def _builder_t1(im, fm):
+        t1_calls39.append(fm)
+        return prior_refreshed39
+
+    cfg39_t1 = _DynCfg39(settle_frames=4, idle_cooldown_frames=20)
+    up39_t1 = _DynUp39(bg39, _builder_t1, cfg=cfg39_t1)
+    # Prime prev_idle_gray + feed 8 frames with +25% global lighting shift -> must NOT trigger
+    bright_bg39 = np.clip(bg39.astype(np.float32) * 1.25, 0, 255).astype(np.uint8)
+    _ = up39_t1.observe_idle_frame(bg39, has_active_track=False)
+    for _ in range(8):
+        res_b = up39_t1.observe_idle_frame(bright_bg39, has_active_track=False)
+        assert res_b is None
+    light_zero_trig = (up39_t1.stats["idle_refreshes"] == 0)
+
+    # Now place a coherent dark textured new object (stool+bucket) in lower center
+    obj_frame39 = bg39.copy()
+    obj_frame39[180:310, 250:390] = (38, 42, 48)
+    obj_frame39[180:205, 255:385] = (185, 190, 195)  # metallic bucket rim
+    # Moving frames (person placing object) -> should not settle
+    move_frame39 = obj_frame39.copy()
+    move_frame39[120:320, 120:240] = (50, 70, 90)
+    _ = up39_t1.observe_idle_frame(move_frame39, has_active_track=False)
+    # Settled idle frames -> must trigger on frame 4 (settle_frames=4) and NOT spam on frames 5..8
+    t1_res = [up39_t1.observe_idle_frame(obj_frame39, has_active_track=False) for _ in range(8)]
+    t1_hits = [i for i, r in enumerate(t1_res) if r is not None]
+    check(
+        light_zero_trig
+        and len(t1_hits) == 1
+        and t1_hits[0] == 4  # frame 0 has motion vs move_frame39; frames 1..4 are 4 settled frames
+        and up39_t1.stats["idle_refreshes"] == 1
+        and len(t1_calls39) == 1
+        and t1_calls39[0] is None,
+        f"Trigger 1 idle auto-refresh: lighting_ignored={light_zero_trig}, "
+        f"hits={t1_hits}, refreshes={up39_t1.stats['idle_refreshes']}",
+    )
+
+    # 39.2: Trigger 2 — rejects floor fire-glow & mapped object, triggers ONCE on new under-base object
+    t2_calls39 = []
+
+    def _builder_t2(im, fm):
+        t2_calls39.append(fm)
+        return prior_refreshed39
+
+    cfg39_t2 = _DynCfg39(fire_cooldown_frames=30)
+    up39_t2 = _DynUp39(bg39, _builder_t2, cfg=cfg39_t2)
+    kx39, ky39 = 320.0, 180.0
+    det39 = _Det39(box_xyxy=[285.0, 95.0, 355.0, 185.0], conf=0.88, kx=kx39, ky=ky39)
+
+    # (i) Floor fire-glow only: flame above ky, subtle orange tint + brightness on SAME floor texture below ky
+    glow39 = bg39.copy()
+    glow39[95:180, 290:350] = (20, 160, 250)  # orange flame
+    # Warm glow on floor below ky (still same tile texture, slight brightness + R/G lift)
+    sub_g = glow39[185:330, 240:400].astype(np.int16)
+    sub_g[..., 0] = np.clip(sub_g[..., 0] + 6, 0, 255)
+    sub_g[..., 1] = np.clip(sub_g[..., 1] + 18, 0, 255)
+    sub_g[..., 2] = np.clip(sub_g[..., 2] + 35, 0, 255)
+    glow39[185:330, 240:400] = sub_g.astype(np.uint8)
+    r_glow39 = up39_t2.check_and_refresh_on_fire(glow39, [det39], current_prior=prior_floor39)
+
+    # (ii) Mapped object already in I_bg -> must NOT trigger
+    up39_mapped = _DynUp39(obj_frame39, _builder_t2, cfg=cfg39_t2)
+    mapped_fire39 = obj_frame39.copy()
+    mapped_fire39[95:178, 290:350] = (20, 160, 250)
+    r_mapped39 = up39_mapped.check_and_refresh_on_fire(mapped_fire39, [det39], current_prior=prior_refreshed39)
+
+    # (iii) Unmapped newly placed object under (kx, ky) -> must trigger ONCE with flame_masks clipped above ky
+    newobj_fire39 = obj_frame39.copy()
+    newobj_fire39[95:178, 290:350] = (20, 160, 250)
+    r_new1 = up39_t2.check_and_refresh_on_fire(newobj_fire39, [det39], current_prior=prior_floor39)
+    r_new2 = up39_t2.check_and_refresh_on_fire(newobj_fire39, [det39], current_prior=prior_refreshed39)
+    check(
+        r_glow39 is None
+        and r_mapped39 is None
+        and r_new1 is prior_refreshed39
+        and r_new2 is None
+        and up39_t2.stats["fire_underbase_refreshes"] == 1
+        and len(t2_calls39) == 1
+        and t2_calls39[0] is not None
+        and len(t2_calls39[0]) == 1
+        and t2_calls39[0][0][3] <= ky39 - 3.9,
+        f"Trigger 2 fire under-base: glow_rej={r_glow39 is None}, mapped_rej={r_mapped39 is None}, "
+        f"newobj_hit={r_new1 is not None}, cooldown_dedup={r_new2 is None}, "
+        f"flame_mask={t2_calls39[0] if t2_calls39 else None}",
+    )
+
+    # 39.3: FireCCTV4LayerPipeline hot-swaps elevation_prior BEFORE Layer4.step on first fire frame
+    K39 = np.array([[500.0, 0.0, W39 / 2.0], [0.0, 500.0, H39 / 2.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    n39 = _fn39(30.0, 0.0)
+    cam39 = _Cam39(K=K39, height_m=2.0, pitch_deg=30.0, roll_deg=0.0, n_cam=n39)
+
+    pipe39 = object.__new__(_Pipe39)
+    pipe39.camera = cam39
+    pipe39.conf_thr = 0.50
+    pipe39.adaptive_cfg = None
+    pipe39.adaptive_gate = None
+    pipe39.foreground_gate = None
+    pipe39.roi_verifier = None
+    pipe39.elevation_prior = prior_floor39
+    pipe39._last_detect_fg_checked = False
+    pipe39._last_detect_gncc = None
+    pipe39._last_scan_skipped = False
+    pipe39.layer4 = _L4Eng39(
+        cfg=_L4Cfg39(min_hits=1, enable_static_filter=False),
+        elevation_prior=prior_floor39,
+        default_K=K39,
+        default_height_m=2.0,
+        default_n_cam=n39,
+    )
+    pipe39.dynamic_hbg_updater = _DynUp39(bg39, lambda im, fm: prior_refreshed39, cfg=_DynCfg39())
+    pipe39.detect_layer1_adaptive = lambda *a, **kw: [det39]
+
+    outs39 = pipe39.process_frame(newobj_fire39)
+    check(
+        pipe39.elevation_prior is prior_refreshed39
+        and pipe39.layer4.elevation_prior is prior_refreshed39
+        and len(outs39) == 1
+        and len(pipe39.layer4.tracks) == 1
+        and pipe39.layer4.tracks[0].localizer is not None
+        and pipe39.layer4.tracks[0].localizer.elevation_prior is prior_refreshed39
+        and pipe39.dynamic_hbg_updater.stats["fire_underbase_refreshes"] == 1,
+        f"FireCCTV4LayerPipeline hot-swapped elevation_prior before Layer4.step "
+        f"(backend={pipe39.elevation_prior.backend_name}, tracks={len(pipe39.layer4.tracks)})",
+    )
+
+    # 39.4: _fill_flame_mask_holes fills masked flame box from unmasked support collar below y2 (zero-hole guard)
+    h_hole39 = np.zeros((H39, W39), dtype=np.float32)
+    z_hole39 = np.full((H39, W39), 2.5, dtype=np.float32)
+    vm_hole39 = np.ones((H39, W39), dtype=bool)
+    pid_hole39 = np.ones((H39, W39), dtype=np.uint8)
+    hc_hole39 = np.full((H39, W39), 0.96, dtype=np.float16)
+    # Support object collar below y=176 has H=0.70m, Z=1.60m, pid=2
+    h_hole39[176:260, 270:370] = 0.70
+    z_hole39[176:260, 270:370] = 1.60
+    pid_hole39[176:260, 270:370] = 2
+    # Flame box [80:176, 270:370] was masked out -> 0.0m, valid=False, pid=0
+    vm_hole39[80:176, 270:370] = False
+    pid_hole39[80:176, 270:370] = 0
+    prior_hole39 = _Prior39(
+        elevation_map_m=h_hole39,
+        depth_map_m=z_hole39,
+        fit_scale_a=1.0,
+        fit_shift_b=0.0,
+        floor_inlier_ratio=0.90,
+        floor_rel_mae=0.01,
+        backend_name="hole_test",
+        camera_height_m=2.0,
+        valid_surface_mask=vm_hole39,
+        plane_id_map=pid_hole39,
+        horiz_cos_map=hc_hole39,
+    )
+    _fill_holes39(prior_hole39, [(270.0, 80.0, 370.0, 176.0)])
+    # Query 36px ABOVE original ky (upward YOLO ky jitter into flame body!)
+    q_up39 = prior_hole39.query(320.0, 140.0)
+    check(
+        abs(q_up39.z_elev_m - 0.70) < 1e-3
+        and abs(q_up39.z_depth_m - 1.60) < 1e-3
+        and q_up39.plane_id == 2
+        and bool(prior_hole39.valid_surface_mask[140, 320]) is True,
+        f"_fill_flame_mask_holes preserves upward ky jitter: H={q_up39.z_elev_m:.3f}m, "
+        f"Z={q_up39.z_depth_m:.2f}m, pid={q_up39.plane_id}",
+    )
+except Exception as e:
+    check(False, f"Test 39 Phase Q5 Dynamic H_bg that bai: {e}")
+
+
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")
 print("  [OK] localizer_3d + intrinsics + hop dong metric/relative")

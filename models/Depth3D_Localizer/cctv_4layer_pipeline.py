@@ -33,6 +33,7 @@ from conformal_3d_ellipsoid import (
     MondrianConformal3DCalibrator,
 )
 from dsnt_uncertainty import DEFAULT_DSNT_ONNX, DEFAULT_DSNT_PW_ONNX, DSNTUncertaintyEstimator
+from dynamic_hbg_updater import DynamicHbgUpdater
 from pfire_bridge import DEFAULT_PFIRE_CORRECTOR_PATH, DualBranchFireSemantics, PFireAdaptiveCorrector
 from stage2_roi_verifier import (
     DEFAULT_STAGE2_VERIFIER_ONNX,
@@ -684,6 +685,7 @@ class FireCCTV4LayerPipeline:
         prefer_openvino: bool = False,
         conformal_calibrator_path: Optional[Path | str] = DEFAULT_CONFORMAL_CALIBRATOR_PATH,
         conformal_calibrator=None,
+        dynamic_hbg_updater: Optional[DynamicHbgUpdater] = None,
     ):
         n_log = os.cpu_count() or 4
         if num_threads is None:
@@ -783,6 +785,8 @@ class FireCCTV4LayerPipeline:
         else:
             self.conformal_calibrator = None
 
+        self.dynamic_hbg_updater: Optional[DynamicHbgUpdater] = dynamic_hbg_updater
+
         self.layer4 = Layer4TemporalEngine(
             cfg=layer4_cfg or Layer4Config(),
             lifting_head=self.lifting_head,
@@ -865,6 +869,7 @@ class FireCCTV4LayerPipeline:
         onnx_path: Path | str,
         camera: CameraCalibrationProfile,
         enable_p9_smoke_recall: bool = False,
+        dynamic_hbg_updater: Optional[DynamicHbgUpdater] = None,
         **kwargs,
     ) -> "FireCCTV4LayerPipeline":
         """Construct pipeline pre-wired with Phase Q4 defaults (edge_q4 + SR-AC3D + live DtACI)."""
@@ -876,6 +881,8 @@ class FireCCTV4LayerPipeline:
             )
         if "adaptive_cfg" not in kwargs:
             kwargs["adaptive_cfg"] = AdaptiveLayer1Config.edge_q4()
+        if dynamic_hbg_updater is not None and "dynamic_hbg_updater" not in kwargs:
+            kwargs["dynamic_hbg_updater"] = dynamic_hbg_updater
         return cls.from_p5_production_defaults(
             onnx_path=onnx_path,
             camera=camera,
@@ -895,6 +902,15 @@ class FireCCTV4LayerPipeline:
             gate.save(save_path)
         self.foreground_gate = gate
         return gate
+
+    def _hot_swap_elevation_prior(self, prior: StaticRoomElevationPrior) -> None:
+        """Atomically update elevation_prior across pipeline, Layer 4 engine, and all active track localizers."""
+        self.elevation_prior = prior
+        if self.layer4 is not None:
+            self.layer4.elevation_prior = prior
+            for t in self.layer4.tracks:
+                if t.localizer is not None:
+                    t.localizer.elevation_prior = prior
 
     def build_static_elevation_prior(
         self,
@@ -920,11 +936,7 @@ class FireCCTV4LayerPipeline:
             )
         if save_path is not None:
             prior.save(save_path)
-        self.elevation_prior = prior
-        self.layer4.elevation_prior = prior
-        for t in self.layer4.tracks:
-            if t.localizer is not None:
-                t.localizer.elevation_prior = prior
+        self._hot_swap_elevation_prior(prior)
         if attach_foreground_gate:
             self.set_static_background_reference(bg_bgr, cfg=foreground_gate_cfg)
         return prior
@@ -942,6 +954,8 @@ class FireCCTV4LayerPipeline:
             self.foreground_gate.reset_stats()
         if self.roi_verifier is not None:
             self.roi_verifier.reset_stats()
+        if getattr(self, "dynamic_hbg_updater", None) is not None:
+            self.dynamic_hbg_updater.reset()
 
     def _run_session(
         self,
@@ -1686,6 +1700,20 @@ class FireCCTV4LayerPipeline:
             dets, _ = self.roi_verifier.filter_detections(img_bgr, dets)
         if not dets and self.adaptive_gate is not None:
             self.adaptive_gate.cooldown_left = 0
+        dyn_hbg = getattr(self, "dynamic_hbg_updater", None)
+        if dyn_hbg is not None:
+            if dets:
+                new_prior = dyn_hbg.check_and_refresh_on_fire(
+                    img_bgr, dets, current_prior=self.elevation_prior
+                )
+                if new_prior is not None:
+                    self._hot_swap_elevation_prior(new_prior)
+            elif not has_active:
+                new_prior = dyn_hbg.observe_idle_frame(img_bgr, has_active_track=False)
+                if new_prior is not None:
+                    self._hot_swap_elevation_prior(new_prior)
+                    if self.foreground_gate is not None:
+                        self.foreground_gate.reseed(img_bgr)
         outputs = self.layer4.step(
             detections=dets,
             frame_bgr=img_bgr,
