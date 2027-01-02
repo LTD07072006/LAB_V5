@@ -1,0 +1,150 @@
+{
+  "elapsed_s": 2516.71,
+  "n_rooms": 30,
+  "comparisons": {
+    "DAv2-Rel-S H_bg": {
+      "before": {
+        "method": "DAv2-Rel-S H_bg",
+        "n_points": 300,
+        "mae_3d_all_m": 0.1591,
+        "med_3d_all_m": 0.0294,
+        "mae_3d_floor_m": 0.0169,
+        "mae_3d_elev_m": 0.3013,
+        "elev_abs_dh_mae_m": 0.0708,
+        "pct_le_025m": 81.7,
+        "pct_le_050m": 92.3,
+        "pct_le_100m": 97.3,
+        "depth_abs_rel": 0.0581,
+        "depth_delta_125_pct": 93.3,
+        "conformal_95_cov_pct": 92.0,
+        "conformal_med_vol_m3": 0.0003,
+        "avg_infer_ms": 5105.2
+      },
+      "after": {
+        "method": "DAv2-Rel-S H_bg",
+        "n_points": 300,
+        "mae_3d_all_m": 0.1565,
+        "med_3d_all_m": 0.0294,
+        "mae_3d_floor_m": 0.0169,
+        "mae_3d_elev_m": 0.2961,
+        "elev_abs_dh_mae_m": 0.0683,
+        "pct_le_025m": 82.3,
+        "pct_le_050m": 92.7,
+        "pct_le_100m": 97.3,
+        "depth_abs_rel": 0.0566,
+        "depth_delta_125_pct": 94.0,
+        "conformal_95_cov_pct": 92.7,
+        "conformal_med_vol_m3": 0.0236,
+        "avg_infer_ms": null
+      }
+    },
+    "DAv2-Metric-S H_bg": {
+      "before": {
+        "method": "DAv2-Metric-S H_bg",
+        "n_points": 300,
+        "mae_3d_all_m": 0.1737,
+        "med_3d_all_m": 0.0299,
+        "mae_3d_floor_m": 0.0169,
+        "mae_3d_elev_m": 0.3305,
+        "elev_abs_dh_mae_m": 0.0645,
+        "pct_le_025m": 81.3,
+        "pct_le_050m": 91.0,
+        "pct_le_100m": 97.3,
+        "depth_abs_rel": 0.0545,
+        "depth_delta_125_pct": 95.7,
+        "conformal_95_cov_pct": 91.7,
+        "conformal_med_vol_m3": 0.0002,
+        "avg_infer_ms": 4878.1
+      },
+      "after": {
+        "method": "DAv2-Metric-S H_bg",
+        "n_points": 300,
+        "mae_3d_all_m": 0.1683,
+        "med_3d_all_m": 0.0299,
+        "mae_3d_floor_m": 0.0169,
+        "mae_3d_elev_m": 0.3197,
+        "elev_abs_dh_mae_m": 0.0604,
+        "pct_le_025m": 81.7,
+        "pct_le_050m": 91.7,
+        "pct_le_100m": 97.7,
+        "depth_abs_rel": 0.0513,
+        "depth_delta_125_pct": 96.7,
+        "conformal_95_cov_pct": 92.7,
+        "conformal_med_vol_m3": 0.0024,
+        "avg_infer_ms": null
+      }
+    },
+    "MoGe-2 ViT-S H_bg": {
+      "before": {
+        "method": "MoGe-2 ViT-S H_bg",
+        "n_points": 300,
+        "mae_3d_all_m": 0.1372,
+        "med_3d_all_m": 0.0352,
+        "mae_3d_floor_m": 0.0169,
+        "mae_3d_elev_m": 0.2576,
+        "elev_abs_dh_mae_m": 0.0545,
+        "pct_le_025m": 86.7,
+        "pct_le_050m": 93.7,
+        "pct_le_100m": 98.0,
+        "depth_abs_rel": 0.0447,
+        "depth_delta_125_pct": 97.7,
+        "conformal_95_cov_pct": 93.0,
+        "conformal_med_vol_m3": 0.0232,
+        "avg_infer_ms": 21465.8
+      },
+      "after": {
+        "method": "MoGe-2 ViT-S H_bg",
+        "n_points": 300,
+        "mae_3d_all_m": 0.1312,
+        "med_3d_all_m": 0.0314,
+        "mae_3d_floor_m": 0.0169,
+        "mae_3d_elev_m": 0.2455,
+        "elev_abs_dh_mae_m": 0.052,
+        "pct_le_025m": 87.3,
+        "pct_le_050m": 93.7,
+        "pct_le_100m": 97.7,
+        "depth_abs_rel": 0.0429,
+        "depth_delta_125_pct": 97.7,
+        "conformal_95_cov_pct": 93.0,
+        "conformal_med_vol_m3": 0.0225,
+        "avg_infer_ms": null
+      }
+    },
+    "MoGe-2 ViT-L H_bg": {
+      "before": {
+        "method": "MoGe-2 ViT-L H_bg",
+        "n_points": 300,
+        "mae_3d_all_m": 0.1802,
+        "med_3d_all_m": 0.0248,
+        "mae_3d_floor_m": 0.0169,
+        "mae_3d_elev_m": 0.3436,
+        "elev_abs_dh_mae_m": 0.0444,
+        "pct_le_025m": 89.7,
+        "pct_le_050m": 93.0,
+        "pct_le_100m": 95.3,
+        "depth_abs_rel": 0.0375,
+        "depth_delta_125_pct": 96.0,
+        "conformal_95_cov_pct": 91.7,
+        "conformal_med_vol_m3": 0.0016,
+        "avg_infer_ms": 43365.5
+      },
+      "after": {
+        "method": "MoGe-2 ViT-L H_bg",
+        "n_points": 300,
+        "mae_3d_all_m": 0.1539,
+        "med_3d_all_m": 0.0272,
+        "mae_3d_floor_m": 0.0169,
+        "mae_3d_elev_m": 0.291,
+        "elev_abs_dh_mae_m": 0.0412,
+        "pct_le_025m": 88.7,
+        "pct_le_050m": 93.0,
+        "pct_le_100m": 95.3,
+        "depth_abs_rel": 0.0364,
+        "depth_delta_125_pct": 97.0,
+        "conformal_95_cov_pct": 92.7,
+        "conformal_med_vol_m3": 0.0205,
+        "avg_infer_ms": null
+      }
+    }
+  }
+}

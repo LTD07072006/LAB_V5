@@ -45,6 +45,10 @@ class ForegroundGateConfig:
     static_excess_mad_thr: float = 11.5
     static_luma_gain_thr: float = 20.0
     static_chroma_gain_thr: float = 22.0
+    flat_std_thr: float = 8.0
+    flat_mad_thr: float = 10.0
+    flat_chroma_mad_thr: float = 14.0
+    self_luminous_luma_thr: float = 180.0
     # Fail-safe global alignment check (disables veto if camera bumped or day->night mode switched)
     min_global_ncc: float = 0.55
     global_check_wh: Tuple[int, int] = (128, 72)
@@ -191,15 +195,19 @@ class StaticBackgroundForegroundGate:
         box_xyxy: Sequence[float],
         conf: float = 0.5,
         global_ncc: Optional[float] = None,
+        update_stats: bool = True,
     ) -> ForegroundGateDecision:
         """Evaluate whether a single Layer 1 detection is new foreground fire or pre-existing static background."""
-        self.stats["checked"] += 1
+        if update_stats:
+            self.stats["checked"] += 1
         if not self.cfg.enabled or frame_bgr is None or frame_bgr.size == 0:
-            self.stats["kept"] += 1
+            if update_stats:
+                self.stats["kept"] += 1
             return ForegroundGateDecision(keep=True, reason="disabled")
 
         if conf > self.cfg.max_veto_conf:
-            self.stats["kept"] += 1
+            if update_stats:
+                self.stats["kept"] += 1
             return ForegroundGateDecision(keep=True, reason="conf_above_cap")
 
         # Resize frame coordinates cleanly if resolution differs from setup I_bg
@@ -217,14 +225,16 @@ class StaticBackgroundForegroundGate:
 
         gncc = self.check_global_alignment(frame_use) if global_ncc is None else float(global_ncc)
         if gncc < self.cfg.min_global_ncc:
-            self.stats["failsafe_pass"] += 1
-            self.stats["kept"] += 1
+            if update_stats:
+                self.stats["failsafe_pass"] += 1
+                self.stats["kept"] += 1
             return ForegroundGateDecision(keep=True, reason="failsafe_bg_mismatch", global_ncc=gncc)
 
         x1, y1 = max(0, x1), max(0, y1)
         x2, y2 = min(self.W, x2), min(self.H, y2)
         if x2 - x1 < 4 or y2 - y1 < 4:
-            self.stats["kept"] += 1
+            if update_stats:
+                self.stats["kept"] += 1
             return ForegroundGateDecision(keep=True, reason="invalid_roi", global_ncc=gncc)
 
         # Extract ROI and surrounding border ring (expanded by 40% of box size)
@@ -256,36 +266,71 @@ class StaticBackgroundForegroundGate:
         # Illumination-compensated ROI comparison on compact patch_size x patch_size grid
         # Mild 3x3 Gaussian smoothing provides sub-pixel / ±1.5px camera-vibration tolerance
         ps = self.cfg.patch_size
-        cur_roi_bgr_s = cv2.resize(frame_use[y1:y2, x1:x2], (ps, ps), interpolation=cv2.INTER_NEAREST)
+        interp = cv2.INTER_AREA if (bw >= ps and bh >= ps) else cv2.INTER_LINEAR
+        cur_roi_bgr_s = cv2.resize(frame_use[y1:y2, x1:x2], (ps, ps), interpolation=interp)
         cur_p_raw = cv2.cvtColor(cur_roi_bgr_s, cv2.COLOR_BGR2GRAY).astype(np.float32)
-        bg_p_raw = cv2.resize(self.bg_gray[y1:y2, x1:x2], (ps, ps), interpolation=cv2.INTER_NEAREST)
+        bg_p_raw = cv2.resize(self.bg_gray[y1:y2, x1:x2], (ps, ps), interpolation=interp)
         cur_p = cv2.GaussianBlur(cur_p_raw, (3, 3), 0.9)
         bg_p = cv2.GaussianBlur(bg_p_raw, (3, 3), 0.9)
 
-        roi_ncc = _normalized_cross_corr(cur_p, bg_p)
+        # Smooth R-B chroma identically to luma for +-1.5px vibration & single-pixel noise tolerance
+        cur_rb_raw = cur_roi_bgr_s[..., 2].astype(np.float32) - cur_roi_bgr_s[..., 0].astype(np.float32)
+        bg_rb_raw = cv2.resize(self.bg_rb[y1:y2, x1:x2], (ps, ps), interpolation=interp)
+        cur_rb_s = cv2.GaussianBlur(cur_rb_raw, (3, 3), 0.9)
+        bg_rb_blur = cv2.GaussianBlur(bg_rb_raw, (3, 3), 0.9)
+
+        # Hypothesis A (passive reflector): ROI scales with surrounding border-ring gain
         bg_p_g = np.minimum(255.0, gain * bg_p)
-        roi_comp_mad = float(np.mean(np.abs(cur_p - bg_p_g)))
+        bg_rb_g = np.clip(gain * bg_rb_blur, -255.0, 255.0)
+        mad_g = float(np.mean(np.abs(cur_p - bg_p_g)))
+
+        idx90 = int(0.90 * (cur_p.size - 1))
+        bg_p90 = float(np.partition(bg_p.ravel(), idx90)[idx90])
+
+        # Hypothesis B (self-luminous emitter): bright pre-existing pixels (>=180) do not dim/brighten with wall shadows
+        bg_p_eff = bg_p_g
+        bg_rb_eff = bg_rb_g
+        roi_comp_mad = mad_g
+        sl_thr = float(self.cfg.self_luminous_luma_thr)
+        if bg_p90 >= sl_thr or float(bg_p.mean()) >= sl_thr:
+            w_em = np.clip((bg_p - (sl_thr - 20.0)) / 40.0, 0.0, 1.0)
+            bg_p_em = w_em * bg_p + (1.0 - w_em) * bg_p_g
+            mad_em = float(np.mean(np.abs(cur_p - bg_p_em)))
+            if mad_em < mad_g:
+                bg_p_eff = bg_p_em
+                bg_rb_eff = w_em * bg_rb_blur + (1.0 - w_em) * bg_rb_g
+                roi_comp_mad = mad_em
+
+        roi_ncc = _normalized_cross_corr(cur_p, bg_p_eff)
         excess_fg_mad = max(0.0, roi_comp_mad - border_comp_mad)
 
-        # Positive bright-core luminance emergence (fast 90th-percentile via sort on 1024-elem patch)
-        idx90 = int(0.90 * (cur_p.size - 1))
-        luma_gain = float(np.sort(cur_p.ravel())[idx90] - np.sort(bg_p_g.ravel())[idx90])
+        # Positive bright-core luminance & warm-chroma emergence (consistent with winning physical model)
+        luma_gain = float(np.partition(cur_p.ravel(), idx90)[idx90] - np.partition(bg_p_eff.ravel(), idx90)[idx90])
+        chroma_gain = float(np.partition(cur_rb_s.ravel(), idx90)[idx90] - np.partition(bg_rb_eff.ravel(), idx90)[idx90])
 
-        # Warm-chroma emergence (R - B gain on 32x32 patch; clamped at 255 for brightened saturation)
-        cur_rb_s = cur_roi_bgr_s[..., 2].astype(np.float32) - cur_roi_bgr_s[..., 0].astype(np.float32)
-        bg_rb_s = np.clip(gain * cv2.resize(self.bg_rb[y1:y2, x1:x2], (ps, ps), interpolation=cv2.INTER_NEAREST), -255.0, 255.0)
-        chroma_gain = float(np.sort(cur_rb_s.ravel())[idx90] - np.sort(bg_rb_s.ravel())[idx90])
+        # Low-texture / flat-patch static fallback (prevents sensor-noise NCC collapse to ~0)
+        cur_std = float(np.std(cur_p))
+        bg_std = float(np.std(bg_p))
+        roi_chroma_mad = float(np.mean(np.abs(cur_rb_s - bg_rb_eff)))
+        flat_struct_match = (
+            cur_std < self.cfg.flat_std_thr
+            and bg_std < self.cfg.flat_std_thr
+            and roi_comp_mad < self.cfg.flat_mad_thr
+            and roi_chroma_mad < self.cfg.flat_chroma_mad_thr
+        )
+        struct_match = (roi_ncc >= self.cfg.static_ncc_thr) or flat_struct_match
 
         # Strict static-background veto: structurally identical to I_bg AND no excess foreground/luma/chroma emergence
         is_static_bg = (
-            roi_ncc >= self.cfg.static_ncc_thr
+            struct_match
             and excess_fg_mad < self.cfg.static_excess_mad_thr
             and luma_gain < self.cfg.static_luma_gain_thr
             and chroma_gain < self.cfg.static_chroma_gain_thr
         )
 
         if is_static_bg:
-            self.stats["vetoed_static_bg"] += 1
+            if update_stats:
+                self.stats["vetoed_static_bg"] += 1
             return ForegroundGateDecision(
                 keep=False,
                 reason="veto_static_bg",
@@ -296,7 +341,8 @@ class StaticBackgroundForegroundGate:
                 global_ncc=round(gncc, 3),
             )
 
-        self.stats["kept"] += 1
+        if update_stats:
+            self.stats["kept"] += 1
         return ForegroundGateDecision(
             keep=True,
             reason="fg_emerged",

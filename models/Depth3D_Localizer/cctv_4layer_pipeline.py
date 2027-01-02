@@ -21,6 +21,7 @@ import onnxruntime as ort
 from cctv_geometry_3d import (
     CCTVDirectLiftingHead,
     DEFAULT_LIFTING_HETERO_2S_WEIGHTS,
+    DEFAULT_LIFTING_HETERO_COMPACT_WEIGHTS,
     DEFAULT_LIFTING_WEIGHTS,
     calibrate_from_two_floor_points,
     floor_normal_from_tilt,
@@ -28,6 +29,7 @@ from cctv_geometry_3d import (
 from conformal_3d_ellipsoid import (
     DEFAULT_CONFORMAL_CALIBRATOR_PATH,
     DEFAULT_CONFORMAL_FULLSTACK_PATH,
+    DEFAULT_CONFORMAL_V2_PATH,
     MondrianConformal3DCalibrator,
 )
 from dsnt_uncertainty import DEFAULT_DSNT_ONNX, DEFAULT_DSNT_PW_ONNX, DSNTUncertaintyEstimator
@@ -64,6 +66,7 @@ class CameraCalibrationProfile:
     camera_position: Optional[np.ndarray] = None
     dist_coeffs: Optional[np.ndarray] = None
     calib_cov: Optional[np.ndarray] = None
+    sigma_f_rel: float = 0.0
 
     def floor_normal(self) -> np.ndarray:
         if self.n_cam is not None:
@@ -141,6 +144,53 @@ class CameraCalibrationProfile:
             n_cam=n_cam,
             dist_coeffs=dist,
             calib_cov=calib_cov,
+        )
+
+    @classmethod
+    def from_geocalib(
+        cls,
+        img_bgr: np.ndarray,
+        height_m: Optional[float] = None,
+        *,
+        camera_model: str = "simple_radial",
+        weights: str = "distorted",
+        device: str = "cpu",
+        fx_prior: Optional[float] = None,
+        sigma_height_m: Optional[float] = None,
+        moge_prior_pts: Optional[np.ndarray] = None,
+        moge_prior_nrm: Optional[np.ndarray] = None,
+        moge_prior_mask: Optional[np.ndarray] = None,
+        metric_depth_m: Optional[np.ndarray] = None,
+        geocalib_model: Optional[object] = None,
+    ) -> "CameraCalibrationProfile":
+        """Zero-target 1-shot camera self-calibration via GeoCalib (Mode A tape or Mode B auto-h_cam)."""
+        from geocalib_zero_target import calibrate_from_geocalib
+
+        res = calibrate_from_geocalib(
+            img_bgr,
+            height_m=height_m,
+            camera_model=camera_model,
+            weights=weights,
+            device=device,
+            fx_prior=fx_prior,
+            sigma_height_m=sigma_height_m,
+            moge_prior_pts=moge_prior_pts,
+            moge_prior_nrm=moge_prior_nrm,
+            moge_prior_mask=moge_prior_mask,
+            metric_depth_m=metric_depth_m,
+            geocalib_model=geocalib_model,
+        )
+        dist_arr = np.asarray(res["dist"], dtype=np.float64).reshape(-1)
+        dist_out = dist_arr if float(np.linalg.norm(dist_arr)) > 1e-12 else None
+        return cls(
+            K=np.asarray(res["K"], dtype=np.float64),
+            height_m=float(res["height_m"]),
+            pitch_deg=float(res["pitch_deg"]),
+            roll_deg=float(res["roll_deg"]),
+            n_cam=np.asarray(res["n_cam"], dtype=np.float64),
+            dist_coeffs=dist_out,
+            calib_cov=np.asarray(res["calib_cov"], dtype=np.float64).reshape(3, 3),
+            sigma_f_rel=float(res.get("sigma_f_rel", 0.0)),
         )
 
     @classmethod
@@ -302,6 +352,7 @@ class MotionGatedLayer1Gate:
         self.last_motion_mask: Optional[np.ndarray] = None
         self.last_outside_cue: bool = False
         self._cool_motion_count: int = 0
+        self._outside_cue_cache: dict = {}
         self.stats = {
             "total_frames": 0,
             "tier0_skip": 0,
@@ -323,6 +374,7 @@ class MotionGatedLayer1Gate:
         self.last_motion_mask = None
         self.last_outside_cue = False
         self._cool_motion_count = 0
+        self._outside_cue_cache.clear()
         self.stats = {
             "total_frames": 0,
             "tier0_skip": 0,
@@ -341,6 +393,7 @@ class MotionGatedLayer1Gate:
         self.frame_count += 1
         self.stats["total_frames"] += 1
         self.last_outside_cue = False
+        self._outside_cue_cache.clear()
         w, h = self.cfg.downscale_wh
         small = cv2.resize(img_bgr, (w, h), interpolation=cv2.INTER_NEAREST)
         gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
@@ -429,6 +482,12 @@ class MotionGatedLayer1Gate:
             return False
         sh, sw = self.last_small.shape[:2]
         fw, fh = max(1, int(frame_wh[0])), max(1, int(frame_wh[1]))
+        cache = getattr(self, "_outside_cue_cache", None)
+        cache_key = (fw, fh, tuple((int(a), int(b), int(c), int(d)) for a, b, c, d in roi_crops))
+        if cache is not None and cache_key in cache:
+            res = bool(cache[cache_key])
+            self.last_outside_cue = res
+            return res
         outside = np.ones((sh, sw), dtype=bool)
         for rx1, ry1, rx2, ry2 in roi_crops:
             sx1 = max(0, int(np.floor(float(rx1) * sw / fw)))
@@ -438,6 +497,8 @@ class MotionGatedLayer1Gate:
             if sx2 > sx1 and sy2 > sy1:
                 outside[sy1:sy2, sx1:sx2] = False
         if not np.any(outside):
+            if cache is not None:
+                cache[cache_key] = False
             return False
 
         b_ch = self.last_small[..., 0].astype(np.int16)
@@ -461,20 +522,32 @@ class MotionGatedLayer1Gate:
         if min_cc <= 1:
             if float(np.mean(flash_map[outside])) >= self.cfg.flashover_white_thr:
                 self.last_outside_cue = True
+                if cache is not None:
+                    cache[cache_key] = True
                 return True
             if float(np.mean(cue_map[outside])) >= self.cfg.warm_cue_area_thr:
                 self.last_outside_cue = True
+                if cache is not None:
+                    cache[cache_key] = True
                 return True
+            if cache is not None:
+                cache[cache_key] = False
             return False
 
         masked = (outside & cue_map).astype(np.uint8)
         if not np.any(masked):
+            if cache is not None:
+                cache[cache_key] = False
             return False
         num_labels, _, stats, _ = cv2.connectedComponentsWithStats(masked, connectivity=8)
         for lbl in range(1, num_labels):
             if int(stats[lbl, cv2.CC_STAT_AREA]) >= min_cc:
                 self.last_outside_cue = True
+                if cache is not None:
+                    cache[cache_key] = True
                 return True
+        if cache is not None:
+            cache[cache_key] = False
         return False
 
 
@@ -547,6 +620,10 @@ class FireCCTV4LayerPipeline:
         self.adaptive_gate = MotionGatedLayer1Gate(adaptive_cfg) if (adaptive_cfg is not None and adaptive_cfg.enabled) else None
         self._roi_streak: int = 0
         self._dsnt_streak: int = 0
+        self._last_detect_fg_checked: bool = False
+        self._last_detect_gncc: Optional[float] = None
+        self._last_scan_skipped: bool = False
+        sidecar_threads = max(1, min(2, eff_threads))
 
         self.lifting_head = CCTVDirectLiftingHead(lifting_weights) if lifting_weights is not None else None
         self.pfire_corrector = (
@@ -571,20 +648,27 @@ class FireCCTV4LayerPipeline:
         if roi_verifier is not None:
             self.roi_verifier: Optional[Stage2ContextROIVerifier] = roi_verifier
         elif roi_verifier_path is not None and Path(roi_verifier_path).exists():
-            self.roi_verifier = Stage2ContextROIVerifier(roi_verifier_path, cfg=roi_verifier_cfg)
+            self.roi_verifier = Stage2ContextROIVerifier(
+                roi_verifier_path, cfg=roi_verifier_cfg, num_threads=sidecar_threads
+            )
         else:
             self.roi_verifier = None
 
         if dsnt_estimator is not None:
             self.dsnt_estimator: Optional[DSNTUncertaintyEstimator] = dsnt_estimator
         elif dsnt_onnx_path is not None and Path(dsnt_onnx_path).exists():
-            self.dsnt_estimator = DSNTUncertaintyEstimator(dsnt_onnx_path)
+            est = DSNTUncertaintyEstimator(dsnt_onnx_path, num_threads=sidecar_threads)
+            if est.in_channels == 5:
+                est.refine_blend = 1.0
+            self.dsnt_estimator = est
         elif (
             adaptive_cfg is not None
             and adaptive_cfg.enable_dsnt_track
             and DEFAULT_DSNT_PW_ONNX.exists()
         ):
-            self.dsnt_estimator = DSNTUncertaintyEstimator(DEFAULT_DSNT_PW_ONNX)
+            self.dsnt_estimator = DSNTUncertaintyEstimator(
+                DEFAULT_DSNT_PW_ONNX, refine_blend=1.0, num_threads=sidecar_threads
+            )
         else:
             self.dsnt_estimator = None
 
@@ -618,35 +702,34 @@ class FireCCTV4LayerPipeline:
         **kwargs,
     ) -> "FireCCTV4LayerPipeline":
         """Construct pipeline pre-wired with P5 production weights & online ACI defaults."""
+        req_threads = kwargs.get("num_threads")
+        sidecar_threads = max(1, min(2, int(req_threads))) if req_threads is not None else 2
         if "lifting_weights" not in kwargs:
-            kwargs["lifting_weights"] = (
-                DEFAULT_LIFTING_HETERO_2S_WEIGHTS
-                if DEFAULT_LIFTING_HETERO_2S_WEIGHTS.exists()
-                else DEFAULT_LIFTING_WEIGHTS
-            )
+            if DEFAULT_LIFTING_HETERO_COMPACT_WEIGHTS.exists():
+                kwargs["lifting_weights"] = DEFAULT_LIFTING_HETERO_COMPACT_WEIGHTS
+            elif DEFAULT_LIFTING_HETERO_2S_WEIGHTS.exists():
+                kwargs["lifting_weights"] = DEFAULT_LIFTING_HETERO_2S_WEIGHTS
+            else:
+                kwargs["lifting_weights"] = DEFAULT_LIFTING_WEIGHTS
         if "conformal_calibrator_path" not in kwargs and "conformal_calibrator" not in kwargs:
-            kwargs["conformal_calibrator_path"] = (
-                DEFAULT_CONFORMAL_FULLSTACK_PATH
-                if DEFAULT_CONFORMAL_FULLSTACK_PATH.exists()
-                else DEFAULT_CONFORMAL_CALIBRATOR_PATH
-            )
+            if DEFAULT_CONFORMAL_V2_PATH.exists():
+                kwargs["conformal_calibrator_path"] = DEFAULT_CONFORMAL_V2_PATH
+            elif DEFAULT_CONFORMAL_FULLSTACK_PATH.exists():
+                kwargs["conformal_calibrator_path"] = DEFAULT_CONFORMAL_FULLSTACK_PATH
+            else:
+                kwargs["conformal_calibrator_path"] = DEFAULT_CONFORMAL_CALIBRATOR_PATH
         if "dsnt_estimator" not in kwargs and "dsnt_onnx_path" not in kwargs:
             if DEFAULT_DSNT_PW_ONNX.exists():
                 kwargs["dsnt_estimator"] = DSNTUncertaintyEstimator(
-                    DEFAULT_DSNT_PW_ONNX, refine_blend=1.0
+                    DEFAULT_DSNT_PW_ONNX, refine_blend=1.0, num_threads=sidecar_threads
                 )
             elif DEFAULT_DSNT_ONNX.exists():
                 kwargs["dsnt_onnx_path"] = DEFAULT_DSNT_ONNX
         if enable_p9_smoke_recall:
             if "layer4_cfg" not in kwargs:
-                kwargs["layer4_cfg"] = Layer4Config(
+                kwargs["layer4_cfg"] = Layer4Config.production_cctv(
                     calib_cov=camera.calib_cov,
-                    enable_dual_threshold=True,
-                    dual_high_conf=0.50,
-                    dual_low_conf=0.22,
-                    confirm_window=4,
-                    candidate_max_miss=2,
-                    enable_smoke_core_veto=True,
+                    enable_p9_smoke_recall=True,
                 )
             if "roi_verifier" not in kwargs and "roi_verifier_path" not in kwargs:
                 if DEFAULT_STAGE2_VERIFIER_ONNX.exists():
@@ -658,19 +741,15 @@ class FireCCTV4LayerPipeline:
                             high_conf_ver_floor=0.25,
                             ver_thr=0.425,
                         ),
+                        num_threads=sidecar_threads,
                     )
         elif "layer4_cfg" not in kwargs:
-            kwargs["layer4_cfg"] = Layer4Config(
+            kwargs["layer4_cfg"] = Layer4Config.production_cctv(
                 calib_cov=camera.calib_cov,
+                enable_p9_smoke_recall=False,
             )
         if "adaptive_cfg" not in kwargs:
-            kwargs["adaptive_cfg"] = AdaptiveLayer1Config(
-                enabled=True,
-                enable_track_roi=True,
-                roi_allow_miss_frames=1,
-                roi_track_conf=0.30,
-                enable_dsnt_track=True,
-            )
+            kwargs["adaptive_cfg"] = AdaptiveLayer1Config.fast_edge_cpu()
         return cls(onnx_path=onnx_path, camera=camera, **kwargs)
 
     def set_static_background_reference(
@@ -723,6 +802,9 @@ class FireCCTV4LayerPipeline:
         self.layer4.reset()
         self._roi_streak = 0
         self._dsnt_streak = 0
+        self._last_detect_fg_checked = False
+        self._last_detect_gncc = None
+        self._last_scan_skipped = False
         if self.adaptive_gate is not None:
             self.adaptive_gate.reset()
         if self.foreground_gate is not None:
@@ -927,7 +1009,8 @@ class FireCCTV4LayerPipeline:
 
         if cfg.roi_check_outside_cue and self.adaptive_gate is not None:
             guard_crops: List[Tuple[int, int, int, int]] = []
-            for prev_box, _, _, _ in dsnt_tracks:
+            for item in dsnt_tracks:
+                prev_box = item[0]
                 x1, y1, x2, y2 = [float(v) for v in prev_box]
                 bw, bh = max(1.0, x2 - x1), max(1.0, y2 - y1)
                 bmax = max(bw, bh)
@@ -949,10 +1032,27 @@ class FireCCTV4LayerPipeline:
         gncc: Optional[float] = None
         if self.foreground_gate is not None and self.foreground_gate.cfg.enabled:
             gncc = self.foreground_gate.check_global_alignment(img_bgr)
+            self.foreground_gate.last_global_ncc = gncc
+            self._last_detect_gncc = gncc
             fg_ready = gncc >= self.foreground_gate.cfg.min_global_ncc
 
         tracked: List[Layer1Detection] = []
-        for prev_box, kx_prev, ky_prev, prev_conf in dsnt_tracks:
+        for t_idx, item in enumerate(dsnt_tracks):
+            prev_box, kx_prev, ky_prev, prev_conf = item[0], item[1], item[2], item[3]
+            ood_bias: Optional[Tuple[float, float]] = item[4] if len(item) >= 5 else None
+            sg = (
+                DSNTUncertaintyEstimator.compute_scale_gate(
+                    prev_box,
+                    W,
+                    H,
+                    max_frac_lo=getattr(self.dsnt_estimator, "scale_gate_max_frac_lo", 0.28),
+                    max_frac_hi=getattr(self.dsnt_estimator, "scale_gate_max_frac_hi", 0.42),
+                    area_frac_lo=getattr(self.dsnt_estimator, "scale_gate_area_frac_lo", 0.045),
+                    area_frac_hi=getattr(self.dsnt_estimator, "scale_gate_area_frac_hi", 0.080),
+                )
+                if getattr(self.dsnt_estimator, "adaptive_scale_gate", False)
+                else 1.0
+            )
             x1, y1, x2, y2 = [float(v) for v in prev_box]
             bw, bh = max(1.0, x2 - x1), max(1.0, y2 - y1)
             bmax = max(bw, bh)
@@ -997,22 +1097,40 @@ class FireCCTV4LayerPipeline:
 
             if fg_ready and self.foreground_gate is not None:
                 dec = self.foreground_gate.evaluate_detection(
-                    img_bgr, prev_box, conf=float(prev_conf), global_ncc=gncc
+                    img_bgr, prev_box, conf=float(prev_conf), global_ncc=gncc, update_stats=False
                 )
                 if (not dec.keep) and dec.reason == "veto_static_bg":
+                    self.foreground_gate.stats["checked"] += 1
+                    self.foreground_gate.stats["vetoed_static_bg"] += 1
                     self._dsnt_streak = 0
                     return None
 
-            # 2) DSNT Estimate (~1-4 ms, reads mu_u/mu_v directly independent of refine_blend)
+            # 2) DSNT Estimate (~1-4 ms) with continuous scale-gated OOD bias anchoring:
+            #    out(t) = mu(t) - (1 - sg) * (mu(t0) - k_ref(t0))
+            #    - sg == 1.0 (CCTV): bit-identical raw mu(t)
+            #    - sg == 0.0 (close-up OOD): k_yolo(t0) + [mu(t) - mu(t0)] -> zero sawtooth + <4 ms tracking
             u_res = self.dsnt_estimator.estimate(img_bgr, prev_box, float(kx_prev), float(ky_prev))
             if u_res is None:
                 self._dsnt_streak = 0
                 return None
             mu_u, mu_v = float(u_res.mu_u), float(u_res.mu_v)
+            if sg < 1.0:
+                if ood_bias is None:
+                    cache = getattr(self, "_dsnt_ood_bias", None)
+                    if self._dsnt_streak == 0 or not isinstance(cache, list) or len(cache) != len(dsnt_tracks):
+                        cache = [None] * len(dsnt_tracks)
+                        self._dsnt_ood_bias = cache
+                    if cache[t_idx] is None:
+                        cache[t_idx] = (mu_u - float(kx_prev), mu_v - float(ky_prev))
+                    ood_bias = cache[t_idx]
+                out_u = mu_u - (1.0 - sg) * float(ood_bias[0])
+                out_v = mu_v - (1.0 - sg) * float(ood_bias[1])
+            else:
+                out_u, out_v = mu_u, mu_v
 
-            # 3) Quality Gate
+            # 3) Quality Gate (on debiased inter-frame shift)
             denom_b = max(bmax, 32.0)
-            shift_px = float(np.hypot(mu_u - float(kx_prev), mu_v - float(ky_prev)))
+            shift_px = float(np.hypot(out_u - float(kx_prev), out_v - float(ky_prev)))
             if (
                 float(u_res.peak_prob) < float(cfg.dsnt_track_min_peak)
                 or float(u_res.entropy_norm) > float(cfg.dsnt_track_max_entropy)
@@ -1023,9 +1141,9 @@ class FireCCTV4LayerPipeline:
                 self._dsnt_streak = 0
                 return None
 
-            # 4) Smooth Box & Zero-Duplicate DSNT (cov_2d_px pre-populated)
-            dx = mu_u - float(kx_prev)
-            dy = mu_v - float(ky_prev)
+            # 4) Smooth Box & Zero-Duplicate DSNT (cov_2d_px & ood_bias pre-populated)
+            dx = out_u - float(kx_prev)
+            dy = out_v - float(ky_prev)
             nx1 = float(np.clip(x1 + dx, 0.0, max(0.0, W - bw)))
             ny1 = float(np.clip(y1 + dy, 0.0, max(0.0, H - bh)))
             nx2 = float(min(float(W), nx1 + bw))
@@ -1034,14 +1152,21 @@ class FireCCTV4LayerPipeline:
                 Layer1Detection(
                     box_xyxy=[nx1, ny1, nx2, ny2],
                     conf=float(max(float(thr), 0.96 * float(prev_conf))),
-                    kx=float(np.clip(mu_u, 0.0, max(0.0, W - 1.0))),
-                    ky=float(np.clip(mu_v, 0.0, max(0.0, H - 1.0))),
+                    kx=float(np.clip(out_u, 0.0, max(0.0, W - 1.0))),
+                    ky=float(np.clip(out_v, 0.0, max(0.0, H - 1.0))),
                     kpt_vis=1.0,
                     cov_2d_px=u_res.cov_2d_px,
+                    dsnt_ood_bias_xy=ood_bias,
                 )
             )
 
         self._dsnt_streak += 1
+        if self.foreground_gate is not None and self.foreground_gate.cfg.enabled and tracked:
+            self.foreground_gate.stats["checked"] += len(tracked)
+            self.foreground_gate.stats["kept"] += len(tracked)
+            if not fg_ready:
+                self.foreground_gate.stats["failsafe_pass"] += len(tracked)
+            self._last_detect_fg_checked = True
         if self.adaptive_gate is not None:
             self.adaptive_gate.stats["tier25_dsnt"] += 1
             self.adaptive_gate._bump_reason("tier25_dsnt")
@@ -1054,14 +1179,19 @@ class FireCCTV4LayerPipeline:
         conf_thr: Optional[float] = None,
         roi_track_boxes: Optional[List[Sequence[float]]] = None,
         dsnt_tracks: Optional[List[Tuple[Sequence[float], float, float, float]]] = None,
+        rejected_static_boxes: Optional[Sequence[Sequence[float]]] = None,
     ) -> List[Layer1Detection]:
         """3-Tier Adaptive Cascade: Tier 0 Motion/Warm Gate -> Tier 1 384/512px Fast-Scan -> Tier 2.5 DSNT -> Tier 2 Track-ROI / 768px."""
         thr = self.conf_thr if conf_thr is None else float(conf_thr)
+        self._last_detect_fg_checked = False
+        self._last_detect_gncc = None
+        self._last_scan_skipped = False
         if self.adaptive_gate is None or self.adaptive_cfg is None:
             return self.detect_layer1(img_bgr, conf_thr=thr)
 
         should_scan, reason = self.adaptive_gate.check(img_bgr, has_active_track=has_active_track)
         if not should_scan:
+            self._last_scan_skipped = True
             self.adaptive_gate.stats["tier0_skip"] += 1
             return []
 
@@ -1070,15 +1200,47 @@ class FireCCTV4LayerPipeline:
         direct_tier2 = has_active_track or flashover_direct or (reason == "cooldown_tier2")
 
         # Tier 1: Fast scan (384px or 512px) when not on direct Tier-2 path
+        escalated_from_tier1 = False
         if self.fast_sess is not None and not direct_tier2:
             fast_cands = self._run_session(
                 self.fast_sess, self.fast_input_name, self.fast_imgsz, img_bgr, self.adaptive_cfg.fast_conf_thr
             )
+            if fast_cands and getattr(self, "foreground_gate", None) is not None and self.foreground_gate.cfg.enabled:
+                gncc_t1 = self.foreground_gate.check_global_alignment(img_bgr)
+                self.foreground_gate.last_global_ncc = gncc_t1
+                self._last_detect_gncc = gncc_t1
+                if gncc_t1 >= self.foreground_gate.cfg.min_global_ncc:
+                    fast_cands = [
+                        d for d in fast_cands
+                        if self.foreground_gate.evaluate_detection(
+                            img_bgr, d.box_xyxy, conf=d.conf, global_ncc=gncc_t1, update_stats=False
+                        ).keep
+                    ]
+            elif fast_cands and rejected_static_boxes and self.adaptive_gate.last_diff is not None:
+                diff_map = self.adaptive_gate.last_diff
+                dh, dw = diff_map.shape[:2]
+                fH, fW = img_bgr.shape[:2]
+                kept_t1: List[Layer1Detection] = []
+                for d in fast_cands:
+                    suppress = False
+                    for rb in rejected_static_boxes:
+                        if _box_iou(d.box_xyxy, rb) >= 0.35:
+                            sx1 = max(0, int(np.floor(float(d.box_xyxy[0]) * dw / max(1, fW))))
+                            sy1 = max(0, int(np.floor(float(d.box_xyxy[1]) * dh / max(1, fH))))
+                            sx2 = min(dw, int(np.ceil(float(d.box_xyxy[2]) * dw / max(1, fW))))
+                            sy2 = min(dh, int(np.ceil(float(d.box_xyxy[3]) * dh / max(1, fH))))
+                            if sx2 > sx1 and sy2 > sy1:
+                                if float(np.percentile(diff_map[sy1:sy2, sx1:sx2], 95)) < float(self.adaptive_cfg.warm_diff_thr):
+                                    suppress = True
+                                    break
+                    if not suppress:
+                        kept_t1.append(d)
+                fast_cands = kept_t1
             if not fast_cands:
                 self.adaptive_gate.stats["tier1_fast_only"] += 1
                 return []
-            # Arm short hysteresis cooldown so consecutive frames stay at Tier 2 for min_hits=2 continuity
-            self.adaptive_gate.cooldown_left = max(self.adaptive_gate.cooldown_left, self.adaptive_cfg.escalate_cooldown_frames)
+            # Defer cooldown arming until AFTER Tier-2 confirms non-empty detections
+            escalated_from_tier1 = True
 
         # Tier 2.5 Fast-Path: Ultra-fast DSNT inter-frame tracking (zero YOLO calls)
         if direct_tier2 and (not flashover_direct) and dsnt_tracks:
@@ -1129,9 +1291,18 @@ class FireCCTV4LayerPipeline:
         # Tier 2: Full 768px high-precision verification & exact FlameFoot keypoint
         self._roi_streak = 0
         self._dsnt_streak = 0
+        self._last_detect_fg_checked = False
+        self._last_detect_gncc = None
+        self._last_scan_skipped = False
         self.adaptive_gate.stats["tier2_highres"] += 1
         dets = self._run_session(self.sess, self.input_name, self.imgsz, img_bgr, thr)
-        if not dets and reason == "cooldown_tier2":
+        if dets:
+            if escalated_from_tier1:
+                self.adaptive_gate.cooldown_left = max(
+                    self.adaptive_gate.cooldown_left,
+                    int(self.adaptive_cfg.escalate_cooldown_frames),
+                )
+        else:
             # False alarm cleared cleanly at Tier 2 -> drop cooldown immediately
             self.adaptive_gate.cooldown_left = 0
         if self.adaptive_cfg.enable_small_roi_zoom and dets:
@@ -1198,6 +1369,7 @@ class FireCCTV4LayerPipeline:
                         float(t.last_det.kx),
                         float(t.last_det.ky),
                         float(t.last_det.conf),
+                        t.last_det.dsnt_ood_bias_xy,
                     )
                 )
         l1_conf_thr = (
@@ -1205,19 +1377,27 @@ class FireCCTV4LayerPipeline:
             if self.layer4.cfg.enable_dual_threshold
             else self.conf_thr
         )
+        rejected_static_boxes = [
+            list(t.last_det.box_xyxy)
+            for t in self.layer4.tracks
+            if t.state == TrackState.REJECTED_STATIC and t.last_det is not None
+        ]
         dets = self.detect_layer1_adaptive(
             img_bgr,
             has_active_track=has_active,
             conf_thr=l1_conf_thr,
             roi_track_boxes=roi_boxes or None,
             dsnt_tracks=dsnt_tracks or None,
+            rejected_static_boxes=rejected_static_boxes or None,
         )
-        gncc: Optional[float] = None
-        if self.foreground_gate is not None and dets:
+        gncc: Optional[float] = getattr(self, "_last_detect_gncc", None)
+        if self.foreground_gate is not None and dets and not getattr(self, "_last_detect_fg_checked", False):
             dets, _ = self.foreground_gate.filter_detections(img_bgr, dets)
             gncc = self.foreground_gate.last_global_ncc
         if self.roi_verifier is not None and dets:
             dets, _ = self.roi_verifier.filter_detections(img_bgr, dets)
+        if not dets and self.adaptive_gate is not None:
+            self.adaptive_gate.cooldown_left = 0
         outputs = self.layer4.step(
             detections=dets,
             frame_bgr=img_bgr,
@@ -1228,6 +1408,7 @@ class FireCCTV4LayerPipeline:
             R_world_to_camera=cam.R_world_to_camera,
             camera_position=cam.camera_position,
             dist_coeffs=cam.dist_coeffs,
+            scan_skipped=getattr(self, "_last_scan_skipped", False),
         )
         if self.foreground_gate is not None and self.foreground_gate.cfg.ema_enabled:
             active_boxes = [d.box_xyxy for d in dets] + [

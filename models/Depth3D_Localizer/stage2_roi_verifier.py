@@ -150,6 +150,7 @@ class Stage2ContextROIVerifier:
         opts = ort.SessionOptions()
         opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
         opts.intra_op_num_threads = int(num_threads)
+        opts.inter_op_num_threads = 1
         self.sess = ort.InferenceSession(
             str(self.onnx_path), sess_options=opts, providers=["CPUExecutionProvider"]
         )

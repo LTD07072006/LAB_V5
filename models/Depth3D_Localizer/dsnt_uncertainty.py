@@ -218,6 +218,7 @@ class DSNTUncertaintyEstimator:
         opts = ort.SessionOptions()
         opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
         opts.intra_op_num_threads = num_threads
+        opts.inter_op_num_threads = 1
         self.sess = ort.InferenceSession(str(onnx_path), sess_options=opts, providers=["CPUExecutionProvider"])
         inp0 = self.sess.get_inputs()[0]
         self.input_name = inp0.name
@@ -358,10 +359,11 @@ class DSNTUncertaintyEstimator:
         by = (self.refine_blend if self.refine_blend_y is None else self.refine_blend_y) * scale_gate
         applied = False
         out_x, out_y = float(kx), float(ky)
+        eff_max_shift = self.max_shift_for_refine_px * max(1.0, float(max(W, H)) / 640.0)
         if (
             (bx > 0.0 or by > 0.0)
             and peak_prob >= self.min_peak_for_refine
-            and dis_px <= self.max_shift_for_refine_px
+            and dis_px <= eff_max_shift
         ):
             out_x = (1.0 - bx) * float(kx) + bx * rx
             out_y = (1.0 - by) * float(ky) + by * ry

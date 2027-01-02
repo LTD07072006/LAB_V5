@@ -1,0 +1,117 @@
+{
+  "elapsed_s": 497.26,
+  "aruco_markers": {
+    "depthart": {
+      "label": "DepthART-MNV4-S H_bg",
+      "mae_3d_m": 0.4758,
+      "conf95_hits": 2,
+      "per_marker_m": [
+        0.2784,
+        0.2301,
+        0.9189
+      ]
+    },
+    "dav2_rel": {
+      "label": "DAv2-Rel-S H_bg",
+      "mae_3d_m": 0.1352,
+      "conf95_hits": 3,
+      "per_marker_m": [
+        0.0792,
+        0.034,
+        0.2923
+      ]
+    },
+    "dav2_metric": {
+      "label": "DAv2-Metric-S H_bg",
+      "mae_3d_m": 0.304,
+      "conf95_hits": 2,
+      "per_marker_m": [
+        0.0209,
+        0.1885,
+        0.7024
+      ]
+    },
+    "moge2_vits": {
+      "label": "MoGe-2 ViT-S H_bg",
+      "mae_3d_m": 0.1596,
+      "conf95_hits": 2,
+      "per_marker_m": [
+        0.0515,
+        0.1057,
+        0.3217
+      ]
+    },
+    "moge2_vitl": {
+      "label": "MoGe-2 ViT-L H_bg",
+      "mae_3d_m": 0.0447,
+      "conf95_hits": 3,
+      "per_marker_m": [
+        0.012,
+        0.0013,
+        0.1208
+      ]
+    }
+  },
+  "video_default_pipeline_auto_ood": {
+    "moge2_vitl_prefire": {
+      "label": "MoGe-2 ViT-L (pre-fire, AUTO OOD)",
+      "mae_3d_all_m": 0.0742,
+      "mae_3d_steady_t14_m": 0.0191,
+      "mean_z_elev_m": 0.2475,
+      "conf95_cov_pct": 91.3,
+      "fps": 4.21,
+      "sources": {
+        "floor_geom": 15,
+        "elev_static_prior": 158
+      }
+    },
+    "moge2_vits_prefire": {
+      "label": "MoGe-2 ViT-S (pre-fire, AUTO OOD)",
+      "mae_3d_all_m": 0.1095,
+      "mae_3d_steady_t14_m": 0.0577,
+      "mean_z_elev_m": 0.2879,
+      "conf95_cov_pct": 91.3,
+      "fps": 10.59,
+      "sources": {
+        "floor_geom": 15,
+        "elev_static_prior": 158
+      }
+    },
+    "dav2_rel_prefire": {
+      "label": "DAv2-Rel-S (pre-fire, AUTO OOD)",
+      "mae_3d_all_m": 0.0855,
+      "mae_3d_steady_t14_m": 0.0315,
+      "mean_z_elev_m": 0.2704,
+      "conf95_cov_pct": 91.3,
+      "fps": 9.42,
+      "sources": {
+        "floor_geom": 15,
+        "elev_static_prior": 158
+      }
+    },
+    "dav2_metric_prefire": {
+      "label": "DAv2-Metric-S (pre-fire, AUTO OOD)",
+      "mae_3d_all_m": 0.1004,
+      "mae_3d_steady_t14_m": 0.0478,
+      "mean_z_elev_m": 0.2166,
+      "conf95_cov_pct": 91.3,
+      "fps": 7.45,
+      "sources": {
+        "floor_geom": 15,
+        "elev_static_prior": 158
+      }
+    },
+    "depthart_prefire": {
+      "label": "DepthART (pre-fire, AUTO OOD)",
+      "mae_3d_all_m": 0.2294,
+      "mae_3d_steady_t14_m": 0.189,
+      "mean_z_elev_m": 0.1036,
+      "conf95_cov_pct": 6.4,
+      "fps": 9.7,
+      "sources": {
+        "floor_geom": 15,
+        "elev_static_prior": 158
+      }
+    }
+  }
+}

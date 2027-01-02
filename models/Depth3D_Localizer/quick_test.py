@@ -1001,6 +1001,7 @@ try:
         CCTVDirectLiftingHead,
         CCTVGroundPlaneLocalizer,
         DEFAULT_LIFTING_WEIGHTS,
+        LEGACY_CTX_LIFTING_WEIGHTS,
         floor_normal_from_tilt,
     )
     from static_elevation_prior import (
@@ -1037,9 +1038,9 @@ try:
     with _tempfile22.TemporaryDirectory() as td22_s:
         td22 = Path(td22_s)
 
-        # 1. Legacy 3-output head (real default weights if available, else synthetic)
-        if Path(DEFAULT_LIFTING_WEIGHTS).exists():
-            hd_leg = CCTVDirectLiftingHead(DEFAULT_LIFTING_WEIGHTS)
+        # 1. Legacy 3-output head (real legacy ctx weights if available, else synthetic)
+        if Path(LEGACY_CTX_LIFTING_WEIGHTS).exists():
+            hd_leg = CCTVDirectLiftingHead(LEGACY_CTX_LIFTING_WEIGHTS)
         else:
             hd_leg = _make_synth_head(td22, "leg3.npz", 3, [2.0, 1.1, np.log(5.0)])
         t3 = hd_leg.predict(320.0, 360.0, box22, 640, 640, K22, h22, n22, frame_bgr=None)
@@ -2614,6 +2615,347 @@ try:
         )
 except Exception as e:
     check(False, f"Test 33 DSNT Adaptive Scale Gate that bai: {e}")
+
+# ---- Test 34: Phase Q1 — Safe Non-Floor Snap + Continuous Soft H_bg + Pitch OOD Gate ----
+print("\n[Test 34] Phase Q1: Safe non-floor snap + soft H_bg + pitch OOD gate")
+try:
+    from static_elevation_prior import StaticRoomElevationPrior
+    from cctv_geometry_3d import CCTVGroundPlaneLocalizer, floor_normal_from_tilt
+
+    # 34a: Elevated pixel with pid0==0 beside floor pixels must NOT snap down to floor (Z=0)
+    H34, W34 = 64, 64
+    h_map34 = np.zeros((H34, W34), dtype=np.float32)
+    z_map34 = np.full((H34, W34), 3.0, dtype=np.float32)
+    pid34 = np.ones((H34, W34), dtype=np.uint8)  # floor = 1
+    hc34 = np.full((H34, W34), 0.98, dtype=np.float16)
+    # Small elevated furniture edge strip (pid=0, h=0.68m) surrounded by floor (pid=1)
+    h_map34[28:36, 28:36] = 0.68
+    pid34[28:36, 28:36] = 0
+    hc34[28:36, 28:36] = 0.70
+    prior34 = StaticRoomElevationPrior(
+        elevation_map_m=h_map34, depth_map_m=z_map34,
+        fit_scale_a=1.0, fit_shift_b=0.0, floor_inlier_ratio=0.95, floor_rel_mae=0.01,
+        backend_name="test_q1", elev_floor_thr_m=0.28,
+        plane_id_map=pid34, horiz_cos_map=hc34,
+    )
+    q34 = prior34.query(32.0, 32.0, patch_radius=2)
+    check(
+        q34.z_elev_m >= 0.50 and q34.plane_id != 1,
+        f"Elevated pid0==0 beside floor keeps height: z={q34.z_elev_m:.3f}m, pid={q34.plane_id}",
+    )
+
+    # 34b: Soft transition (0.27 m just below 0.28 m hard thr) must stay elevated, not drop to 0.0 m
+    h_soft34 = np.full((H34, W34), 0.27, dtype=np.float32)
+    prior_soft34 = StaticRoomElevationPrior(
+        elevation_map_m=h_soft34, depth_map_m=np.full((H34, W34), 2.8, dtype=np.float32),
+        fit_scale_a=1.0, fit_shift_b=0.0, floor_inlier_ratio=0.95, floor_rel_mae=0.01,
+        backend_name="test_q1_soft", elev_floor_thr_m=0.28,
+    )
+    K34 = np.array([[500.0, 0.0, 32.0], [0.0, 500.0, 32.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    loc34 = CCTVGroundPlaneLocalizer(height_m=1.9, K=K34, n_cam=floor_normal_from_tilt(44.0, 0.0), elevation_prior=prior_soft34)
+    r34_soft = loc34.localize(32.0, 32.0, use_temporal_filter=False)
+    check(
+        r34_soft is not None and r34_soft.z_elev_m > 0.15 and r34_soft.source != "floor_geom",
+        f"Soft transition at 0.27m stays elevated: z={getattr(r34_soft, 'z_elev_m', -1):.3f}m, src={getattr(r34_soft, 'source', None)}",
+    )
+
+    # 34c: Steep mount (pitch=44 deg) triggers automatic OOD Gate to H_bg even with lifting_head attached
+    class _DummyZeroHead:
+        elev_thresh = 0.50
+        def predict_with_uncertainty(self, *a, **kw):
+            return 0.0, 0.0, 3.0, 0.10, 0.20
+
+    loc_steep34 = CCTVGroundPlaneLocalizer(
+        height_m=1.9, K=K34, n_cam=floor_normal_from_tilt(44.0, 0.0),
+        lifting_head=_DummyZeroHead(), elevation_prior=prior_soft34,
+    )
+    r34_steep = loc_steep34.localize(32.0, 32.0, box_xyxy=[20, 20, 44, 44], image_size=(64, 64), use_temporal_filter=False)
+    check(
+        r34_steep is not None and r34_steep.source.startswith("elev_static_prior") and r34_steep.z_elev_m > 0.15,
+        f"Steep pitch=44° auto OOD gate delegates to H_bg: src={getattr(r34_steep, 'source', None)}, z={getattr(r34_steep, 'z_elev_m', -1):.3f}m",
+    )
+except Exception as e:
+    check(False, f"Test 34 Phase Q1 that bai: {e}")
+
+
+# ---- Test 35: Core Bugfix Sprint (12 Silent Degraders) ----
+print("\n[Test 35] Core Bugfix Sprint: cooldown, scan_skipped, StaticBgGate, Conformal chi2_2d, Kalman switch, dt_frames, roll sign, compact default")
+try:
+    from cctv_4layer_pipeline import (
+        AdaptiveLayer1Config,
+        FireCCTV4LayerPipeline,
+        MotionGatedLayer1Gate,
+    )
+    from cctv_geometry_3d import (
+        CCTVDirectLiftingHead,
+        CCTVGroundPlaneLocalizer,
+        DEFAULT_LIFTING_HETERO_COMPACT_WEIGHTS,
+        DEFAULT_LIFTING_WEIGHTS,
+        extract_underbase_surface_context,
+        floor_normal_from_tilt,
+    )
+    from conformal_3d_ellipsoid import (
+        DEFAULT_CONFORMAL_V2_PATH,
+        MondrianConformal3DCalibrator,
+        chi2_2d_radius,
+    )
+    from anisotropic_3d_filter import (
+        Anisotropic3DInformationFilter,
+        AnisotropicFilterConfig,
+        build_full_rank_measurement_cov,
+    )
+    from static_bg_foreground_gate import ForegroundGateConfig, StaticBackgroundForegroundGate
+    from temporal_layer4 import Layer1Detection, Layer4Config, Layer4TemporalEngine, TrackState
+
+    # 35.1: cooldown_left cleared immediately when Tier-2 returns [] on a heartbeat frame
+    class _Pipe35(FireCCTV4LayerPipeline):
+        pass
+    p35 = object.__new__(_Pipe35)
+    p35.adaptive_cfg = AdaptiveLayer1Config.fast_edge_cpu()
+    p35.adaptive_gate = MotionGatedLayer1Gate(p35.adaptive_cfg)
+    p35.foreground_gate = None
+    p35.roi_verifier = None
+    p35.dsnt_estimator = None
+    p35.camera = None
+    p35.sess = object()
+    p35.input_name = "images"
+    p35.imgsz = 768
+    p35.fast_sess = object()
+    p35.fast_input_name = "images"
+    p35.fast_imgsz = 384
+    p35.conf_thr = 0.5
+    p35._roi_streak = 0
+    p35._dsnt_streak = 0
+    p35._last_detect_fg_checked = False
+    p35._last_detect_gncc = None
+    p35._last_scan_skipped = False
+    _calls35 = {"fast": 0, "full": 0}
+    def _mock_run35(sess, name, imgsz, img_bgr, thr):
+        if sess is p35.fast_sess:
+            _calls35["fast"] += 1
+            return [Layer1Detection(box_xyxy=[20, 20, 80, 80], conf=0.25, kx=50.0, ky=75.0)]
+        _calls35["full"] += 1
+        return []
+    p35._run_session = _mock_run35
+    idle35 = np.full((120, 160, 3), 40, dtype=np.uint8)
+    _ = p35.detect_layer1_adaptive(idle35)  # frame 1: first_frame -> Tier-1 hit -> Tier-2 rejects
+    _ = p35.detect_layer1_adaptive(idle35)  # frame 2: must NOT fire cooldown_tier2!
+    check(
+        _calls35["full"] == 1 and p35.adaptive_gate.cooldown_left == 0,
+        f"cooldown_left cleared on Tier-2 empty: full_calls={_calls35['full']}, cd={p35.adaptive_gate.cooldown_left}",
+    )
+
+    # 35.2: scan_skipped=True preserves REJECTED_STATIC tracks past max_miss
+    eng35 = Layer4TemporalEngine(cfg=Layer4Config(max_miss=3, enable_static_filter=False))
+    eng35.step([Layer1Detection(box_xyxy=[10, 10, 50, 50], conf=0.6, kx=30.0, ky=48.0)], image_size=(160, 120))
+    eng35.tracks[0].state = TrackState.REJECTED_STATIC
+    for _ in range(10):
+        eng35.step([], image_size=(160, 120), scan_skipped=True)
+    check(
+        len(eng35.tracks) == 1 and eng35.tracks[0].state == TrackState.REJECTED_STATIC,
+        f"scan_skipped keeps REJECTED_STATIC alive: n={len(eng35.tracks)}",
+    )
+
+    # 35.3: StaticBackgroundForegroundGate vetoes noisy flat patch AND self-luminous lamp under shadow dimming
+    rng35 = np.random.default_rng(35)
+    bg35 = np.full((240, 320, 3), 120, dtype=np.uint8)
+    bg35[100:140, 140:180] = 235  # bright self-luminous lamp
+    fg35_gate = StaticBackgroundForegroundGate(bg35, cfg=ForegroundGateConfig())
+    # Noisy flat patch with wall dimmed 0.65x while lamp stays self-luminous 235
+    cur_lamp35 = np.clip(bg35.astype(np.float32) * 0.65 + rng35.normal(0, 3.0, bg35.shape), 0, 255).astype(np.uint8)
+    cur_lamp35[100:140, 140:180] = np.clip(235.0 + rng35.normal(0, 3.0, (40, 40, 3)), 0, 255).astype(np.uint8)
+    dec_lamp = fg35_gate.evaluate_detection(cur_lamp35, [140, 100, 180, 140], conf=0.6)
+    # Real newly emerged warm fire on flat wall
+    cur_fire35 = bg35.copy()
+    cur_fire35[40:80, 40:80] = (20, 140, 255)  # BGR orange flame
+    dec_fire = fg35_gate.evaluate_detection(cur_fire35, [40, 40, 80, 80], conf=0.6)
+    check(
+        (not dec_lamp.keep) and dec_fire.keep,
+        f"StaticBgGate self-luminous+noise: lamp={dec_lamp.reason}, fire={dec_fire.reason}",
+    )
+
+    # 35.4: Conformal chi2_2d floor safeguard + localize() 3-stratum routing to elev_fused
+    cal35 = MondrianConformal3DCalibrator.load_json(DEFAULT_CONFORMAL_V2_PATH)
+    q_fl35 = cal35.get_quantile("floor", 0.05)
+    K35 = np.array([[500.0, 0.0, 320.0], [0.0, 500.0, 240.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    n35 = floor_normal_from_tilt(20.0, 0.0)
+    class _CleanElevHead35:
+        elev_thresh = 0.50
+        def predict_with_uncertainty(self, *a, **kw):
+            return 0.92, 0.70, 4.0, 0.08, 0.25
+    loc35 = CCTVGroundPlaneLocalizer(
+        height_m=2.2, K=K35, n_cam=n35, lifting_head=_CleanElevHead35(),
+        conformal_calibrator=cal35, conformal_alpha=0.05, use_fullstack_cov=True,
+    )
+    r35 = loc35.localize(320.0, 320.0, box_xyxy=[300, 260, 340, 325], image_size=(640, 480), use_temporal_filter=False)
+    check(
+        q_fl35 >= chi2_2d_radius(0.05) - 1e-9
+        and r35 is not None
+        and r35.conformal_ellipsoid is not None
+        and r35.conformal_ellipsoid.stratum == "elev_fused",
+        f"Conformal floor chi2_2d={q_fl35:.4f} & 3-stratum={getattr(r35.conformal_ellipsoid, 'stratum', None)}",
+    )
+
+    # 35.5: Anisotropic3DInformationFilter converges rapidly on floor -> elev switch (no 30-frame lag)
+    kf35 = Anisotropic3DInformationFilter(AnisotropicFilterConfig())
+    p_fl35 = np.array([0.0, 0.8, 3.0], dtype=np.float64)
+    R_fl35 = build_full_rank_measurement_cov(np.eye(3) * 0.002, n35, p_fl35, is_elevated=False, cfg=kf35.cfg)
+    for _ in range(15):
+        kf35.update(p_fl35, R_fl35, n35, src="floor_geom")
+    p_el35 = p_fl35 + 0.50 * n35
+    R_el35 = build_full_rank_measurement_cov(np.eye(3) * 0.01, n35, p_el35, is_elevated=True, cfg=kf35.cfg)
+    out_sw1 = kf35.update(p_el35, R_el35, n35, src="elev_static_prior")
+    out_sw2 = kf35.update(p_el35, R_el35, n35, src="elev_static_prior")
+    err_sw2 = float(np.linalg.norm(out_sw2.xyz - p_el35))
+    check(
+        err_sw2 < 0.08,
+        f"Kalman floor->elev switch converges <=2 frames: err1={np.linalg.norm(out_sw1.xyz - p_el35):.3f}m, err2={err_sw2:.3f}m",
+    )
+
+    # 35.6: _FireTrack passes dt_frames = missed_before + 1 (not always 1) after missed frames
+    loc35_dt = CCTVGroundPlaneLocalizer(height_m=2.2, K=K35, n_cam=n35)
+    _dt_seen = []
+    _orig_loc35 = loc35_dt.localize
+    def _wrap_loc35(*a, **kw):
+        _dt_seen.append(kw.get("dt_sec"))
+        return _orig_loc35(*a, **kw)
+    loc35_dt.localize = _wrap_loc35
+    eng35_dt = Layer4TemporalEngine(cfg=Layer4Config(fps=10.0, min_hits=1, max_miss=5))
+    eng35_dt._spawn_localizer = lambda *a, **kw: loc35_dt
+    d35 = Layer1Detection(box_xyxy=[300, 260, 340, 340], conf=0.8, kx=320.0, ky=340.0)
+    eng35_dt.step([d35], image_size=(640, 480))
+    eng35_dt.step([], image_size=(640, 480))
+    eng35_dt.step([], image_size=(640, 480))
+    eng35_dt.step([d35], image_size=(640, 480))
+    check(
+        len(_dt_seen) >= 2 and abs(float(_dt_seen[-1]) - 0.3) < 1e-6,
+        f"dt_sec after 2 missed frames @10fps = {_dt_seen[-1] if _dt_seen else None} (expect 0.3)",
+    )
+
+    # 35.7: extract_underbase_surface_context samples along -tan(roll) for vertical furniture facade
+    import math as _math35
+    H_r, W_r = 480, 640
+    img_r = np.full((H_r, W_r, 3), 120, dtype=np.uint8)
+    roll_r = 15.0
+    n_r = floor_normal_from_tilt(20.0, roll_r)
+    slope_true = -_math35.tan(_math35.radians(roll_r))
+    for y in range(210, 310):
+        cx_line = int(round(320.0 + (y - 200.0) * slope_true))
+        img_r[y, max(0, cx_line - 6) : min(W_r, cx_line + 7)] = (30, 30, 210)
+    ctx_r = extract_underbase_surface_context(img_r, 320.0, 200.0, [300, 160, 340, 205], K35, 2.2, n_r)
+    check(
+        float(ctx_r[9]) > 0.5 and float(ctx_r[1]) > 0.05,
+        f"roll=+15deg facade follows -tan(roll): has_facade={ctx_r[9]:.1f}, ze1={ctx_r[1]:.3f}m",
+    )
+
+    # 35.8: Default CCTVDirectLiftingHead loads compact_64_32 and honors saved elev_thresh=0.535
+    if DEFAULT_LIFTING_HETERO_COMPACT_WEIGHTS.exists():
+        hd35 = CCTVDirectLiftingHead()
+        check(
+            DEFAULT_LIFTING_WEIGHTS == DEFAULT_LIFTING_HETERO_COMPACT_WEIGHTS
+            and hd35.is_heteroscedastic
+            and abs(hd35.elev_thresh - 0.535) < 1e-4,
+            f"default lifting head=compact, is_hetero={hd35.is_heteroscedastic}, elev_thresh={hd35.elev_thresh:.3f}",
+        )
+except Exception as e:
+    check(False, f"Test 35 Core Bugfix Sprint that bai: {e}")
+
+
+# ---- Test 36: Phase Q2 Core Opt — z_proj Grazing Stability & Close-Up Zero-Sawtooth Tier-2.5 ----
+print("\n[Test 36] Phase Q2 Core Opt: z_proj grazing-ray stability + close-up sg=0 Tier-2.5 zero-sawtooth")
+try:
+    import types as _types36
+    from cctv_4layer_pipeline import (
+        AdaptiveLayer1Config as _A1Cfg36,
+        FireCCTV4LayerPipeline as _Pipe36,
+        MotionGatedLayer1Gate as _Gate36,
+    )
+    from cctv_geometry_3d import floor_normal_from_tilt as _fn36
+    from static_elevation_prior import StaticRoomElevationPrior as _Prior36
+
+    # 36.1: Orthogonal ray-projected z_proj prevents 1/|n_dot_r| blowup at grazing rays
+    H36, W36 = 120, 160
+    K36 = np.array([[160.0, 0.0, 80.0], [0.0, 160.0, 60.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    n36 = _fn36(10.0, 0.0)
+    h36 = 1.60
+    uu36, vv36 = np.meshgrid(np.arange(W36, dtype=np.float64), np.arange(H36, dtype=np.float64))
+    rx36 = (uu36 - K36[0, 2]) / K36[0, 0]
+    ry36 = (vv36 - K36[1, 2]) / K36[1, 1]
+    ray36 = np.stack([rx36, ry36, np.ones_like(rx36)], axis=-1)
+    ndr36 = rx36 * n36[0] + ry36 * n36[1] + n36[2]
+    # Floor everywhere where ndr36 < -0.05
+    z_fl36 = np.where(ndr36 < -0.05, -h36 / np.minimum(ndr36, -0.05), 10.0)
+    P36 = z_fl36[..., None] * ray36
+    N36 = np.broadcast_to(n36[None, None, :], (H36, W36, 3)).copy()
+    # Add a far elevated target at grazing ray (v=44 -> ry=-0.10, ndr ≈ -0.075, z_true=8.5m)
+    # with a small -0.15m vertical height perturbation (which old z_ray blew up by 1/0.075 = +2.0m!)
+    vy36, ux36 = 44, 80
+    r_g36 = ray36[vy36, ux36]
+    # True point at z=8.5m, plus small vertical shift (-0.15m along n36 -> off-ray by 0.15m)
+    P36[vy36 - 4:vy36 + 5, ux36 - 4:ux36 + 5] = 8.5 * r_g36 - 0.15 * n36
+    pr36 = _Prior36.from_point_map_and_normals(
+        P36.astype(np.float32), N36.astype(np.float32), K36, h36, n36,
+        valid_mask=(ndr36 < -0.05), backend_name="test_q2_zproj", align_mode="scaleshift3d",
+    )
+    z_bg_g36 = float(pr36.depth_map_m[vy36, ux36])
+    check(
+        abs(z_bg_g36 - 8.5) < 0.35,
+        f"z_proj grazing depth stays accurate (no 1/|denom| blowup): z_bg={z_bg_g36:.3f}m (true=8.50m)",
+    )
+
+    # 36.2: Close-up OOD box (sg=0.0) stays in Tier-2.5 with 0.0px static sawtooth + exact delta tracking
+    class _MockOODDSNT36:
+        adaptive_scale_gate = True
+        scale_gate_max_frac_lo = 0.28
+        scale_gate_max_frac_hi = 0.42
+        scale_gate_area_frac_lo = 0.045
+        scale_gate_area_frac_hi = 0.080
+        def __init__(self):
+            self.motion = (0.0, 0.0)
+        def estimate(self, img_bgr, box, kx, ky):
+            # Constant (+15, -10) OOD bias relative to true anchor (240, 240) + true motion
+            return _types36.SimpleNamespace(
+                mu_u=240.0 + 15.0 + self.motion[0],
+                mu_v=240.0 - 10.0 + self.motion[1],
+                peak_prob=0.60,
+                entropy_norm=0.20,
+                sigma_u_px=4.0,
+                sigma_v_px=4.0,
+                cov_2d_px=np.diag([16.0, 16.0]),
+            )
+
+    p36 = object.__new__(_Pipe36)
+    p36.adaptive_cfg = _A1Cfg36(enable_dsnt_track=True, dsnt_track_max_streak=10, roi_check_outside_cue=False)
+    p36.adaptive_gate = _Gate36(p36.adaptive_cfg)
+    p36.dsnt_estimator = _MockOODDSNT36()
+    p36.foreground_gate = None
+    p36._dsnt_streak = 0
+    fr36 = np.full((272, 480, 3), 30, dtype=np.uint8)
+    fr36[20:260, 60:420] = (20, 145, 250)  # close-up flame filling 66% of frame (sg=0.0)
+    ood_box36 = [60.0, 20.0, 420.0, 260.0]
+    # Frame 1 (static flame): bias=(+15, -10) from Tier-2 anchor -> must stay at exact (240, 240)
+    r36_1 = p36._run_tier25_dsnt_track(fr36, [(ood_box36, 240.0, 240.0, 0.90, (15.0, -10.0))], thr=0.30)
+    # Frame 2 (flame shifts by +3, +2): must track to exact (243, 242) without dropping Tier-2.5
+    p36.dsnt_estimator.motion = (3.0, 2.0)
+    r36_2 = (
+        p36._run_tier25_dsnt_track(
+            fr36, [(r36_1[0].box_xyxy, r36_1[0].kx, r36_1[0].ky, r36_1[0].conf, r36_1[0].dsnt_ood_bias_xy)], thr=0.30
+        )
+        if r36_1
+        else None
+    )
+    check(
+        r36_1 is not None
+        and r36_2 is not None
+        and abs(r36_1[0].kx - 240.0) < 1e-6
+        and abs(r36_1[0].ky - 240.0) < 1e-6
+        and abs(r36_2[0].kx - 243.0) < 1e-6
+        and abs(r36_2[0].ky - 242.0) < 1e-6
+        and p36.adaptive_gate.stats["tier25_dsnt"] == 2,
+        f"sg=0 Tier-2.5 zero-sawtooth: f1=({r36_1[0].kx:.1f},{r36_1[0].ky:.1f}), f2=({r36_2[0].kx:.1f},{r36_2[0].ky:.1f}), hits={p36.adaptive_gate.stats['tier25_dsnt']}",
+    )
+except Exception as e:
+    check(False, f"Test 36 Phase Q2 Core Opt that bai: {e}")
 
 
 print("\n" + "=" * 60)

@@ -69,3 +69,16 @@ kaggle_hrnet_*/
 kaggle_swin_*/
 kaggle_selector_*/
 models/FireBase_YOLO26/training_runs/firebase_yolo26n_trained/
+
+# Phase Q1-Q2 raw public datasets, large depth caches & raw room media
+*.parquet
+experiments/firesense_public_2d_eval/data/
+experiments/firesense_public_2d_eval/firesense_post_bugfix_ckpt.json
+experiments/nyuv2_public_3d_eval/data/
+experiments/nyuv2_public_3d_eval/cache_n30/
+experiments/sunrgbd_public_3d_eval/data/
+experiments/sunrgbd_public_3d_eval/cache_100rooms/
+experiments/sunrgbd_public_3d_eval/checkpoints/
+experiments/real_room_w5_w8/phong1/priors/
+experiments/real_room_w5_w8/phong1/*.jpg
+experiments/q2_geocalib_eval/cache_phong1/*.npz

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Báo cáo nhanh Thực nghiệm Phòng thật phong1 &amp; Đối chiếu Bài báo 2024–2026 · FireGrounder-4L v2</title>
+<style>
+  @page {
+    size: 297mm 210mm;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    color: #1e293b;
+    background: #ffffff;
+    font-size: 7.6pt;
+    line-height: 1.24;
+  }
+  .page {
+    width: 297mm;
+    height: 210mm;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    background: #ffffff;
+  }
+  .page:last-child { page-break-after: auto; }
+  .topbar {
+    height: 8.6mm;
+    background: #0d2235;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 9.5mm;
+    font-size: 7.35pt;
+    letter-spacing: 0.2px;
+  }
+  .topbar .left { font-weight: 700; color: #ffffff; }
+  .topbar .right { color: #cbd5e1; }
+  .content { padding: 3.6mm 9.5mm 7.8mm 9.5mm; }
+  .kicker { font-size: 7.0pt; color: #475569; margin-bottom: 0.7mm; font-weight: 600; }
+  h1 { font-size: 13.6pt; color: #0f2537; margin: 0 0 0.9mm 0; font-weight: 700; line-height: 1.15; }
+  .subtitle {
+    font-size: 7.35pt; color: #475569; margin: 0 0 1.8mm 0;
+    padding-bottom: 1.1mm; border-bottom: 1.5px solid #1d4e78;
+  }
+  h2 { font-size: 10.3pt; color: #0f2537; margin: 0 0 1.3mm 0; font-weight: 700; }
+  h3 { font-size: 8.05pt; color: #164e78; margin: 1.4mm 0 0.7mm 0; font-weight: 700; }
+  p { margin: 0 0 0.95mm 0; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 1.35mm; font-size: 6.7pt; }
+  table.tight { font-size: 6.35pt; }
+  table.tight th, table.tight td { padding: 0.78mm 1.15mm; }
+  th {
+    background: #102a42; color: #ffffff; text-align: left;
+    padding: 0.9mm 1.3mm; font-weight: 600; border: 0.5px solid #102a42;
+  }
+  td {
+    padding: 0.84mm 1.3mm; border-bottom: 0.5px solid #cbd5e1;
+    border-left: 0.5px solid #e2e8f0; border-right: 0.5px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr.hl td { background: #e6f4ea !important; font-weight: 600; }
+  tr.hl-blue td { background: #e8f3fa !important; font-weight: 600; }
+  tr.hl-warn td { background: #fef2f2 !important; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ctr { text-align: center; white-space: nowrap; }
+  .callout {
+    background: #e8f3fa; border-left: 3.5px solid #1d6fa5;
+    padding: 1.35mm 2.2mm; margin: 1.0mm 0 1.2mm 0; font-size: 6.95pt;
+    color: #0f2537; border-radius: 0 3px 3px 0; line-height: 1.28;
+  }
+  .callout.green { background: #e6f4ea; border-left-color: #15803d; color: #052e16; }
+  .callout.warn { background: #fef2f2; border-left-color: #b91c1c; color: #450a0a; }
+  .callout.amber { background: #fffbeb; border-left-color: #d97706; color: #451a03; }
+  .row { display: flex; gap: 3.2mm; align-items: stretch; }
+  .col-40 { flex: 0.80; min-width: 0; }
+  .col-44 { flex: 0.88; min-width: 0; }
+  .col-48 { flex: 0.96; min-width: 0; }
+  .col-52 { flex: 1.04; min-width: 0; }
+  .col-56 { flex: 1.12; min-width: 0; }
+  .col-60 { flex: 1.20; min-width: 0; }
+  .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.3mm; margin: 1.0mm 0 1.6mm 0; }
+  .kpi {
+    background: #f8fafc; border: 0.8px solid #cbd5e1; border-left: 3.2px solid #1d4e78;
+    border-radius: 3px; padding: 1.1mm 1.7mm;
+  }
+  .kpi.g { border-left-color: #15803d; }
+  .kpi.a { border-left-color: #d97706; }
+  .kpi .val { font-size: 10.7pt; font-weight: 700; color: #0f2537; line-height: 1.12; }
+  .kpi .lbl { font-size: 6.2pt; color: #475569; margin-top: 0.3mm; line-height: 1.18; }
+  .img-box { text-align: center; margin-bottom: 0.8mm; }
+  .img-box img {
+    max-width: 100%; border: 0.6px solid #cbd5e1; border-radius: 3px;
+    display: block; margin: 0 auto; object-fit: contain;
+  }
+  .caption {
+    font-size: 6.35pt; color: #475569; font-style: italic; margin-top: 0.45mm; text-align: center; line-height: 1.18;
+  }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.6mm; margin-top: 0.9mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4mm; margin-top: 0.9mm; }
+  .mini-card {
+    border: 0.8px solid #cbd5e1; border-top: 3px solid #102a42; border-radius: 4px;
+    padding: 1.3mm 1.85mm; background: #ffffff; font-size: 6.7pt; line-height: 1.24;
+  }
+  .mini-card.c1 { border-top-color: #15803d; }
+  .mini-card.c2 { border-top-color: #0284c7; }
+  .mini-card.c3 { border-top-color: #d97706; }
+  code { background: #f1f5f9; padding: 0.04mm 0.45mm; border-radius: 2px; font-size: 6.25pt; font-family: Consolas, monospace; color: #0f2537; }
+  th code { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+  ul.compact { margin: 0.35mm 0 0.4mm 0; padding-left: 3.4mm; font-size: 6.65pt; }
+  ul.compact li { margin-bottom: 0.32mm; }
+  .badge {
+    display: inline-block; padding: 0.1mm 1.1mm; border-radius: 2px;
+    font-size: 5.9pt; font-weight: 700; color: #fff; background: #102a42;
+  }
+  .badge.green { background: #15803d; }
+  .badge.red { background: #b91c1c; }
+  .badge.blue { background: #0369a1; }
+  .badge.amber { background: #b45309; }
+  .footer {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 6.2mm;
+    border-top: 0.5px solid #cbd5e1; padding: 0 9.5mm;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 6.55pt; color: #64748b; background: #ffffff;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== TRANG 1: TỔNG QUAN THỰC NGHIỆM PHÒNG THẬT PHONG1 ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Báo cáo nhanh Thực nghiệm Phòng thật <code>phong1</code> (IMOU 1080p)</div>
+    <div class="right">01/01/2027 · FULL BENCHMARK 2D/3D &amp; ĐỐI CHIẾU BÀI BÁO 2024–2026</div>
+  </div>
+  <div class="content">
+    <div class="kicker">Dữ liệu thật: Camera CCTV <b>IMOU 1920×1080 @ 25 FPS</b> (2 video: <code>010831.mp4</code> lửa thật 667f, <code>005907.mp4</code> nền+người 1.014f, 4 ảnh mốc ArUco) · Nguồn: <code>phong1_full_models_benchmark.json</code></div>
+    <h1>Định vị lửa 3D trên CCTV IMOU thật: Đạt 4,48 cm (ArUco) &amp; 2,44 cm (video lửa thật) không dùng bàn cờ hay Oracle</h1>
+    <div class="subtitle">Báo cáo tổng hợp toàn bộ mô hình đã chạy thực tế (<b>8 nhánh 3D</b>, <b>9 mô hình 2D SOTA</b>, <b>full pipeline <code>fast_edge_cpu()</code> trên 1.681 frame</b>) và đối chiếu trực tiếp với các công trình quốc tế cùng hướng đi giai đoạn <b>2024–2026</b>.</div>
+
+    <div class="kpi-row">
+      <div class="kpi g">
+        <div class="val">4,48 cm</div>
+        <div class="lbl">3D MAE trên 3 mốc ArUco nâng cao<br><code>MoGe-2 ViT-L H_bg</code> (0 Oracle, 3/3 Conf95)</div>
+      </div>
+      <div class="kpi g">
+        <div class="val">2,44 cm</div>
+        <div class="lbl">Video lửa thật <code>010831.mp4</code> (t≥14s)<br><code>MoGe-2 ViT-L</code> (<code>DAv2-Rel: 3,04 cm</code>)</div>
+      </div>
+      <div class="kpi">
+        <div class="val">+2,46 cm</div>
+        <div class="lbl">Sai số độ cao <code>h_cam</code> tự hiệu chuẩn<br>0 bàn cờ · 9 góc gạch · <code>reproj 0,85 px</code></div>
+      </div>
+      <div class="kpi">
+        <div class="val">0 / 41 FP</div>
+        <div class="lbl">Báo giả nền+người <code>005907.mp4</code><br><code>YOLO26n M3-INT8 / INT8</code> (vs RT-DETR 40/41)</div>
+      </div>
+      <div class="kpi a">
+        <div class="val">6,2–9,9 FPS</div>
+        <div class="lbl">Full <code>FireCCTV4LayerPipeline</code><br>CPU laptop không GPU · 1080p IMOU</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-52">
+        <div class="img-box">
+          <img src="../experiments/real_room_w5_w8/phong1/phong1_calib_and_aruco_vis.png" style="max-height:112mm;" alt="Self calibration and ArUco 3D verification on IMOU phong1">
+          <div class="caption">Hình 1. Tự hiệu chuẩn 0 bàn cờ từ 9 góc gạch sàn (<code>L = 0,402 m</code>), 3 mốc ArUco độc lập <code>DICT_4X4_50 (14,4 cm)</code> và tái dựng không gian 3D phòng thật <code>phong1</code>.</div>
+        </div>
+      </div>
+      <div class="col-48">
+        <h3>1. Thông số Ground Truth vật lý &amp; Tự hiệu chuẩn 0 bàn cờ</h3>
+        <table class="tight">
+          <thead>
+            <tr><th>Hạng mục</th><th class="num">Giá trị đo / giải</th><th>Sai số / Ghi chú</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Kích thước gạch (5 viên = 201 cm)</td><td class="num"><code>L = 0,402 m</code></td><td>Dung sai thước ±1,2 cm</td></tr>
+            <tr><td>Độ cao camera đo thước (GT)</td><td class="num"><code>h_gt = 1,905 m</code></td><td>Đối chứng độc lập</td></tr>
+            <tr><td>Tự hiệu chuẩn 6 góc (nhanh)</td><td class="num"><code>1,956 m</code></td><td><code>dh +5,05 cm</code> · sàn giữ lại <b>1,6 mm</b></td></tr>
+            <tr class="hl"><td><b>Tự hiệu chuẩn 9 góc (chính)</b></td><td class="num"><b><code>1,930 m</code></b></td><td><b><code>dh +2,46 cm</code> · <code>reproj 0,85 px</code></b></td></tr>
+            <tr><td>Nội tại &amp; méo ống kính (9 góc)</td><td class="num"><code>f = 1.450 px</code></td><td><code>k1 = -0,2385</code> · <code>pitch = 44,4°</code> · <code>roll = -0,15°</code></td></tr>
+            <tr><td>Mốc ArUco <code>DICT_4X4_50 ID=0</code></td><td class="num"><code>14,4 cm</code></td><td>Giải pose bằng <code>IPPE_SQUARE</code></td></tr>
+          </tbody>
+        </table>
+
+        <h3>2. Kiểm chứng hình học độc lập trên 3 mốc ArUco nâng cao</h3>
+        <table class="tight">
+          <thead>
+            <tr><th>Mốc ArUco (GT thước)</th><th class="num"><code>Z_aruco</code></th><th class="num"><code>Ray(z_gt)</code></th><th class="num"><code>Z=0 IPM</code></th><th class="ctr">Conf95</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Ghế xanh vị trí cháy (<code>0,30 m</code>)</td><td class="num">0,283 m</td><td class="num"><b>0,026 m</b></td><td class="num">0,428 m</td><td class="ctr"><span class="badge green">HIT</span></td></tr>
+            <tr><td>Ghế sắt + xô sau (<code>0,70 m</code>)</td><td class="num">0,689 m</td><td class="num"><b>0,023 m</b></td><td class="num">1,250 m</td><td class="ctr"><span class="badge green">HIT</span></td></tr>
+            <tr><td>Ghế sắt + xô trước (<code>0,70 m</code>)</td><td class="num">0,715 m</td><td class="num"><b>0,018 m</b></td><td class="num">0,919 m</td><td class="ctr"><span class="badge green">HIT</span></td></tr>
+            <tr class="hl"><td><b>Trung bình (3 mốc nâng cao)</b></td><td class="num"><b>±1,42 cm</b></td><td class="num"><b>0,022 m</b></td><td class="num">0,866 m</td><td class="ctr"><b>3/3</b></td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout green" style="font-size:6.8pt;">
+          <b>Kết luận nền tảng hình học Tầng 2:</b> Không cần bàn cờ hay dây dọi, 9 giao điểm ron gạch sàn cho độ cao camera lệch chỉ <b>+2,46 cm</b> trên 1,905 m (sai số tái chiếu <b>0,85 px</b>), xác nhận 3 mốc ArUco cao 0,30–0,70 m trong phạm vi <b>±1,42 cm</b> và giảm sai số 3D <b>39×</b> so với giả định sàn phẳng <code>Z=0</code> (<code>0,022 m</code> vs <code>0,866 m</code>).
+        </div>
+        <div class="callout amber" style="font-size:6.55pt;">
+          <b>Minh bạch phạm vi dữ liệu:</b> <code>phong1</code> hiện có 1 góc gắn trần rất cúi (<code>pitch = 44,4°</code>, nằm ngoài vùng train <code>6–25°</code> của head nâng <code>compact_64_32</code>) và 3 mốc nâng cao. Chi tiết xử lý góc gắt bằng 1-shot <code>H_bg</code> xem tại Trang 2.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Báo cáo nhanh thực nghiệm phòng thật phong1</span><span>1 / 4</span></div>
+</div>
+
+<!-- ==================== TRANG 2: BENCHMARK 3D FULL MODELS & VIDEO LỬA THẬT ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Benchmark trực tiếp toàn bộ mô hình 3D &amp; Full Pipeline trên <code>010831.mp4</code></div>
+    <div class="right">Trang 2 / 4 · Nguồn: <code>phong1_full_models_benchmark.json</code> &amp; <code>phong1_steep_hbg_video.json</code></div>
+  </div>
+  <div class="content">
+    <h2>Bảng 1. So sánh trực tiếp 8 mô hình 3D trên 3 mốc ArUco thật + 3 góc sàn giữ lại (<code>phong1</code>, 0 Oracle)</h2>
+    <table class="tight">
+      <thead>
+        <tr>
+          <th style="width:24%;">Phương pháp / Backend 3D</th>
+          <th style="width:13%;">Chế độ căn chỉnh</th>
+          <th class="num" style="width:9%;">Setup (s/ảnh)</th>
+          <th class="num" style="width:9%;">Ghế xanh (0,30m)</th>
+          <th class="num" style="width:9%;">Ghế sắt sau (0,70m)</th>
+          <th class="num" style="width:9%;">Ghế sắt trước (0,70m)</th>
+          <th class="num" style="width:9%;"><b>3D MAE (TB)</b></th>
+          <th class="num" style="width:9%;">Sàn giữ lại</th>
+          <th class="ctr" style="width:9%;">Conf@95</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hl-warn"><td>Chiếu sàn phẳng <code>Z=0</code> IPM</td><td>Flat floor</td><td class="num">—</td><td class="num">0,4279 m</td><td class="num">1,2498 m</td><td class="num">0,9189 m</td><td class="num">0,8655 m</td><td class="num">—</td><td class="ctr">—</td></tr>
+        <tr class="hl-warn"><td><code>DAv2-Metric-Indoor-S</code> (518px)</td><td>Zero-Shot trực tiếp</td><td class="num">5,54 s</td><td class="num">0,9368 m</td><td class="num">1,0877 m</td><td class="num">1,3665 m</td><td class="num">1,1303 m</td><td class="num">0,8192 m*</td><td class="ctr">—</td></tr>
+        <tr><td><code>DepthART-MNV4-S</code> (224px) <code>H_bg</code></td><td>Power2 Floor-RANSAC</td><td class="num"><b>1,95 s</b></td><td class="num">0,4279 m</td><td class="num">0,2302 m</td><td class="num">0,9189 m</td><td class="num">0,5257 m</td><td class="num">0,0018 m</td><td class="ctr">1/3</td></tr>
+        <tr><td><code>DAv2-Metric-Indoor-S</code> <code>H_bg</code></td><td>Power2 Floor-RANSAC</td><td class="num">5,54 s</td><td class="num">0,0207 m</td><td class="num">0,1883 m</td><td class="num">0,9189 m</td><td class="num">0,3760 m</td><td class="num">0,0006 m</td><td class="ctr">2/3</td></tr>
+        <tr><td><code>MoGe-2-ViT-S-Normal</code> <code>H_bg</code></td><td><code>ScaleShift3D + R_nrm</code></td><td class="num">18,93 s</td><td class="num">0,0516 m</td><td class="num">0,1055 m</td><td class="num">0,3217 m</td><td class="num">0,1596 m</td><td class="num"><b>0,0000 m</b></td><td class="ctr"><span class="badge green">3/3</span></td></tr>
+        <tr class="hl-blue"><td><b><code>DAv2-Rel-Small</code> (518px) <code>H_bg</code></b></td><td>Power2 Floor-RANSAC</td><td class="num"><b>4,90 s</b></td><td class="num">0,0789 m</td><td class="num">0,0343 m</td><td class="num">0,2922 m</td><td class="num"><b>0,1351 m</b></td><td class="num">0,0020 m</td><td class="ctr"><span class="badge green">3/3</span></td></tr>
+        <tr class="hl"><td><b><code>MoGe-2-ViT-L-Normal</code> <code>H_bg</code></b></td><td><b><code>ScaleShift3D + R_nrm</code></b></td><td class="num">60,18 s</td><td class="num"><b>0,0123 m</b></td><td class="num"><b>0,0012 m</b></td><td class="num"><b>0,1208 m</b></td><td class="num"><b>0,0448 m</b></td><td class="num"><b>0,0000 m</b></td><td class="ctr"><span class="badge green">3/3</span></td></tr>
+        <tr><td><i>Trần lý thuyết: Oracle <code>z_gt</code> (Ray+<code>k1</code>)</i></td><td><i>Biết sẵn z_gt thước dây</i></td><td class="num">—</td><td class="num"><i>0,0262 m</i></td><td class="num"><i>0,0225 m</i></td><td class="num"><i>0,0180 m</i></td><td class="num"><i>0,0222 m</i></td><td class="num">—</td><td class="ctr"><i>3/3</i></td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:6.15pt; color:#475569; margin:-0.8mm 0 1.2mm 0;"><i>*<code>DAv2-Metric Zero-Shot</code> đo sai số 3D trực tiếp (không neo sàn), còn các dòng <code>H_bg</code> đo <code>|H_bg − 0|</code> trên 3 góc sàn giữ lại. Chạy 1 lần duy nhất lúc lắp camera CPU; runtime chỉ tra bảng NumPy <code>&lt;0,06 ms</code>.</i></p>
+
+    <div class="img-box">
+      <img src="../experiments/real_room_w5_w8/phong1/phong1_full_models_3d_compare.png" style="max-height:77mm;" alt="3D model comparison on 3 ArUco markers and live 010831.mp4 video">
+      <div class="caption">Hình 2. (Trái) Sai số 3D trên 3 mốc ArUco nâng cao giữa 8 mô hình. (Phải) Full <code>FireCCTV4LayerPipeline</code> (667 frame video lửa thật <code>010831.mp4</code>) ở chế độ <code>steep-mount H_bg</code> so với <code>Z=0</code> và <code>Oracle z=0,30 m</code>.</div>
+    </div>
+
+    <h3>Bảng 2. Full <code>FireCCTV4LayerPipeline</code> trên video lửa thật <code>010831.mp4</code> (667 frame, <code>fast_edge_cpu()</code>, 0 Oracle)</h3>
+    <table class="tight">
+      <thead>
+        <tr>
+          <th style="width:27%;">Cấu hình Tầng 3 trên góc gắt <code>44,4°</code></th>
+          <th class="num" style="width:10%;">FPS CPU</th>
+          <th class="num" style="width:9%;">Báo động đầu</th>
+          <th class="num" style="width:10%;"><code>z_elev</code> TB</th>
+          <th class="num" style="width:11%;">MAE cả clip</th>
+          <th class="num" style="width:12%;"><b>MAE t≥14 s</b></th>
+          <th class="num" style="width:10%;">Conf@95</th>
+          <th style="width:11%;">Nguồn (187f)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Mặc định (<code>compact_64_32</code> OOD ở <code>44,4°</code>)</td><td class="num">8,1–9,9</td><td class="num">7,56 s</td><td class="num">0,000 m</td><td class="num">0,4406 m</td><td class="num">0,4219 m</td><td class="num">0,0%</td><td>187 floor</td></tr>
+        <tr><td>Steep <code>H_bg</code>: <code>DepthART</code> / <code>DAv2-Metric</code> (pre-fire)</td><td class="num">5,3–5,9</td><td class="num">7,56 s</td><td class="num">0,000 m</td><td class="num">0,4406 m</td><td class="num">0,4219 m</td><td class="num">0,0%</td><td>187 floor</td></tr>
+        <tr><td>Steep <code>H_bg</code>: <code>MoGe-2 ViT-L</code> (pre-fire, <code>0,276m</code>†)</td><td class="num">7,39</td><td class="num">7,56 s</td><td class="num">0,000 m</td><td class="num">0,4406 m</td><td class="num">0,4219 m</td><td class="num">0,0%</td><td>187 floor</td></tr>
+        <tr class="hl-blue"><td><b>Steep <code>H_bg</code>: <code>MoGe-2 ViT-S</code> (pre-fire)</b></td><td class="num">6,61</td><td class="num">7,56 s</td><td class="num">0,290 m</td><td class="num">0,1046 m</td><td class="num"><b>0,0566 m</b></td><td class="num"><b>92,0%</b></td><td>172 elev</td></tr>
+        <tr class="hl"><td><b>Steep <code>H_bg</code>: <code>DAv2-Rel-S</code> (pre-fire)</b></td><td class="num">6,54</td><td class="num">7,56 s</td><td class="num">0,272 m</td><td class="num">0,0805 m</td><td class="num"><b>0,0304 m</b></td><td class="num"><b>92,0%</b></td><td>172 elev</td></tr>
+        <tr class="hl"><td><b>Steep <code>H_bg</code>: <code>MoGe-2 ViT-L</code> (clean stool bg)</b></td><td class="num">6,21</td><td class="num">7,56 s</td><td class="num">0,268 m</td><td class="num"><b>0,0750 m</b></td><td class="num"><b>0,0244 m</b></td><td class="num"><b>92,0%</b></td><td>172 elev</td></tr>
+        <tr><td><i>Trần đối chứng: <code>Oracle z=0,30 m</code></i></td><td class="num">—</td><td class="num">7,56 s</td><td class="num"><i>0,300 m</i></td><td class="num">—</td><td class="num"><i>0,0359 m</i></td><td class="num">—</td><td><i>GT plane</i></td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:6.15pt; color:#475569; margin:-0.7mm 0 0 0;"><i>†Ở frame <code>pre_fire</code> (t=0,6s), <code>MoGe-2 ViT-L</code> ước lượng ghế xanh <code>0,276 m</code> (thấp hơn ngưỡng cứng <code>elev_floor_thr_m=0,28 m</code> đúng 4 mm) nên bị đưa về sàn; khi dùng ảnh nền ghế sạch không bóng chân người ở mép phải (<code>0,291 m</code>), sai số video rơi xuống <b>2,44 cm</b>! Phát hiện thực nghiệm này cho thấy cần bổ sung vùng đệm <i>soft transition</i> <code>0,20–0,32 m</code> ở <code>elev_static_prior</code> cho các bệ thấp.</i></p>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Benchmark 3D &amp; full pipeline trên video thật 010831.mp4</span><span>2 / 4</span></div>
+</div>
+
+<!-- ==================== TRANG 3: ĐỐI CHỨNG 2D SOTA & FAST_EDGE_CPU() ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | Đối chứng trực tiếp 9 mô hình 2D SOTA &amp; Phân tích tốc độ <code>fast_edge_cpu()</code></div>
+    <div class="right">Trang 3 / 4 · Video IMOU 1080p: <code>010831.mp4</code> (67f mẫu / 667f full) &amp; <code>005907.mp4</code> (41f mẫu / 1.014f full)</div>
+  </div>
+  <div class="content">
+    <h2>Bảng 3. Đối chứng trực tiếp 9 mô hình 2D SOTA trên video IMOU thật (cùng CPU laptop, <code>conf ≥ 0,25</code>)</h2>
+    <table class="tight">
+      <thead>
+        <tr>
+          <th style="width:24%;">Mô hình 2D</th>
+          <th class="num" style="width:8%;">Dung lượng</th>
+          <th class="num" style="width:9%;">ImgSz</th>
+          <th class="num" style="width:10%;">CPU ms/f</th>
+          <th class="num" style="width:11%;">Lửa cả clip</th>
+          <th class="num" style="width:11%;"><b>Ổn định t≥14s</b></th>
+          <th class="num" style="width:9%;">Đầu tiên</th>
+          <th class="num" style="width:8%;">Conf TB</th>
+          <th class="ctr" style="width:10%;"><b>Idle FP (/41)</b></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>YOLO26n V6-KD FP32</code></td><td class="num">12,28 MB</td><td class="num">768</td><td class="num">381,3</td><td class="num">24/67 (35,8%)</td><td class="num"><b>21/32 (65,6%)</b></td><td class="num">7,6 s</td><td class="num">0,751</td><td class="ctr">1/41</td></tr>
+        <tr><td><code>YOLO26n + S2-Micro v2</code></td><td class="num">12,28+0,14</td><td class="num">768</td><td class="num">502,8</td><td class="num">22/67 (32,8%)</td><td class="num">20/32 (62,5%)</td><td class="num">7,6 s</td><td class="num">0,772</td><td class="ctr">1/41</td></tr>
+        <tr><td><code>YOLO26n + S2-MNV3-S</code></td><td class="num">12,28+3,83</td><td class="num">768</td><td class="num">347,8</td><td class="num">23/67 (34,3%)</td><td class="num">20/32 (62,5%)</td><td class="num">7,6 s</td><td class="num">0,766</td><td class="ctr">1/41</td></tr>
+        <tr class="hl"><td><b><code>YOLO26n M3-INT8</code> (+S2)</b></td><td class="num"><b>6,06 MB</b></td><td class="num">768</td><td class="num">370,1</td><td class="num">20/67 (29,9%)</td><td class="num">18/32 (56,3%)</td><td class="num">7,6 s</td><td class="num"><b>0,882</b></td><td class="ctr"><span class="badge green">0/41</span></td></tr>
+        <tr class="hl"><td><b><code>YOLO26n INT8</code> (+S2)</b></td><td class="num"><b>4,77 MB</b></td><td class="num">768</td><td class="num"><b>187,5</b></td><td class="num">20/67 (29,9%)</td><td class="num">18/32 (56,3%)</td><td class="num">7,6 s</td><td class="num">0,698</td><td class="ctr"><span class="badge green">0/41</span></td></tr>
+        <tr><td><code>Teacher YOLO26s</code></td><td class="num">20,03 MB</td><td class="num">768</td><td class="num">648,9</td><td class="num">27/67 (40,3%)</td><td class="num">15/32 (46,9%)</td><td class="num">0,4 s</td><td class="num">0,448</td><td class="ctr"><span class="badge amber">7/41</span></td></tr>
+        <tr class="hl-warn"><td><code>YOLOv9s (D-Fire)</code></td><td class="num">14,50 MB</td><td class="num">640</td><td class="num">329,2</td><td class="num">0/67 (0,0%)</td><td class="num"><b>0/32 (0,0%)</b></td><td class="num">—</td><td class="num">0,000</td><td class="ctr">0/41</td></tr>
+        <tr class="hl-warn"><td><code>YOLO12s (D-Fire)</code></td><td class="num">18,03 MB</td><td class="num">640</td><td class="num">261,9</td><td class="num">0/67 (0,0%)</td><td class="num"><b>0/32 (0,0%)</b></td><td class="num">—</td><td class="num">0,000</td><td class="ctr">0/41</td></tr>
+        <tr class="hl-warn"><td><code>RT-DETR-L (D-Fire)</code></td><td class="num">63,15 MB</td><td class="num">640</td><td class="num">1.673,2</td><td class="num">67/67 (100%)</td><td class="num">32/32 (100%)</td><td class="num">0,0 s</td><td class="num">0,603</td><td class="ctr"><span class="badge red">40/41 (97,6%)</span></td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:6.1pt; color:#475569; margin:-0.8mm 0 1.2mm 0;"><i>Ghi chú: <code>DDAF Dense-b16</code> (<code>26,5 MB</code>) lỗi nạp chéo do lớp tùy biến <code>DDAFModel</code> trong checkpoint pickle cũ (không can thiệp mã nguồn thư viện). Các mô hình D-Fire được lọc đúng class <code>fire</code> (bỏ class <code>smoke</code>). Ablation tinh chỉnh keypoint trên 21 frame cháy ổn định: <code>YOLO raw = 21,02 px</code>, <code>DSNT v7 = 21,02 px (3,55 ms)</code>, <code>DSNT v8b = 21,02 px (2,86 ms)</code> (do cổng an toàn giữ nguyên gốc khi hộp cận cảnh/khác phối cảnh).</i></p>
+
+    <div class="img-box">
+      <img src="../experiments/real_room_w5_w8/phong1/phong1_full_models_2d_and_fps.png" style="max-height:77mm;" alt="2D SOTA comparison and fast_edge_cpu tier breakdown on IMOU 1080p">
+      <div class="caption">Hình 3. (Trái) Recall lửa ổn định vs Báo giả video nền+người trên 9 mô hình 2D SOTA. (Phải) Phân bổ tầng tính toán <code>fast_edge_cpu()</code> trên trọn vẹn 1.681 frame IMOU 1080p (<code>010831.mp4</code> &amp; <code>005907.mp4</code>).</div>
+    </div>
+
+    <h3>Bảng 4. Hiệu năng thực chiến <code>fast_edge_cpu()</code> trên trọn vẹn 2 video 1080p (1.681 frame)</h3>
+    <table class="tight">
+      <thead>
+        <tr>
+          <th style="width:23%;">Video IMOU 1080p</th>
+          <th class="num" style="width:7%;">Frames</th>
+          <th class="num" style="width:10%;">FPS (w/remap)</th>
+          <th class="num" style="width:9%;">Tier-0 Skip</th>
+          <th class="num" style="width:9%;">Tier-1 384</th>
+          <th class="num" style="width:9%;">T-2.5 DSNT</th>
+          <th class="num" style="width:9%;">T-2 ROI</th>
+          <th class="num" style="width:9%;">T-2 768</th>
+          <th class="ctr" style="width:15%;">Xác nhận / FP</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hl-blue"><td><code>010831.mp4</code> (26,7 s, lửa thật)</td><td class="num">667</td><td class="num"><b>9,94</b> (8,89)</td><td class="num">297 (44,5%)</td><td class="num">63 (9,4%)</td><td class="num"><b>158 (23,7%)</b></td><td class="num">12 (1,8%)</td><td class="num">137 (20,5%)</td><td class="ctr">187f · onset <b>7,56 s</b></td></tr>
+        <tr><td><code>005907.mp4</code> (40,6 s, nền+người)</td><td class="num">1.014</td><td class="num">5,67 (5,25)</td><td class="num">631 (62,2%)</td><td class="num">37 (3,6%)</td><td class="num">0 (0,0%)</td><td class="num">2 (0,2%)</td><td class="num">344 (33,9%)</td><td class="ctr"><b>1f / 1.014f (0,10%)</b></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout green" style="font-size:6.8pt;">
+      <b>Điểm sáng 2D thực chiến:</b> Các detector công nghiệp nặng (<code>YOLOv9s</code>, <code>YOLO12s</code>) <b>bỏ sót 100%</b> ngọn lửa trong phòng ở góc quay IMOU thật, còn <code>RT-DETR-L (63 MB)</code> chậm <b>1.673 ms/frame</b> và báo giả gần như liên tục (<b>40/41 frame nền</b>). Ngược lại, <code>YOLO26n INT8 (4,8 MB)</code> chạy chỉ <b>187,5 ms/f</b> với <b>0/41 FP</b>, và khi chạy full cascade <code>fast_edge_cpu()</code> trên <code>1.014 frame</code> có người đi lại chỉ còn duy nhất <b>1 frame báo giả (0,10%)</b> — chứng minh hiệu quả vượt trội của <code>StaticBgGate + Stage-2 + M-of-N</code>.
+    </div>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Đối chứng 2D SOTA &amp; tốc độ CPU thực tế</span><span>3 / 4</span></div>
+</div>
+
+<!-- ==================== TRANG 4: SO SÁNH BÀI BÁO 2024–2026 & VỊ THẾ KHOA HỌC ==================== -->
+<div class="page">
+  <div class="topbar">
+    <div class="left">FireGrounder-4L v2 | So sánh toàn diện với các công trình quốc tế cùng hướng đi (2024–2026)</div>
+    <div class="right">Trang 4 / 4 · Đối chiếu khách quan (số đo trực tiếp vs số công bố) &amp; bước chốt Q1</div>
+  </div>
+  <div class="content">
+    <h2>Bảng 5. So sánh vị thế <code>FireGrounder-4L v2</code> với 6 nhóm bài báo quốc tế (2024–2026)</h2>
+    <table class="tight" style="font-size:6.55pt;">
+      <thead>
+        <tr>
+          <th style="width:19%;">Nhóm &amp; Công trình tiêu biểu</th>
+          <th style="width:15%;">Phần cứng / Đầu vào</th>
+          <th style="width:24%;">Kết quả công bố / Đo lại trực tiếp</th>
+          <th style="width:20%;">Giới hạn thực tế với CCTV</th>
+          <th style="width:22%;">Kết quả của <code>FireGrounder-4L v2</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>1. RGB-D &amp; LiDAR 3D Fire</b><br>Kim et al., MDPI <i>JMSE</i> (10/2026)</td>
+          <td>Cảm biến RGB-D hoặc LiDAR chuyên dụng</td>
+          <td>Buồng máy tàu (2–5 m): RGB-D lệch <b>7,5–51,8 cm</b>; LiDAR trung vị <b>1,12–1,81 m</b>.</td>
+          <td>RGB-D mất tín hiệu <code>&gt;6 m</code>; tia laser LiDAR xuyên qua lửa trúng tường sau.</td>
+          <td><b>1 camera CCTV thường</b>, không xuyên lửa:<br><code>v3/test</code>: <b>11,4–12,1 cm</b> · <b>IMOU thật: 2,44–4,48 cm</b>.</td>
+        </tr>
+        <tr>
+          <td><b>2. Known-Plane 3D Fire</b><br>Xie et al. (2024) &amp;<br>Feng &amp; Zhang (2025)</td>
+          <td>1 camera + <b>độ cao mặt đỡ biết trước</b></td>
+          <td>Chiếu tia lên mặt phẳng cố định (sàn / bàn đã đo sẵn tọa độ).</td>
+          <td>Sai hàng mét khi cháy khác độ cao dự kiến (trên <code>phong1</code>: <code>Z=0</code> lệch <b>86,6 cm</b>; <code>v3/test</code>: <b>2,50 m</b>).</td>
+          <td>Tự ước lượng độ cao mặt đỡ (<code>H_bg</code> + lifting):<br><b>IMOU thật: 4,48 cm</b> (<b>19,3×</b> vs <code>Z=0</code>) · <code>v3/test</code>: <b>20,7×</b>.</td>
+        </tr>
+        <tr>
+          <td><b>3. Foundation Monocular Depth</b><br>DAv2 (NeurIPS 2024), Depth Pro (ICLR 2025), MoGe-2 (CVPR 2025)</td>
+          <td>Ảnh RGB đơn + mô hình nặng <code>25–952M</code></td>
+          <td><i>Đo trực tiếp Zero-Shot:</i> <code>DAv2-Metric</code> sai <b>7,493 m</b> (<code>v3/test</code>, <code>3.142 ms</code>) &amp; <b>1,130 m</b> (<code>phong1</code>).</td>
+          <td>Chệch scale/shift khi chạy đơn khung; quá nặng để chạy realtime trên CPU.</td>
+          <td>Neo 1-shot <code>ScaleShift3D + R_nrm</code> lúc lắp → runtime <code>&lt;0,06 ms</code>:<br><b>giảm 25,2× sai số</b> trên <code>phong1</code> (<code>1,130 → 0,045 m</code>).</td>
+        </tr>
+        <tr>
+          <td><b>4. Tự hiệu chuẩn 1 ảnh</b><br>GeoCalib (ECCV 2024)<br>AnyCalib (ICCV 2025)</td>
+          <td>1 ảnh bất kỳ (không bàn cờ)</td>
+          <td>Ước lượng tiêu cự &amp; góc nghiêng sơ bộ (~6 s/ảnh).</td>
+          <td><b>Không giải được <code>h_cam</code></b> mét và không xuất hiệp phương sai pose <code>Σ_calib</code>.</td>
+          <td>9 góc gạch sàn (0 bàn cờ): <b><code>h_cam +2,46 cm</code></b>, <code>reproj 0,85 px</code>, sàn giữ lại <b>1,6 mm</b> + <code>IFT calib_cov</code>.</td>
+        </tr>
+        <tr>
+          <td><b>5. Gốc lửa 2D &amp; Edge CCTV</b><br>DDAF (<i>PLOS ONE</i> 2024), NexFire Pro (MDPI <i>Fire</i> 2026)</td>
+          <td>Camera CCTV 2D (desktop / GPU)</td>
+          <td>DDAF chạy lại nội bộ: lệch đáy hộp <b>95,99 px</b>. NexFire Pro: F1 <code>0,70</code>, 10–20 FPS desktop.</td>
+          <td>Không xuất 3D mét; NexFire phải <b>vẽ tay vùng cấm</b>; không có Conformal 3D.</td>
+          <td>Tự lọc nền tĩnh <code>I_bg</code>, <b>95,03% F1</b> (<code>gold</code>), <b>0,10% FP</b> (<code>005907</code>), xuất đủ <b>(X,Y,Z) + Conformal 95%</b>.</td>
+        </tr>
+        <tr>
+          <td><b>6. Detector SOTA mới</b><br>YOLOv9s / YOLO12s / RT-DETR-L / YOLOF-MLD (2024–2026)</td>
+          <td>GPU / Raspberry Pi 5 (chỉ hộp 2D)</td>
+          <td><i>Đo trực tiếp <code>phong1</code>:</i> v9s/12s <b>0/67 recall</b>; RT-DETR-L <b>40/41 Idle FP</b> (<code>1.673 ms/f</code>).</td>
+          <td>Nhạy cảm miền dữ liệu khi lên CCTV thật; thiếu định vị gốc lửa &amp; tọa độ 3D mét.</td>
+          <td><code>YOLO26n M3-INT8 (6,1 MB)</code>: <b>0/41 Idle FP</b>; bản INT8 (<code>4,8 MB</code>) <b>187,5 ms</b>; cascade <b>6,2–9,9 FPS CPU</b>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="grid2" style="margin-top:1.4mm;">
+      <div class="mini-card c1">
+        <b>Tổng hợp 3 nhóm số liệu xuyên suốt (Tổng hợp → Phòng lạ → Phòng thật)</b>
+        <table class="tight" style="margin-top:0.7mm; margin-bottom:0.4mm;">
+          <thead>
+            <tr><th>Tập dữ liệu</th><th class="num">2D BASE</th><th class="num">3D MAE</th><th class="num">Conf@95</th><th>Ghi chú</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>v3/test</code> (S1 + Temporal)</td><td class="num">1,96 px</td><td class="num"><b>0,1135–0,1209 m</b></td><td class="num">96,8%</td><td><code>N=91</code>, có bàn/kệ</td></tr>
+            <tr><td><code>XR-6</code> (6 phòng lạ)</td><td class="num">1,77 px</td><td class="num"><b>0,5572 m</b></td><td class="num">—</td><td>Floor <code>0,336 m</code>, T-junction</td></tr>
+            <tr class="hl"><td><b><code>phong1</code> (IMOU thật, ArUco)</b></td><td class="num">21,0 px</td><td class="num"><b>0,0448 m</b></td><td class="num"><b>3/3 (100%)</b></td><td><code>MoGe-2 ViT-L H_bg</code></td></tr>
+            <tr class="hl"><td><b><code>phong1</code> (Video lửa 667f)</b></td><td class="num">21,0 px</td><td class="num"><b>0,0244–0,0304 m</b></td><td class="num"><b>92,0%</b></td><td><code>t≥14s</code>, 0 Oracle</td></tr>
+          </tbody>
+        </table>
+        <span style="font-size:6.15pt; color:#475569;">Lần đầu tiên khoảng cách <b>tổng hợp → thực tế</b> được kiểm chứng dương tính: trên phòng thật giàu kết cấu gạch/tường, <code>MoGe-2 ViT-L + ScaleShift3D+R_nrm</code> còn chính xác <b>hơn cả phòng tổng hợp trơn màu!</b></span>
+      </div>
+      <div class="mini-card c2">
+        <b>2 điểm cần khóa cuối để hoàn thiện bản thảo Tạp chí Q1 / Hội nghị top</b>
+        <ul class="compact">
+          <li><b>Mở rộng dữ liệu phòng thật (<code>phong2</code>):</b> Thêm 1 góc gắn CCTV chuẩn (<code>pitch 15–30°</code>) + 1 lần đốt thẳng trên mặt sàn (<code>z = 0</code>) để kiểm chứng đầy đủ nhánh học nâng <code>compact_64_32</code> song song cùng <code>H_bg</code>, và tránh bị đánh giá là chỉ mới thử 1 góc cúi gắt <code>44,4°</code>.</li>
+          <li><b>Nâng cấp nhỏ trong code (10 dòng, ~5 phút):</b> Tự động chuyển trọng số ưu tiên <code>H_bg</code> khi <code>pitch &gt; 30°</code> (OOD cho head nâng 6–25°) và bổ sung <i>soft transition</i> <code>0,20–0,32 m</code> thay cho ngưỡng cứng <code>0,28 m</code> — xử lý gọn ca <code>MoGe-2 ViT-L pre-fire (0,276 m)</code>.</li>
+          <li><b>Cải thiện <code>005907.mp4</code> về 0/1.014 FP:</b> Kiểm tra đúng 1 frame duy nhất tại <code>t = 25,24 s</code> (đã bị lọc bởi <code>M3-INT8</code> ở mức mẫu 1 FPS).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout" style="font-size:6.85pt; margin-top:1.5mm;">
+      <b>Ghi chú minh bạch khoa học:</b> Các phép so sánh <code>DAv2-Metric Zero-Shot</code>, <code>Z=0 IPM</code>, <code>Oracle</code>, <code>DepthART</code>, <code>DAv2-Rel</code>, <code>MoGe-2 ViT-S/L</code>, <code>YOLOv9s</code>, <code>YOLO12s</code>, <code>RT-DETR-L</code> đều được <b>chạy trực tiếp trên cùng dữ liệu <code>phong1</code> và cùng CPU laptop</b>. Số liệu của <i>Kim et al. (2026)</i>, <i>GeoCalib/AnyCalib</i>, <i>NexFire Pro (2026)</i>, <i>Xie/Feng</i> trích từ kết quả công bố trên tập dữ liệu riêng của từng nhóm tác giả nhằm đối chiếu khách quan về yêu cầu phần cứng và khoảng trống bài toán.
+    </div>
+    <p style="font-size:6.15pt; color:#64748b; margin-top:0.9mm;">
+      <b>Tệp chứng cứ kèm theo:</b> <code>experiments/real_room_w5_w8/phong1/phong1_full_models_benchmark.json</code> · <code>phong1_steep_hbg_video.json</code> · <code>phong1_w5_w8_results.json</code> · <code>benchmark_phong1_full_models.py</code> · <code>eval_phong1_steep_hbg_and_charts.py</code>
+    </p>
+  </div>
+  <div class="footer"><span>FireGrounder-4L v2 · Đối chiếu công trình quốc tế 2024–2026 &amp; định hướng Q1</span><span>4 / 4</span></div>
+</div>
+
+</body>
+</html>

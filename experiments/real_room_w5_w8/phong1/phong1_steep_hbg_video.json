@@ -1,0 +1,111 @@
+{
+  "note": "Steep-mount mode (lifting_weights=None) for OOD pitch=44.4 deg IMOU mount, using cached .npz priors.",
+  "elapsed_s": 668.77,
+  "runs": {
+    "depthart_prefire": {
+      "label": "DepthART H_bg (pre-fire)",
+      "pipeline_fps": 5.34,
+      "avg_pipe_ms": 187.3,
+      "first_confirmed_alert_s": 7.56,
+      "confirmed_alert_frames": 187,
+      "mae_3d_all_m": 0.4406,
+      "mae_3d_steady_t14_m": 0.4219,
+      "z0_ipm_mae_steady_t14_m": 0.4219,
+      "oracle_z030_mae_steady_t14_m": 0.0359,
+      "mean_z_elev_m": 0.0,
+      "conformal_95_cov_pct": 0.0,
+      "conformal_mean_vol_m3": 0.0002,
+      "sources_breakdown": {
+        "floor_geom": 187
+      }
+    },
+    "dav2_rel_prefire": {
+      "label": "DAv2-Rel H_bg (pre-fire)",
+      "pipeline_fps": 6.54,
+      "avg_pipe_ms": 153.02,
+      "first_confirmed_alert_s": 7.56,
+      "confirmed_alert_frames": 187,
+      "mae_3d_all_m": 0.0805,
+      "mae_3d_steady_t14_m": 0.0304,
+      "z0_ipm_mae_steady_t14_m": 0.4219,
+      "oracle_z030_mae_steady_t14_m": 0.0359,
+      "mean_z_elev_m": 0.2724,
+      "conformal_95_cov_pct": 92.0,
+      "conformal_mean_vol_m3": 0.00819,
+      "sources_breakdown": {
+        "floor_geom": 15,
+        "elev_static_prior": 172
+      }
+    },
+    "dav2_metric_prefire": {
+      "label": "DAv2-Metric H_bg (pre-fire)",
+      "pipeline_fps": 5.9,
+      "avg_pipe_ms": 169.39,
+      "first_confirmed_alert_s": 7.56,
+      "confirmed_alert_frames": 187,
+      "mae_3d_all_m": 0.4406,
+      "mae_3d_steady_t14_m": 0.4219,
+      "z0_ipm_mae_steady_t14_m": 0.4219,
+      "oracle_z030_mae_steady_t14_m": 0.0359,
+      "mean_z_elev_m": 0.0,
+      "conformal_95_cov_pct": 0.0,
+      "conformal_mean_vol_m3": 0.0002,
+      "sources_breakdown": {
+        "floor_geom": 187
+      }
+    },
+    "moge2_vits_prefire": {
+      "label": "MoGe-2 ViT-S H_bg (pre-fire)",
+      "pipeline_fps": 6.61,
+      "avg_pipe_ms": 151.33,
+      "first_confirmed_alert_s": 7.56,
+      "confirmed_alert_frames": 187,
+      "mae_3d_all_m": 0.1046,
+      "mae_3d_steady_t14_m": 0.0566,
+      "z0_ipm_mae_steady_t14_m": 0.4219,
+      "oracle_z030_mae_steady_t14_m": 0.0359,
+      "mean_z_elev_m": 0.2898,
+      "conformal_95_cov_pct": 92.0,
+      "conformal_mean_vol_m3": 0.00548,
+      "sources_breakdown": {
+        "floor_geom": 15,
+        "elev_static_prior": 172
+      }
+    },
+    "moge2_vitl_prefire": {
+      "label": "MoGe-2 ViT-L H_bg (pre-fire)",
+      "pipeline_fps": 7.39,
+      "avg_pipe_ms": 135.27,
+      "first_confirmed_alert_s": 7.56,
+      "confirmed_alert_frames": 187,
+      "mae_3d_all_m": 0.4406,
+      "mae_3d_steady_t14_m": 0.4219,
+      "z0_ipm_mae_steady_t14_m": 0.4219,
+      "oracle_z030_mae_steady_t14_m": 0.0359,
+      "mean_z_elev_m": 0.0,
+      "conformal_95_cov_pct": 0.0,
+      "conformal_mean_vol_m3": 0.0002,
+      "sources_breakdown": {
+        "floor_geom": 187
+      }
+    },
+    "moge2_vitl_clean_stool": {
+      "label": "MoGe-2 ViT-L H_bg (clean stool bg)",
+      "pipeline_fps": 6.21,
+      "avg_pipe_ms": 160.94,
+      "first_confirmed_alert_s": 7.56,
+      "confirmed_alert_frames": 187,
+      "mae_3d_all_m": 0.075,
+      "mae_3d_steady_t14_m": 0.0244,
+      "z0_ipm_mae_steady_t14_m": 0.4219,
+      "oracle_z030_mae_steady_t14_m": 0.0359,
+      "mean_z_elev_m": 0.2676,
+      "conformal_95_cov_pct": 92.0,
+      "conformal_mean_vol_m3": 0.00525,
+      "sources_breakdown": {
+        "floor_geom": 15,
+        "elev_static_prior": 172
+      }
+    }
+  }
+}

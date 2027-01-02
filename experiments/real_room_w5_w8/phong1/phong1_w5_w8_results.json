@@ -1,0 +1,175 @@
+{
+  "room": "phong1_imou_1080p",
+  "elapsed_s": 81.98,
+  "measurements_gt": {
+    "five_tiles_cm": 201.0,
+    "tile_size_m": 0.40199999999999997,
+    "camera_height_gt_m": 1.905,
+    "aruco_size_m": 0.144,
+    "tape_tolerance_m": 0.012,
+    "blue_stool_gt_m": 0.3,
+    "metal_stool_bucket_gt_m": 0.7
+  },
+  "self_calibration": {
+    "fast_6_corner": {
+      "f_px": 1464.62,
+      "k1": -0.20057,
+      "h_cam_m": 1.9555,
+      "h_cam_err_m": 0.0505,
+      "pitch_deg": 44.45,
+      "roll_deg": -0.15,
+      "reproj_rmse_px": 0.92,
+      "held_out_3_floor_mae_m": 0.0016,
+      "held_out_3_floor_raw_no_undist_mae_m": 0.0023
+    },
+    "full_9_corner": {
+      "f_px": 1449.82,
+      "k1": -0.23788,
+      "h_cam_m": 1.9296,
+      "h_cam_err_m": 0.0246,
+      "pitch_deg": 44.39,
+      "roll_deg": -0.15,
+      "reproj_rmse_px": 0.859,
+      "calib_cov_3x3": [
+        [
+          2.3611275331056783e-05,
+          5.016770020970119e-06,
+          0.00013190322544074078
+        ],
+        [
+          5.016770020970119e-06,
+          2.0863122008112763e-05,
+          3.215960257491125e-05
+        ],
+        [
+          0.00013190322544074078,
+          3.215960257491125e-05,
+          0.0018758141305731807
+        ]
+      ]
+    }
+  },
+  "aruco_3d_verification": [
+    {
+      "file": "phong1_20270101_010619.jpg",
+      "label": "blue_stool_fire_pos",
+      "z_gt_m": 0.3,
+      "uv_ctr": [
+        1279.6,
+        494.46
+      ],
+      "P_w_aruco": [
+        1.2064,
+        0.8,
+        0.2834
+      ],
+      "Z_aruco_m": 0.2834,
+      "dZ_vs_gt_m": -0.0166,
+      "ray_zgt_err_m": 0.0263,
+      "ray_raw_no_undist_err_m": 0.0295,
+      "z0_ipm_err_m": 0.4278,
+      "conformal_95_hit": true,
+      "conformal_vol_m3": 0.00073
+    },
+    {
+      "file": "phong1_20270101_015754.jpg",
+      "label": "metal_stool_back",
+      "z_gt_m": 0.7,
+      "uv_ctr": [
+        1267.63,
+        284.16
+      ],
+      "P_w_aruco": [
+        1.1358,
+        0.837,
+        0.6886
+      ],
+      "Z_aruco_m": 0.6886,
+      "dZ_vs_gt_m": -0.0114,
+      "ray_zgt_err_m": 0.0226,
+      "ray_raw_no_undist_err_m": 0.0369,
+      "z0_ipm_err_m": 1.2501,
+      "conformal_95_hit": true,
+      "conformal_vol_m3": 0.00073
+    },
+    {
+      "file": "phong1_20270101_021940.jpg",
+      "label": "metal_stool_front",
+      "z_gt_m": 0.7,
+      "uv_ctr": [
+        686.8,
+        738.0
+      ],
+      "P_w_aruco": [
+        0.3452,
+        -0.0222,
+        0.7147
+      ],
+      "Z_aruco_m": 0.7147,
+      "dZ_vs_gt_m": 0.0147,
+      "ray_zgt_err_m": 0.0178,
+      "ray_raw_no_undist_err_m": 0.0197,
+      "z0_ipm_err_m": 0.9189,
+      "conformal_95_hit": true,
+      "conformal_vol_m3": 0.00073
+    }
+  ],
+  "depthart_hbg_eval": {
+    "bg_info": {
+      "ok": true,
+      "align_mode": "unknown",
+      "floor_inlier_ratio": 0.7459821428571428,
+      "clean_far": false,
+      "n_planes": 0
+    },
+    "markers": [
+      {
+        "label": "blue_stool_fire_pos",
+        "z_gt_m": 0.3,
+        "h_bg_pred_m": 0.1725,
+        "abs_dh_m": 0.1275,
+        "err_3d_m": 0.1667,
+        "inlier_ratio": 0.6344,
+        "n_planes": 0
+      },
+      {
+        "label": "metal_stool_back",
+        "z_gt_m": 0.7,
+        "h_bg_pred_m": 0.5604,
+        "abs_dh_m": 0.1396,
+        "err_3d_m": 0.2313,
+        "inlier_ratio": 0.6085,
+        "n_planes": 0
+      },
+      {
+        "label": "metal_stool_front",
+        "z_gt_m": 0.7,
+        "h_bg_pred_m": 0.1084,
+        "abs_dh_m": 0.5916,
+        "err_3d_m": 0.7793,
+        "inlier_ratio": 0.6558,
+        "n_planes": 0
+      }
+    ]
+  },
+  "real_fire_video_010831": {
+    "sampled_frames": 67,
+    "yolo_detected": 24,
+    "stage2_verified": 22,
+    "first_alert_s": 7.6,
+    "avg_cpu_ms_per_frame": 450.68,
+    "px_raw_mae": 41.67,
+    "px_v8b_mae": 41.67,
+    "z0_ipm_mae_m": 0.4413,
+    "l3_single_mae_m": 0.4413,
+    "l4_kalman_mae_m": 0.3992,
+    "oracle_z030_mae_m": 0.1033,
+    "p_elev_mean": 0.0,
+    "z_elev_pred_mean_m": 0.0
+  },
+  "real_idle_video_005907": {
+    "checked_frames_1fps": 41,
+    "yolo_raw_hits": 1,
+    "stage2_false_positives": 1
+  }
+}

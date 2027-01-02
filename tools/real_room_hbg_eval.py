@@ -96,6 +96,26 @@ def compute_calibration_cov_3x3(
     K_mat = np.asarray(K, dtype=np.float64).reshape(3, 3)
     method = str(calib.get("method", ""))
 
+    if method == "geocalib":
+        if calib.get("calib_cov") is not None:
+            cov_gc = np.asarray(calib["calib_cov"], dtype=np.float64).reshape(3, 3)
+            cov_gc = _clip_diag_preserve_corr(
+                cov_gc,
+                lo=(1e-10, 1e-10, 1e-8),
+                hi=(math.radians(8.0) ** 2, math.radians(8.0) ** 2, 0.65 ** 2),
+            )
+            return ensure_spd(cov_gc, min_eig=1e-10)
+        from geocalib_zero_target import build_geocalib_cov_3x3
+
+        return build_geocalib_cov_3x3(
+            sigma_pitch_rad=float(calib.get("sigma_pitch_rad", math.radians(2.5))),
+            sigma_roll_rad=float(calib.get("sigma_roll_rad", math.radians(1.5))),
+            sigma_f_px=float(calib.get("sigma_f_px", 0.10 * float(K_mat[0, 0]))),
+            f_px=float(calib.get("f_px", float(K_mat[0, 0]))),
+            height_m=float(calib.get("height_m", float(np.asarray(calib.get("C_w", [0.0, 0.0, 2.0]))[2]))),
+            sigma_height_m=float(calib.get("sigma_height_m", sigma_height_m)),
+        )
+
     if method == "2pt_floor_plan":
         used_ids = [str(x) for x in calib.get("calib_markers_used", [])]
         by_id = {str(m["id"]): m for m in calib_markers}

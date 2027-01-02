@@ -1,0 +1,1018 @@
+{
+  "room": "phong1_imou_1080p",
+  "elapsed_s": 1985.88,
+  "calibration_9corner": {
+    "f_px": 1449.51,
+    "k1": -0.23851,
+    "h_cam_m": 1.9296,
+    "h_cam_gt_m": 1.905,
+    "pitch_deg": 44.4,
+    "roll_deg": -0.15,
+    "reproj_rmse_px": 0.853
+  },
+  "aruco_gt_markers": [
+    {
+      "file": "phong1_20270101_010619.jpg",
+      "label": "blue_stool_fire_pos",
+      "z_gt_m": 0.3,
+      "uv_ctr": [
+        1279.6,
+        494.46
+      ],
+      "P_w_aruco": [
+        1.2064,
+        0.7998,
+        0.2835
+      ],
+      "Z_aruco_m": 0.2835
+    },
+    {
+      "file": "phong1_20270101_015754.jpg",
+      "label": "metal_stool_back",
+      "z_gt_m": 0.7,
+      "uv_ctr": [
+        1267.63,
+        284.16
+      ],
+      "P_w_aruco": [
+        1.1358,
+        0.837,
+        0.6886
+      ],
+      "Z_aruco_m": 0.6886
+    },
+    {
+      "file": "phong1_20270101_021940.jpg",
+      "label": "metal_stool_front",
+      "z_gt_m": 0.7,
+      "uv_ctr": [
+        686.8,
+        738.0
+      ],
+      "P_w_aruco": [
+        0.3453,
+        -0.0221,
+        0.7149
+      ],
+      "Z_aruco_m": 0.7149
+    }
+  ],
+  "part1_3d_models_benchmark": [
+    {
+      "short_name": "Z=0 IPM",
+      "status": "ok",
+      "backend": "Z=0 IPM baseline",
+      "alignment_mode": "flat_floor",
+      "elevated_3d_mae_m": 0.8655,
+      "markers": [
+        {
+          "label": "blue_stool_fire_pos",
+          "z_gt_m": 0.3,
+          "h_bg_m": 0.0,
+          "abs_dh_m": 0.3,
+          "err_3d_m": 0.4279
+        },
+        {
+          "label": "metal_stool_back",
+          "z_gt_m": 0.7,
+          "h_bg_m": 0.0,
+          "abs_dh_m": 0.7,
+          "err_3d_m": 1.2498
+        },
+        {
+          "label": "metal_stool_front",
+          "z_gt_m": 0.7,
+          "h_bg_m": 0.0,
+          "abs_dh_m": 0.7,
+          "err_3d_m": 0.9189
+        }
+      ]
+    },
+    {
+      "status": "ok",
+      "backend": "DepthART-MNV4-S (224px)",
+      "alignment_mode": "power2",
+      "avg_infer_time_sec": 1.95,
+      "bg_floor_inlier_ratio": 0.7518,
+      "bg_floor_rel_mae": 0.01,
+      "bg_n_planes": 0,
+      "bg_clean_far": false,
+      "held_out_3_floor_h_mae_m": 0.0018,
+      "pre_fire_blue_stool_h_bg_m": 0.215,
+      "elevated_abs_dh_mae_m": 0.2851,
+      "elevated_3d_ray_mae_m": 0.3907,
+      "elevated_3d_loc_mae_m": 0.5257,
+      "conformal_95_hits": 1,
+      "conformal_95_total": 3,
+      "conformal_mean_vol_m3": 0.03965,
+      "markers": [
+        {
+          "label": "blue_stool_fire_pos",
+          "z_gt_m": 0.3,
+          "h_bg_m": 0.1751,
+          "z_loc_m": 0.0,
+          "abs_dh_m": 0.1249,
+          "err_3d_ray_m": 0.1629,
+          "err_3d_loc_m": 0.4279,
+          "source": "floor_geom",
+          "inlier_ratio": 0.633,
+          "n_planes": 0,
+          "clean_far": false,
+          "conformal_95_hit": false,
+          "conformal_vol_m3": 0.00034
+        },
+        {
+          "label": "metal_stool_back",
+          "z_gt_m": 0.7,
+          "h_bg_m": 0.5612,
+          "z_loc_m": 0.5612,
+          "abs_dh_m": 0.1388,
+          "err_3d_ray_m": 0.2298,
+          "err_3d_loc_m": 0.2302,
+          "source": "elev_static_prior",
+          "inlier_ratio": 0.6054,
+          "n_planes": 0,
+          "clean_far": false,
+          "conformal_95_hit": true,
+          "conformal_vol_m3": 0.11833
+        },
+        {
+          "label": "metal_stool_front",
+          "z_gt_m": 0.7,
+          "h_bg_m": 0.1084,
+          "z_loc_m": 0.0,
+          "abs_dh_m": 0.5916,
+          "err_3d_ray_m": 0.7794,
+          "err_3d_loc_m": 0.9189,
+          "source": "floor_geom",
+          "inlier_ratio": 0.6567,
+          "n_planes": 0,
+          "clean_far": false,
+          "conformal_95_hit": false,
+          "conformal_vol_m3": 0.00027
+        }
+      ],
+      "short_name": "DepthART\nH_bg"
+    },
+    {
+      "status": "ok",
+      "backend": "DAv2-Rel-Small (518px)",
+      "alignment_mode": "power2",
+      "avg_infer_time_sec": 4.9,
+      "bg_floor_inlier_ratio": 0.8705,
+      "bg_floor_rel_mae": 0.0086,
+      "bg_n_planes": 0,
+      "bg_clean_far": false,
+      "held_out_3_floor_h_mae_m": 0.002,
+      "pre_fire_blue_stool_h_bg_m": 0.2962,
+      "elevated_abs_dh_mae_m": 0.0849,
+      "elevated_3d_ray_mae_m": 0.1353,
+      "elevated_3d_loc_mae_m": 0.1351,
+      "conformal_95_hits": 3,
+      "conformal_95_total": 3,
+      "conformal_mean_vol_m3": 0.09415,
+      "markers": [
+        {
+          "label": "blue_stool_fire_pos",
+          "z_gt_m": 0.3,
+          "h_bg_m": 0.3348,
+          "z_loc_m": 0.3348,
+          "abs_dh_m": 0.0348,
+          "err_3d_ray_m": 0.0788,
+          "err_3d_loc_m": 0.0789,
+          "source": "elev_static_prior",
+          "inlier_ratio": 0.8554,
+          "n_planes": 1,
+          "clean_far": false,
+          "conformal_95_hit": true,
+          "conformal_vol_m3": 0.06049
+        },
+        {
+          "label": "metal_stool_back",
+          "z_gt_m": 0.7,
+          "h_bg_m": 0.7067,
+          "z_loc_m": 0.7067,
+          "abs_dh_m": 0.0067,
+          "err_3d_ray_m": 0.0347,
+          "err_3d_loc_m": 0.0343,
+          "source": "elev_static_prior",
+          "inlier_ratio": 0.8518,
+          "n_planes": 1,
+          "clean_far": false,
+          "conformal_95_hit": true,
+          "conformal_vol_m3": 0.16174
+        },
+        {
+          "label": "metal_stool_front",
+          "z_gt_m": 0.7,
+          "h_bg_m": 0.4867,
+          "z_loc_m": 0.4867,
+          "abs_dh_m": 0.2133,
+          "err_3d_ray_m": 0.2924,
+          "err_3d_loc_m": 0.2922,
+          "source": "elev_static_prior",
+          "inlier_ratio": 0.7741,
+          "n_planes": 1,
+          "clean_far": false,
+          "conformal_95_hit": true,
+          "conformal_vol_m3": 0.06023
+        }
+      ],
+      "short_name": "DAv2-Rel\nH_bg"
+    },
+    {
+      "status": "ok",
+      "backend": "DAv2-Metric-Indoor-Small (518px) (Zero-Shot direct)",
+      "alignment_mode": "none_zero_shot",
+      "avg_infer_time_sec": 5.54,
+      "held_out_3_floor_3d_mae_m": 0.8192,
+      "elevated_3d_mae_m": 1.1303,
+      "elevated_abs_dh_mae_m": 0.7649,
+      "markers": [
+        {
+          "label": "blue_stool_fire_pos",
+          "z_gt_m": 0.3,
+          "z_cam_pred_m": 3.3451,
+          "h_world_pred_m": -0.3363,
+          "abs_dh_m": 0.6363,
+          "err_3d_m": 0.9368
+        },
+        {
+          "label": "metal_stool_back",
+          "z_gt_m": 0.7,
+          "z_cam_pred_m": 3.22,
+          "h_world_pred_m": 0.0892,
+          "abs_dh_m": 0.6108,
+          "err_3d_m": 1.0877
+        },
+        {
+          "label": "metal_stool_front",
+          "z_gt_m": 0.7,
+          "z_cam_pred_m": 2.853,
+          "h_world_pred_m": -0.3477,
+          "abs_dh_m": 1.0477,
+          "err_3d_m": 1.3665
+        }
+      ],
+      "short_name": "DAv2-Met\nZeroShot"
+    },
+    {
+      "status": "ok",
+      "backend": "DAv2-Metric-Indoor-Small H_bg (518px)",
+      "alignment_mode": "power2",
+      "avg_infer_time_sec": 5.54,
+      "bg_floor_inlier_ratio": 0.8232,
+      "bg_floor_rel_mae": 0.0137,
+      "bg_n_planes": 0,
+      "bg_clean_far": true,
+      "held_out_3_floor_h_mae_m": 0.0006,
+      "pre_fire_blue_stool_h_bg_m": 0.2622,
+      "elevated_abs_dh_mae_m": 0.1989,
+      "elevated_3d_ray_mae_m": 0.2801,
+      "elevated_3d_loc_mae_m": 0.376,
+      "conformal_95_hits": 2,
+      "conformal_95_total": 3,
+      "conformal_mean_vol_m3": 0.03252,
+      "markers": [
+        {
+          "label": "blue_stool_fire_pos",
+          "z_gt_m": 0.3,
+          "h_bg_m": 0.2961,
+          "z_loc_m": 0.2961,
+          "abs_dh_m": 0.0039,
+          "err_3d_ray_m": 0.0203,
+          "err_3d_loc_m": 0.0207,
+          "source": "elev_static_prior",
+          "inlier_ratio": 0.8018,
+          "n_planes": 0,
+          "clean_far": true,
+          "conformal_95_hit": true,
+          "conformal_vol_m3": 0.03143
+        },
+        {
+          "label": "metal_stool_back",
+          "z_gt_m": 0.7,
+          "h_bg_m": 0.5843,
+          "z_loc_m": 0.5843,
+          "abs_dh_m": 0.1157,
+          "err_3d_ray_m": 0.1878,
+          "err_3d_loc_m": 0.1883,
+          "source": "elev_static_prior",
+          "inlier_ratio": 0.8107,
+          "n_planes": 0,
+          "clean_far": true,
+          "conformal_95_hit": true,
+          "conformal_vol_m3": 0.06585
+        },
+        {
+          "label": "metal_stool_front",
+          "z_gt_m": 0.7,
+          "h_bg_m": 0.2228,
+          "z_loc_m": 0.0,
+          "abs_dh_m": 0.4772,
+          "err_3d_ray_m": 0.6322,
+          "err_3d_loc_m": 0.9189,
+          "source": "floor_geom",
+          "inlier_ratio": 0.7634,
+          "n_planes": 0,
+          "clean_far": false,
+          "conformal_95_hit": false,
+          "conformal_vol_m3": 0.00027
+        }
+      ],
+      "short_name": "DAv2-Met\nH_bg"
+    },
+    {
+      "status": "ok",
+      "backend": "MoGe-2-ViT-S-Normal (ScaleShift3D+R_nrm)",
+      "alignment_mode": "scaleshift3d_pointmap",
+      "avg_infer_time_sec": 18.93,
+      "bg_floor_inlier_ratio": 0.9765,
+      "bg_floor_rel_mae": 0.0034,
+      "bg_n_planes": 0,
+      "bg_clean_far": true,
+      "held_out_3_floor_h_mae_m": 0.0,
+      "pre_fire_blue_stool_h_bg_m": 0.3143,
+      "elevated_abs_dh_mae_m": 0.1077,
+      "elevated_3d_ray_mae_m": 0.1595,
+      "elevated_3d_loc_mae_m": 0.1596,
+      "conformal_95_hits": 3,
+      "conformal_95_total": 3,
+      "conformal_mean_vol_m3": 0.03446,
+      "markers": [
+        {
+          "label": "blue_stool_fire_pos",
+          "z_gt_m": 0.3,
+          "h_bg_m": 0.3167,
+          "z_loc_m": 0.3167,
+          "abs_dh_m": 0.0167,
+          "err_3d_ray_m": 0.0515,
+          "err_3d_loc_m": 0.0516,
+          "source": "elev_static_prior",
+          "inlier_ratio": 0.9617,
+          "n_planes": 1,
+          "clean_far": true,
+          "conformal_95_hit": true,
+          "conformal_vol_m3": 0.02549
+        },
+        {
+          "label": "metal_stool_back",
+          "z_gt_m": 0.7,
+          "h_bg_m": 0.6297,
+          "z_loc_m": 0.6297,
+          "abs_dh_m": 0.0703,
+          "err_3d_ray_m": 0.1052,
+          "err_3d_loc_m": 0.1055,
+          "source": "elev_static_prior",
+          "inlier_ratio": 0.985,
+          "n_planes": 1,
+          "clean_far": true,
+          "conformal_95_hit": true,
+          "conformal_vol_m3": 0.05327
+        },
+        {
+          "label": "metal_stool_front",
+          "z_gt_m": 0.7,
+          "h_bg_m": 0.464,
+          "z_loc_m": 0.464,
+          "abs_dh_m": 0.236,
+          "err_3d_ray_m": 0.3217,
+          "err_3d_loc_m": 0.3217,
+          "source": "elev_static_prior",
+          "inlier_ratio": 0.9111,
+          "n_planes": 1,
+          "clean_far": true,
+          "conformal_95_hit": true,
+          "conformal_vol_m3": 0.0246
+        }
+      ],
+      "short_name": "MoGe-2\nViT-S"
+    },
+    {
+      "status": "ok",
+      "backend": "MoGe-2-ViT-L-Normal (ScaleShift3D+R_nrm)",
+      "alignment_mode": "scaleshift3d_pointmap",
+      "avg_infer_time_sec": 60.18,
+      "bg_floor_inlier_ratio": 0.9855,
+      "bg_floor_rel_mae": 0.0037,
+      "bg_n_planes": 0,
+      "bg_clean_far": true,
+      "held_out_3_floor_h_mae_m": 0.0,
+      "pre_fire_blue_stool_h_bg_m": 0.276,
+      "elevated_abs_dh_mae_m": 0.0339,
+      "elevated_3d_ray_mae_m": 0.0448,
+      "elevated_3d_loc_mae_m": 0.0448,
+      "conformal_95_hits": 3,
+      "conformal_95_total": 3,
+      "conformal_mean_vol_m3": 0.04151,
+      "markers": [
+        {
+          "label": "blue_stool_fire_pos",
+          "z_gt_m": 0.3,
+          "h_bg_m": 0.2908,
+          "z_loc_m": 0.2908,
+          "abs_dh_m": 0.0092,
+          "err_3d_ray_m": 0.0122,
+          "err_3d_loc_m": 0.0123,
+          "source": "elev_static_prior",
+          "inlier_ratio": 0.9616,
+          "n_planes": 1,
+          "clean_far": true,
+          "conformal_95_hit": true,
+          "conformal_vol_m3": 0.02515
+        },
+        {
+          "label": "metal_stool_back",
+          "z_gt_m": 0.7,
+          "h_bg_m": 0.6876,
+          "z_loc_m": 0.6876,
+          "abs_dh_m": 0.0124,
+          "err_3d_ray_m": 0.0012,
+          "err_3d_loc_m": 0.0012,
+          "source": "elev_static_prior",
+          "inlier_ratio": 0.9913,
+          "n_planes": 1,
+          "clean_far": true,
+          "conformal_95_hit": true,
+          "conformal_vol_m3": 0.0628
+        },
+        {
+          "label": "metal_stool_front",
+          "z_gt_m": 0.7,
+          "h_bg_m": 0.6199,
+          "z_loc_m": 0.6199,
+          "abs_dh_m": 0.0801,
+          "err_3d_ray_m": 0.121,
+          "err_3d_loc_m": 0.1208,
+          "source": "elev_static_prior",
+          "inlier_ratio": 0.9161,
+          "n_planes": 1,
+          "clean_far": true,
+          "conformal_95_hit": true,
+          "conformal_vol_m3": 0.03658
+        }
+      ],
+      "short_name": "MoGe-2\nViT-L"
+    },
+    {
+      "short_name": "Oracle\nz_gt",
+      "status": "ok",
+      "backend": "Oracle z_gt (Ray + k1)",
+      "alignment_mode": "oracle",
+      "elevated_3d_mae_m": 0.0222,
+      "markers": [
+        {
+          "label": "blue_stool_fire_pos",
+          "z_gt_m": 0.3,
+          "h_bg_m": 0.3,
+          "abs_dh_m": 0.0,
+          "err_3d_m": 0.0262
+        },
+        {
+          "label": "metal_stool_back",
+          "z_gt_m": 0.7,
+          "h_bg_m": 0.7,
+          "abs_dh_m": 0.0,
+          "err_3d_m": 0.0225
+        },
+        {
+          "label": "metal_stool_front",
+          "z_gt_m": 0.7,
+          "h_bg_m": 0.7,
+          "abs_dh_m": 0.0,
+          "err_3d_m": 0.018
+        }
+      ]
+    }
+  ],
+  "part2_full_pipeline_fire_010831": {
+    "no_hbg": {
+      "total_frames": 667,
+      "video_duration_s": 26.68,
+      "pipeline_fps": 8.05,
+      "end_to_end_with_remap_fps": 6.95,
+      "avg_pipe_ms": 124.28,
+      "avg_remap_ms": 19.54,
+      "first_confirmed_alert_s": 7.56,
+      "confirmed_alert_frames": 187,
+      "candidate_only_frames": 19,
+      "max_conf_seen": 0.9921,
+      "adaptive_gate_stats": {
+        "total_frames": 667,
+        "tier0_skip": 297,
+        "tier1_fast_only": 63,
+        "tier2_highres": 137,
+        "tier2_roi_zoom": 0,
+        "tier2_track_roi": 12,
+        "tier25_dsnt": 158,
+        "reasons": {
+          "first_frame": 1,
+          "warm_cue": 41,
+          "skip_idle": 297,
+          "heartbeat": 34,
+          "motion": 36,
+          "cooldown_tier2": 55,
+          "active_track": 203,
+          "tier2_track_roi": 12,
+          "tier25_dsnt": 158
+        }
+      },
+      "foreground_gate_stats": {
+        "checked": 351,
+        "kept": 349,
+        "vetoed_static_bg": 2,
+        "failsafe_pass": 0,
+        "ema_updates": 0,
+        "ema_skipped_ncc": 0,
+        "ema_reacquired": 0
+      },
+      "mae_3d_all_m": 0.4406,
+      "mae_3d_steady_t14_m": 0.4219,
+      "z0_ipm_mae_steady_t14_m": 0.4219,
+      "oracle_z030_mae_steady_t14_m": 0.0359,
+      "mean_z_elev_m": 0.0,
+      "mean_p_elev": 0.0,
+      "conformal_95_cov_pct": 0.0,
+      "conformal_mean_vol_m3": 0.0002,
+      "sources_breakdown": {
+        "floor_geom": 187
+      }
+    },
+    "depthart_hbg": {
+      "total_frames": 667,
+      "video_duration_s": 26.68,
+      "pipeline_fps": 9.24,
+      "end_to_end_with_remap_fps": 8.16,
+      "avg_pipe_ms": 108.27,
+      "avg_remap_ms": 14.24,
+      "first_confirmed_alert_s": 7.56,
+      "confirmed_alert_frames": 187,
+      "candidate_only_frames": 19,
+      "max_conf_seen": 0.9921,
+      "adaptive_gate_stats": {
+        "total_frames": 667,
+        "tier0_skip": 297,
+        "tier1_fast_only": 63,
+        "tier2_highres": 137,
+        "tier2_roi_zoom": 0,
+        "tier2_track_roi": 12,
+        "tier25_dsnt": 158,
+        "reasons": {
+          "first_frame": 1,
+          "warm_cue": 41,
+          "skip_idle": 297,
+          "heartbeat": 34,
+          "motion": 36,
+          "cooldown_tier2": 55,
+          "active_track": 203,
+          "tier2_track_roi": 12,
+          "tier25_dsnt": 158
+        }
+      },
+      "foreground_gate_stats": {
+        "checked": 351,
+        "kept": 349,
+        "vetoed_static_bg": 2,
+        "failsafe_pass": 0,
+        "ema_updates": 0,
+        "ema_skipped_ncc": 0,
+        "ema_reacquired": 0
+      },
+      "mae_3d_all_m": 0.4406,
+      "mae_3d_steady_t14_m": 0.4219,
+      "z0_ipm_mae_steady_t14_m": 0.4219,
+      "oracle_z030_mae_steady_t14_m": 0.0359,
+      "mean_z_elev_m": 0.0,
+      "mean_p_elev": 0.0,
+      "conformal_95_cov_pct": 0.0,
+      "conformal_mean_vol_m3": 0.0002,
+      "sources_breakdown": {
+        "floor_geom": 187
+      }
+    },
+    "dav2_rel_hbg": {
+      "total_frames": 667,
+      "video_duration_s": 26.68,
+      "pipeline_fps": 8.08,
+      "end_to_end_with_remap_fps": 7.15,
+      "avg_pipe_ms": 123.79,
+      "avg_remap_ms": 16.11,
+      "first_confirmed_alert_s": 7.56,
+      "confirmed_alert_frames": 187,
+      "candidate_only_frames": 19,
+      "max_conf_seen": 0.9921,
+      "adaptive_gate_stats": {
+        "total_frames": 667,
+        "tier0_skip": 297,
+        "tier1_fast_only": 63,
+        "tier2_highres": 137,
+        "tier2_roi_zoom": 0,
+        "tier2_track_roi": 12,
+        "tier25_dsnt": 158,
+        "reasons": {
+          "first_frame": 1,
+          "warm_cue": 41,
+          "skip_idle": 297,
+          "heartbeat": 34,
+          "motion": 36,
+          "cooldown_tier2": 55,
+          "active_track": 203,
+          "tier2_track_roi": 12,
+          "tier25_dsnt": 158
+        }
+      },
+      "foreground_gate_stats": {
+        "checked": 351,
+        "kept": 349,
+        "vetoed_static_bg": 2,
+        "failsafe_pass": 0,
+        "ema_updates": 0,
+        "ema_skipped_ncc": 0,
+        "ema_reacquired": 0
+      },
+      "mae_3d_all_m": 0.4406,
+      "mae_3d_steady_t14_m": 0.4219,
+      "z0_ipm_mae_steady_t14_m": 0.4219,
+      "oracle_z030_mae_steady_t14_m": 0.0359,
+      "mean_z_elev_m": 0.0,
+      "mean_p_elev": 0.0,
+      "conformal_95_cov_pct": 0.0,
+      "conformal_mean_vol_m3": 0.0002,
+      "sources_breakdown": {
+        "floor_geom": 187
+      }
+    },
+    "dav2_metric_hbg": {
+      "total_frames": 667,
+      "video_duration_s": 26.68,
+      "pipeline_fps": 9.54,
+      "end_to_end_with_remap_fps": 8.36,
+      "avg_pipe_ms": 104.81,
+      "avg_remap_ms": 14.85,
+      "first_confirmed_alert_s": 7.56,
+      "confirmed_alert_frames": 187,
+      "candidate_only_frames": 19,
+      "max_conf_seen": 0.9921,
+      "adaptive_gate_stats": {
+        "total_frames": 667,
+        "tier0_skip": 297,
+        "tier1_fast_only": 63,
+        "tier2_highres": 137,
+        "tier2_roi_zoom": 0,
+        "tier2_track_roi": 12,
+        "tier25_dsnt": 158,
+        "reasons": {
+          "first_frame": 1,
+          "warm_cue": 41,
+          "skip_idle": 297,
+          "heartbeat": 34,
+          "motion": 36,
+          "cooldown_tier2": 55,
+          "active_track": 203,
+          "tier2_track_roi": 12,
+          "tier25_dsnt": 158
+        }
+      },
+      "foreground_gate_stats": {
+        "checked": 351,
+        "kept": 349,
+        "vetoed_static_bg": 2,
+        "failsafe_pass": 0,
+        "ema_updates": 0,
+        "ema_skipped_ncc": 0,
+        "ema_reacquired": 0
+      },
+      "mae_3d_all_m": 0.4406,
+      "mae_3d_steady_t14_m": 0.4219,
+      "z0_ipm_mae_steady_t14_m": 0.4219,
+      "oracle_z030_mae_steady_t14_m": 0.0359,
+      "mean_z_elev_m": 0.0,
+      "mean_p_elev": 0.0005,
+      "conformal_95_cov_pct": 0.0,
+      "conformal_mean_vol_m3": 0.0002,
+      "sources_breakdown": {
+        "floor_geom": 187
+      }
+    },
+    "moge2_vits_hbg": {
+      "total_frames": 667,
+      "video_duration_s": 26.68,
+      "pipeline_fps": 8.08,
+      "end_to_end_with_remap_fps": 7.19,
+      "avg_pipe_ms": 123.77,
+      "avg_remap_ms": 15.4,
+      "first_confirmed_alert_s": 7.56,
+      "confirmed_alert_frames": 187,
+      "candidate_only_frames": 19,
+      "max_conf_seen": 0.9921,
+      "adaptive_gate_stats": {
+        "total_frames": 667,
+        "tier0_skip": 297,
+        "tier1_fast_only": 63,
+        "tier2_highres": 137,
+        "tier2_roi_zoom": 0,
+        "tier2_track_roi": 12,
+        "tier25_dsnt": 158,
+        "reasons": {
+          "first_frame": 1,
+          "warm_cue": 41,
+          "skip_idle": 297,
+          "heartbeat": 34,
+          "motion": 36,
+          "cooldown_tier2": 55,
+          "active_track": 203,
+          "tier2_track_roi": 12,
+          "tier25_dsnt": 158
+        }
+      },
+      "foreground_gate_stats": {
+        "checked": 351,
+        "kept": 349,
+        "vetoed_static_bg": 2,
+        "failsafe_pass": 0,
+        "ema_updates": 0,
+        "ema_skipped_ncc": 0,
+        "ema_reacquired": 0
+      },
+      "mae_3d_all_m": 0.4406,
+      "mae_3d_steady_t14_m": 0.4219,
+      "z0_ipm_mae_steady_t14_m": 0.4219,
+      "oracle_z030_mae_steady_t14_m": 0.0359,
+      "mean_z_elev_m": 0.0,
+      "mean_p_elev": 0.0005,
+      "conformal_95_cov_pct": 0.0,
+      "conformal_mean_vol_m3": 0.0002,
+      "sources_breakdown": {
+        "floor_geom": 187
+      }
+    },
+    "moge2_vitl_hbg": {
+      "total_frames": 667,
+      "video_duration_s": 26.68,
+      "pipeline_fps": 9.94,
+      "end_to_end_with_remap_fps": 8.89,
+      "avg_pipe_ms": 100.57,
+      "avg_remap_ms": 11.96,
+      "first_confirmed_alert_s": 7.56,
+      "confirmed_alert_frames": 187,
+      "candidate_only_frames": 19,
+      "max_conf_seen": 0.9921,
+      "adaptive_gate_stats": {
+        "total_frames": 667,
+        "tier0_skip": 297,
+        "tier1_fast_only": 63,
+        "tier2_highres": 137,
+        "tier2_roi_zoom": 0,
+        "tier2_track_roi": 12,
+        "tier25_dsnt": 158,
+        "reasons": {
+          "first_frame": 1,
+          "warm_cue": 41,
+          "skip_idle": 297,
+          "heartbeat": 34,
+          "motion": 36,
+          "cooldown_tier2": 55,
+          "active_track": 203,
+          "tier2_track_roi": 12,
+          "tier25_dsnt": 158
+        }
+      },
+      "foreground_gate_stats": {
+        "checked": 351,
+        "kept": 349,
+        "vetoed_static_bg": 2,
+        "failsafe_pass": 0,
+        "ema_updates": 0,
+        "ema_skipped_ncc": 0,
+        "ema_reacquired": 0
+      },
+      "mae_3d_all_m": 0.4406,
+      "mae_3d_steady_t14_m": 0.4219,
+      "z0_ipm_mae_steady_t14_m": 0.4219,
+      "oracle_z030_mae_steady_t14_m": 0.0359,
+      "mean_z_elev_m": 0.0,
+      "mean_p_elev": 0.0005,
+      "conformal_95_cov_pct": 0.0,
+      "conformal_mean_vol_m3": 0.0002,
+      "sources_breakdown": {
+        "floor_geom": 187
+      }
+    }
+  },
+  "part2_full_pipeline_idle_005907": {
+    "total_frames": 1014,
+    "video_duration_s": 40.56,
+    "pipeline_fps": 5.67,
+    "end_to_end_with_remap_fps": 5.25,
+    "avg_pipe_ms": 176.26,
+    "avg_remap_ms": 14.09,
+    "first_confirmed_alert_s": 25.24,
+    "confirmed_alert_frames": 1,
+    "candidate_only_frames": 6,
+    "max_conf_seen": 0.6977,
+    "adaptive_gate_stats": {
+      "total_frames": 1014,
+      "tier0_skip": 631,
+      "tier1_fast_only": 37,
+      "tier2_highres": 344,
+      "tier2_roi_zoom": 0,
+      "tier2_track_roi": 2,
+      "tier25_dsnt": 0,
+      "reasons": {
+        "first_frame": 1,
+        "cooldown_tier2": 170,
+        "skip_idle": 631,
+        "heartbeat": 76,
+        "motion": 52,
+        "warm_cue": 77,
+        "active_track": 7,
+        "outside_cue_fast_cleared": 1,
+        "tier2_track_roi": 1
+      }
+    },
+    "foreground_gate_stats": {
+      "checked": 5,
+      "kept": 5,
+      "vetoed_static_bg": 0,
+      "failsafe_pass": 2,
+      "ema_updates": 0,
+      "ema_skipped_ncc": 0,
+      "ema_reacquired": 0
+    }
+  },
+  "part3_2d_sota_detectors": [
+    {
+      "model": "YOLO26n V6-KD FP32",
+      "status": "ok",
+      "file_mb": 12.28,
+      "imgsz": 768,
+      "avg_cpu_ms": 381.3,
+      "fire_det_frames": 24,
+      "fire_total_frames": 67,
+      "fire_recall_pct": 35.8,
+      "fire_steady_det": 21,
+      "fire_steady_total": 32,
+      "first_det_s": 7.6,
+      "mean_conf_fire": 0.751,
+      "idle_fp_frames": 1,
+      "idle_total_frames": 41
+    },
+    {
+      "model": "YOLO26n + S2-Micro v2",
+      "status": "ok",
+      "file_mb": 12.28,
+      "imgsz": 768,
+      "avg_cpu_ms": 502.8,
+      "fire_det_frames": 22,
+      "fire_total_frames": 67,
+      "fire_recall_pct": 32.8,
+      "fire_steady_det": 20,
+      "fire_steady_total": 32,
+      "first_det_s": 7.6,
+      "mean_conf_fire": 0.772,
+      "idle_fp_frames": 1,
+      "idle_total_frames": 41
+    },
+    {
+      "model": "YOLO26n + S2-MNV3-S",
+      "status": "ok",
+      "file_mb": 12.28,
+      "imgsz": 768,
+      "avg_cpu_ms": 347.8,
+      "fire_det_frames": 23,
+      "fire_total_frames": 67,
+      "fire_recall_pct": 34.3,
+      "fire_steady_det": 20,
+      "fire_steady_total": 32,
+      "first_det_s": 7.6,
+      "mean_conf_fire": 0.766,
+      "idle_fp_frames": 1,
+      "idle_total_frames": 41
+    },
+    {
+      "model": "YOLO26n M3-INT8 (768)",
+      "status": "ok",
+      "file_mb": 6.06,
+      "imgsz": 768,
+      "avg_cpu_ms": 370.1,
+      "fire_det_frames": 20,
+      "fire_total_frames": 67,
+      "fire_recall_pct": 29.9,
+      "fire_steady_det": 18,
+      "fire_steady_total": 32,
+      "first_det_s": 7.6,
+      "mean_conf_fire": 0.882,
+      "idle_fp_frames": 0,
+      "idle_total_frames": 41
+    },
+    {
+      "model": "YOLO26n INT8 (768)",
+      "status": "ok",
+      "file_mb": 4.77,
+      "imgsz": 768,
+      "avg_cpu_ms": 187.5,
+      "fire_det_frames": 20,
+      "fire_total_frames": 67,
+      "fire_recall_pct": 29.9,
+      "fire_steady_det": 18,
+      "fire_steady_total": 32,
+      "first_det_s": 7.6,
+      "mean_conf_fire": 0.698,
+      "idle_fp_frames": 0,
+      "idle_total_frames": 41
+    },
+    {
+      "model": "Teacher YOLO26s",
+      "status": "ok",
+      "file_mb": 20.03,
+      "imgsz": 768,
+      "fire_class_ids": [
+        0
+      ],
+      "avg_cpu_ms": 648.9,
+      "fire_det_frames": 27,
+      "fire_total_frames": 67,
+      "fire_recall_pct": 40.3,
+      "fire_steady_det": 15,
+      "fire_steady_total": 32,
+      "first_det_s": 0.4,
+      "mean_conf_fire": 0.448,
+      "idle_fp_frames": 7,
+      "idle_total_frames": 41
+    },
+    {
+      "model": "YOLOv9s (D-Fire)",
+      "status": "ok",
+      "file_mb": 14.5,
+      "imgsz": 640,
+      "fire_class_ids": [
+        1
+      ],
+      "avg_cpu_ms": 329.2,
+      "fire_det_frames": 0,
+      "fire_total_frames": 67,
+      "fire_recall_pct": 0.0,
+      "fire_steady_det": 0,
+      "fire_steady_total": 32,
+      "first_det_s": null,
+      "mean_conf_fire": 0.0,
+      "idle_fp_frames": 0,
+      "idle_total_frames": 41
+    },
+    {
+      "model": "YOLO12s (D-Fire)",
+      "status": "ok",
+      "file_mb": 18.03,
+      "imgsz": 640,
+      "fire_class_ids": [
+        1
+      ],
+      "avg_cpu_ms": 261.9,
+      "fire_det_frames": 0,
+      "fire_total_frames": 67,
+      "fire_recall_pct": 0.0,
+      "fire_steady_det": 0,
+      "fire_steady_total": 32,
+      "first_det_s": null,
+      "mean_conf_fire": 0.0,
+      "idle_fp_frames": 0,
+      "idle_total_frames": 41
+    },
+    {
+      "model": "RT-DETR-L (D-Fire)",
+      "status": "ok",
+      "file_mb": 63.15,
+      "imgsz": 640,
+      "fire_class_ids": [
+        1
+      ],
+      "avg_cpu_ms": 1673.2,
+      "fire_det_frames": 67,
+      "fire_total_frames": 67,
+      "fire_recall_pct": 100.0,
+      "fire_steady_det": 32,
+      "fire_steady_total": 32,
+      "first_det_s": 0.0,
+      "mean_conf_fire": 0.603,
+      "idle_fp_frames": 40,
+      "idle_total_frames": 41
+    },
+    {
+      "model": "DDAF Dense-b16",
+      "status": "error",
+      "error": "AttributeError: Can't get attribute 'DDAFModel' on <module 'architecture' from 'D:\\\\LAB\\\\.venv\\\\Lib\\\\site-packages\\\\architecture\\\\__init__.py'>"
+    }
+  ],
+  "part3_layer1_keypoint_ablation": {
+    "n_frames_all": 24,
+    "n_frames_steady_t14": 21,
+    "yolo_raw_px_all": 51.05,
+    "yolo_raw_px_steady": 21.02,
+    "dsnt_v7_32k_px_all": 51.05,
+    "dsnt_v7_32k_px_steady": 21.02,
+    "dsnt_v7_avg_ms": 3.55,
+    "dsnt_v8b_13k_px_all": 51.05,
+    "dsnt_v8b_13k_px_steady": 21.02,
+    "dsnt_v8b_avg_ms": 2.86
+  }
+}

@@ -55,7 +55,11 @@ from cctv_4layer_pipeline import (
     CameraCalibrationProfile,
     FireCCTV4LayerPipeline,
 )
-from cctv_geometry_3d import DEFAULT_LIFTING_HETERO_2S_WEIGHTS, DEFAULT_LIFTING_WEIGHTS
+from cctv_geometry_3d import (
+    DEFAULT_LIFTING_HETERO_2S_WEIGHTS,
+    DEFAULT_LIFTING_HETERO_COMPACT_WEIGHTS,
+    DEFAULT_LIFTING_WEIGHTS,
+)
 from conformal_3d_ellipsoid import DEFAULT_CONFORMAL_CALIBRATOR_PATH, DEFAULT_CONFORMAL_FULLSTACK_PATH
 from dsnt_uncertainty import DEFAULT_DSNT_ONNX, DEFAULT_DSNT_PW_ONNX, DSNTUncertaintyEstimator
 from stage2_roi_verifier import DEFAULT_STAGE2_VERIFIER_ONNX, Stage2ContextROIVerifier
@@ -565,9 +569,13 @@ def main():
     else:
         dsnt_est = None
     lifting_w = (
-        DEFAULT_LIFTING_HETERO_2S_WEIGHTS
-        if DEFAULT_LIFTING_HETERO_2S_WEIGHTS.exists()
-        else DEFAULT_LIFTING_WEIGHTS
+        DEFAULT_LIFTING_HETERO_COMPACT_WEIGHTS
+        if DEFAULT_LIFTING_HETERO_COMPACT_WEIGHTS.exists()
+        else (
+            DEFAULT_LIFTING_HETERO_2S_WEIGHTS
+            if DEFAULT_LIFTING_HETERO_2S_WEIGHTS.exists()
+            else DEFAULT_LIFTING_WEIGHTS
+        )
     )
     cp_default = (
         DEFAULT_CONFORMAL_FULLSTACK_PATH

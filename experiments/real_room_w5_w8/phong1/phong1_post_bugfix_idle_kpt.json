@@ -1,0 +1,82 @@
+{
+  "elapsed_s": 276.95,
+  "idle_005907_baseline": {
+    "pipeline_fps": 5.67,
+    "tier2_highres": 344,
+    "cooldown_tier2": 170,
+    "confirmed_alert_frames": 1
+  },
+  "idle_005907_post_bugfix": {
+    "total_frames": 1014,
+    "pipeline_fps": 14.1,
+    "end_to_end_with_remap_fps": 11.43,
+    "avg_pipe_ms": 70.94,
+    "avg_remap_ms": 16.57,
+    "first_confirmed_alert_s": null,
+    "confirmed_alert_frames": 0,
+    "candidate_only_frames": 1,
+    "max_conf_seen": 0.6977,
+    "adaptive_gate_stats": {
+      "total_frames": 1014,
+      "tier0_skip": 746,
+      "tier1_fast_only": 213,
+      "tier2_highres": 55,
+      "tier2_roi_zoom": 0,
+      "tier2_track_roi": 0,
+      "tier25_dsnt": 0,
+      "reasons": {
+        "first_frame": 1,
+        "skip_idle": 746,
+        "heartbeat": 84,
+        "motion": 77,
+        "warm_cue": 105,
+        "active_track": 1
+      }
+    },
+    "foreground_gate_stats": {
+      "checked": 3,
+      "kept": 3,
+      "vetoed_static_bg": 0,
+      "failsafe_pass": 1,
+      "ema_updates": 0,
+      "ema_skipped_ncc": 0,
+      "ema_reacquired": 0
+    }
+  },
+  "fire_010831_post_bugfix": {
+    "moge2_vitl_prefire": {
+      "label": "MoGe-2 ViT-L (pre-fire)",
+      "pipeline_fps": 7.83,
+      "mae_3d_all_m": 0.0742,
+      "mae_3d_steady_t14_m": 0.0191,
+      "conf95_all_pct": 91.3,
+      "conf95_steady_t14_pct": 100.0,
+      "med_vol_steady_m3": 0.0008,
+      "sources": {
+        "floor_geom": 15,
+        "elev_static_prior": 158
+      },
+      "strata": {
+        "floor": 15,
+        "elev_fused": 158
+      }
+    },
+    "dav2_rel_prefire": {
+      "label": "DAv2-Rel-S (pre-fire)",
+      "pipeline_fps": 9.24,
+      "mae_3d_all_m": 0.0855,
+      "mae_3d_steady_t14_m": 0.0315,
+      "conf95_all_pct": 91.3,
+      "conf95_steady_t14_pct": 100.0,
+      "med_vol_steady_m3": 0.00093,
+      "sources": {
+        "floor_geom": 15,
+        "elev_static_prior": 158
+      },
+      "strata": {
+        "floor": 15,
+        "elev_fused": 158
+      }
+    }
+  }
+}

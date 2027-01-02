@@ -152,8 +152,13 @@ class StaticRoomElevationPrior:
             if valid_surface_mask is not None
             else None
         )
-        lin_dev = max(0.0, 0.75 - self.fit_power_gamma, self.fit_power_gamma - 1.50)
-        lin_q = max(0.20, 1.0 - 1.8 * lin_dev)
+        if self.alignment_mode == "power2":
+            lin_dev = max(0.0, 0.45 - self.fit_power_gamma, self.fit_power_gamma - 2.00)
+            slope = 0.8 if self.floor_rel_mae <= 0.04 else 1.5
+            lin_q = max(0.45, 1.0 - slope * lin_dev)
+        else:
+            lin_dev = max(0.0, 0.75 - self.fit_power_gamma, self.fit_power_gamma - 1.50)
+            lin_q = max(0.20, 1.0 - 1.8 * lin_dev)
         self._fit_q = (
             float(min(1.0, max(0.0, self.floor_inlier_ratio / 0.35)))
             * float(min(1.0, max(0.0, 1.0 - self.floor_rel_mae / 0.25)))
@@ -178,16 +183,19 @@ class StaticRoomElevationPrior:
             self.n_cam = None
 
     @property
-    def has_clean_far_floor_alignment(self) -> bool:
-        """True when floor envelope alignment is accurate without far-depth saturation, bias, or severe nonlinearity."""
-        rel_mae_max = (
+    def _rel_mae_max(self) -> float:
+        return (
             0.12
             if self.alignment_mode in ("scaleshift3d_pointmap", "scale1_pointmap")
             else 0.08
         )
+
+    @property
+    def has_clean_far_floor_alignment(self) -> bool:
+        """True when floor envelope alignment is accurate without far-depth saturation, bias, or severe nonlinearity."""
         return bool(
             self.floor_inlier_ratio >= 0.55
-            and self.floor_rel_mae <= rel_mae_max
+            and self.floor_rel_mae <= self._rel_mae_max
             and -0.05 <= self.fit_shift_b <= 0.025
             and 0.75 <= self.fit_power_gamma <= 1.50
             and abs(self.floor_signed_bias) <= 0.06
@@ -308,7 +316,7 @@ class StaticRoomElevationPrior:
         if self.valid_surface_mask is not None and self.valid_surface_mask.shape == h.shape:
             valid = valid & self.valid_surface_mask
         if self.camera_height_m is not None:
-            valid = valid & (h < (self.camera_height_m - 0.25))
+            valid = valid & (h < max(0.30, self.camera_height_m - 0.12))
         elif np.any(valid):
             h_tmp = h[valid]
             h_hi = float(h_tmp.max())
@@ -510,7 +518,7 @@ class StaticRoomElevationPrior:
             self.fit_shift_b > 0.025
             or self.fit_shift_b < -0.05
             or not (0.75 <= self.fit_power_gamma <= 1.50)
-            or self.floor_rel_mae > 0.08
+            or self.floor_rel_mae > self._rel_mae_max
         ):
             inl_rel *= 0.40
         conf_eff = conf * inl_rel
@@ -537,37 +545,41 @@ class StaticRoomElevationPrior:
             var_loc = 0.0
 
         prec_z = 1.0 / var_z
-        fuse_loc = (
-            use_loc
-            and self.floor_inlier_ratio >= 0.55
-            and self.fit_shift_b <= 0.025
-            and 0.75 <= self.fit_power_gamma <= 1.50
-            and self.floor_rel_mae <= 0.08
-        )
-        prec_loc = (1.0 / var_loc) if fuse_loc else 0.0
         log_ps: List[float] = []
         mus: List[float] = []
         vars_: List[float] = []
 
-        for m in active:
+        # Condition the normalized inlier mode prior on local q_z (without
+        # double-counting H_bg in the posterior precision or against pi_out).
+        n_act = len(active)
+        if use_loc and n_act > 1:
+            log_mw = []
+            for m in active:
+                sk = max(m.sigma_m, mode_sig_floor)
+                var_loc_tot = var_loc + sk * sk
+                dl = q_z - m.height_m
+                log_mw.append(
+                    math.log(max(m.weight, 1e-4))
+                    + q_conf * (-0.5 * ((dl * dl) / var_loc_tot + math.log(var_loc_tot)))
+                )
+            max_lmw = max(log_mw)
+            ew = [math.exp(v - max_lmw) for v in log_mw]
+            inv_sum_ew = 1.0 / sum(ew)
+        else:
+            ew = [max(m.weight, 1e-4) for m in active]
+            inv_sum_ew = 1.0 / sum_pi
+
+        for m, w_loc_k in zip(active, ew):
             hk = m.height_m
             sk = max(m.sigma_m, mode_sig_floor)
             var_mk = sk * sk
             var_tot = var_z + var_mk
             dz = z_pred - hk
-            pi_k = max(inlier_mass * (max(m.weight, 1e-4) / sum_pi), 1e-4)
+            pi_k = max(inlier_mass * (w_loc_k * inv_sum_ew), 1e-4)
             lp = math.log(pi_k) - 0.5 * ((dz * dz) / var_tot + math.log(var_tot))
-            if use_loc:
-                var_loc_tot = var_loc + var_mk
-                dl = q_z - hk
-                lp += q_conf * (-0.5 * ((dl * dl) / var_loc_tot + math.log(var_loc_tot)))
             prec_k = 1.0 / var_mk
-            if fuse_loc:
-                var_post_k = 1.0 / (prec_z + prec_k + prec_loc)
-                mu_post_k = var_post_k * (prec_z * z_pred + prec_k * hk + prec_loc * q_z)
-            else:
-                var_post_k = 1.0 / (prec_z + prec_k)
-                mu_post_k = var_post_k * (prec_z * z_pred + prec_k * hk)
+            var_post_k = 1.0 / (prec_z + prec_k)
+            mu_post_k = var_post_k * (prec_z * z_pred + prec_k * hk)
             log_ps.append(lp)
             mus.append(mu_post_k)
             vars_.append(var_post_k)
@@ -636,7 +648,7 @@ class StaticRoomElevationPrior:
             or self.fit_shift_b > 0.025
             or self.fit_shift_b < -0.05
             or not (0.75 <= self.fit_power_gamma <= 1.50)
-            or self.floor_rel_mae > 0.08
+            or self.floor_rel_mae > self._rel_mae_max
             or abs(self.floor_signed_bias) > 0.06
             or prior_q.h_iqr_m > 0.14
             or prior_q.confidence < 0.50
@@ -1286,18 +1298,42 @@ class StaticRoomElevationPrior:
             ids.append(1)
             fracs.append(n_floor / n_tot)
 
-        # Choose the support plane driving the lookup
-        sel_id = pid0
-        if sel_id < 1 and n_cnt > 1:
-            ch = counts[1:]
-            if int(ch.max()) > 0:
-                sel_id = int(np.argmax(ch)) + 1
+        # Choose the support plane driving the lookup without snapping elevated pid0==0 pixels down to floor
         h_win2 = self.elevation_map_m[y0:y1, x0:x1]
         z_win2 = self.depth_map_m[y0:y1, x0:x1]
+        sel_id = pid0
+        use_non_floor_only = False
+        if sel_id < 1:
+            if n_cnt > 2 and int(counts[2:].max()) >= 3:
+                sel_id = int(np.argmax(counts[2:])) + 2
+            else:
+                h_ctr_med = float(
+                    np.median(
+                        self.elevation_map_m[
+                            max(0, y - 1):min(H, y + 2),
+                            max(0, x - 1):min(W, x + 2),
+                        ]
+                    )
+                )
+                if n_cnt > 1 and int(counts[1]) >= 3 and h_ctr_med < 0.14:
+                    sel_id = 1
+                else:
+                    sel_id = 0
+                    use_non_floor_only = True
         if sel_id >= 1 and sel_id < n_cnt and int(counts[sel_id]) >= 3:
             m_sel = pw2 == sel_id
             h_flat = h_win2[m_sel]
             z_flat = z_win2[m_sel]
+        elif use_non_floor_only:
+            m_nf = pw2 != 1
+            if int(m_nf.sum()) >= 3:
+                h_flat = h_win2[m_nf]
+                z_flat = z_win2[m_nf]
+            else:
+                cy0, cy1 = max(0, y - 1), min(H, y + 2)
+                cx0, cx1 = max(0, x - 1), min(W, x + 2)
+                h_flat = self.elevation_map_m[cy0:cy1, cx0:cx1].ravel()
+                z_flat = self.depth_map_m[cy0:cy1, cx0:cx1].ravel()
         else:
             h_flat = h_win2.ravel()
             z_flat = z_win2.ravel()
@@ -1619,7 +1655,7 @@ class StaticRoomElevationPrior:
             )
             h_bg32 = h_bg.astype(np.float32)
             z_bg32 = z_bg.astype(np.float32)
-            valid_surface_mask = valid & (n_dot_r < -0.02) & (h_bg32 < (h_cam - 0.25))
+            valid_surface_mask = valid & (n_dot_r < -0.02) & (h_bg32 < max(0.30, h_cam - 0.12))
 
             pid_map, insts = cls._build_horizontal_plane_table(
                 h_bg32, z_bg32, hc, valid_surface_mask, Ka, n,
@@ -1673,6 +1709,7 @@ class StaticRoomElevationPrior:
                         break
                     n_fl = cand_ms / nrm_ms
 
+        # R_nrm rotates normals only so unrotated P stays aligned with calibrated pinhole rays
         R_nrm = _rodrigues_align_normals(n_fl, n)
         N_al = np.einsum("ij,hwj->hwi", R_nrm, n_or_v)
         hc_all = np.where(valid, np.clip(np.sum(N_al * n, axis=-1), 0.0, 1.0), 0.0)
@@ -1691,52 +1728,90 @@ class StaticRoomElevationPrior:
         Z_fl = -h_cam / denom_fl
         P_fl = Z_fl[..., None] * ray  # ray = [(u-cx)/fx, (v-cy)/fy, 1.0], NOT unit ray
 
-        # 3. Weighted Huber-IRLS 4-DOF 3D scale + translation (s, t) on S_fl (3 iters, delta=0.05)
-        P_src = P[S_fl]
-        P_dst = P_fl[S_fl]
-        z_fl_s = Z_fl[S_fl]
-        z_ref = np.maximum(z_fl_s, 0.5)
-        w0 = 1.0 / z_ref
-        w = w0.copy()
-        s_fit = 1.0
-        t_fit = np.zeros(3, dtype=np.float64)
-        for _ in range(3):
-            wn = w / max(float(w.sum()), 1e-12)
-            mu_s = (wn[:, None] * P_src).sum(axis=0)
-            mu_d = (wn[:, None] * P_dst).sum(axis=0)
-            ds = P_src - mu_s
-            dd = P_dst - mu_d
-            denom_s = float((wn * np.sum(ds * ds, axis=1)).sum())
-            num_s = float((wn * np.sum(ds * dd, axis=1)).sum())
-            s_fit = max(num_s / max(denom_s, 1e-12), 0.05)
-            t_fit = mu_d - s_fit * mu_s
-            err = np.linalg.norm(s_fit * P_src + t_fit - P_dst, axis=1) / z_ref
-            w = w0 * np.minimum(1.0, 0.05 / np.maximum(err, 1e-9))
+        def _fit_huber_4dof(mask_fl: np.ndarray):
+            P_src = P[mask_fl]
+            P_dst = P_fl[mask_fl]
+            z_fl_s = Z_fl[mask_fl]
+            z_ref = np.maximum(z_fl_s, 0.5)
+            w0 = 1.0 / z_ref
+            w = w0.copy()
+            sf = 1.0
+            tf = np.zeros(3, dtype=np.float64)
+            for _ in range(3):
+                wn = w / max(float(w.sum()), 1e-12)
+                mu_s = (wn[:, None] * P_src).sum(axis=0)
+                mu_d = (wn[:, None] * P_dst).sum(axis=0)
+                ds = P_src - mu_s
+                dd = P_dst - mu_d
+                denom_s = float((wn * np.sum(ds * ds, axis=1)).sum())
+                num_s = float((wn * np.sum(ds * dd, axis=1)).sum())
+                sf = max(num_s / max(denom_s, 1e-12), 0.05)
+                tf = mu_d - sf * mu_s
+                err = np.linalg.norm(sf * P_src + tf - P_dst, axis=1) / z_ref
+                w = w0 * np.minimum(1.0, 0.05 / np.maximum(err, 1e-9))
+            Pc = sf * P + tf[None, None, :]
+            Z_dir = np.clip(Pc[..., 2][mask_fl], 0.2, 100.0)
+            inv_dir = 1.0 / Z_dir
+            inv_fl = 1.0 / np.maximum(z_fl_s, 1e-6)
+            re = (inv_dir - inv_fl) / inv_fl
+            ar = np.abs(re)
+            mi = ar <= 0.08
+            ir = float(mi.mean())
+            if mi.any():
+                rm = float(np.median(ar[mi]))
+                bi = float(np.median(re[mi]))
+            else:
+                rm = float(np.median(ar))
+                bi = float(np.median(re))
+            return sf, tf, Pc, ir, rm, bi
 
-        # 4. Calibrated elevation map H_bg, ray-consistent Z_bg, and floor fit quality
-        P_cal = s_fit * P + t_fit[None, None, :]
+        # 3. Weighted Huber-IRLS 4-DOF 3D scale + translation (s, t) on S_fl (3 iters, delta=0.05)
+        s_fit, t_fit, P_cal, inl_ratio, rel_mae, bias = _fit_huber_4dof(S_fl)
+
+        # 3b. Cluttered-room Asymmetric Floor-Envelope rescue along MoGe floor normal n_fl:
+        # When elevated horizontal furniture (beds, tables, counters in cluttered rooms like NYUv2)
+        # contaminates S_fl (inl_ratio < 0.70), lock onto the lowest horizontal plane via
+        # d_fl = -(P . n_fl). Accept the rescued fit only if the excluded pixels are predominantly
+        # genuine elevated surfaces (h_raw > 0.20 m) and floor fit quality improves clearly,
+        # preserving exact quality-gating on warped textureless corridors.
+        if inl_ratio < 0.70:
+            # Measure floor distance on shift-removed P_cal along n (invariant to MoGe-2 shift t)
+            d_fl_map = -(P_cal[..., 0] * n[0] + P_cal[..., 1] * n[1] + P_cal[..., 2] * n[2])
+            d_s_all = d_fl_map[S_fl]
+            d_pos = d_s_all[d_s_all > 0.05]
+            if d_pos.size >= 30:
+                sub = d_pos.size // 16000 + 1
+                d_sub = d_pos[::sub]
+                qs = np.quantile(d_sub, np.linspace(0.05, 0.99, 192))
+                rel_diff = (d_sub[None, :] - qs[:, None]) / np.maximum(qs[:, None], 1e-6)
+                env_score = (np.abs(rel_diff) <= 0.06).sum(axis=1) - 2.5 * (rel_diff > 0.06).sum(axis=1)
+                d_floor_star = float(qs[int(np.argmax(env_score))])
+                S_fl_env = S_fl & (np.abs(d_fl_map - d_floor_star) <= max(0.08 * d_floor_star, 0.05))
+                min_env_px = max(30, int(0.15 * int(S_fl.sum())))
+                if int(S_fl_env.sum()) >= min_env_px:
+                    sf_e, tf_e, Pc_e, ir_e, rm_e, bi_e = _fit_huber_4dof(S_fl_env)
+                    h_raw_e = h_cam + (Pc_e[..., 0] * n[0] + Pc_e[..., 1] * n[1] + Pc_e[..., 2] * n[2])
+                    excl = S_fl & (~S_fl_env)
+                    excl_elev_frac = float((h_raw_e[excl] > 0.20).mean()) if excl.any() else 0.0
+                    if (
+                        (ir_e > inl_ratio + 0.12)
+                        and (rm_e <= 0.035)
+                        and (excl_elev_frac >= 0.50)
+                        and (0.25 * s_fit <= sf_e <= 4.0 * s_fit)
+                    ):
+                        s_fit, t_fit, P_cal, inl_ratio, rel_mae, bias = sf_e, tf_e, Pc_e, ir_e, rm_e, bi_e
+
+        # 4. Calibrated elevation map H_bg and orthogonal ray-projected Z_bg:
+        #    Z_proj = argmin_Z ||Z * ray - P_cal||_2^2 = (P_cal . ray) / (ray . ray)
+        #    stays ray-consistent without dividing by n_dot_r (no 1/|denom| grazing-ray blowup).
         h_raw = h_cam + (P_cal[..., 0] * n[0] + P_cal[..., 1] * n[1] + P_cal[..., 2] * n[2])
         h_bg = np.where(valid, np.clip(h_raw, 0.0, max(0.1, h_cam - 0.10)), 0.0)
-        z_ray = (h_cam - h_bg) / np.maximum(-n_dot_r, 0.02)
-        z_bg = np.clip(np.where(n_dot_r < -0.02, z_ray, P_cal[..., 2]), 0.4, 35.0)
-
-        Z_dir = np.clip(P_cal[..., 2][S_fl], 0.2, 100.0)
-        inv_dir = 1.0 / Z_dir
-        inv_fl = 1.0 / np.maximum(z_fl_s, 1e-6)
-        rel_err = (inv_dir - inv_fl) / inv_fl
-        abs_rel = np.abs(rel_err)
-        m_in = abs_rel <= 0.08
-        inl_ratio = float(m_in.mean())
-        if m_in.any():
-            rel_mae = float(np.median(abs_rel[m_in]))
-            bias = float(np.median(rel_err[m_in]))
-        else:
-            rel_mae = float(np.median(abs_rel))
-            bias = float(np.median(rel_err))
+        z_proj = np.sum(P_cal * ray, axis=-1) / np.sum(ray * ray, axis=-1)
+        z_bg = np.clip(z_proj, 0.4, 35.0)
 
         h_bg32 = h_bg.astype(np.float32)
         z_bg32 = z_bg.astype(np.float32)
-        valid_surface_mask = valid & (n_dot_r < -0.02) & (h_bg32 < (h_cam - 0.25))
+        valid_surface_mask = valid & (n_dot_r < -0.02) & (h_bg32 < max(0.30, h_cam - 0.12))
 
         # 5. Horizontal plane table using rotated hc_all
         pid_map, insts = cls._build_horizontal_plane_table(

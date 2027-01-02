@@ -20,6 +20,9 @@ class AnisotropicFilterConfig:
     max_huber_scale: float = 16.0
     min_cov_eig: float = 1e-6
     isotropic_r_ablation: bool = False
+    mode_switch_sigma_n_m: float = 0.80
+    mode_switch_sigma_ray_rel: float = 0.35
+    mode_switch_sigma_ray_min_m: float = 0.75
 
 
 @dataclass
@@ -227,7 +230,7 @@ def build_full_rank_measurement_cov(
                     2.5,
                 )
             )
-            if elev_source == "elev_direct_depth":
+            if elev_source in ("elev_direct_depth", "elev_static_prior_depth"):
                 sigma_r_elev = sigma_r_direct
             else:
                 sigma_r_elev = float(
@@ -294,6 +297,12 @@ class Anisotropic3DInformationFilter:
         self._pending_count = 0
         self._pending_z: Optional[np.ndarray] = None
         self._pending_R: Optional[np.ndarray] = None
+        self._last_is_elev: Optional[bool] = None
+
+    @staticmethod
+    def _is_elevated_source(src: str) -> bool:
+        s = str(src or "").lower()
+        return ("elev" in s or s == "depth_fallback") and ("floor" not in s)
 
     @property
     def state_xyz(self) -> Optional[np.ndarray]:
@@ -348,6 +357,7 @@ class Anisotropic3DInformationFilter:
         )
         B_cur = _build_ray_basis(z, n)
 
+        is_elev = self._is_elevated_source(src)
         if self._x is None:
             self._x = z.copy()
             self._P = R.copy()
@@ -355,6 +365,7 @@ class Anisotropic3DInformationFilter:
             self._pending_count = 0
             self._pending_z = None
             self._pending_R = None
+            self._last_is_elev = is_elev
             return self._output(z, R, 0.0, 1.0, 1.0, 1.0, src)
 
         Q = build_anisotropic_process_cov(
@@ -368,6 +379,17 @@ class Anisotropic3DInformationFilter:
         else:
             P_rot = self._P
         P_pred = ensure_spd(P_rot + Q, self.cfg.min_cov_eig)
+        # Rank-2 manifold-switch jump covariance in span(n, r_hat) for rapid floor <-> elev convergence
+        if self._last_is_elev is not None and is_elev != self._last_is_elev:
+            r_norm = float(np.linalg.norm(z))
+            r_hat = z / max(r_norm, 1e-6)
+            s_n = float(self.cfg.mode_switch_sigma_n_m)
+            s_r = max(
+                float(self.cfg.mode_switch_sigma_ray_min_m),
+                float(self.cfg.mode_switch_sigma_ray_rel) * r_norm,
+            )
+            Q_switch = (s_n * s_n) * np.outer(n, n) + (s_r * s_r) * np.outer(r_hat, r_hat)
+            P_pred = ensure_spd(P_pred + Q_switch, self.cfg.min_cov_eig)
 
         y = z - self._x
         S = 0.5 * (P_pred + R + P_pred.T + R.T)
@@ -408,6 +430,7 @@ class Anisotropic3DInformationFilter:
                 self._pending_count = 0
                 self._pending_z = None
                 self._pending_R = None
+                self._last_is_elev = is_elev
                 return self._output(z, R, d_mahal, 1.0, 1.0, 1.0, src)
 
             self._P = ensure_spd(self._P + Q, self.cfg.min_cov_eig)
@@ -451,6 +474,7 @@ class Anisotropic3DInformationFilter:
         self._x = x_new
         self._P = P_new
         self._B_prev = B_cur
+        self._last_is_elev = is_elev
         return self._output(
             x_new, P_new, d_mahal, huber_scale, k_lat, k_depth, src
         )

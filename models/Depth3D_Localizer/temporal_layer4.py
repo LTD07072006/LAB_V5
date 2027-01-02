@@ -73,6 +73,7 @@ class Layer1Detection:
     ky: float
     kpt_vis: float = 1.0
     cov_2d_px: Optional[np.ndarray] = None
+    dsnt_ood_bias_xy: Optional[Tuple[float, float]] = None
 
 
 @dataclass
@@ -171,6 +172,23 @@ class Layer4Config:
     mahal_3d_hard_reject: float = 8.0
     mahal_3d_reg_m: float = 0.20
     mahal_3d_miss_q_m: float = 0.15
+
+    @classmethod
+    def production_cctv(
+        cls,
+        calib_cov: Optional[np.ndarray] = None,
+        enable_p9_smoke_recall: bool = True,
+        **overrides,
+    ) -> "Layer4Config":
+        """Recommended production preset enabling 3D Mahalanobis matching (and optional P9 guards)."""
+        kw = dict(
+            calib_cov=calib_cov,
+            enable_3d_mahal_matching=True,
+            enable_dual_threshold=bool(enable_p9_smoke_recall),
+            enable_smoke_core_veto=bool(enable_p9_smoke_recall),
+        )
+        kw.update(overrides)
+        return cls(**kw)
 
 
 def bbox_iou(a: Sequence[float], b: Sequence[float]) -> float:
@@ -507,6 +525,7 @@ class _FireTrack:
         use_temporal_filter: bool,
         frame_bgr: Optional[np.ndarray] = None,
         dist_coeffs: Optional[Sequence[float]] = None,
+        dt_frames: Optional[int] = None,
     ) -> Tuple[Optional[CCTVLocation3D], Optional[np.ndarray]]:
         if self.localizer is None or image_size is None:
             return None, None
@@ -523,7 +542,8 @@ class _FireTrack:
             self.localizer.dist_coeffs = np.asarray(dist_coeffs, dtype=np.float64).reshape(-1)
 
         # Step 1: Run Layer 3 localization (with closed-loop Sigma_2D if provided by DSNT!)
-        dt_sec = max(1, self.misses + 1) / max(self.cfg.fps, 1e-3)
+        steps = max(1, int(dt_frames)) if dt_frames is not None else max(1, self.misses + 1)
+        dt_sec = steps / max(self.cfg.fps, 1e-3)
         res = self.localizer.localize(
             det.kx,
             det.ky,
@@ -543,8 +563,7 @@ class _FireTrack:
             C = np.asarray(camera_position, dtype=np.float64)
             xyz_world = R.T @ res.xyz_cam + C
             if self.last_xyz_world is not None and self.cfg.fps > 0:
-                dt = max(1, self.misses + 1) / self.cfg.fps
-                self.velocity_3d_mps = (xyz_world - self.last_xyz_world) / dt
+                self.velocity_3d_mps = (xyz_world - self.last_xyz_world) / dt_sec
             self.last_xyz_world = xyz_world
 
         self.last_loc_3d = res
@@ -564,6 +583,7 @@ class _FireTrack:
         is_first: bool = False,
         dist_coeffs: Optional[Sequence[float]] = None,
     ) -> Layer4TrackOutput:
+        missed_before = int(self.misses)
         if not is_first:
             self.last_det = det
             self.last_seen_frame = frame_idx
@@ -629,27 +649,43 @@ class _FireTrack:
             and self.hits >= self.cfg.static_min_frames
             and det.conf <= self.cfg.static_max_conf
         ):
-            if self.flicker.is_static_like:
+            geom_flare = (
+                self.flicker.bbox_std_norm >= self.cfg.static_rescue_bbox_thr
+                or self.flicker.top_edge_jitter_norm >= self.cfg.static_rescue_bbox_thr
+            )
+            if len(self.roi_hist) < 2:
+                # Hold static state across roi_hist.clear() unless geometry alone flares strongly
+                if self.state in (TrackState.STATIC_SUSPECT, TrackState.REJECTED_STATIC) and geom_flare:
+                    self.static_streak = 0
+                    if self.hits >= self.cfg.min_hits:
+                        self.state = TrackState.CONFIRMED
+            elif self.flicker.is_static_like:
                 self.static_streak += 1
                 if self.static_streak >= (self.cfg.static_reject_frames - self.cfg.static_min_frames + 1):
                     self.state = TrackState.REJECTED_STATIC
                 elif self.state == TrackState.CONFIRMED:
                     self.state = TrackState.STATIC_SUSPECT
             else:
-                # Schmitt-trigger hysteresis: require clear flare/motion to rescue REJECTED_STATIC
+                # Schmitt-trigger hysteresis: require clear flare/motion to rescue REJECTED_STATIC / STATIC_SUSPECT
                 strong_flare = (
                     self.flicker.excess_flicker_mad >= self.cfg.static_rescue_mad_thr
-                    or self.flicker.bbox_std_norm >= self.cfg.static_rescue_bbox_thr
-                    or self.flicker.top_edge_jitter_norm >= self.cfg.static_rescue_bbox_thr
+                    or geom_flare
                 )
                 if self.state == TrackState.REJECTED_STATIC:
                     if strong_flare:
                         self.static_streak = 0
                         self.state = TrackState.CONFIRMED
+                elif self.state == TrackState.STATIC_SUSPECT:
+                    if strong_flare:
+                        self.static_streak = 0
+                        if self.hits >= self.cfg.min_hits:
+                            self.state = TrackState.CONFIRMED
+                    else:
+                        self.static_streak = max(0, self.static_streak - 1)
+                        if self.static_streak == 0 and self.hits >= self.cfg.min_hits:
+                            self.state = TrackState.CONFIRMED
                 else:
                     self.static_streak = 0
-                    if self.state == TrackState.STATIC_SUSPECT and self.hits >= self.cfg.min_hits:
-                        self.state = TrackState.CONFIRMED
 
         # Determine routing & 3D localization
         confirmed = self.state == TrackState.CONFIRMED
@@ -666,7 +702,7 @@ class _FireTrack:
                 self.localizer.reset_track()
             self._localize_3d(
                 p_det, p_sz, p_K, p_n, p_h, p_R, p_C,
-                use_temporal_filter=True, frame_bgr=p_bgr, dist_coeffs=p_dist,
+                use_temporal_filter=True, frame_bgr=p_bgr, dist_coeffs=p_dist, dt_frames=1,
             )
             self._provisional_obs = None
 
@@ -677,6 +713,7 @@ class _FireTrack:
                 use_temporal_filter=confirmed,
                 frame_bgr=frame_bgr,
                 dist_coeffs=dist_coeffs,
+                dt_frames=max(1, missed_before + 1),
             )
             if provisional:
                 self._provisional_obs = (
@@ -880,6 +917,7 @@ class Layer4TemporalEngine:
         R_world_to_camera: Optional[np.ndarray] = None,
         camera_position: Optional[np.ndarray] = None,
         dist_coeffs: Optional[Sequence[float]] = None,
+        scan_skipped: bool = False,
     ) -> List[Layer4TrackOutput]:
         """Process one CCTV frame and return outputs for all active tracks."""
         self.frame_idx += 1
@@ -918,22 +956,44 @@ class Layer4TemporalEngine:
                 if not ok_core:
                     self.smoke_core_vetoed_total += 1
                     continue
-            if self.pfire_corrector is not None and image_size is not None:
-                kx, ky, _ = self.pfire_corrector.correct(kx, ky, d.box_xyxy, image_size)
-            elif self.cfg.enable_pfire_footprint_clamp:
-                kx, ky, _ = clamp_pfire_to_footprint(kx, ky, d.box_xyxy, bottom_ratio=self.cfg.pfire_bottom_ratio)
             cov_2d = d.cov_2d_px
+            ood_bias = d.dsnt_ood_bias_xy
+            dsnt_mu_xy: Optional[Tuple[float, float]] = None
+            dsnt_refined = False
             if cov_2d is None and self.dsnt_estimator is not None and frame_bgr is not None:
                 u_res = self.dsnt_estimator.estimate(frame_bgr, d.box_xyxy, kx, ky)
                 if u_res is not None:
                     cov_2d = u_res.cov_2d_px
+                    dsnt_mu_xy = (float(u_res.mu_u), float(u_res.mu_v))
                     if u_res.refinement_applied:
-                        rx, ry = u_res.refined_xy
-                        kx = float(np.clip(rx, d.box_xyxy[0], d.box_xyxy[2]))
-                        ky = float(np.clip(ry, d.box_xyxy[1], d.box_xyxy[3]))
+                        kx, ky = float(u_res.refined_xy[0]), float(u_res.refined_xy[1])
+                        dsnt_refined = True
+            if dsnt_refined:
+                if self.cfg.enable_pfire_footprint_clamp:
+                    kx, ky, _ = clamp_pfire_to_footprint(
+                        kx, ky, d.box_xyxy, bottom_ratio=self.cfg.pfire_bottom_ratio
+                    )
+                    if image_size is not None:
+                        kx = float(np.clip(kx, 0.0, max(0.0, float(image_size[0]) - 1.0)))
+                        ky = float(np.clip(ky, 0.0, max(0.0, float(image_size[1]) - 1.0)))
+                else:
+                    kx = float(np.clip(kx, d.box_xyxy[0], d.box_xyxy[2]))
+                    ky = float(np.clip(ky, d.box_xyxy[1], d.box_xyxy[3]))
+            elif self.pfire_corrector is not None and image_size is not None:
+                kx, ky, _ = self.pfire_corrector.correct(kx, ky, d.box_xyxy, image_size)
+            elif self.cfg.enable_pfire_footprint_clamp:
+                kx, ky, _ = clamp_pfire_to_footprint(kx, ky, d.box_xyxy, bottom_ratio=self.cfg.pfire_bottom_ratio)
+            if dsnt_mu_xy is not None:
+                ood_bias = (dsnt_mu_xy[0] - float(kx), dsnt_mu_xy[1] - float(ky))
             conditioned_dets.append(
                 Layer1Detection(
-                    box_xyxy=list(d.box_xyxy), conf=d.conf, kx=kx, ky=ky, kpt_vis=d.kpt_vis, cov_2d_px=cov_2d
+                    box_xyxy=list(d.box_xyxy),
+                    conf=d.conf,
+                    kx=kx,
+                    ky=ky,
+                    kpt_vis=d.kpt_vis,
+                    cov_2d_px=cov_2d,
+                    dsnt_ood_bias_xy=ood_bias,
                 )
             )
         detections = conditioned_dets
@@ -952,10 +1012,15 @@ class Layer4TemporalEngine:
                 high_dets, self.tracks, self.cfg.iou_threshold, self.cfg.kpt_dist_diag_ratio, cfg=self.cfg
             )
 
-            # Pass 2: match low-confidence detections ONLY against unmatched CANDIDATE/CONFIRMED tracks
+            # Pass 2: match low-confidence detections against unmatched active/static tracks
             low_cand_indices = [
                 ti for ti in unmatched_t
-                if self.tracks[ti].state in (TrackState.CANDIDATE, TrackState.CONFIRMED)
+                if self.tracks[ti].state in (
+                    TrackState.CANDIDATE,
+                    TrackState.CONFIRMED,
+                    TrackState.STATIC_SUSPECT,
+                    TrackState.REJECTED_STATIC,
+                )
             ]
             low_cand_tracks = [self.tracks[ti] for ti in low_cand_indices]
             matches_low_local, _unmatched_ld, _unmatched_lct = _match_detections_to_tracks(
@@ -995,7 +1060,11 @@ class Layer4TemporalEngine:
 
             # 3. Mark remaining unmatched tracks as missed / coasting / lost
             for ti in still_unmatched_t:
-                coast_out = self.tracks[ti].mark_missed()
+                trk = self.tracks[ti]
+                if scan_skipped and trk.state in (TrackState.STATIC_SUSPECT, TrackState.REJECTED_STATIC):
+                    trk.age += 1
+                    continue
+                coast_out = trk.mark_missed()
                 if coast_out is not None:
                     outputs.append(coast_out)
         else:
@@ -1025,7 +1094,11 @@ class Layer4TemporalEngine:
 
             # 3. Mark unmatched tracks as missed / coasting / lost
             for ti in unmatched_t:
-                coast_out = self.tracks[ti].mark_missed()
+                trk = self.tracks[ti]
+                if scan_skipped and trk.state in (TrackState.STATIC_SUSPECT, TrackState.REJECTED_STATIC):
+                    trk.age += 1
+                    continue
+                coast_out = trk.mark_missed()
                 if coast_out is not None:
                     outputs.append(coast_out)
 

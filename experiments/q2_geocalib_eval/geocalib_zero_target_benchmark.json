@@ -1,0 +1,564 @@
+{
+  "elapsed_sec": 273.46,
+  "phong1": {
+    "gt_9corner": {
+      "f_px": 1449.51,
+      "k1": -0.23851,
+      "pitch_deg": 44.4,
+      "roll_deg": -0.15,
+      "h_cam_pnp_m": 1.9296,
+      "h_cam_tape_m": 1.905
+    },
+    "geocalib_raw": {
+      "pinhole_mode_a": {
+        "method": "geocalib",
+        "mode": "mode_a_tape",
+        "weights": "pinhole",
+        "camera_model": "pinhole",
+        "image_size": [
+          1920,
+          1080
+        ],
+        "K": [
+          [
+            2016.9293212890625,
+            0.0,
+            960.0
+          ],
+          [
+            0.0,
+            2016.9293212890625,
+            540.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "dist": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "f_px": 2016.9293212890625,
+        "fy_px": 2016.9293212890625,
+        "k1": 0.0,
+        "k2": 0.0,
+        "fov_h_deg": 50.90619328665424,
+        "n_cam": [
+          -0.01372552755819198,
+          -0.846231519928761,
+          -0.532638549649111
+        ],
+        "pitch_deg": 32.18390495607909,
+        "pitch_raw_deg": 32.18390495607909,
+        "roll_deg": -0.9292325220657035,
+        "height_m": 1.905,
+        "C_w": [
+          0.0,
+          0.0,
+          1.905
+        ],
+        "sigma_pitch_rad": 0.06861855834722519,
+        "sigma_roll_rad": 0.035865046083927155,
+        "sigma_pitch_deg": 3.931553789568189,
+        "sigma_roll_deg": 2.054915772651227,
+        "sigma_f_px": 246.39016723632812,
+        "sigma_vfov_rad": 0.08632072806358337,
+        "sigma_height_m": 0.03,
+        "calib_cov": [
+          [
+            0.004708506549651548,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0012863015306022185,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.05505709310463278
+          ]
+        ],
+        "auto_hcam_est_m": null,
+        "auto_hcam_sigma_m": null,
+        "auto_hcam_diag": null,
+        "h_sanity_rel_diff": null,
+        "h_sanity_warn": false,
+        "infer_time_sec": 14.12050660001114
+      },
+      "distorted_mode_a": {
+        "method": "geocalib",
+        "mode": "mode_a_tape",
+        "weights": "distorted",
+        "camera_model": "simple_radial",
+        "image_size": [
+          1920,
+          1080
+        ],
+        "K": [
+          [
+            1798.7508544921875,
+            0.0,
+            960.0
+          ],
+          [
+            0.0,
+            1798.750732421875,
+            540.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "dist": [
+          -0.29700058698654175,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "f_px": 1798.7508544921875,
+        "fy_px": 1798.750732421875,
+        "k1": -0.29700058698654175,
+        "k2": 0.0,
+        "fov_h_deg": 56.17801168177737,
+        "n_cam": [
+          0.002565978137254035,
+          -0.8228845135978766,
+          -0.5682028625737335
+        ],
+        "pitch_deg": 34.62500073743668,
+        "pitch_raw_deg": 34.62500073743668,
+        "roll_deg": 0.17866327369076182,
+        "height_m": 1.905,
+        "C_w": [
+          0.0,
+          0.0,
+          1.905
+        ],
+        "sigma_pitch_rad": 0.1114918440580368,
+        "sigma_roll_rad": 0.04061749950051308,
+        "sigma_pitch_deg": 6.3880121146562345,
+        "sigma_roll_deg": 2.3272112957541284,
+        "sigma_f_px": 293.2983093261719,
+        "sigma_vfov_rad": 0.12700767815113068,
+        "sigma_height_m": 0.03,
+        "calib_cov": [
+          [
+            0.012430431291461597,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.00164978126567418,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.09738661103262423
+          ]
+        ],
+        "auto_hcam_est_m": null,
+        "auto_hcam_sigma_m": null,
+        "auto_hcam_diag": null,
+        "h_sanity_rel_diff": null,
+        "h_sanity_warn": false,
+        "infer_time_sec": 16.260206800012384
+      },
+      "distorted_mode_b": {
+        "method": "geocalib",
+        "mode": "mode_b_auto_hcam",
+        "weights": "distorted",
+        "camera_model": "simple_radial",
+        "image_size": [
+          1920,
+          1080
+        ],
+        "K": [
+          [
+            1814.5211181640625,
+            0.0,
+            960.0
+          ],
+          [
+            0.0,
+            1814.5208740234375,
+            540.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "dist": [
+          -0.3078514635562897,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "f_px": 1814.5211181640625,
+        "fy_px": 1814.5208740234375,
+        "k1": -0.3078514635562897,
+        "k2": 0.0,
+        "fov_h_deg": 55.76351931051187,
+        "n_cam": [
+          1.849980496303436e-05,
+          -0.8226478753390362,
+          -0.5685512051327718
+        ],
+        "pitch_deg": 34.64925855182805,
+        "pitch_raw_deg": 34.64925855182805,
+        "roll_deg": 0.0012884744224028097,
+        "height_m": 2.481495513643624,
+        "C_w": [
+          0.0,
+          0.0,
+          2.481495513643624
+        ],
+        "sigma_pitch_rad": 0.11150532215833664,
+        "sigma_roll_rad": 0.04107291251420975,
+        "sigma_pitch_deg": 6.388784352919269,
+        "sigma_roll_deg": 2.3533045393742813,
+        "sigma_f_px": 298.6828918457031,
+        "sigma_vfov_rad": 0.12728308141231537,
+        "sigma_height_m": 0.19851964109148992,
+        "calib_cov": [
+          [
+            0.01243343686963444,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0016869841423999277,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.20625905617190707
+          ]
+        ],
+        "auto_hcam_est_m": 2.481495513643624,
+        "auto_hcam_sigma_m": 0.19851964109148992,
+        "auto_hcam_diag": {
+          "n_candidates": 886531,
+          "n_inliers": 3622,
+          "inlier_frac": 0.44937965260545903,
+          "used_normals": true,
+          "mad_m": 0.044142667357544324,
+          "q55_m": 2.4244250949079693,
+          "q98_m": 2.536209146313311
+        },
+        "h_sanity_rel_diff": null,
+        "h_sanity_warn": false,
+        "infer_time_sec": 21.70056779999868
+      }
+    },
+    "localization_eval": [
+      {
+        "variant": "9-Corner Tile Self-Calib (GT baseline)",
+        "h_cam_used_m": 1.9296,
+        "floor_9pt_mae_m": 0.0013,
+        "floor_9pt_conf95_pct": 100.0,
+        "floor_9pt_med_vol_m3": 0.00107,
+        "aruco_3pt_mae_m": 0.1602,
+        "aruco_3pt_abs_dh_mae_m": 0.1075,
+        "aruco_3pt_conf95_pct": 66.7,
+        "aruco_3pt_med_vol_m3": 0.0026,
+        "all_12pt_mae_m": 0.041,
+        "all_12pt_conf95_pct": 91.7,
+        "per_aruco": [
+          {
+            "label": "blue_stool_fire_pos",
+            "z_gt_m": 0.3,
+            "z_elev_pred_m": 0.3167,
+            "err_3d_cam_m": 0.0538,
+            "conformal_95_hit": true,
+            "conformal_vol_m3": 0.0026,
+            "source": "elev_static_prior"
+          },
+          {
+            "label": "metal_stool_back",
+            "z_gt_m": 0.7,
+            "z_elev_pred_m": 0.63,
+            "err_3d_cam_m": 0.1055,
+            "conformal_95_hit": true,
+            "conformal_vol_m3": 0.00534,
+            "source": "elev_static_prior"
+          },
+          {
+            "label": "metal_stool_front",
+            "z_gt_m": 0.7,
+            "z_elev_pred_m": 0.4641,
+            "err_3d_cam_m": 0.3214,
+            "conformal_95_hit": false,
+            "conformal_vol_m3": 0.00256,
+            "source": "elev_static_prior"
+          }
+        ]
+      },
+      {
+        "variant": "GeoCalib Pinhole + Tape h_cam (Mode A)",
+        "h_cam_used_m": 1.905,
+        "floor_9pt_mae_m": 0.6655,
+        "floor_9pt_conf95_pct": 100.0,
+        "floor_9pt_med_vol_m3": 0.31408,
+        "aruco_3pt_mae_m": 0.8171,
+        "aruco_3pt_abs_dh_mae_m": 0.1423,
+        "aruco_3pt_conf95_pct": 0.0,
+        "aruco_3pt_med_vol_m3": 0.08618,
+        "all_12pt_mae_m": 0.7034,
+        "all_12pt_conf95_pct": 75.0,
+        "per_aruco": [
+          {
+            "label": "blue_stool_fire_pos",
+            "z_gt_m": 0.3,
+            "z_elev_pred_m": 0.3329,
+            "err_3d_cam_m": 0.6397,
+            "conformal_95_hit": false,
+            "conformal_vol_m3": 0.08618,
+            "source": "elev_static_prior"
+          },
+          {
+            "label": "metal_stool_back",
+            "z_gt_m": 0.7,
+            "z_elev_pred_m": 0.6622,
+            "err_3d_cam_m": 0.7834,
+            "conformal_95_hit": false,
+            "conformal_vol_m3": 0.1202,
+            "source": "elev_static_prior"
+          },
+          {
+            "label": "metal_stool_front",
+            "z_gt_m": 0.7,
+            "z_elev_pred_m": 0.3437,
+            "err_3d_cam_m": 1.0282,
+            "conformal_95_hit": false,
+            "conformal_vol_m3": 0.0549,
+            "source": "elev_static_prior"
+          }
+        ]
+      },
+      {
+        "variant": "GeoCalib Distorted + Tape h_cam (Mode A)",
+        "h_cam_used_m": 1.905,
+        "floor_9pt_mae_m": 0.4588,
+        "floor_9pt_conf95_pct": 100.0,
+        "floor_9pt_med_vol_m3": 0.65413,
+        "aruco_3pt_mae_m": 0.5738,
+        "aruco_3pt_abs_dh_mae_m": 0.1187,
+        "aruco_3pt_conf95_pct": 66.7,
+        "aruco_3pt_med_vol_m3": 0.14168,
+        "all_12pt_mae_m": 0.4876,
+        "all_12pt_conf95_pct": 91.7,
+        "per_aruco": [
+          {
+            "label": "blue_stool_fire_pos",
+            "z_gt_m": 0.3,
+            "z_elev_pred_m": 0.3588,
+            "err_3d_cam_m": 0.4111,
+            "conformal_95_hit": true,
+            "conformal_vol_m3": 0.14168,
+            "source": "elev_static_prior"
+          },
+          {
+            "label": "metal_stool_back",
+            "z_gt_m": 0.7,
+            "z_elev_pred_m": 0.697,
+            "err_3d_cam_m": 0.5544,
+            "conformal_95_hit": true,
+            "conformal_vol_m3": 0.18998,
+            "source": "elev_static_prior"
+          },
+          {
+            "label": "metal_stool_front",
+            "z_gt_m": 0.7,
+            "z_elev_pred_m": 0.4057,
+            "err_3d_cam_m": 0.7558,
+            "conformal_95_hit": false,
+            "conformal_vol_m3": 0.07865,
+            "source": "elev_static_prior"
+          }
+        ]
+      },
+      {
+        "variant": "GeoCalib Distorted + MoGe-2 Auto-h_cam (Mode B)",
+        "h_cam_used_m": 2.4815,
+        "floor_9pt_mae_m": 1.3221,
+        "floor_9pt_conf95_pct": 100.0,
+        "floor_9pt_med_vol_m3": 1.56381,
+        "aruco_3pt_mae_m": 1.3737,
+        "aruco_3pt_abs_dh_mae_m": 0.1784,
+        "aruco_3pt_conf95_pct": 66.7,
+        "aruco_3pt_med_vol_m3": 0.40506,
+        "all_12pt_mae_m": 1.335,
+        "all_12pt_conf95_pct": 91.7,
+        "per_aruco": [
+          {
+            "label": "blue_stool_fire_pos",
+            "z_gt_m": 0.3,
+            "z_elev_pred_m": 0.4617,
+            "err_3d_cam_m": 1.2737,
+            "conformal_95_hit": true,
+            "conformal_vol_m3": 0.40506,
+            "source": "elev_static_prior"
+          },
+          {
+            "label": "metal_stool_back",
+            "z_gt_m": 0.7,
+            "z_elev_pred_m": 0.899,
+            "err_3d_cam_m": 1.3856,
+            "conformal_95_hit": true,
+            "conformal_vol_m3": 0.46553,
+            "source": "elev_static_prior"
+          },
+          {
+            "label": "metal_stool_front",
+            "z_gt_m": 0.7,
+            "z_elev_pred_m": 0.5254,
+            "err_3d_cam_m": 1.4617,
+            "conformal_95_hit": false,
+            "conformal_vol_m3": 0.21673,
+            "source": "elev_static_prior"
+          }
+        ]
+      }
+    ]
+  },
+  "nyuv2_n30": {
+    "n_rooms": 30,
+    "n_points": 300,
+    "calib_accuracy": {
+      "pinhole": {
+        "f_mae_px": 47.15,
+        "f_rel_mae_pct": 9.09,
+        "pitch_mae_deg": 2.42,
+        "pitch_med_err_deg": 2.06,
+        "roll_mae_deg": 0.81,
+        "roll_med_err_deg": 0.57,
+        "mean_abs_k1": 0.0,
+        "pitch_within_2sigma_pct": 96.7,
+        "roll_within_2sigma_pct": 90.0,
+        "avg_infer_sec": 11.107
+      },
+      "distorted": {
+        "f_mae_px": 44.43,
+        "f_rel_mae_pct": 8.56,
+        "pitch_mae_deg": 2.98,
+        "pitch_med_err_deg": 2.39,
+        "roll_mae_deg": 0.8,
+        "roll_med_err_deg": 0.6,
+        "mean_abs_k1": 0.0368,
+        "pitch_within_2sigma_pct": 100.0,
+        "roll_within_2sigma_pct": 93.3,
+        "avg_infer_sec": 11.853
+      }
+    },
+    "localization_eval": [
+      {
+        "mode": "oracle",
+        "n_points": 300,
+        "mae_3d_all_m": 0.1139,
+        "med_3d_all_m": 0.0281,
+        "mae_3d_floor_m": 0.0169,
+        "mae_3d_elev_m": 0.211,
+        "pct_le_050m": 94.7,
+        "depth_abs_rel": 0.0379,
+        "depth_delta_125_pct": 98.0,
+        "conf95_all_pct": 98.7,
+        "conf95_floor_pct": 98.0,
+        "conf95_elev_pct": 99.3,
+        "med_vol_all_m3": 0.00336,
+        "med_vol_elev_m3": 0.0213,
+        "h_cam_mae_m": 0.0,
+        "h_cam_med_err_m": 0.0
+      },
+      {
+        "mode": "geocalib_pinhole_mode_a",
+        "n_points": 300,
+        "mae_3d_all_m": 0.2687,
+        "med_3d_all_m": 0.1914,
+        "mae_3d_floor_m": 0.2078,
+        "mae_3d_elev_m": 0.3296,
+        "pct_le_050m": 87.7,
+        "depth_abs_rel": 0.0819,
+        "depth_delta_125_pct": 91.3,
+        "conf95_all_pct": 85.0,
+        "conf95_floor_pct": 87.3,
+        "conf95_elev_pct": 82.7,
+        "med_vol_all_m3": 0.09569,
+        "med_vol_elev_m3": 0.1175,
+        "h_cam_mae_m": 0.0,
+        "h_cam_med_err_m": 0.0
+      },
+      {
+        "mode": "geocalib_distorted_mode_a",
+        "n_points": 300,
+        "mae_3d_all_m": 0.2942,
+        "med_3d_all_m": 0.2044,
+        "mae_3d_floor_m": 0.2525,
+        "mae_3d_elev_m": 0.3359,
+        "pct_le_050m": 87.7,
+        "depth_abs_rel": 0.0918,
+        "depth_delta_125_pct": 93.0,
+        "conf95_all_pct": 99.3,
+        "conf95_floor_pct": 100.0,
+        "conf95_elev_pct": 98.7,
+        "med_vol_all_m3": 0.35952,
+        "med_vol_elev_m3": 0.27843,
+        "h_cam_mae_m": 0.0,
+        "h_cam_med_err_m": 0.0
+      },
+      {
+        "mode": "geocalib_pinhole_mode_b",
+        "n_points": 300,
+        "mae_3d_all_m": 0.3735,
+        "med_3d_all_m": 0.2576,
+        "mae_3d_floor_m": 0.3342,
+        "mae_3d_elev_m": 0.4129,
+        "pct_le_050m": 78.0,
+        "depth_abs_rel": 0.1098,
+        "depth_delta_125_pct": 87.0,
+        "conf95_all_pct": 79.3,
+        "conf95_floor_pct": 75.3,
+        "conf95_elev_pct": 83.3,
+        "med_vol_all_m3": 0.12656,
+        "med_vol_elev_m3": 0.13294,
+        "h_cam_mae_m": 0.1268,
+        "h_cam_med_err_m": 0.0853
+      },
+      {
+        "mode": "geocalib_distorted_mode_b",
+        "n_points": 300,
+        "mae_3d_all_m": 0.3743,
+        "med_3d_all_m": 0.2613,
+        "mae_3d_floor_m": 0.3422,
+        "mae_3d_elev_m": 0.4063,
+        "pct_le_050m": 77.3,
+        "depth_abs_rel": 0.114,
+        "depth_delta_125_pct": 85.3,
+        "conf95_all_pct": 97.0,
+        "conf95_floor_pct": 97.3,
+        "conf95_elev_pct": 96.7,
+        "med_vol_all_m3": 0.45941,
+        "med_vol_elev_m3": 0.33434,
+        "h_cam_mae_m": 0.1269,
+        "h_cam_med_err_m": 0.0973
+      }
+    ]
+  }
+}

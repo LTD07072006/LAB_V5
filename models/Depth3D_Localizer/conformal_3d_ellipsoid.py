@@ -14,12 +14,11 @@ except ImportError:
     from anisotropic_3d_filter import _EYE3, ensure_spd, _inv_spd_3x3
 
 
-DEFAULT_CONFORMAL_CALIBRATOR_PATH = (
-    Path(__file__).parent / "weights" / "mondrian_conformal_3d_v3val.json"
+DEFAULT_CONFORMAL_V2_PATH = (
+    Path(__file__).parent / "weights" / "mondrian_conformal_3d_v2.json"
 )
-DEFAULT_CONFORMAL_FULLSTACK_PATH = (
-    Path(__file__).parent / "weights" / "mondrian_conformal_3d_p5_fullstack.json"
-)
+DEFAULT_CONFORMAL_CALIBRATOR_PATH = DEFAULT_CONFORMAL_V2_PATH
+DEFAULT_CONFORMAL_FULLSTACK_PATH = DEFAULT_CONFORMAL_V2_PATH
 DEFAULT_REG_SIGMA_M = 0.015
 SMALL_SAMPLE_ELEV_N = 60
 
@@ -48,6 +47,14 @@ def chi2_3d_radius(alpha: float) -> float:
         return float(math.sqrt(val))
 
 
+def chi2_2d_radius(alpha: float) -> float:
+    """Parametric 2-DOF chi-squared Mahalanobis radius sqrt(-2 * ln(alpha))."""
+    a = float(alpha)
+    if not 0.0 < a < 1.0:
+        raise ValueError("alpha must lie strictly between 0 and 1")
+    return float(math.sqrt(-2.0 * math.log(a)))
+
+
 def classify_conformal_stratum(
     source: str,
     z_elev_m: float = 0.0,
@@ -58,7 +65,7 @@ def classify_conformal_stratum(
     'floor' | 'elev_fused' | 'elev_direct_or_lowconf'.
     """
     src = str(source or "")
-    is_elev = (float(z_elev_m) > 0.05) or ("elev" in src) or (src == "depth_fallback")
+    is_elev = (float(z_elev_m) >= 0.05) or ("elev" in src) or (src == "depth_fallback")
     if not is_elev:
         return "floor"
     if src in ("elev_plane_fused", "elev_static_prior"):
@@ -329,10 +336,12 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
         min_eig: float = 1e-6,
         min_group_size: int = 8,
         small_sample_elev_n: int = SMALL_SAMPLE_ELEV_N,
+        floor_chi2_2d_safeguard: bool = True,
     ):
         super().__init__(reg_sigma_m, min_eig)
         self.min_group_size = int(min_group_size)
         self.small_sample_elev_n = int(small_sample_elev_n)
+        self.floor_chi2_2d_safeguard = bool(floor_chi2_2d_safeguard)
         self.group_q = {}
         self.group_counts = {}
 
@@ -378,6 +387,8 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
                 and int(self.group_counts.get(resolved, 0)) < self.small_sample_elev_n
             ):
                 q = max(q, chi2_3d_radius(a))
+            elif self.floor_chi2_2d_safeguard and str(resolved).lower() == "floor":
+                q = max(q, chi2_2d_radius(a))
         return float(q)
 
     def fit(self, errors_3d, covs_3d, groups, alphas=(0.20, 0.10, 0.05)):
@@ -400,6 +411,8 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
                 )
                 if is_elev and n_g < self.small_sample_elev_n:
                     q_m = max(q_m, chi2_3d_radius(a))
+                elif self.floor_chi2_2d_safeguard and str(g).lower() == "floor":
+                    q_m = max(q_m, chi2_2d_radius(a))
                 q_map[a] = float(q_m)
             self.group_q[g] = q_map
         return self
@@ -463,6 +476,7 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
             "min_eig": self.min_eig,
             "min_group_size": self.min_group_size,
             "small_sample_elev_n": self.small_sample_elev_n,
+            "floor_chi2_2d_safeguard": self.floor_chi2_2d_safeguard,
             "alphas": list(self.alphas),
             "q_aniso": self.q_aniso,
             "q_iso": self.q_iso,
@@ -480,6 +494,9 @@ class MondrianConformal3DCalibrator(SplitConformal3DCalibrator):
             min_group_size=int(d.get("min_group_size", 8)),
             small_sample_elev_n=int(
                 d.get("small_sample_elev_n", SMALL_SAMPLE_ELEV_N)
+            ),
+            floor_chi2_2d_safeguard=bool(
+                d.get("floor_chi2_2d_safeguard", True)
             ),
         )
         x.alphas = tuple(float(a) for a in d["alphas"])

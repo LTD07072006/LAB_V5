@@ -1,0 +1,101 @@
+{
+  "elapsed_s": 127.69,
+  "n_rooms": 30,
+  "conformal_v2_q_floor_005": 2.4477,
+  "conformal_v2_q_elev_fused_005": 1.9063,
+  "conformal_v2_q_elev_lowconf_005": 3.1087,
+  "summary": {
+    "DAv2-Rel-S H_bg": {
+      "n_pts": 300,
+      "n_floor": 150,
+      "n_elev": 150,
+      "mae_3d_all_m": 0.1565,
+      "mae_3d_floor_m": 0.0169,
+      "mae_3d_elev_m": 0.2961,
+      "med_3d_all_m": 0.0294,
+      "pct_le_050m": 92.7,
+      "depth_abs_rel": 0.0566,
+      "depth_delta_125_pct": 94.0,
+      "conf95_all_pct": 99.0,
+      "conf95_floor_pct": 98.0,
+      "conf95_elev_pct": 100.0,
+      "med_vol_all_m3": 0.00257,
+      "med_vol_floor_m3": 0.0005,
+      "med_vol_elev_m3": 0.02949,
+      "strata_counts": {
+        "floor": 150,
+        "elev_direct_or_lowconf": 24,
+        "elev_fused": 126
+      }
+    },
+    "DAv2-Metric-S H_bg": {
+      "n_pts": 300,
+      "n_floor": 150,
+      "n_elev": 150,
+      "mae_3d_all_m": 0.1683,
+      "mae_3d_floor_m": 0.0169,
+      "mae_3d_elev_m": 0.3197,
+      "med_3d_all_m": 0.0299,
+      "pct_le_050m": 91.7,
+      "depth_abs_rel": 0.0513,
+      "depth_delta_125_pct": 96.7,
+      "conf95_all_pct": 98.0,
+      "conf95_floor_pct": 98.0,
+      "conf95_elev_pct": 98.0,
+      "med_vol_all_m3": 0.00304,
+      "med_vol_floor_m3": 0.0005,
+      "med_vol_elev_m3": 0.03167,
+      "strata_counts": {
+        "floor": 150,
+        "elev_direct_or_lowconf": 34,
+        "elev_fused": 116
+      }
+    },
+    "MoGe-2 ViT-S H_bg": {
+      "n_pts": 300,
+      "n_floor": 150,
+      "n_elev": 150,
+      "mae_3d_all_m": 0.1139,
+      "mae_3d_floor_m": 0.0169,
+      "mae_3d_elev_m": 0.211,
+      "med_3d_all_m": 0.0281,
+      "pct_le_050m": 94.7,
+      "depth_abs_rel": 0.0379,
+      "depth_delta_125_pct": 98.0,
+      "conf95_all_pct": 98.67,
+      "conf95_floor_pct": 98.0,
+      "conf95_elev_pct": 99.33,
+      "med_vol_all_m3": 0.00336,
+      "med_vol_floor_m3": 0.0005,
+      "med_vol_elev_m3": 0.0213,
+      "strata_counts": {
+        "floor": 150,
+        "elev_fused": 140,
+        "elev_direct_or_lowconf": 10
+      }
+    },
+    "MoGe-2 ViT-L H_bg": {
+      "n_pts": 300,
+      "n_floor": 150,
+      "n_elev": 150,
+      "mae_3d_all_m": 0.0862,
+      "mae_3d_floor_m": 0.0169,
+      "mae_3d_elev_m": 0.1556,
+      "med_3d_all_m": 0.0257,
+      "pct_le_050m": 97.0,
+      "depth_abs_rel": 0.0266,
+      "depth_delta_125_pct": 98.7,
+      "conf95_all_pct": 98.33,
+      "conf95_floor_pct": 98.0,
+      "conf95_elev_pct": 98.67,
+      "med_vol_all_m3": 0.00273,
+      "med_vol_floor_m3": 0.0005,
+      "med_vol_elev_m3": 0.01995,
+      "strata_counts": {
+        "floor": 150,
+        "elev_direct_or_lowconf": 11,
+        "elev_fused": 139
+      }
+    }
+  }
+}
