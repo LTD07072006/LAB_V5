@@ -90,3 +90,6 @@ experiments/q4_phong1_full_comparison/_old_f250287_src/
 experiments/q4_phong1_full_comparison/priors_cache/
 experiments/q4_phong1_full_comparison/priors_cache_q4/
 experiments/real_room_w5_w8/phong1_full/05_bao_cao_ban_kia/
+experiments/ibims1_public_3d_eval/data/
+experiments/ibims1_public_3d_eval/cache_*/
+experiments/bowfire_public_2d_eval/data/
