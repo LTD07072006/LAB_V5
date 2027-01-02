@@ -63,6 +63,7 @@ class DynamicHbgConfig:
     idle_min_global_ncc: float = 0.15         # Fail-safe against total blackout / camera loss / camera bump
     settle_frames: int = 8                    # Consecutive stable changed frames before refresh
     idle_cooldown_frames: int = 120           # Cooldown frames between idle refreshes
+    idle_grace_frames_after_fire: int = 45    # Suppress Trigger-1 idle refresh for N frames after fire/track
 
     # --- Trigger 2: Fire-Time Under-Base New-Object Detector ---
     enable_fire_underbase_refresh: bool = True
@@ -75,9 +76,12 @@ class DynamicHbgConfig:
     underbase_min_valid_frac: float = 0.25    # Min non-flame/non-saturated pixel fraction in strip
     underbase_max_luma_ncc: float = 0.62      # If luma NCC >= this, structure matches I_bg (mapped)
     underbase_max_edge_ncc: float = 0.50      # If Sobel edge NCC >= this, edges match I_bg (mapped)
+    underbase_max_lbp_sim: float = 0.60       # If 3x3 non-flat LBP similarity >= this, texture matches I_bg
     underbase_min_comp_diff: float = 28.0     # Min gain-compensated Blue (or IR gray) abs diff
     underbase_min_cc_frac: float = 0.28       # Min largest coherent changed CC fraction in strip
     underbase_cc_px_thr: float = 28.0         # Pixel diff threshold for coherent under-base change
+    underbase_recheck_interval: int = 5       # Throttle redundant negative under-base checks (frames)
+    underbase_recheck_radius_px: float = 24.0 # Spatial radius for negative under-base check throttle
     fire_cooldown_frames: int = 150           # Global cooldown between fire-time refreshes
     fire_spatial_dedup_radius_px: float = 80.0  # Deduplicate repeated triggers at same (kx, ky)
     flame_mask_pad_px: int = 12               # Padding around flame bbox when masking depth prior
@@ -96,6 +100,7 @@ class UnderbaseCheckResult:
     valid_frac: float = 0.0
     luma_ncc: float = 1.0
     edge_ncc: float = 1.0
+    lbp_sim: float = 1.0
     comp_diff: float = 0.0
     max_cc_frac: float = 0.0
 
@@ -123,6 +128,56 @@ def _sobel_mag(gray_f32: np.ndarray) -> np.ndarray:
     gx = cv2.Sobel(blur, cv2.CV_32F, 1, 0, ksize=3)
     gy = cv2.Sobel(blur, cv2.CV_32F, 0, 1, ksize=3)
     return np.hypot(gx, gy)
+
+
+def _masked_lbp_similarity(
+    patch_t_gray: np.ndarray,
+    patch_b_gray: np.ndarray,
+    valid_mask: np.ndarray,
+    eps: float = 3.0,
+) -> float:
+    """
+    Illumination-invariant 3x3 non-flat LBP sign-agreement similarity in [0, 1].
+    Restricts bit-pair comparisons to non-flat neighbors where |nb - c| >= eps in
+    either live or background patch (falling back to eps=1.0 if <50 active pairs).
+    """
+    if (
+        patch_t_gray.shape != patch_b_gray.shape
+        or valid_mask.shape != patch_t_gray.shape
+        or patch_t_gray.shape[0] < 3
+        or patch_t_gray.shape[1] < 3
+    ):
+        return 1.0
+
+    bt = cv2.GaussianBlur(patch_t_gray.astype(np.float32, copy=False), (3, 3), 0)
+    bb = cv2.GaussianBlur(patch_b_gray.astype(np.float32, copy=False), (3, 3), 0)
+    h, w = bt.shape
+    ct = bt[1:-1, 1:-1]
+    cb = bb[1:-1, 1:-1]
+    valid_e = valid_mask[1:-1, 1:-1].astype(bool, copy=False)
+    offsets = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1))
+
+    eps_list = (float(eps), 1.0) if float(eps) > 1.0 else (float(eps),)
+    for eps_cur in eps_list:
+        total_act = 0
+        total_eq = 0
+        for dy, dx in offsets:
+            dt = bt[1 + dy : h - 1 + dy, 1 + dx : w - 1 + dx] - ct
+            db = bb[1 + dy : h - 1 + dy, 1 + dx : w - 1 + dx] - cb
+            active = valid_e & ((np.abs(dt) >= eps_cur) | (np.abs(db) >= eps_cur))
+            n_act = int(np.count_nonzero(active))
+            if n_act > 0:
+                total_act += n_act
+                total_eq += int(np.count_nonzero((dt[active] >= 0.0) == (db[active] >= 0.0)))
+        if total_act >= 50:
+            return float(total_eq) / float(total_act)
+    return 1.0
+
+
+def _downscale_idle(img_bgr: np.ndarray, sw: int, sh: int) -> np.ndarray:
+    h, w = img_bgr.shape[:2]
+    src = img_bgr[::4, ::4] if (h >= 4 * sh and w >= 4 * sw) else img_bgr
+    return cv2.resize(src, (sw, sh), interpolation=cv2.INTER_AREA)
 
 
 def _is_ir_grayscale(img_bgr: np.ndarray) -> bool:
@@ -425,15 +480,19 @@ class DynamicHbgUpdater:
         self._bg_small_gray: np.ndarray = np.empty((0, 0), dtype=np.float32)
         self._bg_small_edge: np.ndarray = np.empty((0, 0), dtype=np.float32)
         self._bg_gray: np.ndarray = np.empty((0, 0), dtype=np.float32)
+        self._bg_edge: np.ndarray = np.empty((0, 0), dtype=np.float32)
         self._bg_blue: np.ndarray = np.empty((0, 0), dtype=np.float32)
         self._bg_blue_mean: float = 1.0
         self._bg_gray_mean: float = 1.0
+        self._neg_underbase_cache: List[Tuple[float, float, int]] = []  # (kx, ky, frame_idx)
+        self._neg_underbase_sigs: List[Optional[np.ndarray]] = []
         self._refresh_bg_cache()
 
         # Runtime state
         self._prev_idle_gray: Optional[np.ndarray] = None
         self._settle_streak: int = 0
         self._frame_idx: int = 0
+        self._last_fire_seen_frame: int = -10**9
         self._last_idle_refresh_frame: int = -10**9
         self._last_fire_refresh_frame: int = -10**9
         self._refreshed_fire_locs: List[Tuple[float, float, int]] = []  # (kx, ky, frame_idx)
@@ -448,13 +507,16 @@ class DynamicHbgUpdater:
 
     def _refresh_bg_cache(self) -> None:
         sw, sh = self.cfg.idle_downscale_wh
-        small = cv2.resize(self.bg_bgr, (sw, sh), interpolation=cv2.INTER_AREA)
+        small = _downscale_idle(self.bg_bgr, sw, sh)
         self._bg_small_gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY).astype(np.float32)
         self._bg_small_edge = _sobel_mag(self._bg_small_gray)
         self._bg_gray = cv2.cvtColor(self.bg_bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        self._bg_edge = _sobel_mag(self._bg_gray)
         self._bg_blue = self.bg_bgr[..., 0].astype(np.float32)
-        self._bg_blue_mean = max(float(self._bg_blue.mean()), 1.0)
-        self._bg_gray_mean = max(float(self._bg_gray.mean()), 1.0)
+        self._bg_blue_mean = max(float(self._bg_blue[::8, ::8].mean()), 1.0)
+        self._bg_gray_mean = max(float(self._bg_gray[::8, ::8].mean()), 1.0)
+        self._neg_underbase_cache.clear()
+        self._neg_underbase_sigs.clear()
 
     def _match_bg_size(self, img_bgr: np.ndarray) -> np.ndarray:
         if img_bgr.shape[0] == self.H and img_bgr.shape[1] == self.W:
@@ -477,9 +539,12 @@ class DynamicHbgUpdater:
         self._prev_idle_gray = None
         self._settle_streak = 0
         self._frame_idx = 0
+        self._last_fire_seen_frame = -10**9
         self._last_idle_refresh_frame = -10**9
         self._last_fire_refresh_frame = -10**9
         self._refreshed_fire_locs.clear()
+        self._neg_underbase_cache.clear()
+        self._neg_underbase_sigs.clear()
         self.stats = {
             "idle_frames": 0,
             "idle_refreshes": 0,
@@ -502,10 +567,18 @@ class DynamicHbgUpdater:
         settles for `cfg.settle_frames` consecutive low-motion frames.
         """
         self._frame_idx += 1
+        if has_active_track:
+            self._last_fire_seen_frame = self._frame_idx
+            self._settle_streak = 0
+            self._prev_idle_gray = None
+            return None
+        if (self._frame_idx - self._last_fire_seen_frame) <= int(self.cfg.idle_grace_frames_after_fire):
+            self._settle_streak = 0
+            self._prev_idle_gray = None
+            return None
         if (
             not self.cfg.enabled
             or not self.cfg.enable_idle_refresh
-            or has_active_track
             or img_bgr is None
             or img_bgr.size == 0
         ):
@@ -514,7 +587,7 @@ class DynamicHbgUpdater:
 
         self.stats["idle_frames"] += 1
         sw, sh = self.cfg.idle_downscale_wh
-        small = cv2.resize(img_bgr, (sw, sh), interpolation=cv2.INTER_AREA)
+        small = _downscale_idle(img_bgr, sw, sh)
         cur_gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY).astype(np.float32)
 
         prev = self._prev_idle_gray
@@ -655,7 +728,7 @@ class DynamicHbgUpdater:
             valid = patch_t_gray <= 240.0
             chan_t = patch_t_gray
             chan_b = patch_b_gray
-            gain = float(cv2.cvtColor(frame_use, cv2.COLOR_BGR2GRAY).mean()) / self._bg_gray_mean
+            gain = float(cv2.cvtColor(frame_use[::8, ::8], cv2.COLOR_BGR2GRAY).mean()) / self._bg_gray_mean
         else:
             # Exclude saturated bright flame core (V > 240) and strong orange fire-glow (R - B > 50)
             v_ch = np.max(patch_t, axis=-1)
@@ -665,7 +738,7 @@ class DynamicHbgUpdater:
             # Blue channel is least corrupted by warm orange fire-glow on floors!
             chan_t = patch_t[..., 0].astype(np.float32)
             chan_b = patch_b_blue
-            gain = float(frame_use[..., 0].mean()) / self._bg_blue_mean
+            gain = float(frame_use[::8, ::8, 0].mean()) / self._bg_blue_mean
 
         valid_frac = float(valid.mean())
         if valid_frac < float(self.cfg.underbase_min_valid_frac) or int(np.count_nonzero(valid)) < 50:
@@ -678,14 +751,18 @@ class DynamicHbgUpdater:
                 valid_frac=valid_frac,
             )
 
-        # Illumination-invariant patch NCC & Sobel edge NCC
+        # Illumination-invariant patch NCC, Sobel edge NCC, & 3x3 non-flat LBP
         luma_ncc = _masked_ncc(patch_t_gray, patch_b_gray, valid)
         st = _sobel_mag(patch_t_gray)
-        sb = _sobel_mag(patch_b_gray)
+        if self._bg_edge.shape == (self.H, self.W):
+            sb = self._bg_edge[y0:y1, x0:x1]
+        else:
+            sb = _sobel_mag(patch_b_gray)
         valid_e = cv2.erode(valid.astype(np.uint8), np.ones((3, 3), dtype=np.uint8)).astype(bool)
         if int(np.count_nonzero(valid_e)) < 50:
             valid_e = valid
         edge_ncc = _masked_ncc(st, sb, valid_e)
+        lbp_sim = _masked_lbp_similarity(patch_t_gray, patch_b_gray, valid, eps=3.0)
 
         # Illumination-compensated Blue (or IR gray) emergence & coherent connected component
         chan_b_comp = chan_b * gain
@@ -701,10 +778,12 @@ class DynamicHbgUpdater:
                 max_cc_px = a
         max_cc_frac = float(max_cc_px) / float(max(1, chg_mask.size))
 
-        # Trigger ONLY when structure mismatches I_bg AND coherent non-fire object emerged
+        # Trigger ONLY when structure mismatches I_bg (NCC + edge NCC + non-flat LBP)
+        # AND coherent non-fire object emerged
         struct_mismatch = (
             luma_ncc < float(self.cfg.underbase_max_luma_ncc)
             and edge_ncc < float(self.cfg.underbase_max_edge_ncc)
+            and lbp_sim < float(self.cfg.underbase_max_lbp_sim)
         )
         coherent_emergence = (
             comp_diff >= float(self.cfg.underbase_min_comp_diff)
@@ -730,9 +809,57 @@ class DynamicHbgUpdater:
             valid_frac=valid_frac,
             luma_ncc=luma_ncc,
             edge_ncc=edge_ncc,
+            lbp_sim=lbp_sim,
             comp_diff=comp_diff,
             max_cc_frac=max_cc_frac,
         )
+
+    def _underbase_strip_sig(self, img_bgr: np.ndarray, kx: float, ky: float) -> Optional[np.ndarray]:
+        ih, iw = img_bgr.shape[:2]
+        sx = self.W / float(max(1, iw))
+        sy = self.H / float(max(1, ih))
+        min_strip_h = max(
+            int(self.cfg.underbase_min_strip_h_px),
+            int(round(float(self.cfg.underbase_min_strip_h_frac) * self.H)),
+        )
+        y_off = max(4, int(round(float(self.cfg.underbase_y_offset_px) * (self.H / 1080.0))))
+        strip_h_target = max(
+            min_strip_h,
+            int(round(float(self.cfg.underbase_strip_h_frac) * self.H)),
+        )
+        half_w = max(24, int(round(float(self.cfg.underbase_half_w_frac) * self.W)))
+        y0 = max(0, min(ih, int(round((float(ky) * sy + y_off) / sy))))
+        y1 = max(0, min(ih, int(round((float(ky) * sy + y_off + strip_h_target) / sy))))
+        x0 = max(0, min(iw, int(round((float(kx) * sx - half_w) / sx))))
+        x1 = max(0, min(iw, int(round((float(kx) * sx + half_w) / sx))))
+        if (y1 - y0) < 16 or (x1 - x0) < 16:
+            return None
+        step = max(1, min(16, (y1 - y0) // 4, (x1 - x0) // 4))
+        patch_s = img_bgr[y0:y1:step, x0:x1:step, 0]
+        return cv2.resize(patch_s, (8, 8), interpolation=cv2.INTER_NEAREST).astype(np.int16)
+
+    def _is_neg_check_throttled(self, kx: float, ky: float, sig: Optional[np.ndarray]) -> bool:
+        interval = int(self.cfg.underbase_recheck_interval)
+        if interval <= 0 or not self._neg_underbase_cache:
+            return False
+        radius = float(self.cfg.underbase_recheck_radius_px)
+        keep_entries: List[Tuple[float, float, int]] = []
+        keep_sigs: List[Optional[np.ndarray]] = []
+        throttled = False
+        for (cx, cy, cframe), csig in zip(self._neg_underbase_cache, self._neg_underbase_sigs):
+            if (self._frame_idx - cframe) < interval:
+                keep_entries.append((cx, cy, cframe))
+                keep_sigs.append(csig)
+                if not throttled and float(np.hypot(kx - cx, ky - cy)) <= radius:
+                    if sig is None and csig is None:
+                        throttled = True
+                    elif sig is not None and csig is not None:
+                        # Invalidate immediately if under-base appearance shifted sharply (e.g. new object)
+                        if float(np.mean(np.abs(sig - csig))) < 10.0:
+                            throttled = True
+        self._neg_underbase_cache = keep_entries
+        self._neg_underbase_sigs = keep_sigs
+        return throttled
 
     def _is_location_on_cooldown(self, kx: float, ky: float) -> bool:
         r_dedup = float(self.cfg.fire_spatial_dedup_radius_px)
@@ -758,6 +885,8 @@ class DynamicHbgUpdater:
         del current_prior  # kept in signature for API clarity & future extensions
         self._frame_idx += 1
         self._settle_streak = 0  # fire present -> reset idle settle streak
+        if detections:
+            self._last_fire_seen_frame = self._frame_idx
 
         if (
             not self.cfg.enabled
@@ -789,6 +918,22 @@ class DynamicHbgUpdater:
             if self._is_location_on_cooldown(kx, ky):
                 continue
 
+            # Always collect flame mask clipped above ky so solid support below ky stays unmasked
+            mx1 = max(0.0, float(box[0]) - pad)
+            my1 = max(0.0, float(box[1]) - pad)
+            mx2 = min(float(W), float(box[2]) + pad)
+            my2 = min(float(H), min(float(box[3]), ky - 4.0))
+            if mx2 > mx1 and my2 > my1:
+                flame_masks.append((mx1, my1, mx2, my2))
+
+            strip_sig = (
+                self._underbase_strip_sig(img_bgr, kx, ky)
+                if int(self.cfg.underbase_recheck_interval) > 0
+                else None
+            )
+            if self._is_neg_check_throttled(kx, ky, strip_sig):
+                continue
+
             self.stats["fire_checks"] += 1
             res = self.evaluate_underbase(img_bgr, box, kx, ky)
             self.stats["underbase_scores"].append(
@@ -800,6 +945,7 @@ class DynamicHbgUpdater:
                     "reason": res.reason,
                     "luma_ncc": round(res.luma_ncc, 3),
                     "edge_ncc": round(res.edge_ncc, 3),
+                    "lbp_sim": round(res.lbp_sim, 3),
                     "comp_diff": round(res.comp_diff, 2),
                     "max_cc_frac": round(res.max_cc_frac, 3),
                     "valid_frac": round(res.valid_frac, 3),
@@ -809,16 +955,11 @@ class DynamicHbgUpdater:
             if len(self.stats["underbase_scores"]) > 64:
                 self.stats["underbase_scores"] = self.stats["underbase_scores"][-64:]
 
-            # Always collect flame mask clipped above ky so solid support below ky stays unmasked
-            mx1 = max(0.0, float(box[0]) - pad)
-            my1 = max(0.0, float(box[1]) - pad)
-            mx2 = min(float(W), float(box[2]) + pad)
-            my2 = min(float(H), min(float(box[3]), ky - 4.0))
-            if mx2 > mx1 and my2 > my1:
-                flame_masks.append((mx1, my1, mx2, my2))
-
             if res.triggered:
                 triggered_dets.append((kx, ky))
+            elif int(self.cfg.underbase_recheck_interval) > 0:
+                self._neg_underbase_cache.append((kx, ky, self._frame_idx))
+                self._neg_underbase_sigs.append(strip_sig)
 
         if not triggered_dets:
             return None

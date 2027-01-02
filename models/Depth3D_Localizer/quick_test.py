@@ -3485,6 +3485,414 @@ except Exception as e:
     check(False, f"Test 39 Phase Q5 Dynamic H_bg that bai: {e}")
 
 
+# ---- Test 40: Phase A (Conditioning, DynamicHbg Grace/LBP/Throttle, Perspective Tier-0, Vel EMA & No-BG Flow Gate) ----
+print("\n[Test 40] Phase A: Conditioning, DynamicHbg Grace/LBP/Throttle, Perspective Tier-0, Vel EMA & No-BG Flow Gate")
+try:
+    from types import SimpleNamespace as _NS40
+    import cv2 as _cv40
+    from cctv_4layer_pipeline import (
+        AdaptiveLayer1Config as _A1Cfg40,
+        CameraCalibrationProfile as _Cam40,
+        MotionGatedLayer1Gate as _Gate40,
+    )
+    from cctv_geometry_3d import floor_normal_from_tilt as _fn40
+    from dynamic_hbg_updater import (
+        DynamicHbgConfig as _DynCfg40,
+        DynamicHbgUpdater as _DynUp40,
+        _masked_lbp_similarity as _lbp40,
+    )
+    from static_elevation_prior import StaticRoomElevationPrior as _Prior40
+    from temporal_layer4 import (
+        Layer1Detection as _Det40,
+        Layer4Config as _L4Cfg40,
+        Layer4TemporalEngine as _L4Eng40,
+        TrackState as _TS40,
+        _FireTrack as _Trk40,
+    )
+
+    # 40.1: Pre-Layer-4 conditioning & zero duplicate DSNT
+    H40, W40 = 360, 640
+    K40 = np.array([[500.0, 0.0, W40 / 2.0], [0.0, 500.0, H40 / 2.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    n40 = _fn40(5.0, 0.0)  # Horizon at v ~ 180 - 500*tan(5 deg) ~ 136 px
+
+    class _MockDSNT40:
+        def __init__(self):
+            self.calls = 0
+
+        def estimate(self, frame_bgr, box_xyxy, kx, ky):
+            self.calls += 1
+            return _NS40(
+                cov_2d_px=np.diag([2.25, 4.0]).astype(np.float64),
+                mu_u=float(kx) + 1.5,
+                mu_v=float(ky) - 1.0,
+                refinement_applied=True,
+                refined_xy=(float(kx) + 1.0, float(ky) - 0.5),
+            )
+
+    frame40_cond = np.full((H40, W40, 3), 90, dtype=np.uint8)
+    # Cool gray smoke patch (low warm fraction) at [100:180, 200:260]
+    frame40_cond[200:260, 100:180] = (120, 120, 120)
+    # Warm flame patch below horizon at [280:360, 210:290]
+    frame40_cond[210:290, 280:360] = (20, 160, 250)
+
+    mock_dsnt40 = _MockDSNT40()
+    eng40 = _L4Eng40(
+        cfg=_L4Cfg40(
+            enable_horizon_ceiling_filter=True,
+            enable_smoke_core_veto=True,
+            enable_static_filter=False,
+            enable_pfire_footprint_clamp=True,
+            enable_parallel_pfire_branch=False,
+            smoke_veto_max_conf=0.85,
+            min_hits=2,
+        ),
+        dsnt_estimator=mock_dsnt40,
+        default_K=K40,
+        default_height_m=2.5,
+        default_n_cam=n40,
+    )
+    d_horiz40 = _Det40(box_xyxy=[290.0, 20.0, 350.0, 80.0], conf=0.90, kx=320.0, ky=60.0)
+    d_smoke40 = _Det40(box_xyxy=[100.0, 200.0, 180.0, 260.0], conf=0.60, kx=140.0, ky=255.0)
+    d_valid40 = _Det40(box_xyxy=[280.0, 210.0, 360.0, 290.0], conf=0.80, kx=320.0, ky=285.0)
+
+    cond40 = eng40.condition_detections(
+        [d_horiz40, d_smoke40, d_valid40], frame_bgr=frame40_cond, image_size=(W40, H40)
+    )
+    cond_ok40 = (
+        len(cond40) == 1
+        and eng40.smoke_core_vetoed_total == 1
+        and mock_dsnt40.calls == 1
+        and cond40[0].cov_2d_px is not None
+        and cond40[0].dsnt_ood_bias_xy is not None
+    )
+    outs40_pre = eng40.step(
+        cond40, frame_bgr=frame40_cond, image_size=(W40, H40), preconditioned=True
+    )
+    no_dup_ok40 = (
+        mock_dsnt40.calls == 1
+        and len(outs40_pre) == 1
+        and outs40_pre[0].detection is not None
+        and outs40_pre[0].detection.cov_2d_px is not None
+    )
+    # Backward compatibility: preconditioned=False invokes condition_detections (veto + DSNT once)
+    outs40_raw = eng40.step(
+        [d_horiz40, d_smoke40, d_valid40], frame_bgr=frame40_cond, image_size=(W40, H40), preconditioned=False
+    )
+    compat_ok40 = (
+        mock_dsnt40.calls == 2
+        and eng40.smoke_core_vetoed_total == 2
+        and len(outs40_raw) == 1
+        and outs40_raw[0].state == _TS40.CONFIRMED
+    )
+    check(
+        cond_ok40 and no_dup_ok40 and compat_ok40,
+        f"condition_detections + preconditioned zero-dup DSNT (calls={mock_dsnt40.calls}, "
+        f"vetoed={eng40.smoke_core_vetoed_total}, confirmed={outs40_raw[0].state.value})",
+    )
+
+    # 40.2: DynamicHbgUpdater post-fire grace window, 3x3 LBP & negative-check throttle
+    yy40, xx40 = np.meshgrid(np.arange(H40), np.arange(W40), indexing="ij")
+    bg40 = np.zeros((H40, W40, 3), dtype=np.uint8)
+    tile40 = ((xx40 // 32 + yy40 // 32) % 2 == 0).astype(np.int16) * 20
+    grad40 = (115 + (yy40 * 30) // H40 + tile40).clip(0, 255).astype(np.uint8)
+    bg40[..., 0] = np.clip(grad40.astype(np.int16) - 8, 0, 255).astype(np.uint8)
+    bg40[..., 1] = grad40
+    bg40[..., 2] = np.clip(grad40.astype(np.int16) + 6, 0, 255).astype(np.uint8)
+
+    obj40 = bg40.copy()
+    obj40[180:310, 250:390] = (38, 42, 48)
+    obj40[180:205, 255:385] = (185, 190, 195)
+
+    glow40 = bg40.copy()
+    glow40[95:180, 290:350] = (20, 160, 250)
+    sub_g40 = glow40[185:330, 240:400].astype(np.float32)
+    sub_g40 = np.clip(sub_g40 * 1.18 + np.array([4.0, 16.0, 32.0], dtype=np.float32), 0, 255)
+    glow40[185:330, 240:400] = sub_g40.astype(np.uint8)
+
+    newobj_fire40 = obj40.copy()
+    newobj_fire40[95:178, 290:350] = (20, 160, 250)
+
+    def _mk_prior40(elev: float, tag: str) -> _Prior40:
+        return _Prior40(
+            elevation_map_m=np.full((H40, W40), float(elev), dtype=np.float32),
+            depth_map_m=np.full((H40, W40), 2.2, dtype=np.float32),
+            fit_scale_a=1.0,
+            fit_shift_b=0.0,
+            floor_inlier_ratio=0.85,
+            floor_rel_mae=0.015,
+            backend_name=tag,
+            camera_height_m=2.0,
+        )
+
+    prior_ref40 = _mk_prior40(0.70, "refreshed_40")
+    det_ub40 = _Det40(box_xyxy=[285.0, 95.0, 355.0, 185.0], conf=0.88, kx=320.0, ky=180.0)
+
+    # (a) Grace window after fire detection AND after has_active_track=True
+    grace_cfg40 = _DynCfg40(
+        settle_frames=3, idle_cooldown_frames=10, idle_grace_frames_after_fire=6
+    )
+    up_grace_fire = _DynUp40(bg40, lambda im, fm: prior_ref40, cfg=grace_cfg40)
+    det_low40 = _Det40(box_xyxy=[285.0, 95.0, 355.0, 185.0], conf=0.10, kx=320.0, ky=180.0)
+    _ = up_grace_fire.check_and_refresh_on_fire(bg40, [det_low40])
+    in_grace_fire = [
+        up_grace_fire.observe_idle_frame(obj40, has_active_track=False) for _ in range(6)
+    ]
+    post_grace_fire = [
+        up_grace_fire.observe_idle_frame(obj40, has_active_track=False) for _ in range(4)
+    ]
+    grace_fire_hits = [i for i, r in enumerate(post_grace_fire) if r is not None]
+
+    up_grace_trk = _DynUp40(bg40, lambda im, fm: prior_ref40, cfg=grace_cfg40)
+    _ = up_grace_trk.observe_idle_frame(obj40, has_active_track=False)
+    _ = up_grace_trk.observe_idle_frame(obj40, has_active_track=False)
+    _ = up_grace_trk.observe_idle_frame(obj40, has_active_track=True)
+    in_grace_trk = [
+        up_grace_trk.observe_idle_frame(obj40, has_active_track=False) for _ in range(6)
+    ]
+    post_grace_trk = [
+        up_grace_trk.observe_idle_frame(obj40, has_active_track=False) for _ in range(4)
+    ]
+    grace_trk_hits = [i for i, r in enumerate(post_grace_trk) if r is not None]
+    check(
+        all(r is None for r in in_grace_fire)
+        and grace_fire_hits == [3]
+        and all(r is None for r in in_grace_trk)
+        and grace_trk_hits == [3],
+        f"DynamicHbgUpdater post-fire grace suppresses Trigger-1 then resumes "
+        f"(fire_hits={grace_fire_hits}, track_hits={grace_trk_hits})",
+    )
+
+    # (b) _masked_lbp_similarity: glow >= 0.60, new object < 0.60, flat patch == 1.0
+    mask_lbp40 = np.ones((145, 160), dtype=bool)
+    bg_strip_g40 = _cv40.cvtColor(bg40[185:330, 240:400], _cv40.COLOR_BGR2GRAY).astype(np.float32)
+    glow_strip_g40 = _cv40.cvtColor(glow40[185:330, 240:400], _cv40.COLOR_BGR2GRAY).astype(np.float32)
+    obj_strip_g40 = _cv40.cvtColor(obj40[185:330, 240:400], _cv40.COLOR_BGR2GRAY).astype(np.float32)
+    lbp_glow40 = _lbp40(glow_strip_g40, bg_strip_g40, mask_lbp40)
+    lbp_obj40 = _lbp40(obj_strip_g40, bg_strip_g40, mask_lbp40)
+    lbp_flat40 = _lbp40(
+        np.full((60, 60), 180.0, dtype=np.float32),
+        np.full((60, 60), 120.0, dtype=np.float32),
+        np.ones((60, 60), dtype=bool),
+    )
+    check(
+        lbp_glow40 >= 0.60 and lbp_obj40 < 0.60 and lbp_flat40 == 1.0,
+        f"_masked_lbp_similarity separates glow/object/flat "
+        f"(glow={lbp_glow40:.3f}, obj={lbp_obj40:.3f}, flat={lbp_flat40:.3f})",
+    )
+
+    # (c) underbase_recheck_interval throttle + sudden Blue sig invalidation + moved fire + direct unthrottled
+    up_thr40 = _DynUp40(
+        bg40,
+        lambda im, fm: prior_ref40,
+        cfg=_DynCfg40(underbase_recheck_interval=5, underbase_recheck_radius_px=24.0, fire_cooldown_frames=30),
+    )
+    for _ in range(15):
+        assert up_thr40.check_and_refresh_on_fire(glow40, [det_ub40]) is None
+    stat_checks40 = up_thr40.stats["fire_checks"]  # frames 1, 6, 11 -> 3
+
+    # Direct evaluate_underbase remains unthrottled even inside throttle window
+    d_res1 = up_thr40.evaluate_underbase(glow40, det_ub40.box_xyxy, det_ub40.kx, det_ub40.ky)
+    d_res2 = up_thr40.evaluate_underbase(glow40, det_ub40.box_xyxy, det_ub40.kx, det_ub40.ky)
+
+    # Moved fire > 24 px re-checks immediately (frame 16; last check was frame 11 -> wait, advance 1 frame first)
+    assert up_thr40.check_and_refresh_on_fire(glow40, [det_ub40]) is None  # frame 16 checks -> 4
+    checks_at16 = up_thr40.stats["fire_checks"]
+    det_moved40 = _Det40(box_xyxy=[315.0, 95.0, 385.0, 185.0], conf=0.88, kx=350.0, ky=180.0)
+    assert up_thr40.check_and_refresh_on_fire(glow40, [det_moved40]) is None  # frame 17, 30px away -> 5
+    checks_moved40 = up_thr40.stats["fire_checks"]
+
+    # Sudden under-base change (new object, Blue sig shift >= 10) invalidates throttle immediately at (320, 180)
+    r_sig_inv40 = up_thr40.check_and_refresh_on_fire(newobj_fire40, [det_ub40])  # frame 18 -> 6 + trigger
+    checks_sig40 = up_thr40.stats["fire_checks"]
+    check(
+        stat_checks40 == 3
+        and checks_at16 == 4
+        and checks_moved40 == 5
+        and checks_sig40 == 6
+        and r_sig_inv40 is prior_ref40
+        and d_res1.reason == "mapped_structure_match"
+        and d_res2.reason == "mapped_structure_match",
+        f"underbase throttle works (stat={stat_checks40}/15, moved={checks_moved40}, "
+        f"sig_inv_trig={r_sig_inv40 is prior_ref40}, direct_unthrottled=True)",
+    )
+
+    # 40.3: Layer-2 -> Layer-1 perspective scale map & MaxPool/Itti Tier-0
+    cfg_t0_def = _A1Cfg40()
+    cfg_t0_q4 = _A1Cfg40.edge_q4()
+    check(
+        (not cfg_t0_def.enable_perspective_tier0) and cfg_t0_q4.enable_perspective_tier0,
+        "edge_q4() enables enable_perspective_tier0 while default keeps False",
+    )
+
+    cam_1080 = _Cam40.from_fov(width=1920, height=1080, hfov_deg=70.0, height_m=2.8, pitch_deg=12.0)
+    gate_p40 = _Gate40(cfg_t0_q4, camera=cam_1080)
+    bg_1080 = np.full((1080, 1920, 3), (45, 50, 55), dtype=np.uint8)
+    # Prime frame 1
+    _ = gate_p40.check(bg_1080, has_active_track=False)
+    # Tiny distant 10x10 px warm flame below horizon at (955..965, 420..430)
+    tiny_fire_1080 = bg_1080.copy()
+    tiny_fire_1080[420:430, 955:965] = (15, 165, 252)
+    scan_tf, rsn_tf = gate_p40.check(tiny_fire_1080, has_active_track=False)
+    roi_tf = gate_p40.find_warm_hotspot_roi((1920, 1080))
+    roi_side_tf = (roi_tf[2] - roi_tf[0]) if roi_tf is not None else -1
+    roi_excl_tf = gate_p40.find_warm_hotspot_roi((1920, 1080), excluded_boxes=[(935, 400, 985, 450)])
+
+    # Neutral white 10x10 px patch without warm collar must be suppressed
+    gate_p40_w = _Gate40(cfg_t0_q4, camera=cam_1080)
+    _ = gate_p40_w.check(bg_1080, has_active_track=False)
+    white_1080 = bg_1080.copy()
+    white_1080[420:430, 955:965] = (250, 250, 250)
+    scan_w, rsn_w = gate_p40_w.check(white_1080, has_active_track=False)
+    sal_w_none = gate_p40_w.last_sal_map is None
+
+    # Graceful camera=None fallback
+    gate_nocam40 = _Gate40(cfg_t0_q4, camera=None)
+    _ = gate_nocam40.check(bg_1080, has_active_track=False)
+    scan_nc, rsn_nc = gate_nocam40.check(tiny_fire_1080, has_active_track=False)
+    roi_nc = gate_nocam40.find_warm_hotspot_roi((1920, 1080))
+    roi_side_nc = (roi_nc[2] - roi_nc[0]) if roi_nc is not None else -1
+
+    check(
+        scan_tf
+        and rsn_tf == "warm_cue"
+        and gate_p40.last_sal_map is not None
+        and gate_p40.last_sal_map.dtype == np.float32
+        and roi_tf is not None
+        and 384 <= roi_side_tf <= 512
+        and roi_excl_tf is None
+        and (not scan_w)
+        and rsn_w == "skip_idle"
+        and sal_w_none
+        and scan_nc
+        and rsn_nc == "warm_cue"
+        and roi_nc is not None
+        and roi_side_nc == 425,
+        f"Perspective Tier-0 detects 10x10 warm flame ({rsn_tf}, roi={roi_side_tf}px), "
+        f"suppresses white ({rsn_w}), respects excluded_boxes, falls back camera=None ({roi_side_nc}px)",
+    )
+
+    # 40.4: Track-ROI 2D velocity EMA & No-Static-BG optical-flow gate
+    # (a) _FireTrack.vx/vy clamped EMA update + miss decay & snap-to-zero
+    vel_cfg40 = _L4Cfg40(
+        vel_2d_ema_alpha=0.5,
+        vel_2d_miss_decay=0.5,
+        vel_2d_max_diag_ratio=0.35,
+        vel_2d_max_px_per_frame=20.0,
+        enable_static_filter=False,
+        enable_parallel_pfire_branch=False,
+    )
+    d_v0 = _Det40(box_xyxy=[100.0, 100.0, 160.0, 160.0], conf=0.80, kx=130.0, ky=155.0)
+    trk_v40 = _Trk40(1, d_v0, frame_idx=1, cfg=vel_cfg40, localizer=None)
+    # Huge jump (+100px in x) must be clamped to v_cap = 20 px/frame; EMA alpha=0.5 -> vx=10.0
+    d_v1 = _Det40(box_xyxy=[200.0, 100.0, 260.0, 160.0], conf=0.80, kx=230.0, ky=155.0)
+    trk_v40.update(
+        d_v1, 2, None, None, None, None, None, None, None, is_first=False, has_static_bg=True
+    )
+    vx_after_clamp, vy_after_clamp = trk_v40.vx, trk_v40.vy
+    # Miss decay: 10.0 -> 5.0 -> 2.5 -> 1.25 -> 0.625 -> 0.3125 (v^2 < 0.25 -> snaps to 0.0)
+    for _ in range(5):
+        trk_v40.mark_missed(has_static_bg=True)
+    vx_snapped, vy_snapped = trk_v40.vx, trk_v40.vy
+    check(
+        abs(vx_after_clamp - 10.0) < 1e-6
+        and abs(vy_after_clamp) < 1e-6
+        and vx_snapped == 0.0
+        and vy_snapped == 0.0,
+        f"_FireTrack 2D velocity EMA clamps ({vx_after_clamp:.2f}, {vy_after_clamp:.2f}) & snaps to zero on misses",
+    )
+
+    # (b) has_static_bg=True keeps _prev_frame_bgr is None & 2-hit confirmation intact
+    n40_bg = _fn40(25.0, 0.0)
+    eng_sbg40 = _L4Eng40(
+        cfg=_L4Cfg40(min_hits=2, enable_static_filter=False, enable_parallel_pfire_branch=False),
+        default_K=K40,
+        default_height_m=2.5,
+        default_n_cam=n40_bg,
+    )
+    d_sbg = _Det40(box_xyxy=[200.0, 200.0, 260.0, 280.0], conf=0.80, kx=230.0, ky=275.0)
+    _ = eng_sbg40.step([d_sbg], frame_bgr=bg40, has_static_bg=True)
+    o_sbg2 = eng_sbg40.step([d_sbg], frame_bgr=bg40, has_static_bg=True)
+    check(
+        eng_sbg40._prev_frame_bgr is None
+        and len(o_sbg2) == 1
+        and o_sbg2[0].state == _TS40.CONFIRMED,
+        "has_static_bg=True keeps _prev_frame_bgr=None & 2-hit confirmation intact",
+    )
+
+    # (c) has_static_bg=False: transient burst blocked, candidate_max_miss=1 prunes sparse burst,
+    #     upward-convection flame confirms after 5 hits, downward distractor stays REJECTED_STATIC
+    rng40 = np.random.default_rng(4040)
+    bg_tex40 = np.clip(
+        70 + rng40.normal(0.0, 12.0, size=(H40, W40)), 20, 130
+    ).astype(np.uint8)
+    bg_tex40_bgr = np.repeat(bg_tex40[..., None], 3, axis=2)
+
+    def _make_flow_frame40(step_idx: int, dy_per_frame: int) -> np.ndarray:
+        fr = bg_tex40_bgr.copy()
+        patch_h, patch_w = 72, 48
+        yy_p, xx_p = np.meshgrid(np.arange(patch_h), np.arange(patch_w), indexing="ij")
+        # Multi-band high-contrast warm texture shifted vertically by dy_per_frame each step
+        y_src = (yy_p - step_idx * dy_per_frame).astype(np.float32)
+        wave = 0.5 + 0.5 * np.sin(2.0 * np.pi * y_src / 18.0)
+        flick = 0.90 + 0.10 * (step_idx % 2)
+        patch = np.zeros((patch_h, patch_w, 3), dtype=np.uint8)
+        patch[..., 0] = np.clip((15.0 + 30.0 * wave) * flick, 0, 255).astype(np.uint8)
+        patch[..., 1] = np.clip((60.0 + 145.0 * wave) * flick, 0, 255).astype(np.uint8)
+        patch[..., 2] = np.clip((120.0 + 130.0 * wave) * flick, 0, 255).astype(np.uint8)
+        fr[204 : 204 + patch_h, 206 : 206 + patch_w] = patch
+        return fr
+
+    no_bg_cfg40 = _L4Cfg40(
+        min_hits=2,
+        no_bg_min_hits=5,
+        no_bg_confirm_window=8,
+        no_bg_candidate_max_miss=1,
+        no_bg_reject_fail_streak=6,
+        enable_static_filter=True,
+        enable_parallel_pfire_branch=False,
+    )
+    # (i) Transient 3-hit burst does NOT confirm; 2 consecutive misses prune candidate (max_miss=1)
+    eng_nb_burst = _L4Eng40(cfg=no_bg_cfg40, default_K=K40, default_height_m=2.5, default_n_cam=n40_bg)
+    burst_outs = [
+        eng_nb_burst.step([d_sbg], frame_bgr=_make_flow_frame40(i, -4), has_static_bg=False)
+        for i in range(3)
+    ]
+    burst_unconfirmed = all(o[0].state == _TS40.CANDIDATE and not o[0].alert for o in burst_outs)
+    _ = eng_nb_burst.step([], frame_bgr=bg_tex40_bgr, has_static_bg=False)
+    alive_after_1_miss = len(eng_nb_burst.tracks) == 1
+    _ = eng_nb_burst.step([], frame_bgr=bg_tex40_bgr, has_static_bg=False)
+    pruned_after_2_miss = len(eng_nb_burst.tracks) == 0
+
+    # (ii) Upward-convection flickering patch confirms after 5 hits
+    eng_nb_up = _L4Eng40(cfg=no_bg_cfg40, default_K=K40, default_height_m=2.5, default_n_cam=n40_bg)
+    up_states = []
+    for i in range(5):
+        outs_i = eng_nb_up.step([d_sbg], frame_bgr=_make_flow_frame40(i, -4), has_static_bg=False)
+        up_states.append(outs_i[0].state)
+    up_ok40 = all(s == _TS40.CANDIDATE for s in up_states[:4]) and up_states[4] == _TS40.CONFIRMED
+
+    # (iii) Downward-moving rigid distractor rejects after no_bg_reject_fail_streak=6 and stays rejected
+    eng_nb_dn = _L4Eng40(cfg=no_bg_cfg40, default_K=K40, default_height_m=2.5, default_n_cam=n40_bg)
+    dn_states = []
+    for i in range(13):
+        outs_i = eng_nb_dn.step([d_sbg], frame_bgr=_make_flow_frame40(i, +4), has_static_bg=False)
+        dn_states.append(outs_i[0].state)
+    dn_trk40 = eng_nb_dn.tracks[0]
+    dn_rejected_ok = (
+        dn_states[9] == _TS40.REJECTED_STATIC
+        and all(s == _TS40.REJECTED_STATIC for s in dn_states[9:])
+        and dn_trk40._no_bg_fail_streak >= 6
+        and dn_trk40.flicker.excess_flicker_mad >= no_bg_cfg40.static_rescue_mad_thr
+    )
+    check(
+        burst_unconfirmed and alive_after_1_miss and pruned_after_2_miss and up_ok40 and dn_rejected_ok,
+        f"no_static_bg gate: burst_unconf={burst_unconfirmed}, prune=({alive_after_1_miss}->{pruned_after_2_miss}), "
+        f"up_confirm={up_ok40}, dn_stays_rejected={dn_rejected_ok} (mad={dn_trk40.flicker.excess_flicker_mad:.2f})",
+    )
+except Exception as e:
+    check(False, f"Test 40 Phase A that bai: {e}")
+
+
 print("\n" + "=" * 60)
 print(f"  PASSED {PASSED} assertions")
 print("  [OK] localizer_3d + intrinsics + hop dong metric/relative")

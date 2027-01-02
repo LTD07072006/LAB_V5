@@ -187,6 +187,21 @@ class Layer4Config:
     enable_sr_ac3d: bool = False
     enable_dtaci: bool = False
     dtaci_alpha: float = 0.05
+    # Track-ROI 2D velocity EMA
+    vel_2d_ema_alpha: float = 0.35
+    vel_2d_miss_decay: float = 0.55
+    vel_2d_max_diag_ratio: float = 0.35
+    vel_2d_max_px_per_frame: float = 80.0
+    vel_2d_deadband_px: float = 1.5
+    # No-static-BG pre-confirmation & optical-flow gate (dormant when has_static_bg=True)
+    no_bg_min_hits: int = 5
+    no_bg_confirm_window: int = 8
+    no_bg_candidate_max_miss: int = 1
+    no_bg_enable_motion_gate: bool = True
+    no_bg_min_flow_ratio: float = 1.20
+    no_bg_max_rel_fy: float = 0.05
+    no_bg_min_flow_samples: int = 2
+    no_bg_reject_fail_streak: int = 6
 
     @classmethod
     def production_cctv(
@@ -348,6 +363,67 @@ def extract_roi_signature(
     }
 
 
+def _measure_no_bg_roi_flow(
+    prev_bgr: np.ndarray,
+    cur_bgr: np.ndarray,
+    box_xyxy: Sequence[float],
+    sz: int = 36,
+) -> Optional[Tuple[float, float, float]]:
+    """
+    Lightweight camera-pan-invariant Farneback optical-flow check for no-static-BG mode.
+    Returns (mean_rel_fy, mean_rel_mag, mean_bg_mag), or None on invalid/duplicate frames.
+    """
+    if prev_bgr is None or cur_bgr is None or prev_bgr.size == 0 or cur_bgr.size == 0:
+        return None
+    if prev_bgr.shape[:2] != cur_bgr.shape[:2]:
+        return None
+    H, W = cur_bgr.shape[:2]
+    x1, y1, x2, y2 = [float(v) for v in box_xyxy]
+    bw = max(1.0, x2 - x1)
+    bh = max(1.0, y2 - y1)
+    cx = 0.5 * (x1 + x2)
+    cy = 0.5 * (y1 + y2)
+    # 1.4x expanded crop clipped to image bounds
+    ex1 = max(0, int(np.floor(cx - 0.7 * bw)))
+    ey1 = max(0, int(np.floor(cy - 0.7 * bh)))
+    ex2 = min(W, int(np.ceil(cx + 0.7 * bw)))
+    ey2 = min(H, int(np.ceil(cy + 0.7 * bh)))
+    if ex2 - ex1 < 6 or ey2 - ey1 < 6:
+        return None
+
+    c0 = prev_bgr[ey1:ey2, ex1:ex2]
+    c1 = cur_bgr[ey1:ey2, ex1:ex2]
+    g0 = cv2.cvtColor(c0, cv2.COLOR_BGR2GRAY) if c0.ndim == 3 else c0
+    g1 = cv2.cvtColor(c1, cv2.COLOR_BGR2GRAY) if c1.ndim == 3 else c1
+    g0 = cv2.resize(g0, (sz, sz), interpolation=cv2.INTER_AREA)
+    g1 = cv2.resize(g1, (sz, sz), interpolation=cv2.INTER_AREA)
+
+    # Skip duplicate frames (e.g. 15fps-in-30fps streams)
+    if float(np.mean(cv2.absdiff(g1, g0))) < 0.5:
+        return None
+
+    flow = cv2.calcOpticalFlowFarneback(g0, g1, None, 0.5, 2, 7, 2, 5, 1.1, 0)
+    fx = flow[..., 0]
+    fy = flow[..., 1]
+
+    # Outer ring (border 4 px on 36x36) median flow subtracted for camera-pan invariance
+    border = min(4, max(1, sz // 6))
+    ring_mask = np.ones((sz, sz), dtype=bool)
+    ring_mask[border : sz - border, border : sz - border] = False
+    inner_mask = ~ring_mask
+    if not np.any(ring_mask) or not np.any(inner_mask):
+        return None
+
+    bg_fx = float(np.median(fx[ring_mask]))
+    bg_fy = float(np.median(fy[ring_mask]))
+    rel_fx = fx[inner_mask] - bg_fx
+    rel_fy = fy[inner_mask] - bg_fy
+    mean_rel_fy = float(np.mean(rel_fy))
+    mean_rel_mag = float(np.mean(np.hypot(rel_fx, rel_fy)))
+    mean_bg_mag = float(np.mean(np.hypot(fx[ring_mask], fy[ring_mask])))
+    return mean_rel_fy, mean_rel_mag, mean_bg_mag
+
+
 def _match_detections_to_tracks(
     detections: List[Layer1Detection],
     tracks: List["_FireTrack"],
@@ -464,6 +540,10 @@ class _FireTrack:
         self.hits = 1
         self.misses = 0
         self.static_streak = 0
+        self.vx: float = 0.0
+        self.vy: float = 0.0
+        self._no_bg_flow_hist: Deque[Tuple[float, float, float]] = deque(maxlen=12)
+        self._no_bg_fail_streak: int = 0
         self.flicker = FlickerMetrics()
 
         # Rolling history buffers
@@ -472,7 +552,9 @@ class _FireTrack:
         self.roi_hist: Deque[dict] = deque(maxlen=win)
         self.pfire_hist: Deque[Tuple[float, float]] = deque(maxlen=win)
         self.foot_hist: Deque[Tuple[float, float]] = deque(maxlen=win)
-        self.hit_frame_hist: Deque[int] = deque(maxlen=max(8, cfg.confirm_window + 2))
+        self.hit_frame_hist: Deque[int] = deque(
+            maxlen=max(8, cfg.confirm_window + 2, cfg.no_bg_confirm_window + 2)
+        )
         self.hit_frame_hist.append(frame_idx)
         self.last_dual_branch: Optional[DualBranchFireSemantics] = None
         self.det_hist.append(det)
@@ -676,9 +758,38 @@ class _FireTrack:
         camera_position: Optional[np.ndarray],
         is_first: bool = False,
         dist_coeffs: Optional[Sequence[float]] = None,
+        has_static_bg: bool = True,
+        prev_frame_bgr: Optional[np.ndarray] = None,
     ) -> Layer4TrackOutput:
         missed_before = int(self.misses)
         if not is_first:
+            dt_f = max(1, int(frame_idx) - int(self.last_seen_frame))
+            pb = self.last_det.box_xyxy
+            nb = det.box_xyxy
+            prev_cx = 0.5 * (float(pb[0]) + float(pb[2]))
+            prev_cy = 0.5 * (float(pb[1]) + float(pb[3]))
+            new_cx = 0.5 * (float(nb[0]) + float(nb[2]))
+            new_cy = 0.5 * (float(nb[1]) + float(nb[3]))
+            inst_vx = (new_cx - prev_cx) / float(dt_f)
+            inst_vy = (new_cy - prev_cy) / float(dt_f)
+            diag_prev = float(
+                np.hypot(
+                    max(1.0, float(pb[2]) - float(pb[0])),
+                    max(1.0, float(pb[3]) - float(pb[1])),
+                )
+            )
+            v_cap = min(
+                float(self.cfg.vel_2d_max_px_per_frame),
+                max(12.0, float(self.cfg.vel_2d_max_diag_ratio) * diag_prev),
+            )
+            speed = float(np.hypot(inst_vx, inst_vy))
+            if speed > v_cap and speed > 1e-9:
+                scale = v_cap / speed
+                inst_vx *= scale
+                inst_vy *= scale
+            a = float(np.clip(self.cfg.vel_2d_ema_alpha, 0.0, 1.0))
+            self.vx = (1.0 - a) * self.vx + a * inst_vx
+            self.vy = (1.0 - a) * self.vy + a * inst_vy
             self.last_det = det
             self.last_seen_frame = frame_idx
             self.age += 1
@@ -719,14 +830,74 @@ class _FireTrack:
                 self.roi_hist.clear()
             sig = extract_roi_signature(frame_bgr, self._roi_anchor_box)
             if sig is not None:
-                self.roi_hist.append(sig)
+                is_dup = False
+                if len(self.roi_hist) > 0:
+                    prev_sig = self.roi_hist[-1]
+                    patch_diff = float(np.mean(np.abs(sig["patch_gray"] - prev_sig["patch_gray"])))
+                    ring_m = sig["ring_mask"] & prev_sig["ring_mask"]
+                    if np.any(ring_m):
+                        border_diff = float(
+                            np.mean(np.abs(sig["outer_patch"][ring_m] - prev_sig["outer_patch"][ring_m]))
+                        )
+                    else:
+                        border_diff = 0.0
+                    if patch_diff < 0.3 and border_diff < 0.3:
+                        is_dup = True
+                if not is_dup:
+                    self.roi_hist.append(sig)
 
         self.flicker = self._compute_flicker_metrics()
 
         # State transitions
         was_confirmed = self.state == TrackState.CONFIRMED
         if self.state == TrackState.CANDIDATE:
-            if self.cfg.enable_dual_threshold:
+            if not has_static_bg:
+                if (
+                    self.cfg.no_bg_enable_motion_gate
+                    and prev_frame_bgr is not None
+                    and frame_bgr is not None
+                ):
+                    flow_sample = _measure_no_bg_roi_flow(
+                        prev_frame_bgr, frame_bgr, det.box_xyxy
+                    )
+                    if flow_sample is not None:
+                        self._no_bg_flow_hist.append(flow_sample)
+                win_hits = sum(
+                    1
+                    for f in self.hit_frame_hist
+                    if (frame_idx - f) <= (self.cfg.no_bg_confirm_window - 1)
+                )
+                if win_hits >= self.cfg.no_bg_min_hits:
+                    if (
+                        self.cfg.enable_static_filter
+                        and len(self.roi_hist) >= 3
+                        and self.flicker.is_static_like
+                    ):
+                        self._no_bg_fail_streak += 1
+                    elif self.cfg.no_bg_enable_motion_gate and frame_bgr is not None:
+                        if len(self._no_bg_flow_hist) >= self.cfg.no_bg_min_flow_samples:
+                            arr_f = np.asarray(self._no_bg_flow_hist, dtype=np.float64)
+                            mean_rel_fy = float(np.mean(arr_f[:, 0]))
+                            mean_rel_mag = float(np.mean(arr_f[:, 1]))
+                            mean_bg_mag = float(np.mean(arr_f[:, 2]))
+                            flow_ratio = mean_rel_mag / (mean_bg_mag + 0.05)
+                            if (
+                                flow_ratio >= self.cfg.no_bg_min_flow_ratio
+                                and mean_rel_fy <= self.cfg.no_bg_max_rel_fy
+                            ):
+                                self.state = TrackState.CONFIRMED
+                                self._no_bg_fail_streak = 0
+                            else:
+                                self._no_bg_fail_streak += 1
+                    else:
+                        self.state = TrackState.CONFIRMED
+                        self._no_bg_fail_streak = 0
+                    if (
+                        self.state == TrackState.CANDIDATE
+                        and self._no_bg_fail_streak >= self.cfg.no_bg_reject_fail_streak
+                    ):
+                        self.state = TrackState.REJECTED_STATIC
+            elif self.cfg.enable_dual_threshold:
                 win_hits = sum(
                     1 for f in self.hit_frame_hist
                     if (frame_idx - f) <= (self.cfg.confirm_window - 1)
@@ -737,11 +908,18 @@ class _FireTrack:
                 self.state = TrackState.CONFIRMED
 
         # Anti-static-FP evaluation (only when RGB frames are available and track has enough history)
+        # In no-static-BG mode, never let pixel-motion strong_flare immediately undo a motion-gate rejection.
+        no_bg_motion_rejected = (
+            (not has_static_bg)
+            and self.state == TrackState.REJECTED_STATIC
+            and self._no_bg_fail_streak >= self.cfg.no_bg_reject_fail_streak
+        )
         if (
             self.cfg.enable_static_filter
             and frame_bgr is not None
             and self.hits >= self.cfg.static_min_frames
             and det.conf <= self.cfg.static_max_conf
+            and not no_bg_motion_rejected
         ):
             geom_flare = (
                 self.flicker.bbox_std_norm >= self.cfg.static_rescue_bbox_thr
@@ -882,12 +1060,21 @@ class _FireTrack:
             ellipsoid_vol_m3=float(ell_out.volume_m3) if ell_out is not None else None,
         )
 
-    def mark_missed(self) -> Optional[Layer4TrackOutput]:
+    def mark_missed(self, has_static_bg: bool = True) -> Optional[Layer4TrackOutput]:
         self.age += 1
         self.misses += 1
+        decay = float(self.cfg.vel_2d_miss_decay)
+        self.vx *= decay
+        self.vy *= decay
+        if self.vx * self.vx + self.vy * self.vy < 0.25:
+            self.vx = 0.0
+            self.vy = 0.0
         self._provisional_obs = None
         if self.state == TrackState.CANDIDATE:
-            max_cand_miss = self.cfg.candidate_max_miss if self.cfg.enable_dual_threshold else 0
+            if not has_static_bg:
+                max_cand_miss = int(self.cfg.no_bg_candidate_max_miss)
+            else:
+                max_cand_miss = self.cfg.candidate_max_miss if self.cfg.enable_dual_threshold else 0
             if self.misses > max_cand_miss:
                 self.state = TrackState.LOST
             return None
@@ -988,12 +1175,14 @@ class Layer4TemporalEngine:
         self._next_id = 1
         self.frame_idx = 0
         self.smoke_core_vetoed_total: int = 0
+        self._prev_frame_bgr: Optional[np.ndarray] = None
 
     def reset(self) -> None:
         self.tracks.clear()
         self._next_id = 1
         self.frame_idx = 0
         self.smoke_core_vetoed_total = 0
+        self._prev_frame_bgr = None
 
     def _spawn_localizer(
         self,
@@ -1031,28 +1220,21 @@ class Layer4TemporalEngine:
             elev_median_window=self.cfg.elev_median_window,
         )
 
-    def step(
+    def condition_detections(
         self,
         detections: List[Layer1Detection],
         frame_bgr: Optional[np.ndarray] = None,
         image_size: Optional[Tuple[int, int]] = None,
         K: Optional[np.ndarray] = None,
         n_cam: Optional[np.ndarray] = None,
-        height_m: Optional[float] = None,
-        R_world_to_camera: Optional[np.ndarray] = None,
-        camera_position: Optional[np.ndarray] = None,
         dist_coeffs: Optional[Sequence[float]] = None,
-        scan_skipped: bool = False,
-    ) -> List[Layer4TrackOutput]:
-        """Process one CCTV frame and return outputs for all active tracks."""
-        self.frame_idx += 1
+    ) -> List[Layer1Detection]:
+        """
+        Pre-Layer-4 detection conditioning (horizon ceiling filter, IR-safe smoke-core veto,
+        DSNT uncertainty/refinement, and footprint clamping / p_fire correction).
+        """
         if image_size is None and frame_bgr is not None:
             image_size = (int(frame_bgr.shape[1]), int(frame_bgr.shape[0]))
-
-        # Pre-Layer-4 p_fire bridge conditioning (from SAM_Experiment):
-        # 1) Geometry-aware ceiling-light filter (n_cam . ray > +0.05)
-        # 2) Optional resolution-invariant Ridge adaptive p_fire bias correction
-        # 3) Physical lower-footprint clamping
         K_eff = K if K is not None else self.default_K
         n_eff = n_cam if n_cam is not None else self.default_n_cam
         dist_eff = dist_coeffs if dist_coeffs is not None else self.default_dist_coeffs
@@ -1121,8 +1303,40 @@ class Layer4TemporalEngine:
                     dsnt_ood_bias_xy=ood_bias,
                 )
             )
-        detections = conditioned_dets
+        return conditioned_dets
 
+    def step(
+        self,
+        detections: List[Layer1Detection],
+        frame_bgr: Optional[np.ndarray] = None,
+        image_size: Optional[Tuple[int, int]] = None,
+        K: Optional[np.ndarray] = None,
+        n_cam: Optional[np.ndarray] = None,
+        height_m: Optional[float] = None,
+        R_world_to_camera: Optional[np.ndarray] = None,
+        camera_position: Optional[np.ndarray] = None,
+        dist_coeffs: Optional[Sequence[float]] = None,
+        scan_skipped: bool = False,
+        preconditioned: bool = False,
+        has_static_bg: bool = True,
+    ) -> List[Layer4TrackOutput]:
+        """Process one CCTV frame and return outputs for all active tracks."""
+        self.frame_idx += 1
+        if image_size is None and frame_bgr is not None:
+            image_size = (int(frame_bgr.shape[1]), int(frame_bgr.shape[0]))
+
+        dist_eff = dist_coeffs if dist_coeffs is not None else self.default_dist_coeffs
+        if not preconditioned:
+            detections = self.condition_detections(
+                detections,
+                frame_bgr=frame_bgr,
+                image_size=image_size,
+                K=K,
+                n_cam=n_cam,
+                dist_coeffs=dist_eff,
+            )
+
+        prev_frame_bgr = self._prev_frame_bgr if not has_static_bg else None
         outputs: List[Layer4TrackOutput] = []
 
         if self.cfg.enable_dual_threshold:
@@ -1159,7 +1373,9 @@ class Layer4TemporalEngine:
             for di, ti in matches_high:
                 out = self.tracks[ti].update(
                     high_dets[di], self.frame_idx, frame_bgr, image_size,
-                    K, n_cam, height_m, R_world_to_camera, camera_position, is_first=False, dist_coeffs=dist_eff,
+                    K, n_cam, height_m, R_world_to_camera, camera_position,
+                    is_first=False, dist_coeffs=dist_eff,
+                    has_static_bg=has_static_bg, prev_frame_bgr=prev_frame_bgr,
                 )
                 outputs.append(out)
 
@@ -1167,7 +1383,9 @@ class Layer4TemporalEngine:
             for li, ti in matches_low:
                 out = self.tracks[ti].update(
                     low_dets[li], self.frame_idx, frame_bgr, image_size,
-                    K, n_cam, height_m, R_world_to_camera, camera_position, is_first=False, dist_coeffs=dist_eff,
+                    K, n_cam, height_m, R_world_to_camera, camera_position,
+                    is_first=False, dist_coeffs=dist_eff,
+                    has_static_bg=has_static_bg, prev_frame_bgr=prev_frame_bgr,
                 )
                 outputs.append(out)
 
@@ -1178,7 +1396,9 @@ class Layer4TemporalEngine:
                 self._next_id += 1
                 out = trk.update(
                     high_dets[di], self.frame_idx, frame_bgr, image_size,
-                    K, n_cam, height_m, R_world_to_camera, camera_position, is_first=True, dist_coeffs=dist_eff,
+                    K, n_cam, height_m, R_world_to_camera, camera_position,
+                    is_first=True, dist_coeffs=dist_eff,
+                    has_static_bg=has_static_bg, prev_frame_bgr=prev_frame_bgr,
                 )
                 self.tracks.append(trk)
                 outputs.append(out)
@@ -1189,7 +1409,7 @@ class Layer4TemporalEngine:
                 if scan_skipped and trk.state in (TrackState.STATIC_SUSPECT, TrackState.REJECTED_STATIC):
                     trk.age += 1
                     continue
-                coast_out = trk.mark_missed()
+                coast_out = trk.mark_missed(has_static_bg=has_static_bg)
                 if coast_out is not None:
                     outputs.append(coast_out)
         else:
@@ -1201,7 +1421,9 @@ class Layer4TemporalEngine:
             for di, ti in matches:
                 out = self.tracks[ti].update(
                     detections[di], self.frame_idx, frame_bgr, image_size,
-                    K, n_cam, height_m, R_world_to_camera, camera_position, is_first=False, dist_coeffs=dist_eff,
+                    K, n_cam, height_m, R_world_to_camera, camera_position,
+                    is_first=False, dist_coeffs=dist_eff,
+                    has_static_bg=has_static_bg, prev_frame_bgr=prev_frame_bgr,
                 )
                 outputs.append(out)
 
@@ -1212,7 +1434,9 @@ class Layer4TemporalEngine:
                 self._next_id += 1
                 out = trk.update(
                     detections[di], self.frame_idx, frame_bgr, image_size,
-                    K, n_cam, height_m, R_world_to_camera, camera_position, is_first=True, dist_coeffs=dist_eff,
+                    K, n_cam, height_m, R_world_to_camera, camera_position,
+                    is_first=True, dist_coeffs=dist_eff,
+                    has_static_bg=has_static_bg, prev_frame_bgr=prev_frame_bgr,
                 )
                 self.tracks.append(trk)
                 outputs.append(out)
@@ -1223,12 +1447,15 @@ class Layer4TemporalEngine:
                 if scan_skipped and trk.state in (TrackState.STATIC_SUSPECT, TrackState.REJECTED_STATIC):
                     trk.age += 1
                     continue
-                coast_out = trk.mark_missed()
+                coast_out = trk.mark_missed(has_static_bg=has_static_bg)
                 if coast_out is not None:
                     outputs.append(coast_out)
 
         # 4. Prune LOST tracks (keep REJECTED_STATIC tracks alive as spatial suppressors while visible!)
         self.tracks = [t for t in self.tracks if t.state != TrackState.LOST]
+
+        if not has_static_bg and frame_bgr is not None:
+            self._prev_frame_bgr = frame_bgr
 
         # Sort outputs: confirmed alerts first, then provisional, by highest confidence
         outputs.sort(key=lambda o: (o.alert, o.route == "provisional", o.detection.conf if o.detection else 0.0), reverse=True)

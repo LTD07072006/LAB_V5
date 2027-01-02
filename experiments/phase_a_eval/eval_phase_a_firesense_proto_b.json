@@ -1,0 +1,492 @@
+{
+  "elapsed_s": 2408.37,
+  "before": {
+    "video_level": {
+      "tp": 11,
+      "fp": 8,
+      "fn": 0,
+      "tn": 8,
+      "acc_pct": 70.4,
+      "recall_pct": 100.0,
+      "fpr_pct": 50.0,
+      "f1_pct": 73.3
+    },
+    "pos_frame_recall_pct": 82.5,
+    "neg_frame_fpr_pct": 3.27,
+    "median_ttfd_s": 0.03,
+    "fps_positive": 6.89,
+    "fps_negative": 4.89,
+    "fps_overall": 5.58,
+    "total_frames_processed": 14170,
+    "tier_breakdown": {
+      "tier0_skip": 1296,
+      "tier1_fast_only": 6251,
+      "tier25_dsnt": 4282,
+      "tier2_track_roi": 386,
+      "tier2_highres": 1955
+    },
+    "per_video": [
+      {
+        "rel": "neg/negsVideo1.858.avi",
+        "is_pos": false,
+        "frames": 1200,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 6.45
+      },
+      {
+        "rel": "neg/negsVideo10.1072.avi",
+        "is_pos": false,
+        "frames": 246,
+        "alert_frames": 68,
+        "first_alert_s": 2.64,
+        "fps": 4.09
+      },
+      {
+        "rel": "neg/negsVideo11.1073.avi",
+        "is_pos": false,
+        "frames": 180,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 13.36
+      },
+      {
+        "rel": "neg/negsVideo12.1074.avi",
+        "is_pos": false,
+        "frames": 514,
+        "alert_frames": 14,
+        "first_alert_s": 25.4,
+        "fps": 7.26
+      },
+      {
+        "rel": "neg/negsVideo13.1075.avi",
+        "is_pos": false,
+        "frames": 271,
+        "alert_frames": 1,
+        "first_alert_s": 5.76,
+        "fps": 5.06
+      },
+      {
+        "rel": "neg/negsVideo14.1076.avi",
+        "is_pos": false,
+        "frames": 45,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 6.11
+      },
+      {
+        "rel": "neg/negsVideo15.1078.avi",
+        "is_pos": false,
+        "frames": 58,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 3.26
+      },
+      {
+        "rel": "neg/negsVideo16.1077.avi",
+        "is_pos": false,
+        "frames": 196,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 6.21
+      },
+      {
+        "rel": "neg/negsVideo2.859.avi",
+        "is_pos": false,
+        "frames": 155,
+        "alert_frames": 58,
+        "first_alert_s": 0.1,
+        "fps": 6.16
+      },
+      {
+        "rel": "neg/negsVideo3.860.avi",
+        "is_pos": false,
+        "frames": 160,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 7.03
+      },
+      {
+        "rel": "neg/negsVideo4.861.avi",
+        "is_pos": false,
+        "frames": 1200,
+        "alert_frames": 13,
+        "first_alert_s": 0.67,
+        "fps": 5.77
+      },
+      {
+        "rel": "neg/negsVideo5.862.avi",
+        "is_pos": false,
+        "frames": 439,
+        "alert_frames": 1,
+        "first_alert_s": 11.17,
+        "fps": 3.98
+      },
+      {
+        "rel": "neg/negsVideo6.863.avi",
+        "is_pos": false,
+        "frames": 1142,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 5.26
+      },
+      {
+        "rel": "neg/negsVideo7.864.avi",
+        "is_pos": false,
+        "frames": 541,
+        "alert_frames": 18,
+        "first_alert_s": 1.57,
+        "fps": 3.65
+      },
+      {
+        "rel": "neg/negsVideo8.865.avi",
+        "is_pos": false,
+        "frames": 1200,
+        "alert_frames": 95,
+        "first_alert_s": 3.27,
+        "fps": 2.93
+      },
+      {
+        "rel": "neg/negsVideo9.866.avi",
+        "is_pos": false,
+        "frames": 645,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 7.03
+      },
+      {
+        "rel": "pos/posVideo1.868.avi",
+        "is_pos": true,
+        "frames": 293,
+        "alert_frames": 66,
+        "first_alert_s": 0.1,
+        "fps": 3.64
+      },
+      {
+        "rel": "pos/posVideo10.869.avi",
+        "is_pos": true,
+        "frames": 235,
+        "alert_frames": 74,
+        "first_alert_s": 0.03,
+        "fps": 2.47
+      },
+      {
+        "rel": "pos/posVideo11.870.avi",
+        "is_pos": true,
+        "frames": 178,
+        "alert_frames": 40,
+        "first_alert_s": 0.33,
+        "fps": 4.73
+      },
+      {
+        "rel": "pos/posVideo2.871.avi",
+        "is_pos": true,
+        "frames": 510,
+        "alert_frames": 508,
+        "first_alert_s": 0.03,
+        "fps": 17.01
+      },
+      {
+        "rel": "pos/posVideo3.872.avi",
+        "is_pos": true,
+        "frames": 381,
+        "alert_frames": 344,
+        "first_alert_s": 0.03,
+        "fps": 7.43
+      },
+      {
+        "rel": "pos/posVideo4.873.avi",
+        "is_pos": true,
+        "frames": 1200,
+        "alert_frames": 1199,
+        "first_alert_s": 0.03,
+        "fps": 11.59
+      },
+      {
+        "rel": "pos/posVideo5.874.avi",
+        "is_pos": true,
+        "frames": 1200,
+        "alert_frames": 1199,
+        "first_alert_s": 0.03,
+        "fps": 11.01
+      },
+      {
+        "rel": "pos/posVideo6.875.avi",
+        "is_pos": true,
+        "frames": 258,
+        "alert_frames": 256,
+        "first_alert_s": 0.2,
+        "fps": 19.08
+      },
+      {
+        "rel": "pos/posVideo7.876.avi",
+        "is_pos": true,
+        "frames": 547,
+        "alert_frames": 91,
+        "first_alert_s": 15.2,
+        "fps": 4.03
+      },
+      {
+        "rel": "pos/posVideo8.877.avi",
+        "is_pos": true,
+        "frames": 513,
+        "alert_frames": 511,
+        "first_alert_s": 0.03,
+        "fps": 11.08
+      },
+      {
+        "rel": "pos/posVideo9.878.avi",
+        "is_pos": true,
+        "frames": 663,
+        "alert_frames": 642,
+        "first_alert_s": 0.03,
+        "fps": 4.04
+      }
+    ]
+  },
+  "after": {
+    "video_level": {
+      "tp": 9,
+      "fp": 2,
+      "fn": 2,
+      "tn": 14,
+      "acc_pct": 85.2,
+      "recall_pct": 81.8,
+      "fpr_pct": 12.5,
+      "precision_pct": 81.8,
+      "f1_pct": 81.8
+    },
+    "pos_frame_recall_pct": 56.44,
+    "neg_frame_fpr_pct": 0.24,
+    "median_ttfd_s": 3.8,
+    "fps_positive": 5.4,
+    "fps_negative": 6.65,
+    "fps_overall": 6.06,
+    "total_frames_processed": 14170,
+    "tier_breakdown": {
+      "tier0_skip": 1439,
+      "tier1_fast_only": 6622,
+      "tier25_dsnt": 2865,
+      "tier2_track_roi": 292,
+      "tier2_highres": 2952
+    },
+    "per_video": [
+      {
+        "rel": "neg/negsVideo1.858.avi",
+        "is_pos": false,
+        "frames": 1200,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 11.04
+      },
+      {
+        "rel": "neg/negsVideo10.1072.avi",
+        "is_pos": false,
+        "frames": 246,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 3.81
+      },
+      {
+        "rel": "neg/negsVideo11.1073.avi",
+        "is_pos": false,
+        "frames": 180,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 21.04
+      },
+      {
+        "rel": "neg/negsVideo12.1074.avi",
+        "is_pos": false,
+        "frames": 514,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 9.75
+      },
+      {
+        "rel": "neg/negsVideo13.1075.avi",
+        "is_pos": false,
+        "frames": 271,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 7.48
+      },
+      {
+        "rel": "neg/negsVideo14.1076.avi",
+        "is_pos": false,
+        "frames": 45,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 12.61
+      },
+      {
+        "rel": "neg/negsVideo15.1078.avi",
+        "is_pos": false,
+        "frames": 58,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 5.7
+      },
+      {
+        "rel": "neg/negsVideo16.1077.avi",
+        "is_pos": false,
+        "frames": 196,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 11.61
+      },
+      {
+        "rel": "neg/negsVideo2.859.avi",
+        "is_pos": false,
+        "frames": 155,
+        "alert_frames": 16,
+        "first_alert_s": 4.4,
+        "fps": 4.95
+      },
+      {
+        "rel": "neg/negsVideo3.860.avi",
+        "is_pos": false,
+        "frames": 160,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 13.77
+      },
+      {
+        "rel": "neg/negsVideo4.861.avi",
+        "is_pos": false,
+        "frames": 1200,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 7.88
+      },
+      {
+        "rel": "neg/negsVideo5.862.avi",
+        "is_pos": false,
+        "frames": 439,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 5.2
+      },
+      {
+        "rel": "neg/negsVideo6.863.avi",
+        "is_pos": false,
+        "frames": 1142,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 8.08
+      },
+      {
+        "rel": "neg/negsVideo7.864.avi",
+        "is_pos": false,
+        "frames": 541,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 4.8
+      },
+      {
+        "rel": "neg/negsVideo8.865.avi",
+        "is_pos": false,
+        "frames": 1200,
+        "alert_frames": 4,
+        "first_alert_s": 33.4,
+        "fps": 3.58
+      },
+      {
+        "rel": "neg/negsVideo9.866.avi",
+        "is_pos": false,
+        "frames": 645,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 10.3
+      },
+      {
+        "rel": "pos/posVideo1.868.avi",
+        "is_pos": true,
+        "frames": 293,
+        "alert_frames": 58,
+        "first_alert_s": 0.8,
+        "fps": 5.04
+      },
+      {
+        "rel": "pos/posVideo10.869.avi",
+        "is_pos": true,
+        "frames": 235,
+        "alert_frames": 9,
+        "first_alert_s": 7.51,
+        "fps": 2.96
+      },
+      {
+        "rel": "pos/posVideo11.870.avi",
+        "is_pos": true,
+        "frames": 178,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 6.86
+      },
+      {
+        "rel": "pos/posVideo2.871.avi",
+        "is_pos": true,
+        "frames": 510,
+        "alert_frames": 506,
+        "first_alert_s": 0.13,
+        "fps": 25.77
+      },
+      {
+        "rel": "pos/posVideo3.872.avi",
+        "is_pos": true,
+        "frames": 381,
+        "alert_frames": 0,
+        "first_alert_s": null,
+        "fps": 2.68
+      },
+      {
+        "rel": "pos/posVideo4.873.avi",
+        "is_pos": true,
+        "frames": 1200,
+        "alert_frames": 1193,
+        "first_alert_s": 0.13,
+        "fps": 15.33
+      },
+      {
+        "rel": "pos/posVideo5.874.avi",
+        "is_pos": true,
+        "frames": 1200,
+        "alert_frames": 742,
+        "first_alert_s": 15.28,
+        "fps": 4.48
+      },
+      {
+        "rel": "pos/posVideo6.875.avi",
+        "is_pos": true,
+        "frames": 258,
+        "alert_frames": 253,
+        "first_alert_s": 0.5,
+        "fps": 24.24
+      },
+      {
+        "rel": "pos/posVideo7.876.avi",
+        "is_pos": true,
+        "frames": 547,
+        "alert_frames": 41,
+        "first_alert_s": 18.2,
+        "fps": 5.46
+      },
+      {
+        "rel": "pos/posVideo8.877.avi",
+        "is_pos": true,
+        "frames": 513,
+        "alert_frames": 220,
+        "first_alert_s": 9.78,
+        "fps": 3.35
+      },
+      {
+        "rel": "pos/posVideo9.878.avi",
+        "is_pos": true,
+        "frames": 663,
+        "alert_frames": 352,
+        "first_alert_s": 3.8,
+        "fps": 3.86
+      }
+    ]
+  }
+}
