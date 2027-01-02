@@ -547,7 +547,7 @@ if qa_samples:
 
 B0_META = {
     "id": "tdl070706/flamefoot-v7-b0-homographic-prep",
-    "title": "FlameFoot V7 B0 Homographic Adaptation & RT-DETR Screening",
+    "title": "flamefoot-v7-b0-homographic-prep",
     "code_file": "Prepare_V7_Homographic_DFire_Kaggle.ipynb",
     "language": "python",
     "kernel_type": "notebook",
@@ -1141,7 +1141,7 @@ print("FINAL V7s REPORT:", json.dumps(val_summary, indent=2))
 
 B1_META = {
     "id": "tdl070706/flamefoot-v7s-dualkd-train",
-    "title": "FlameFoot V7s Multi-Domain DualKD Train (10.2M P2-P5)",
+    "title": "flamefoot-v7s-dualkd-train",
     "code_file": "Train_V7s_DualKD_Kaggle.ipynb",
     "language": "python",
     "kernel_type": "notebook",
@@ -1298,7 +1298,7 @@ print(f"[V7n DONE] {V7N_BEST} in {el_min:.1f} min ->", report["val"])
 
 B3_META = {
     "id": "tdl070706/flamefoot-v7n-ablation-fastscan",
-    "title": "FlameFoot V7n Ablation & 384px Fast-Scan Distill (2.86M)",
+    "title": "flamefoot-v7n-ablation-fastscan",
     "code_file": "Train_V7n_Distill_Kaggle.ipynb",
     "language": "python",
     "kernel_type": "notebook",

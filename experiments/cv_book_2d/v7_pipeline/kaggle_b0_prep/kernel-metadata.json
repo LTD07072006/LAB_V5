@@ -1,6 +1,6 @@
 {
   "id": "tdl070706/flamefoot-v7-b0-homographic-prep",
-  "title": "FlameFoot V7 B0 Homographic Adaptation & RT-DETR Screening",
+  "title": "flamefoot-v7-b0-homographic-prep",
   "code_file": "Prepare_V7_Homographic_DFire_Kaggle.ipynb",
   "language": "python",
   "kernel_type": "notebook",

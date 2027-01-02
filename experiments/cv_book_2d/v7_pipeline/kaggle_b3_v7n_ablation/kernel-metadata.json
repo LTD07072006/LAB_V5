@@ -1,6 +1,6 @@
 {
   "id": "tdl070706/flamefoot-v7n-ablation-fastscan",
-  "title": "FlameFoot V7n Ablation & 384px Fast-Scan Distill (2.86M)",
+  "title": "flamefoot-v7n-ablation-fastscan",
   "code_file": "Train_V7n_Distill_Kaggle.ipynb",
   "language": "python",
   "kernel_type": "notebook",

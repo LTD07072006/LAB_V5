@@ -1,6 +1,6 @@
 {
   "id": "tdl070706/flamefoot-v7s-dualkd-train",
-  "title": "FlameFoot V7s Multi-Domain DualKD Train (10.2M P2-P5)",
+  "title": "flamefoot-v7s-dualkd-train",
   "code_file": "Train_V7s_DualKD_Kaggle.ipynb",
   "language": "python",
   "kernel_type": "notebook",
